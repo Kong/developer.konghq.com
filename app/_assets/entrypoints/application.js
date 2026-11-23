@@ -26,6 +26,7 @@ import "@/javascripts/mesh_service_switcher";
 import "@/javascripts/feedback";
 import "@/javascripts/clipboard_copy";
 import "@/javascripts/llm_dropdown";
+import "@/javascripts/configuration_menu";
 import "@/javascripts/collapsible_code";
 import "@/javascripts/expandable_image";
 import "@/javascripts/tooltip";
