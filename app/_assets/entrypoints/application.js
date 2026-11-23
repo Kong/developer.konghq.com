@@ -18,7 +18,6 @@ import "@/javascripts/anchor_links";
 import "@/javascripts/accordion";
 import "@/javascripts/banner";
 import "@/javascripts/how_to";
-import "@/javascripts/mode";
 import "@/javascripts/dropdowns";
 import "@/javascripts/toc";
 import "@/javascripts/search_modal";
