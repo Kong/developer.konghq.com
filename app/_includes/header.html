@@ -236,19 +236,7 @@
             </li>
           </ul>
 
-          <div class="flex w-full p-6 lg:hidden">
-            <div class="flex items-center justify-between bg-primary p-6 w-full rounded-lg">
-              <span class="text-base font-semibold">Theme</span>
-              <div class="flex flex-row items-center gap-6">
-                <button class="light-mode-switch flex">
-                  {% include_svg '/assets/icons/light_mode.svg' %}
-                </button>
-                <button class="dark-mode-switch flex">
-                  {% include_svg '/assets/icons/bedtime.svg' %}
-                </button>
-              </div>
-            </div>
-          </div>
+          <div class="configuration-menu-mount w-full lg:w-fit lg:order-last"></div>
 
           <div id="header-cta-buttons" class="flex flex-col lg:flex-row p-6 lg:p-0 gap-3 items-center w-full lg:w-fit border-t border-primary lg:border-0 xl:max-2xl:group-[.ai-assistant-open]/body-tag:hidden">
             <a class="button button--primary no-icon w-full lg:w-fit justify-center !px-3 !py-[9px] !text-xs" href="https://konghq.com/contact-sales?ktm_medium=referral&ktm_source=docs&ktm_content=top-nav" target="_blank" rel="noopener nofollow noreferrer">Get a Demo</a>
@@ -261,8 +249,6 @@
             <path d="M3 18V16H21V18H3ZM3 13V11H21V13H3ZM3 8V6H21V8H3Z" fill="rgb(var(--color-text-secondary))"/>
           </svg>
         </button>
-
-        <div class="configuration-menu-mount hidden lg:flex"></div>
       </div>
     </div>
 </header>
