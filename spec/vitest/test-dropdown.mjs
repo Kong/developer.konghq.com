@@ -1,11 +1,10 @@
 import { defineComponent } from "vue";
 import DropdownPanel from "../../app/_assets/javascripts/components/DropdownPanel.vue";
-import DropdownItem from "../../app/_assets/javascripts/components/DropdownItem.vue";
 import { useDropdown } from "../../app/_assets/javascripts/components/useDropdown.js";
 
 export default defineComponent({
   name: "TestDropdown",
-  components: { DropdownPanel, DropdownItem },
+  components: { DropdownPanel },
   props: { ariaDisabled: { type: Boolean, default: false } },
   setup(props) {
     const dropdown = useDropdown({ disabled: () => props.ariaDisabled });
@@ -23,14 +22,18 @@ export default defineComponent({
         @keydown="handleTriggerKeydown"
       >Trigger</button>
       <DropdownPanel v-show="isOpen" role="listbox">
-        <DropdownItem
+        <li
           v-for="(item, index) in ['Alpha', 'Beta', 'Gamma']"
           :key="item"
-          role="option"
-          :label="item"
-          @click="close()"
-          @keydown="handleItemKeydown($event, index)"
-        />
+          role="presentation"
+        >
+          <button
+            type="button"
+            role="option"
+            @click="close()"
+            @keydown="handleItemKeydown($event, index)"
+          >{{ item }}</button>
+        </li>
       </DropdownPanel>
     </div>`,
 });
