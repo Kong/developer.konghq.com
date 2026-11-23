@@ -78,15 +78,23 @@
 </template>
 
 <script setup>
-  import { ref } from 'vue';
+  import { ref, watch } from 'vue';
   import DropdownPanel from '../components/DropdownPanel.vue';
   import { useDropdown } from '../components/useDropdown.js';
   import { applyTheme, currentTheme, DARK_THEME, LIGHT_THEME } from '../theme.js';
 
-  const { isOpen, containerRef, triggerRef, toggle, handleItemKeydown } = useDropdown();
+  const { isOpen, containerRef, triggerRef, toggle, handleTriggerKeydown, handleItemKeydown } =
+    useDropdown();
 
-  // Seeded from storage so the icons open on the theme the page already shows.
+  // Seeded from the theme the page already renders, so the icons open on the
+  // theme the visitor sees.
   const theme = ref(currentTheme());
+
+  // Re-read on open: the mobile drawer's mode.js can change the theme while this
+  // component stays mounted, and the icons must not open on a stale theme.
+  watch(isOpen, (open) => {
+    if (open) theme.value = currentTheme();
+  });
 
   // No close() on purpose: the visitor compares themes without reopening the menu.
   function choose(next) {
