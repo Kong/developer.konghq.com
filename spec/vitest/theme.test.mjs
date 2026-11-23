@@ -35,18 +35,23 @@ test("applying the light theme removes the dark class, sets color-scheme, and st
   expect(localStorage.getItem("mode")).toBe("");
 });
 
-test("reading the current theme returns the stored dark value", () => {
-  localStorage.setItem("mode", "dark");
-
+test("reading the current theme returns what the last write applied", () => {
+  applyTheme("dark");
   expect(currentTheme()).toBe("dark");
-});
 
-test("reading the current theme treats a missing value as light", () => {
+  applyTheme("light");
   expect(currentTheme()).toBe("light");
 });
 
-test("reading the current theme treats an empty value as light", () => {
-  localStorage.setItem("mode", "");
+test("reading the current theme reports dark when the page renders dark with nothing stored", () => {
+  // What the pre-paint script in default.html does for an OS-dark visitor who has
+  // never made a choice: the class is set while the `mode` key stays absent.
+  document.documentElement.classList.add(DARK_CLASS);
 
+  expect(localStorage.getItem("mode")).toBe(null);
+  expect(currentTheme()).toBe("dark");
+});
+
+test("reading the current theme treats a page that does not render dark as light", () => {
   expect(currentTheme()).toBe("light");
 });

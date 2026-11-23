@@ -16,5 +16,5 @@ export function applyTheme(theme) {
 }
 
 export function currentTheme() {
-  return localStorage.getItem(THEME_STORAGE_KEY) === DARK_THEME ? DARK_THEME : LIGHT_THEME;
+  return document.documentElement.classList.contains(DARK_CLASS) ? DARK_THEME : LIGHT_THEME;
 }
