@@ -1,8 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { nextTick } from "vue";
+import { defineComponent, nextTick, ref } from "vue";
 import DropdownPanel from "../../app/_assets/javascripts/components/DropdownPanel.vue";
 import DropdownItem from "../../app/_assets/javascripts/components/DropdownItem.vue";
+import { useDropdown } from "../../app/_assets/javascripts/components/useDropdown.js";
 import TestDropdown from "./test-dropdown.mjs";
 
 const mounted = [];
@@ -14,6 +15,50 @@ function mountPanel(slotTemplate, props = {}) {
       default: { components: { DropdownItem }, template: slotTemplate },
     },
   });
+  mounted.push(wrapper);
+  return wrapper;
+}
+
+// A control whose items are a mutually exclusive choice, and which opts out of
+// the close-on-activation default: its item handler records the choice and never
+// calls close().
+const TestRadioMenu = defineComponent({
+  name: "TestRadioMenu",
+  components: { DropdownPanel, DropdownItem },
+  setup() {
+    const dropdown = useDropdown({});
+    const activated = ref([]);
+    function choose(theme) {
+      activated.value = [...activated.value, theme];
+    }
+    return { ...dropdown, activated, choose, themes: ["light", "dark"] };
+  },
+  template: `
+    <div ref="containerRef" class="relative">
+      <button
+        ref="triggerRef"
+        data-testid="dropdown-trigger"
+        :aria-expanded="isOpen ? 'true' : 'false'"
+        aria-haspopup="true"
+        @click="toggle"
+        @keydown="handleTriggerKeydown"
+      >Settings</button>
+      <DropdownPanel v-show="isOpen" role="menu">
+        <DropdownItem
+          v-for="(theme, index) in themes"
+          :key="theme"
+          role="menuitemradio"
+          :aria-checked="theme === 'dark' ? 'true' : 'false'"
+          :label="theme"
+          @click="choose(theme)"
+          @keydown="handleItemKeydown($event, index)"
+        />
+      </DropdownPanel>
+    </div>`,
+});
+
+function mountRadioMenu() {
+  const wrapper = mount(TestRadioMenu, { attachTo: document.body });
   mounted.push(wrapper);
   return wrapper;
 }
@@ -275,4 +320,62 @@ test("a panel given a maximum height scrolls its items instead of growing", () =
   const panel = wrapper.find('[role="listbox"]');
   expect(panel.attributes("style")).toContain("max-height: 20rem");
   expect(panel.classes()).toContain("overflow-y-auto");
+});
+
+test("a panel of menuitemradio items opens with focus on the first item", async () => {
+  const wrapper = mountRadioMenu();
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+
+  const items = wrapper.findAll('[role="menuitemradio"]');
+  expect(items).toHaveLength(2);
+  expect(items[0].element).toBe(document.activeElement);
+});
+
+test("ArrowDown moves focus to the next menuitemradio item and wraps past the last", async () => {
+  const wrapper = mountRadioMenu();
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+  const items = wrapper.findAll('[role="menuitemradio"]');
+
+  await items[0].trigger("keydown", { key: "ArrowDown" });
+  expect(items[1].element).toBe(document.activeElement);
+
+  await items[1].trigger("keydown", { key: "ArrowDown" });
+  expect(items[0].element).toBe(document.activeElement);
+});
+
+test("ArrowUp moves focus to the previous menuitemradio item", async () => {
+  const wrapper = mountRadioMenu();
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+  const items = wrapper.findAll('[role="menuitemradio"]');
+
+  await items[0].trigger("keydown", { key: "ArrowUp" });
+  expect(items[1].element).toBe(document.activeElement);
+});
+
+test("Enter activates the focused menuitemradio item", async () => {
+  const wrapper = mountRadioMenu();
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+  const items = wrapper.findAll('[role="menuitemradio"]');
+
+  await items[1].trigger("keydown", { key: "Enter" });
+  expect(wrapper.vm.activated).toEqual(["dark"]);
+});
+
+test("Space activates the focused menuitemradio item", async () => {
+  const wrapper = mountRadioMenu();
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+  const items = wrapper.findAll('[role="menuitemradio"]');
+
+  await items[0].trigger("keydown", { key: " " });
+  expect(wrapper.vm.activated).toEqual(["light"]);
+});
+
+test("a menuitemradio control that opts out stays open after a choice", async () => {
+  const wrapper = mountRadioMenu();
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+
+  await wrapper.findAll('[role="menuitemradio"]')[1].trigger("click");
+
+  expect(wrapper.vm.activated).toEqual(["dark"]);
+  expect(wrapper.find('[role="menu"]').isVisible()).toBe(true);
 });

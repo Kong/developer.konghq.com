@@ -9,7 +9,7 @@ export function useDropdown({ disabled } = {}) {
 
   function items() {
     if (!containerRef.value) return [];
-    return [...containerRef.value.querySelectorAll('[role="menuitem"], [role="option"]')];
+    return [...containerRef.value.querySelectorAll('[role="menuitem"], [role="menuitemradio"], [role="option"]')];
   }
 
   function focusItem(index) {
