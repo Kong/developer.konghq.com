@@ -1,11 +1,11 @@
+import { applyTheme, DARK_THEME, LIGHT_THEME } from "./theme";
+
 document.addEventListener("DOMContentLoaded", function () {
   const darkModeSwitches = document.querySelectorAll(".dark-mode-switch");
 
   darkModeSwitches.forEach((el) => {
     el.addEventListener("click", () => {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("mode", "dark");
-      document.documentElement.style.setProperty("color-scheme", "dark");
+      applyTheme(DARK_THEME);
     });
   });
 
@@ -13,9 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   lightModeSwitches.forEach((el) => {
     el.addEventListener("click", () => {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("mode", "");
-      document.documentElement.style.setProperty("color-scheme", "light");
+      applyTheme(LIGHT_THEME);
     });
   });
 });
