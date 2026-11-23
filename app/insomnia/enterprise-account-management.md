@@ -81,7 +81,11 @@ When you enable domain lock on a specific domain, all users from that domain wil
 ### Invite control
 Use invite control to specify which domains can receive invitations to your Enterprise organizations.
 
+<<<<<<< HEAD
 To configure invite control, navigate to **Policies** > [**Invites**](https://app.insomnia.rest/app/enterprise/policies/invite) and define the rules to apply to your organizations.
+=======
+To configure invite control, navigate to [**Enterprise Tools**](https://app.insomnia.rest/app/enterprise/) > **Policies** > **Invites** and define the rules to apply to your organizations.
+>>>>>>> dad247c57 (Apply batched suggestions from code review)
 
 You can set your preference for allowing invitations from the following domain types:
 - **All domains**: Invites to any email domain are accepted which includes personal addresses.
