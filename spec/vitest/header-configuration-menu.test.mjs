@@ -84,13 +84,31 @@ test("with no stored choice the light icon is the checked one", async () => {
   expect(itemNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("false");
 });
 
-test("the active theme is marked by a drawn check, not by colour alone", async () => {
+test("the Theme label and both theme icons share one row", async () => {
+  const wrapper = mountMenu();
+  await openMenu(wrapper);
+
+  const row = wrapper.find('[data-testid="theme-section"]');
+  expect(row.exists()).toBe(true);
+  expect(row.text().trim()).toBe("Theme");
+  expect(row.findAll('[role="menuitemradio"]').length).toBe(2);
+});
+
+test("neither theme choice renders a drawn check mark", async () => {
   localStorage.setItem("mode", "dark");
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  expect(itemNamed(wrapper, "Dark theme").find('[data-testid="theme-check"]').exists()).toBe(true);
-  expect(itemNamed(wrapper, "Light theme").find('[data-testid="theme-check"]').exists()).toBe(false);
+  expect(wrapper.findAll('[data-testid="theme-check"]').length).toBe(0);
+});
+
+test("the active theme icon carries the ring in the links colour and the other does not", async () => {
+  localStorage.setItem("mode", "dark");
+  const wrapper = mountMenu();
+  await openMenu(wrapper);
+
+  expect(itemNamed(wrapper, "Dark theme").classes()).toContain("ring-links");
+  expect(itemNamed(wrapper, "Light theme").classes()).not.toContain("ring-links");
 });
 
 test("the trigger's aria-expanded tracks the open state", async () => {
