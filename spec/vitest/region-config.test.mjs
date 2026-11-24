@@ -54,6 +54,7 @@ const Host = defineComponent({
       >Settings</button>
       <div v-show="isOpen" role="group" aria-label="Site settings">
         <RegionConfig :regions="regions" />
+        <button type="button" role="radio" aria-label="Light theme" data-testid="sibling-control">Light</button>
       </div>
     </div>`,
 });
@@ -119,6 +120,21 @@ test("the current region's option reports aria-selected=true and the others fals
 test("the trigger shows the current region, defaulting to us", () => {
   const wrapper = mountRegion();
   expect(trigger(wrapper).text().trim()).toBe("us");
+});
+
+test("a stored region is shown on mount", () => {
+  localStorage.setItem("preferredRegion", "in");
+  const wrapper = mountRegion();
+
+  expect(trigger(wrapper).text().trim()).toBe("in");
+});
+
+test("the list's accessible name identifies it as the region choice", async () => {
+  const wrapper = mountRegion();
+  await openList(wrapper);
+
+  expect(listbox(wrapper).attributes("aria-label")).toMatch(/region/i);
+  expect(trigger(wrapper).attributes("aria-label")).toMatch(/region/i);
 });
 
 test("choosing a region stores it and marks the new option", async () => {
@@ -197,3 +213,81 @@ test("choosing a region closes the list and keeps the surrounding panel open", a
   expect(wrapper.find('[role="group"]').isVisible()).toBe(true);
   expect(localStorage.getItem("preferredRegion")).toBe("eu");
 });
+
+test("Escape with focus on the region trigger closes only the list", async () => {
+  const wrapper = mountHost();
+  await wrapper.find('[data-testid="outer-trigger"]').trigger("click");
+  await wrapper.find('[data-testid="region-trigger"]').trigger("click");
+  expect(wrapper.find('[role="listbox"]').isVisible()).toBe(true);
+
+  await wrapper.find('[data-testid="region-trigger"]').trigger("keydown", { key: "Escape" });
+  await nextTick();
+
+  expect(wrapper.find('[role="listbox"]').isVisible()).toBe(false);
+  expect(wrapper.find('[role="group"]').isVisible()).toBe(true);
+
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  await nextTick();
+
+  expect(wrapper.find('[role="group"]').isVisible()).toBe(false);
+});
+
+test("choosing a region with the keyboard returns focus to the trigger", async () => {
+  const wrapper = mountRegion();
+  await openList(wrapper);
+
+  const option = optionNamed(wrapper, "eu");
+  option.element.focus();
+  await option.trigger("keydown", { key: "Enter" });
+
+  expect(trigger(wrapper).element).toBe(document.activeElement);
+  expect(localStorage.getItem("preferredRegion")).toBe("eu");
+});
+
+test("moving focus out of the region control closes its list and leaves the panel open", async () => {
+  const wrapper = mountHost();
+  await wrapper.find('[data-testid="outer-trigger"]').trigger("click");
+  const regionTrigger = wrapper.find('[data-testid="region-trigger"]');
+  regionTrigger.element.focus();
+  await regionTrigger.trigger("click");
+  expect(wrapper.find('[role="listbox"]').isVisible()).toBe(true);
+
+  wrapper.find('[data-testid="sibling-control"]').element.focus();
+  await nextTick();
+
+  expect(wrapper.find('[role="listbox"]').isVisible()).toBe(false);
+  expect(wrapper.find('[role="group"]').isVisible()).toBe(true);
+
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  await nextTick();
+
+  expect(wrapper.find('[role="group"]').isVisible()).toBe(false);
+});
+
+test("moving focus between the trigger and its options keeps the list open", async () => {
+  const wrapper = mountRegion();
+  await openList(wrapper);
+
+  const option = options(wrapper)[0];
+  option.element.focus();
+  await nextTick();
+  expect(listbox(wrapper).isVisible()).toBe(true);
+
+  trigger(wrapper).element.focus();
+  await nextTick();
+  expect(listbox(wrapper).isVisible()).toBe(true);
+});
+
+test("Escape closes only the list when focus sits outside the region control", async () => {
+  const wrapper = mountHost();
+  await wrapper.find('[data-testid="outer-trigger"]').trigger("click");
+  await wrapper.find('[data-testid="region-trigger"]').trigger("click");
+  expect(wrapper.find('[role="listbox"]').isVisible()).toBe(true);
+
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  await nextTick();
+
+  expect(wrapper.find('[role="listbox"]').isVisible()).toBe(false);
+  expect(wrapper.find('[role="group"]').isVisible()).toBe(true);
+});
+

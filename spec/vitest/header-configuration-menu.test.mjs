@@ -121,6 +121,22 @@ test("a full-width divider renders between the Region and Theme rows", async () 
   expect(rule.classes()).toEqual(expect.arrayContaining(["border-t", "border-primary"]));
 });
 
+test("the mobile presentation draws a divider between the Region and Theme rows", () => {
+  const wrapper = mountMenu();
+
+  const mobileDivider = wrapper
+    .findAll('[data-testid="menu-divider"]')
+    .find((rule) => !panel(wrapper).element.contains(rule.element));
+  expect(mobileDivider).toBeDefined();
+  expect(mobileDivider.classes()).toEqual(expect.arrayContaining(["border-t", "border-primary"]));
+
+  const mobileRegion = wrapper
+    .findAll('[data-testid="region-section"]')
+    .find((section) => !panel(wrapper).element.contains(section.element));
+  expect(precedes(mobileRegion, mobileDivider)).toBe(true);
+  expect(precedes(mobileDivider, mobileRadiogroup(wrapper))).toBe(true);
+});
+
 test("ArrowDown on the trigger opens the popover without moving focus to an item", async () => {
   const wrapper = mountMenu();
   findTrigger(wrapper).element.focus();
