@@ -29,14 +29,18 @@
       </svg>
     </button>
 
-    <DropdownPanel v-show="isOpen" role="menu" class="right-0 top-11 z-30 min-w-56">
+    <DropdownPanel v-show="isOpen" role="group" aria-label="Site settings" class="right-0 top-11 z-30 min-w-56">
+      <li role="presentation" data-testid="region-row" class="px-4 pt-4">
+        <RegionConfig :regions="regions" />
+      </li>
+      <li role="presentation" data-testid="menu-divider" class="border-t border-primary" aria-hidden="true"></li>
       <li
-        role="presentation"
+        role="radiogroup"
+        aria-label="Theme"
         data-testid="theme-section"
         class="px-4 py-4"
-        @keydown="handleDesktopItemKeydown"
       >
-        <ThemeConfig item-role="menuitemradio" />
+        <ThemeConfig item-role="radio" />
       </li>
     </DropdownPanel>
   </div>
@@ -45,8 +49,12 @@
        drawer, presented as a radiogroup rather than a popover. Reuses the look
        of the drawer block this control replaces. -->
   <div class="flex w-full p-6 lg:hidden">
-    <div role="radiogroup" class="bg-primary p-6 w-full rounded-lg">
-      <ThemeConfig item-role="radio" />
+    <div class="bg-primary p-6 w-full rounded-lg">
+      <RegionConfig :regions="regions" />
+      <div data-testid="menu-divider" class="border-t border-primary my-4" aria-hidden="true"></div>
+      <div role="radiogroup">
+        <ThemeConfig item-role="radio" />
+      </div>
     </div>
   </div>
 </template>
@@ -54,14 +62,15 @@
 <script setup>
   import DropdownPanel from '../components/DropdownPanel.vue';
   import { useDropdown } from '../components/useDropdown.js';
+  import RegionConfig from './RegionConfig.vue';
   import ThemeConfig from './ThemeConfig.vue';
 
-  const { isOpen, containerRef, triggerRef, toggle, handleTriggerKeydown, close } = useDropdown();
+  defineProps({
+    regions: {
+      type: Array,
+      default: () => [],
+    },
+  });
 
-  // The theme row's own arrow keys move focus between the two icons and are
-  // consumed there. Tab is left to bubble up to here, so the popover still
-  // closes when the visitor tabs out of it.
-  function handleDesktopItemKeydown(event) {
-    if (event.key === 'Tab') close();
-  }
+  const { isOpen, containerRef, triggerRef, toggle, handleTriggerKeydown } = useDropdown({ itemFocus: false });
 </script>
