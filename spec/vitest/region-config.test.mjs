@@ -96,11 +96,14 @@ test("the list offers the region codes it is given", async () => {
   ]);
 });
 
-test("the list renders only the codes it is given", async () => {
-  const wrapper = mountRegion({ regions: ["eu", "us"] });
+test("the list renders exactly the codes it is given, with no built-in list", async () => {
+  const wrapper = mountRegion({ regions: ["uk", "jp"] });
   await openList(wrapper);
 
-  expect(options(wrapper).map((option) => option.text().trim())).toEqual(["eu", "us"]);
+  expect(options(wrapper).map((option) => option.text().trim())).toEqual(["uk", "jp"]);
+  for (const code of REGIONS) {
+    expect(optionNamed(wrapper, code)).toBeUndefined();
+  }
 });
 
 test("the current region's option reports aria-selected=true and the others false", async () => {
