@@ -30,7 +30,7 @@
     </button>
 
     <DropdownPanel v-show="isOpen" role="group" aria-label="Site settings" class="right-0 top-11 z-30 min-w-56">
-      <li role="presentation" data-testid="region-row" class="px-4 pt-4">
+      <li role="presentation" data-testid="region-row" class="px-4 py-4">
         <RegionConfig :regions="regions" />
       </li>
       <li role="presentation" data-testid="menu-divider" class="border-t border-primary" aria-hidden="true"></li>

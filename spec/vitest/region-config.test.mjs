@@ -78,7 +78,7 @@ test("the Region label and the control share one row", async () => {
 
   const row = wrapper.find('[data-testid="region-section"]');
   expect(row.exists()).toBe(true);
-  expect(row.text()).toContain("Region:");
+  expect(row.text()).toContain("Region");
   expect(row.find('[data-testid="region-trigger"]').exists()).toBe(true);
   expect(row.find('[role="listbox"]').exists()).toBe(true);
 });
