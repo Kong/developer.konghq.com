@@ -1,7 +1,7 @@
 <template>
   <!-- Desktop presentation, at `lg` and up: the gear plus its popover, unchanged
        in behavior. Hidden below `lg`, where the mobile card shows instead. -->
-  <div ref="containerRef" class="relative hidden lg:flex">
+  <div ref="containerRef" class="configuration-menu-desktop relative hidden lg:flex">
     <button
       ref="triggerRef"
       type="button"
