@@ -12,35 +12,51 @@ function mountMenu() {
   return wrapper;
 }
 
-function items(wrapper) {
-  return wrapper.findAll('[role="menuitemradio"]');
+function panel(wrapper) {
+  return wrapper.find('[role="group"]');
 }
 
-function itemNamed(wrapper, name) {
-  return items(wrapper).find((item) => item.attributes("aria-label") === name);
+function regionSection(wrapper) {
+  return wrapper.find('[data-testid="region-section"]');
+}
+
+function themeSection(wrapper) {
+  return wrapper.find('[data-testid="theme-section"]');
+}
+
+function divider(wrapper) {
+  return panel(wrapper).find('[data-testid="menu-divider"]');
+}
+
+function precedes(a, b) {
+  return (a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+function desktopRadios(wrapper) {
+  return themeSection(wrapper).findAll('[role="radio"]');
+}
+
+function desktopRadioNamed(wrapper, name) {
+  return desktopRadios(wrapper).find((radio) => radio.attributes("aria-label") === name);
 }
 
 function findTrigger(wrapper) {
   return wrapper.find('[data-testid="configuration-menu-trigger"]');
 }
 
-function panel(wrapper) {
-  return wrapper.find('[role="menu"]');
-}
-
 // The mobile presentation: the same two theme choices, presented as an inline
 // radiogroup rather than a popover. Both presentations are in the DOM at every
 // viewport; which one a visitor sees is a CSS outcome.
-function radiogroup(wrapper) {
-  return wrapper.find('[role="radiogroup"]');
+function mobileRadiogroup(wrapper) {
+  return wrapper.findAll('[role="radiogroup"]').find((group) => !panel(wrapper).element.contains(group.element));
 }
 
-function radios(wrapper) {
-  return wrapper.findAll('[role="radio"]');
+function mobileRadios(wrapper) {
+  return mobileRadiogroup(wrapper).findAll('[role="radio"]');
 }
 
-function radioNamed(wrapper, name) {
-  return radios(wrapper).find((item) => item.attributes("aria-label") === name);
+function mobileRadioNamed(wrapper, name) {
+  return mobileRadios(wrapper).find((radio) => radio.attributes("aria-label") === name);
 }
 
 async function openMenu(wrapper) {
@@ -74,32 +90,82 @@ test("the trigger renders and its accessible name identifies it as the settings 
   expect(trigger.attributes("aria-haspopup")).toBe("true");
 });
 
-test("activating the trigger opens a panel whose first section is headed Theme", async () => {
+test("activating the trigger opens the popover whose first section is headed Region", async () => {
   const wrapper = mountMenu();
   expect(panel(wrapper).isVisible()).toBe(false);
 
   await openMenu(wrapper);
 
   expect(panel(wrapper).isVisible()).toBe(true);
-  expect(panel(wrapper).element.firstElementChild.textContent.trim()).toBe("Theme");
+  expect(regionSection(wrapper).text()).toContain("Region");
+  expect(panel(wrapper).element.firstElementChild.textContent).toContain("Region");
 });
 
-test("ArrowDown on the trigger opens the panel on the first theme icon", async () => {
+test("the Region section renders before the Theme section", async () => {
   const wrapper = mountMenu();
+  await openMenu(wrapper);
+
+  expect(regionSection(wrapper).exists()).toBe(true);
+  expect(themeSection(wrapper).exists()).toBe(true);
+  expect(precedes(regionSection(wrapper), themeSection(wrapper))).toBe(true);
+});
+
+test("a full-width divider renders between the Region and Theme rows", async () => {
+  const wrapper = mountMenu();
+  await openMenu(wrapper);
+
+  const rule = divider(wrapper);
+  expect(rule.exists()).toBe(true);
+  expect(precedes(regionSection(wrapper), rule)).toBe(true);
+  expect(precedes(rule, themeSection(wrapper))).toBe(true);
+  expect(rule.classes()).toEqual(expect.arrayContaining(["border-t", "border-primary"]));
+});
+
+test("ArrowDown on the trigger opens the popover without moving focus to an item", async () => {
+  const wrapper = mountMenu();
+  findTrigger(wrapper).element.focus();
 
   await findTrigger(wrapper).trigger("keydown", { key: "ArrowDown" });
 
   expect(panel(wrapper).isVisible()).toBe(true);
-  expect(itemNamed(wrapper, "Light theme").element).toBe(document.activeElement);
+  expect(findTrigger(wrapper).element).toBe(document.activeElement);
 });
 
-test("ArrowUp on the trigger opens the panel on the last theme icon", async () => {
+test("ArrowUp on the trigger opens the popover without moving focus to an item", async () => {
   const wrapper = mountMenu();
+  findTrigger(wrapper).element.focus();
 
   await findTrigger(wrapper).trigger("keydown", { key: "ArrowUp" });
 
   expect(panel(wrapper).isVisible()).toBe(true);
-  expect(itemNamed(wrapper, "Dark theme").element).toBe(document.activeElement);
+  expect(findTrigger(wrapper).element).toBe(document.activeElement);
+});
+
+test("the popover is a named group and not a menu", async () => {
+  const wrapper = mountMenu();
+  await openMenu(wrapper);
+
+  expect(panel(wrapper).exists()).toBe(true);
+  expect(panel(wrapper).attributes("role")).toBe("group");
+  expect(panel(wrapper).attributes("aria-label")).toBeTruthy();
+  expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+});
+
+test("no element in the popover carries a menu item role", async () => {
+  const wrapper = mountMenu();
+  await openMenu(wrapper);
+
+  expect(wrapper.find('[role="menuitem"]').exists()).toBe(false);
+  expect(wrapper.find('[role="menuitemradio"]').exists()).toBe(false);
+  expect(wrapper.find('[role="menuitemcheckbox"]').exists()).toBe(false);
+});
+
+test("the desktop theme row is a radiogroup of two radios", async () => {
+  const wrapper = mountMenu();
+  await openMenu(wrapper);
+
+  expect(themeSection(wrapper).attributes("role")).toBe("radiogroup");
+  expect(desktopRadios(wrapper).length).toBe(2);
 });
 
 test("both theme icons render regardless of the active theme", async () => {
@@ -107,8 +173,8 @@ test("both theme icons render regardless of the active theme", async () => {
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  const light = itemNamed(wrapper, "Light theme");
-  const dark = itemNamed(wrapper, "Dark theme");
+  const light = desktopRadioNamed(wrapper, "Light theme");
+  const dark = desktopRadioNamed(wrapper, "Dark theme");
   expect(light.exists()).toBe(true);
   expect(dark.exists()).toBe(true);
   expect(light.find("svg").exists()).toBe(true);
@@ -120,38 +186,37 @@ test("the icon matching the active theme reports aria-checked=true and the other
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  expect(itemNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("true");
-  expect(itemNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("false");
+  expect(desktopRadioNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("true");
+  expect(desktopRadioNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("false");
 });
 
 test("with no stored choice and a light page the light icon is the checked one", async () => {
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  expect(itemNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("true");
-  expect(itemNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("false");
+  expect(desktopRadioNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("true");
+  expect(desktopRadioNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("false");
 });
 
 test("a page rendering dark with no stored choice opens on the dark icon", async () => {
-
   document.documentElement.classList.add(DARK_CLASS);
 
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
   expect(localStorage.getItem("mode")).toBe(null);
-  expect(itemNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("true");
-  expect(itemNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("false");
+  expect(desktopRadioNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("true");
+  expect(desktopRadioNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("false");
 });
 
 test("the Theme label and both theme icons share one row", async () => {
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  const row = wrapper.find('[data-testid="theme-section"]');
+  const row = themeSection(wrapper);
   expect(row.exists()).toBe(true);
-  expect(row.text().trim()).toBe("Theme");
-  expect(row.findAll('[role="menuitemradio"]').length).toBe(2);
+  expect(row.text().trim().startsWith("Theme")).toBe(true);
+  expect(row.findAll('[role="radio"]').length).toBe(2);
 });
 
 test("neither theme choice renders a drawn check mark", async () => {
@@ -167,8 +232,8 @@ test("the active theme icon carries the ring in the links colour and the other d
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  expect(itemNamed(wrapper, "Dark theme").classes()).toContain("ring-links");
-  expect(itemNamed(wrapper, "Light theme").classes()).not.toContain("ring-links");
+  expect(desktopRadioNamed(wrapper, "Dark theme").classes()).toContain("ring-links");
+  expect(desktopRadioNamed(wrapper, "Light theme").classes()).not.toContain("ring-links");
 });
 
 test("the trigger's aria-expanded tracks the open state", async () => {
@@ -183,11 +248,11 @@ test("the trigger's aria-expanded tracks the open state", async () => {
   expect(findTrigger(wrapper).attributes("aria-expanded")).toBe("false");
 });
 
-test("choosing the dark theme applies it and leaves the panel open", async () => {
+test("choosing the dark theme applies it and leaves the popover open", async () => {
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  await itemNamed(wrapper, "Dark theme").trigger("click");
+  await desktopRadioNamed(wrapper, "Dark theme").trigger("click");
 
   expect(document.documentElement.classList.contains(DARK_CLASS)).toBe(true);
   expect(document.documentElement.style.getPropertyValue("color-scheme")).toBe("dark");
@@ -195,12 +260,12 @@ test("choosing the dark theme applies it and leaves the panel open", async () =>
   expect(panel(wrapper).isVisible()).toBe(true);
 });
 
-test("choosing the light theme applies it and leaves the panel open", async () => {
+test("choosing the light theme applies it and leaves the popover open", async () => {
   startWithStoredDark();
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  await itemNamed(wrapper, "Light theme").trigger("click");
+  await desktopRadioNamed(wrapper, "Light theme").trigger("click");
 
   expect(document.documentElement.classList.contains(DARK_CLASS)).toBe(false);
   expect(document.documentElement.style.getPropertyValue("color-scheme")).toBe("light");
@@ -208,18 +273,18 @@ test("choosing the light theme applies it and leaves the panel open", async () =
   expect(panel(wrapper).isVisible()).toBe(true);
 });
 
-test("switching back is immediate and the panel stays open throughout", async () => {
+test("switching back is immediate and the popover stays open throughout", async () => {
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  await itemNamed(wrapper, "Dark theme").trigger("click");
-  expect(itemNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("true");
-  expect(itemNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("false");
+  await desktopRadioNamed(wrapper, "Dark theme").trigger("click");
+  expect(desktopRadioNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("true");
+  expect(desktopRadioNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("false");
   expect(panel(wrapper).isVisible()).toBe(true);
 
-  await itemNamed(wrapper, "Light theme").trigger("click");
-  expect(itemNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("true");
-  expect(itemNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("false");
+  await desktopRadioNamed(wrapper, "Light theme").trigger("click");
+  expect(desktopRadioNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("true");
+  expect(desktopRadioNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("false");
   expect(panel(wrapper).isVisible()).toBe(true);
 });
 
@@ -227,16 +292,16 @@ test("the theme choice carries the same storage contract the pre-paint script re
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  await itemNamed(wrapper, "Dark theme").trigger("click");
+  await desktopRadioNamed(wrapper, "Dark theme").trigger("click");
   expect(localStorage.getItem("mode")).toBe("dark");
   expect(document.documentElement.classList.contains(DARK_CLASS)).toBe(true);
 
-  await itemNamed(wrapper, "Light theme").trigger("click");
+  await desktopRadioNamed(wrapper, "Light theme").trigger("click");
   expect(localStorage.getItem("mode")).toBe("");
   expect(document.documentElement.classList.contains(DARK_CLASS)).toBe(false);
 });
 
-test("Escape closes the panel and returns focus to the trigger", async () => {
+test("Escape closes the popover and returns focus to the trigger", async () => {
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
@@ -247,7 +312,7 @@ test("Escape closes the panel and returns focus to the trigger", async () => {
   expect(findTrigger(wrapper).element).toBe(document.activeElement);
 });
 
-test("a click outside closes the panel", async () => {
+test("a click outside closes the popover", async () => {
   const wrapper = mountMenu();
   await openMenu(wrapper);
   expect(panel(wrapper).isVisible()).toBe(true);
@@ -258,12 +323,31 @@ test("a click outside closes the panel", async () => {
   expect(panel(wrapper).isVisible()).toBe(false);
 });
 
+test("Tab reaches the region control and then the theme controls without closing the popover", async () => {
+  const wrapper = mountMenu();
+  await openMenu(wrapper);
+
+  await findTrigger(wrapper).trigger("keydown", { key: "Tab" });
+  expect(panel(wrapper).isVisible()).toBe(true);
+
+  const regionTrigger = wrapper.find('[data-testid="region-trigger"]');
+  expect(regionTrigger.exists()).toBe(true);
+  expect(regionTrigger.attributes("tabindex")).toBeUndefined();
+
+  await regionTrigger.trigger("keydown", { key: "Tab" });
+  expect(panel(wrapper).isVisible()).toBe(true);
+
+  for (const radio of desktopRadios(wrapper)) {
+    expect(radio.attributes("tabindex")).toBeUndefined();
+  }
+});
+
 test("the mobile presentation is a radiogroup of two radios", () => {
   const wrapper = mountMenu();
 
-  expect(radiogroup(wrapper).exists()).toBe(true);
-  expect(radios(wrapper).length).toBe(2);
-  expect(radios(wrapper).map((radio) => radio.attributes("aria-label"))).toEqual([
+  expect(mobileRadiogroup(wrapper).exists()).toBe(true);
+  expect(mobileRadios(wrapper).length).toBe(2);
+  expect(mobileRadios(wrapper).map((radio) => radio.attributes("aria-label"))).toEqual([
     "Light theme",
     "Dark theme",
   ]);
@@ -272,13 +356,13 @@ test("the mobile presentation is a radiogroup of two radios", () => {
 test("the mobile presentation is visible without a trigger", () => {
   const wrapper = mountMenu();
 
-  expect(radiogroup(wrapper).isVisible()).toBe(true);
+  expect(mobileRadiogroup(wrapper).isVisible()).toBe(true);
 });
 
-test("the mobile radiogroup and the desktop menu are both in the DOM", () => {
+test("the mobile radiogroup and the desktop popover are both in the DOM", () => {
   const wrapper = mountMenu();
 
-  expect(radiogroup(wrapper).exists()).toBe(true);
+  expect(mobileRadiogroup(wrapper).exists()).toBe(true);
   expect(panel(wrapper).exists()).toBe(true);
 });
 
@@ -286,22 +370,22 @@ test("the mobile icon matching the active theme reports aria-checked=true and th
   startWithStoredDark();
   const wrapper = mountMenu();
 
-  expect(radioNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("true");
-  expect(radioNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("false");
+  expect(mobileRadioNamed(wrapper, "Dark theme").attributes("aria-checked")).toBe("true");
+  expect(mobileRadioNamed(wrapper, "Light theme").attributes("aria-checked")).toBe("false");
 });
 
 test("the active mobile theme icon carries the ring in the links colour and the other does not", () => {
   startWithStoredDark();
   const wrapper = mountMenu();
 
-  expect(radioNamed(wrapper, "Dark theme").classes()).toContain("ring-links");
-  expect(radioNamed(wrapper, "Light theme").classes()).not.toContain("ring-links");
+  expect(mobileRadioNamed(wrapper, "Dark theme").classes()).toContain("ring-links");
+  expect(mobileRadioNamed(wrapper, "Light theme").classes()).not.toContain("ring-links");
 });
 
 test("choosing a theme in the mobile radiogroup applies it", async () => {
   const wrapper = mountMenu();
 
-  await radioNamed(wrapper, "Dark theme").trigger("click");
+  await mobileRadioNamed(wrapper, "Dark theme").trigger("click");
 
   expect(document.documentElement.classList.contains(DARK_CLASS)).toBe(true);
   expect(localStorage.getItem("mode")).toBe("dark");
@@ -310,9 +394,9 @@ test("choosing a theme in the mobile radiogroup applies it", async () => {
 test("ArrowRight on the light radio moves focus to the dark radio and applies dark", async () => {
   const wrapper = mountMenu();
 
-  await radioNamed(wrapper, "Light theme").trigger("keydown", { key: "ArrowRight" });
+  await mobileRadioNamed(wrapper, "Light theme").trigger("keydown", { key: "ArrowRight" });
 
-  expect(radioNamed(wrapper, "Dark theme").element).toBe(document.activeElement);
+  expect(mobileRadioNamed(wrapper, "Dark theme").element).toBe(document.activeElement);
   expect(document.documentElement.classList.contains(DARK_CLASS)).toBe(true);
 });
 
@@ -320,9 +404,9 @@ test("ArrowLeft on the dark radio moves focus to the light radio and applies lig
   startWithStoredDark();
   const wrapper = mountMenu();
 
-  await radioNamed(wrapper, "Dark theme").trigger("keydown", { key: "ArrowLeft" });
+  await mobileRadioNamed(wrapper, "Dark theme").trigger("keydown", { key: "ArrowLeft" });
 
-  expect(radioNamed(wrapper, "Light theme").element).toBe(document.activeElement);
+  expect(mobileRadioNamed(wrapper, "Light theme").element).toBe(document.activeElement);
   expect(document.documentElement.classList.contains(DARK_CLASS)).toBe(false);
 });
 
@@ -330,41 +414,41 @@ test("ArrowRight on the last radio wraps to the first and applies its theme", as
   startWithStoredDark();
   const wrapper = mountMenu();
 
-  await radioNamed(wrapper, "Dark theme").trigger("keydown", { key: "ArrowRight" });
+  await mobileRadioNamed(wrapper, "Dark theme").trigger("keydown", { key: "ArrowRight" });
 
-  expect(radioNamed(wrapper, "Light theme").element).toBe(document.activeElement);
+  expect(mobileRadioNamed(wrapper, "Light theme").element).toBe(document.activeElement);
   expect(document.documentElement.classList.contains(DARK_CLASS)).toBe(false);
 });
 
 test("the mobile radiogroup's ArrowDown and ArrowUp move like ArrowRight and ArrowLeft", async () => {
   const wrapper = mountMenu();
 
-  await radioNamed(wrapper, "Light theme").trigger("keydown", { key: "ArrowDown" });
-  expect(radioNamed(wrapper, "Dark theme").element).toBe(document.activeElement);
+  await mobileRadioNamed(wrapper, "Light theme").trigger("keydown", { key: "ArrowDown" });
+  expect(mobileRadioNamed(wrapper, "Dark theme").element).toBe(document.activeElement);
 
-  await radioNamed(wrapper, "Dark theme").trigger("keydown", { key: "ArrowUp" });
-  expect(radioNamed(wrapper, "Light theme").element).toBe(document.activeElement);
+  await mobileRadioNamed(wrapper, "Dark theme").trigger("keydown", { key: "ArrowUp" });
+  expect(mobileRadioNamed(wrapper, "Light theme").element).toBe(document.activeElement);
 });
 
-// The desktop row keeps ArrowDown and ArrowUp for item navigation and Tab for
-// closing the panel. A single theme row serves both breakpoints, so the arrows
-// it consumes for the radiogroup must leave the rest of the key model intact.
+// The desktop row keeps ArrowDown and ArrowUp for item navigation. A single theme
+// row serves both breakpoints, so the arrows it consumes for the radiogroup must
+// leave the rest of the key model intact.
 test("ArrowDown on a desktop theme icon moves focus to the other icon", async () => {
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  await itemNamed(wrapper, "Light theme").trigger("keydown", { key: "ArrowDown" });
+  await desktopRadioNamed(wrapper, "Light theme").trigger("keydown", { key: "ArrowDown" });
 
-  expect(itemNamed(wrapper, "Dark theme").element).toBe(document.activeElement);
+  expect(desktopRadioNamed(wrapper, "Dark theme").element).toBe(document.activeElement);
   expect(panel(wrapper).isVisible()).toBe(true);
 });
 
-test("Tab on a desktop theme icon closes the panel", async () => {
+test("Tab on a desktop theme icon leaves the popover open", async () => {
   const wrapper = mountMenu();
   await openMenu(wrapper);
 
-  await itemNamed(wrapper, "Light theme").trigger("keydown", { key: "Tab" });
+  await desktopRadioNamed(wrapper, "Light theme").trigger("keydown", { key: "Tab" });
   await nextTick();
 
-  expect(panel(wrapper).isVisible()).toBe(false);
+  expect(panel(wrapper).isVisible()).toBe(true);
 });
