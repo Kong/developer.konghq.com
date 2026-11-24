@@ -1,13 +1,29 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
 export function escapeLiquid(text) {
   return text.replace(/\$\{\{[^}]*\}\}/g, '{% raw %}$&{% endraw %}');
 }
 
-export function writeHelpTree({ tree, includesDir, fence }) {
+export function buildHelpInclude({ help, fence }) {
   const closingFence = fence.match(/^`+/)?.[0] ?? fence;
+  return `${fence}\n${escapeLiquid(help)}\n${closingFence}\n{:.no-copy-code}`;
+}
 
+export function isEntryModule(moduleUrl, argv1) {
+  if (!argv1) {
+    return false;
+  }
+
+  try {
+    return fileURLToPath(moduleUrl) === fs.realpathSync(path.resolve(argv1));
+  } catch {
+    return false;
+  }
+}
+
+export function writeHelpTree({ tree, includesDir, fence }) {
   fs.rmSync(includesDir, { recursive: true, force: true });
   fs.mkdirSync(includesDir, { recursive: true });
 
@@ -15,21 +31,21 @@ export function writeHelpTree({ tree, includesDir, fence }) {
     // Top-level commands always get a directory with an index.md, as before.
     const commandDir = path.join(includesDir, command.name);
     fs.mkdirSync(commandDir, { recursive: true });
-    writeHelpFile(path.join(commandDir, 'index.md'), command.help, fence, closingFence);
+    writeHelpFile(path.join(commandDir, 'index.md'), command.help, fence);
     console.log(`Wrote help for '${command.name}' to ${command.name}/index.md`);
 
-    writeSubcommands({ nodes: command.subcommands ?? [], dir: commandDir, prefix: [command.name], fence, closingFence });
+    writeSubcommands({ nodes: command.subcommands ?? [], dir: commandDir, prefix: [command.name], fence });
   }
 }
 
-function writeSubcommands({ nodes, dir, prefix, fence, closingFence }) {
+function writeSubcommands({ nodes, dir, prefix, fence }) {
   for (const node of nodes) {
     const label = `${prefix.join(' ')} ${node.name}`;
     const hasChildren = (node.subcommands ?? []).length > 0;
 
     if (!hasChildren) {
       // Leaf: a flat named file next to its parent's index.md.
-      writeHelpFile(path.join(dir, `${node.name}.md`), node.help, fence, closingFence);
+      writeHelpFile(path.join(dir, `${node.name}.md`), node.help, fence);
       console.log(`Wrote help for '${label}' to ${[...prefix, `${node.name}.md`].join('/')}`);
       continue;
     }
@@ -37,15 +53,15 @@ function writeSubcommands({ nodes, dir, prefix, fence, closingFence }) {
     // Node with children: its own directory with an index.md, then recurse.
     const nodeDir = path.join(dir, node.name);
     fs.mkdirSync(nodeDir, { recursive: true });
-    writeHelpFile(path.join(nodeDir, 'index.md'), node.help, fence, closingFence);
+    writeHelpFile(path.join(nodeDir, 'index.md'), node.help, fence);
     console.log(`Wrote help for '${label}' to ${[...prefix, node.name, 'index.md'].join('/')}`);
 
-    writeSubcommands({ nodes: node.subcommands, dir: nodeDir, prefix: [...prefix, node.name], fence, closingFence });
+    writeSubcommands({ nodes: node.subcommands, dir: nodeDir, prefix: [...prefix, node.name], fence });
   }
 }
 
-function writeHelpFile(filePath, help, fence, closingFence) {
-  fs.writeFileSync(filePath, `${fence}\n${escapeLiquid(help)}\n${closingFence}`, 'utf8');
+function writeHelpFile(filePath, help, fence) {
+  fs.writeFileSync(filePath, buildHelpInclude({ help, fence }), 'utf8');
 }
 
 export function pruneStalePages({ docsDir, includesDir, includePattern }) {

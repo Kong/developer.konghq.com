@@ -27,3 +27,4 @@ Global Flags:
       --log-level level   the log level: trace, debug, info, warn, error; debug and trace also write the debug log (default error)
       --verbose           print every row of a report on a terminal, also the rows that say nothing changed, and every field of a profile to import
 ```
+{:.no-copy-code}

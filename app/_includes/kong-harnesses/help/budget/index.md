@@ -31,3 +31,4 @@ Global Flags:
 
 Use "kong-harnesses budget [command] --help" for more information about a command.
 ```
+{:.no-copy-code}

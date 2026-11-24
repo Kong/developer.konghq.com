@@ -1,8 +1,8 @@
 import { exec as execCb } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
-import { writeHelpTree, pruneStalePages, buildCobraCommandTree } from '../lib/tool-versions.js';
+import { fileURLToPath } from 'url';
+import { writeHelpTree, pruneStalePages, buildCobraCommandTree, isEntryModule } from '../lib/tool-versions.js';
 
 const execAsync = promisify(execCb);
 const __filename = fileURLToPath(import.meta.url);
@@ -27,7 +27,7 @@ async function main() {
   console.log(`Removed ${removedPages} stale kong-harnesses docs pages`);
 }
 
-const isEntry = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const isEntry = isEntryModule(import.meta.url, process.argv[1]);
 if (isEntry) {
   main().catch((error) => {
     console.error(`Error: ${error.message}`);

@@ -29,3 +29,4 @@ Global Flags:
 
 Use "kong-harnesses fleet [command] --help" for more information about a command.
 ```
+{:.no-copy-code}
