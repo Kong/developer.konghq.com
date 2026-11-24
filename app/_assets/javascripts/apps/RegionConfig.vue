@@ -20,7 +20,7 @@
         aria-haspopup="listbox"
         :aria-label="`Region: ${region}`"
         :aria-expanded="isOpen ? 'true' : 'false'"
-        class="flex items-center gap-1 px-3 py-1 rounded-md border border-primary bg-primary text-base font-medium text-primary hover:bg-hover-component/100 transition-colors"
+        class="flex items-center gap-1 px-3 py-1 rounded-md border border-primary bg-primary text-xs font-medium text-primary hover:bg-hover-component/100 transition-colors"
         @click="toggle"
         @keydown="handleTriggerKeydown"
       >
