@@ -11,7 +11,7 @@
 
 <template>
   <div data-testid="region-section" class="flex items-center justify-between gap-6 w-full">
-    <span class="text-base lg:text-xs font-semibold text-primary !mb-0">Region:</span>
+    <span class="text-base lg:text-xs font-semibold text-primary !mb-0">Region</span>
     <div ref="containerRef" class="relative">
       <button
         ref="triggerRef"
@@ -20,7 +20,7 @@
         aria-haspopup="listbox"
         :aria-label="`Region: ${region}`"
         :aria-expanded="isOpen ? 'true' : 'false'"
-        class="flex items-center gap-1 px-3 py-1 rounded-md border border-primary bg-primary text-xs font-medium text-primary hover:bg-hover-component/100 transition-colors"
+        class="flex items-center gap-1 px-3 py-1 rounded-md border border-primary bg-primary text-base font-medium text-primary hover:bg-hover-component/100 transition-colors"
         @click="toggle"
         @keydown="handleTriggerKeydown"
       >
