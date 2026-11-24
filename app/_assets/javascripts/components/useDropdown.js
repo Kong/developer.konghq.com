@@ -90,7 +90,7 @@ export function useDropdown({ disabled, itemFocus = true } = {}) {
   }
 
   onMounted(() => {
-    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('click', handleClickOutside, true);
     document.addEventListener('keydown', handleDocumentKeydown);
   });
 
@@ -102,7 +102,7 @@ export function useDropdown({ disabled, itemFocus = true } = {}) {
   });
 
   onBeforeUnmount(() => {
-    document.removeEventListener('click', handleClickOutside);
+    document.removeEventListener('click', handleClickOutside, true);
     document.removeEventListener('keydown', handleDocumentKeydown);
   });
 

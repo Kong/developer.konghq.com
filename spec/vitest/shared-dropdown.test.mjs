@@ -263,6 +263,23 @@ test("clicking outside closes the panel", async () => {
   expect(wrapper.find('[role="listbox"]').isVisible()).toBe(false);
 });
 
+test("clicking outside closes the panel even when the clicked element stops propagation", async () => {
+  const stopper = document.createElement("button");
+  stopper.type = "button";
+  stopper.addEventListener("click", (event) => event.stopPropagation());
+  document.body.appendChild(stopper);
+
+  const wrapper = mountTestDropdown();
+  await triggerKey(wrapper, "ArrowDown");
+  expect(wrapper.find('[role="listbox"]').isVisible()).toBe(true);
+
+  stopper.click();
+  await nextTick();
+
+  expect(wrapper.find('[role="listbox"]').isVisible()).toBe(false);
+  stopper.remove();
+});
+
 test("activating an item closes the panel", async () => {
   const wrapper = mountTestDropdown();
   await triggerKey(wrapper, "ArrowDown");
