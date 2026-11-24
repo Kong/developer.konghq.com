@@ -63,8 +63,8 @@
 </template>
 
 <script setup>
-  // One prop: the role the surrounding presentation gives each theme icon. The
-  // desktop popover supplies `menuitemradio`, the mobile card supplies `radio`.
+  // One prop: the role the surrounding presentation gives each theme icon. Both
+  // presentations supply `radio`; the prop stays so the caller keeps that choice.
   // Everything else about the row, including the ring and the checked state, is
   // shared, so the two presentations cannot disagree.
   import { ref } from 'vue';
@@ -95,8 +95,7 @@
 
   // ArrowLeft/ArrowUp step back, ArrowRight/ArrowDown step forward, and both
   // wrap, following the ARIA radiogroup pattern. The radiogroup selects the icon
-  // it moves to. The desktop popover keeps its menu semantics, where the arrows
-  // only move focus and the visitor selects with Enter or Space.
+  // it moves to, at both breakpoints.
   function handleKeydown(event, index) {
     const step =
       event.key === 'ArrowRight' || event.key === 'ArrowDown'
@@ -107,8 +106,8 @@
     if (step === 0) return;
 
     event.preventDefault();
-    // Consumed here, so the desktop popover's own key model does not also move
-    // focus. Keys this row leaves alone still bubble to the popover.
+    // Consumed here, so the surrounding popover's key handlers do not also act
+    // on the arrow keys. Keys this row leaves alone still bubble to the popover.
     event.stopPropagation();
 
     const next = (index + step + ORDER.length) % ORDER.length;

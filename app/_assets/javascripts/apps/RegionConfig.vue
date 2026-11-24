@@ -12,7 +12,7 @@
 <template>
   <div data-testid="region-section" class="flex items-center justify-between gap-6 w-full">
     <span class="text-base lg:text-xs font-semibold text-primary !mb-0">Region</span>
-    <div ref="containerRef" class="relative">
+    <div ref="containerRef" class="relative" @focusout="handleFocusOut">
       <button
         ref="triggerRef"
         type="button"
@@ -43,7 +43,7 @@
           :label="code"
           :selected="code === region"
           @click="choose(code)"
-          @keydown="handleItemKeydownWithEscape($event, regions.indexOf(code))"
+          @keydown="handleItemKeydown($event, regions.indexOf(code))"
         />
       </DropdownPanel>
     </div>
@@ -51,6 +51,7 @@
 </template>
 
 <script setup>
+  import { onBeforeUnmount, onMounted } from 'vue';
   import DropdownItem from '../components/DropdownItem.vue';
   import DropdownPanel from '../components/DropdownPanel.vue';
   import { useDropdown } from '../components/useDropdown.js';
@@ -72,15 +73,23 @@
     setRegion(code);
     region.value = code;
     close();
+    triggerRef.value?.focus();
   }
 
-  function handleItemKeydownWithEscape(event, index) {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      close();
-      triggerRef.value?.focus();
-      return;
-    }
-    handleItemKeydown(event, index);
+  function handleDocumentKeydown(event) {
+    if (event.key !== 'Escape' || !isOpen.value) return;
+    const heldFocus = containerRef.value?.contains(document.activeElement);
+    event.stopPropagation();
+    close();
+    if (heldFocus) triggerRef.value?.focus();
+  }
+
+  onMounted(() => document.addEventListener('keydown', handleDocumentKeydown, true));
+  onBeforeUnmount(() => document.removeEventListener('keydown', handleDocumentKeydown, true));
+
+  function handleFocusOut(event) {
+    if (!isOpen.value) return;
+    if (event.relatedTarget && containerRef.value?.contains(event.relatedTarget)) return;
+    close();
   }
 </script>
