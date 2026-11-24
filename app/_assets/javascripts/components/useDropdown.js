@@ -1,6 +1,6 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-export function useDropdown({ disabled } = {}) {
+export function useDropdown({ disabled, itemFocus = true } = {}) {
   const isOpen = ref(false);
   const containerRef = ref(null);
   const triggerRef = ref(null);
@@ -9,7 +9,11 @@ export function useDropdown({ disabled } = {}) {
 
   function items() {
     if (!containerRef.value) return [];
-    return [...containerRef.value.querySelectorAll('[role="menuitem"], [role="menuitemradio"], [role="option"]')];
+    return [
+      ...containerRef.value.querySelectorAll(
+        '[role="menuitem"], [role="menuitemradio"], [role="option"], [role="radio"]'
+      ),
+    ];
   }
 
   function focusItem(index) {
@@ -19,6 +23,7 @@ export function useDropdown({ disabled } = {}) {
   function open(focusIndex = 0) {
     if (isDisabled()) return;
     isOpen.value = true;
+    if (!itemFocus) return;
     return nextTick(() => focusItem(focusIndex));
   }
 
@@ -66,7 +71,7 @@ export function useDropdown({ disabled } = {}) {
         list[index]?.click();
         break;
       case 'Tab':
-        close();
+        if (itemFocus) close();
         break;
     }
   }
