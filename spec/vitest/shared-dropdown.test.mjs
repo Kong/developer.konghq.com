@@ -1,6 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { defineComponent, nextTick, ref } from "vue";
+import DropdownItem from "../../app/_assets/javascripts/components/DropdownItem.vue";
 import DropdownPanel from "../../app/_assets/javascripts/components/DropdownPanel.vue";
 import { useDropdown } from "../../app/_assets/javascripts/components/useDropdown.js";
 import TestDropdown from "./test-dropdown.mjs";
@@ -10,7 +11,9 @@ const mounted = [];
 function mountPanel(slotTemplate, props = {}) {
   const wrapper = mount(DropdownPanel, {
     props,
-    slots: { default: { template: slotTemplate } },
+    slots: {
+      default: { components: { DropdownItem }, template: slotTemplate },
+    },
   });
   mounted.push(wrapper);
   return wrapper;
@@ -22,8 +25,13 @@ function mountPanel(slotTemplate, props = {}) {
 const TestRadioMenu = defineComponent({
   name: "TestRadioMenu",
   components: { DropdownPanel },
-  setup() {
-    const dropdown = useDropdown({});
+  props: {
+    itemRole: { type: String, default: "menuitemradio" },
+    panelRole: { type: String, default: "menu" },
+    itemFocus: { type: Boolean, default: true },
+  },
+  setup(props) {
+    const dropdown = useDropdown({ itemFocus: props.itemFocus });
     const activated = ref([]);
     function choose(theme) {
       activated.value = [...activated.value, theme];
@@ -40,11 +48,11 @@ const TestRadioMenu = defineComponent({
         @click="toggle"
         @keydown="handleTriggerKeydown"
       >Settings</button>
-      <DropdownPanel v-show="isOpen" role="menu">
+      <DropdownPanel v-show="isOpen" :role="panelRole">
         <li v-for="(theme, index) in themes" :key="theme" role="presentation">
           <button
             type="button"
-            role="menuitemradio"
+            :role="itemRole"
             :aria-checked="theme === 'dark' ? 'true' : 'false'"
             @click="choose(theme)"
             @keydown="handleItemKeydown($event, index)"
@@ -54,8 +62,8 @@ const TestRadioMenu = defineComponent({
     </div>`,
 });
 
-function mountRadioMenu() {
-  const wrapper = mount(TestRadioMenu, { attachTo: document.body });
+function mountRadioMenu(props = {}) {
+  const wrapper = mount(TestRadioMenu, { props, attachTo: document.body });
   mounted.push(wrapper);
   return wrapper;
 }
@@ -68,22 +76,117 @@ afterEach(() => {
   while (mounted.length) mounted.pop().unmount();
 });
 
-test("a panel rendered as menu carries role=menu", () => {
-  const wrapper = mountPanel('<li role="presentation"><button role="menuitem">Copy for LLM</button></li>', {
-    role: "menu",
-  });
+test("a panel rendered as menu carries role=menu with menuitem items", () => {
+  const wrapper = mountPanel(
+    '<DropdownItem role="menuitem" label="Copy for LLM" /><DropdownItem role="menuitem" label="View as Markdown" />',
+    { role: "menu" },
+  );
 
   const panel = wrapper.find('[role="menu"]');
   expect(panel.exists()).toBe(true);
+  const items = panel.findAll('[role="menuitem"]');
+  expect(items).toHaveLength(2);
+  expect(items[0].text()).toBe("Copy for LLM");
+  expect(items[1].text()).toBe("View as Markdown");
 });
 
-test("a panel rendered as listbox carries role=listbox", () => {
-  const wrapper = mountPanel('<li role="presentation"><button role="option">Alpha</button></li>', {
-    role: "listbox",
-  });
+test("a panel rendered as listbox carries role=listbox with option items", () => {
+  const wrapper = mountPanel(
+    '<DropdownItem role="option" label="Alpha" /><DropdownItem role="option" label="Beta" />',
+    { role: "listbox" },
+  );
 
   const panel = wrapper.find('[role="listbox"]');
   expect(panel.exists()).toBe(true);
+  const items = panel.findAll('[role="option"]');
+  expect(items).toHaveLength(2);
+  expect(items[0].text()).toBe("Alpha");
+  expect(items[1].text()).toBe("Beta");
+});
+
+test("an item given no role emits no role attribute", () => {
+  const wrapper = mountPanel('<DropdownItem label="No role item" />', { role: "listbox" });
+
+  const item = wrapper.find("li > *");
+  expect(item.text()).toBe("No role item");
+  expect(item.attributes("role")).toBeUndefined();
+});
+
+test("an item with an icon and a description renders both", () => {
+  const wrapper = mountPanel(
+    `<DropdownItem role="menuitem" label="Copy for LLM" description="Copy page as Markdown for LLMs">
+      <template #icon><svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z" /></svg></template>
+    </DropdownItem>`,
+    { role: "menu" },
+  );
+
+  const item = wrapper.find('[role="menuitem"]');
+  expect(item.text()).toContain("Copy for LLM");
+  expect(item.text()).toContain("Copy page as Markdown for LLMs");
+  expect(item.find("svg").exists()).toBe(true);
+});
+
+test("an item with neither an icon nor a description renders only its label", () => {
+  const wrapper = mountPanel('<DropdownItem role="option" label="Bare item" />', { role: "listbox" });
+
+  const item = wrapper.find('[role="option"]');
+  expect(item.text()).toBe("Bare item");
+  expect(item.find("svg").exists()).toBe(false);
+  expect(item.findAll("span")).toHaveLength(1);
+});
+
+test("a selected item carries aria-selected=true and a visible checkmark", () => {
+  const wrapper = mountPanel('<DropdownItem role="option" label="Alpha" :selected="true" />', { role: "listbox" });
+
+  const item = wrapper.find('[role="option"]');
+  expect(item.attributes("aria-selected")).toBe("true");
+  const checkmark = item.findAll("svg").at(-1);
+  expect(checkmark.classes()).not.toContain("invisible");
+});
+
+test("an unselected item carries aria-selected=false and its checkmark occupies no visible space", () => {
+  const wrapper = mountPanel('<DropdownItem role="option" label="Beta" :selected="false" />', { role: "listbox" });
+
+  const item = wrapper.find('[role="option"]');
+  expect(item.attributes("aria-selected")).toBe("false");
+  const checkmark = item.findAll("svg").at(-1);
+  expect(checkmark.classes()).toContain("invisible");
+});
+
+test("an item without a selection concept emits no aria-selected", () => {
+  const wrapper = mountPanel('<DropdownItem role="menuitem" label="Copy for LLM" />', { role: "menu" });
+
+  const item = wrapper.find('[role="menuitem"]');
+  expect(item.attributes("aria-selected")).toBeUndefined();
+  expect(item.findAll("svg")).toHaveLength(0);
+});
+
+test("selecting a different item marks the new one and unmarks the old", async () => {
+  const wrapper = mount(
+    {
+      components: { DropdownPanel, DropdownItem },
+      props: ["activeId"],
+      template: `
+        <DropdownPanel role="listbox">
+          <DropdownItem role="option" label="Alpha" :selected="activeId === 'cp-1'" />
+          <DropdownItem role="option" label="Beta" :selected="activeId === 'cp-2'" />
+        </DropdownPanel>`,
+    },
+    { props: { activeId: "cp-1" }, attachTo: document.body },
+  );
+  mounted.push(wrapper);
+
+  const mark = (label) => wrapper.findAll('[role="option"]').find((item) => item.text() === label);
+  expect(mark("Alpha").attributes("aria-selected")).toBe("true");
+  expect(mark("Beta").attributes("aria-selected")).toBe("false");
+  expect(mark("Alpha").findAll("svg").at(-1).classes()).not.toContain("invisible");
+
+  await wrapper.setProps({ activeId: "cp-2" });
+
+  expect(mark("Beta").attributes("aria-selected")).toBe("true");
+  expect(mark("Beta").findAll("svg").at(-1).classes()).not.toContain("invisible");
+  expect(mark("Alpha").attributes("aria-selected")).toBe("false");
+  expect(mark("Alpha").findAll("svg").at(-1).classes()).toContain("invisible");
 });
 
 function mountTestDropdown(props = {}) {
@@ -208,9 +311,7 @@ test("the trigger drops aria-disabled once it has selectable items", async () =>
 });
 
 test("a panel given no maximum height grows to fit", () => {
-  const wrapper = mountPanel('<li role="presentation"><button role="option">One</button></li>', {
-    role: "listbox",
-  });
+  const wrapper = mountPanel('<DropdownItem role="option" label="One" />', { role: "listbox" });
 
   const panel = wrapper.find('[role="listbox"]');
   expect(panel.attributes("style")).toBeUndefined();
@@ -218,7 +319,7 @@ test("a panel given no maximum height grows to fit", () => {
 });
 
 test("a panel given a maximum height scrolls its items instead of growing", () => {
-  const wrapper = mountPanel('<li role="presentation"><button role="option">One</button></li>', {
+  const wrapper = mountPanel('<DropdownItem role="option" label="One" />', {
     role: "listbox",
     maxHeight: "20rem",
   });
@@ -283,5 +384,59 @@ test("a menuitemradio control that opts out stays open after a choice", async ()
   await wrapper.findAll('[role="menuitemradio"]')[1].trigger("click");
 
   expect(wrapper.vm.activated).toEqual(["dark"]);
+  expect(wrapper.find('[role="menu"]').isVisible()).toBe(true);
+});
+
+test("a panel of radio items opens with focus on the first item", async () => {
+  const wrapper = mountRadioMenu({ itemRole: "radio", panelRole: "radiogroup" });
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+
+  const items = wrapper.findAll('[role="radio"]');
+  expect(items).toHaveLength(2);
+  expect(items[0].element).toBe(document.activeElement);
+});
+
+test("ArrowDown moves focus to the next radio item and wraps past the last", async () => {
+  const wrapper = mountRadioMenu({ itemRole: "radio", panelRole: "radiogroup" });
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+  const items = wrapper.findAll('[role="radio"]');
+
+  await items[0].trigger("keydown", { key: "ArrowDown" });
+  expect(items[1].element).toBe(document.activeElement);
+
+  await items[1].trigger("keydown", { key: "ArrowDown" });
+  expect(items[0].element).toBe(document.activeElement);
+});
+
+test("Enter activates the focused radio item", async () => {
+  const wrapper = mountRadioMenu({ itemRole: "radio", panelRole: "radiogroup" });
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+  const items = wrapper.findAll('[role="radio"]');
+
+  await items[1].trigger("keydown", { key: "Enter" });
+  expect(wrapper.vm.activated).toEqual(["dark"]);
+});
+
+test("a control that opts out of item focus management opens without moving focus", async () => {
+  const wrapper = mountRadioMenu({ itemFocus: false });
+  const trigger = wrapper.find('[data-testid="dropdown-trigger"]');
+  trigger.element.focus();
+  expect(trigger.element).toBe(document.activeElement);
+
+  await trigger.trigger("keydown", { key: "ArrowDown" });
+
+  expect(wrapper.find('[role="menu"]').isVisible()).toBe(true);
+  expect(trigger.element).toBe(document.activeElement);
+  for (const item of wrapper.findAll('[role="menuitemradio"]')) {
+    expect(item.element).not.toBe(document.activeElement);
+  }
+});
+
+test("a control that opts out does not close its panel on Tab", async () => {
+  const wrapper = mountRadioMenu({ itemFocus: false });
+  await wrapper.find('[data-testid="dropdown-trigger"]').trigger("keydown", { key: "ArrowDown" });
+
+  await wrapper.findAll('[role="menuitemradio"]')[0].trigger("keydown", { key: "Tab" });
+
   expect(wrapper.find('[role="menu"]').isVisible()).toBe(true);
 });
