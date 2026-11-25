@@ -13,8 +13,20 @@ export function buildHelpInclude(helpText) {
   return "```ansi\n" + escapedHelp + "\n```\n{:.no-copy-code}";
 }
 
+export function isEntryModule(moduleUrl, argv1) {
+  if (!argv1) {
+    return false;
+  }
+
+  try {
+    return fileURLToPath(moduleUrl) === fs.realpathSync(path.resolve(argv1));
+  } catch {
+    return false;
+  }
+}
+
 (async () => {
-  if (__filename !== path.resolve(process.argv[1] ?? '')) {
+  if (!isEntryModule(import.meta.url, process.argv[1])) {
     return;
   }
 

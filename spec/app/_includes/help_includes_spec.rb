@@ -22,8 +22,8 @@ RSpec.describe 'generated CLI help includes' do
         expect(offenders(files) { |lines| lines.first == '```ansi' }).to be_empty
       end
 
-      it 'ends every include with the no-copy-code tag' do
-        expect(offenders(files) { |lines| lines.reject(&:empty?).last == '{:.no-copy-code}' }).to be_empty
+      it 'ends every include with the no-copy-code tag on the line after the closing fence' do
+        expect(offenders(files) { |lines| lines.last(2) == ['```', '{:.no-copy-code}'] }).to be_empty
       end
     end
   end
