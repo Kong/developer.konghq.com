@@ -171,6 +171,41 @@ describe("a Konnect region host gains an api-region span", () => {
     expect(regionLabels(html)).toEqual(["us"]);
     expect(visibleText(html)).toBe(code);
   });
+
+  test("a host with neither scheme nor quote", async () => {
+    const code = "serverURL: us.api.konghq.com";
+    const html = await render(code, "yaml");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+  });
+
+  test("a mismatched quote pair", async () => {
+    const code = "x: 'us.api.konghq.com\"";
+    const html = await render(code, "yaml");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+    expect(html).toContain('\'<span class="api-region">us</span>.api.konghq.com');
+  });
+
+  test("a bare host inside a bash apply command", async () => {
+    const code = "          serverURL: us.api.konghq.com' | kubectl apply -f -";
+    const html = await render(code, "bash");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+    expect(html).toContain('<span class="api-region">us</span>.api.konghq.com</span>');
+    expect(html).toContain("' | kubectl apply -f -");
+  });
+
+  test("an indented bare host inside a bash echo", async () => {
+    const code = "    serverURL: us.api.konghq.com";
+    const html = await render(code, "bash");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+  });
 });
 
 describe("no other host gains an api-region span", () => {
@@ -185,12 +220,13 @@ describe("no other host gains an api-region span", () => {
     ["a quoted kic subdomain", 'apiHostname: "us.kic.api.konghq.com"', "yaml"],
     ["a tenant subdomain", "curl -s https://abc123456789.portal-preview.us.api.konghq.com/login", "sh"],
     ["a quoted tenant subdomain", 'x: "abc.portal-preview.us.api.konghq.com"', "yaml"],
-    ["a host with neither scheme nor quote", "serverURL: us.api.konghq.com", "yaml"],
-    ["a mismatched quote pair", "x: 'us.api.konghq.com\"", "yaml"],
     ["a region variable", "curl -s https://$KONNECT_REGION.api.konghq.com/v1", "sh"],
     ["a region variable template", "curl -s https://${var.region}.api.konghq.com/v1", "sh"],
     ["a svc subdomain of a region", "curl -s https://us.svc.konghq.com", "sh"],
     ["a mesh host", "grpcs://$KONNECT_REGION.mesh.sync.konghq.com:443", "yaml"],
+    ["a host that continues past the domain", "curl -s https://us.api.konghq.com.au/x", "sh"],
+    ["a host whose domain continues", "curl -s https://us.api.konghq.community", "sh"],
+    ["a label at the tail of a longer name", "curl -s https://myserverus.api.konghq.com", "sh"],
   ];
 
   test.each(unmarked)("%s stays literal", async (_name, code, lang) => {
