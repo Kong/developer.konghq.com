@@ -1,14 +1,18 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { REGION_STORAGE_KEY } from "./preference.js";
+import { REGION_STORAGE_KEY } from "../../../app/_assets/javascripts/region/preference.js";
 
 const APPLIER = "../../../app/_assets/javascripts/region/snippets.js";
 const REGIONS = "au,eu,us,in,sg";
 
-function setupDom({ regions = REGIONS, spans = ["us"], suffix = ".api.konghq.com/v2" } = {}) {
-  const mount = regions === null ? "" : `<div class="configuration-menu-mount"${regions === undefined ? "" : ` data-regions="${regions}"`}></div>`;
+const NO_ATTRIBUTE = Symbol("no-attribute");
+
+function setupDom({ mount = true, regions = REGIONS, spans = ["us"], suffix = ".api.konghq.com/v2" } = {}) {
+  const attribute =
+    regions === NO_ATTRIBUTE ? "" : ` data-regions="${regions}"`;
+  const mountHtml = mount ? `<div class="configuration-menu-mount"${attribute}></div>` : "";
   const marked = spans.map((label) => `<span class="api-region">${label}</span>`).join(" and ");
-  document.body.innerHTML = `${mount}<pre><code id="block">curl https://${marked}${suffix}</code></pre>`;
-  return { mount, marked };
+  document.body.innerHTML = `${mountHtml}<pre><code id="block">curl https://${marked}${suffix}</code></pre>`;
+  return { marked };
 }
 
 function labels() {
@@ -64,7 +68,7 @@ describe("the applier sets the marked label from the stored region", () => {
 
   test("no mount element stays us", async () => {
     localStorage.setItem(REGION_STORAGE_KEY, "eu");
-    setupDom({ regions: null });
+    setupDom({ mount: false });
 
     await importApplier();
 
@@ -73,7 +77,7 @@ describe("the applier sets the marked label from the stored region", () => {
 
   test("a mount element with no data-regions stays us", async () => {
     localStorage.setItem(REGION_STORAGE_KEY, "eu");
-    setupDom({ regions: undefined });
+    setupDom({ regions: NO_ATTRIBUTE });
 
     await importApplier();
 
