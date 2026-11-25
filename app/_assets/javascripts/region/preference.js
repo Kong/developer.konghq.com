@@ -7,5 +7,6 @@ export function currentRegion() {
 
 export function setRegion(region) {
   localStorage.setItem(REGION_STORAGE_KEY, region);
+  document.dispatchEvent(new CustomEvent("region:change", { detail: { region } }));
   return region;
 }
