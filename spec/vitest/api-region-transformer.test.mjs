@@ -1,0 +1,191 @@
+// The rule and the span transformer live in app/_plugins/converters/shiki.rb, inside the Ruby
+// heredoc that defines the build's highlight function. RSpec stubs CodeHighlighter out, so the
+// JavaScript never runs there. This spec reads the real heredoc out of that file and evaluates it,
+// so it fails when the rule, the transformer, or its wiring into `transformers` changes.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { createHighlighterCore } from "shiki/core";
+import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import catppuccinLatte from "shiki/themes/catppuccin-latte.mjs";
+import catppuccinMocha from "shiki/themes/catppuccin-mocha.mjs";
+import fish from "shiki/langs/fish.mjs";
+import yaml from "shiki/langs/yaml.mjs";
+
+const SHIKI_RB = resolve(process.cwd(), "app/_plugins/converters/shiki.rb");
+const HIGHLIGHT_HEREDOC = /function :highlight,\s*<<~JS\n([\s\S]*?)\n\s*JS\n/;
+
+// Ruby reads a doubled backslash in a double-quoted heredoc as one backslash, and so does this
+// unescape. Ruby reads a lone backslash as an escape (\2 becomes an octal control character), which
+// JavaScript would not, so an odd-length run is a divergence and is refused rather than guessed at.
+function rubyHeredocToJs(text) {
+  const runs = text.match(/\\+/g) ?? [];
+  if (runs.some((run) => run.length % 2 !== 0)) {
+    throw new Error(
+      "shiki.rb holds a lone backslash in the highlight heredoc; Ruby and JavaScript disagree on it",
+    );
+  }
+  return text.replace(/\\\\/g, "\\");
+}
+
+function extractedHighlightSource() {
+  const match = readFileSync(SHIKI_RB, "utf8").match(HIGHLIGHT_HEREDOC);
+  if (!match) {
+    throw new Error("Could not find the `function :highlight` heredoc in app/_plugins/converters/shiki.rb");
+  }
+  return rubyHeredocToJs(match[1]);
+}
+
+let highlighter;
+let highlight;
+
+beforeAll(async () => {
+  highlighter = await createHighlighterCore({
+    themes: [catppuccinLatte, catppuccinMocha],
+    langs: [fish, yaml],
+    engine: createJavaScriptRegexEngine(),
+  });
+  highlight = new Function("highlighter", `return (${extractedHighlightSource()});`)(highlighter);
+});
+
+afterAll(() => {
+  highlighter?.dispose();
+});
+
+async function render(code, lang) {
+  return highlight(code, lang, "test-block");
+}
+
+function regionLabels(html) {
+  return [...html.matchAll(/<span class="api-region">([^<]*)<\/span>/g)].map((match) => match[1]);
+}
+
+function decodeEntities(text) {
+  return text
+    .replace(/&#x3C;/gi, "<")
+    .replace(/&#x3E;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&amp;/gi, "&");
+}
+
+function visibleText(html) {
+  const body = html.slice(html.search(/<code[^>]*>/));
+  return decodeEntities(
+    body
+      .replace(/<span class="api-region">([^<]*)<\/span>/g, "$1")
+      .replace(/<[^>]+>/g, ""),
+  );
+}
+
+describe("the extracted highlight function", () => {
+  test("was found and evaluated from shiki.rb", () => {
+    expect(typeof highlight).toBe("function");
+    expect(highlight.length).toBe(3);
+  });
+});
+
+describe("a Konnect region host gains an api-region span", () => {
+  test("a scheme-led literal host", async () => {
+    const code = "curl -s https://us.api.konghq.com/v2/control-planes";
+    const html = await render(code, "sh");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+    expect(html).toContain('<span class="api-region">us</span>.api.konghq.com');
+  });
+
+  test("a scheme-led placeholder host", async () => {
+    const code = "curl -s https://{region}.api.konghq.com/v2";
+    const html = await render(code, "sh");
+
+    expect(regionLabels(html)).toEqual(["{region}"]);
+    expect(visibleText(html)).toBe(code);
+  });
+
+  test("a bare host in matching single quotes", async () => {
+    const code = "export KONNECT_CONTROL_PLANE_URL='us.api.konghq.com'";
+    const html = await render(code, "sh");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+    expect(html).toContain('\'<span class="api-region">us</span>.api.konghq.com\'');
+  });
+
+  test("a bare host in matching double quotes", async () => {
+    const code = 'serverURL: "us.api.konghq.com"';
+    const html = await render(code, "yaml");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+  });
+
+  test("a quoted URL keeps the scheme and both quotes outside the span", async () => {
+    const code = 'x: "https://us.api.konghq.com"';
+    const html = await render(code, "yaml");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+    expect(html).toContain('"https://<span class="api-region">us</span>.api.konghq.com"');
+  });
+
+  test("a URL nested in a longer value", async () => {
+    const code = "url: '${OPENMETER_URL:https://us.api.konghq.com}/v3/openmeter/events'";
+    const html = await render(code, "yaml");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+  });
+
+  test("two hosts on one line each gain their own span", async () => {
+    const code = "curl https://us.api.konghq.com https://{region}.api.konghq.com";
+    const html = await render(code, "sh");
+
+    expect(regionLabels(html)).toEqual(["us", "{region}"]);
+    expect(visibleText(html)).toBe(code);
+  });
+
+  test("the text language marks a scheme-led host", async () => {
+    const code = "url=https://us.api.konghq.com/v2/portals";
+    const html = await render(code, "text");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+  });
+});
+
+describe("no other host gains an api-region span", () => {
+  const unmarked = [
+    ["another region code", "curl -s https://au.api.konghq.com", "sh"],
+    ["the global host", "curl -s https://global.api.konghq.com", "sh"],
+    ["a kic subdomain of a region", "curl -s https://us.kic.api.konghq.com", "sh"],
+    ["a quoted kic subdomain", 'apiHostname: "us.kic.api.konghq.com"', "yaml"],
+    ["a tenant subdomain", "curl -s https://abc123456789.portal-preview.us.api.konghq.com/login", "sh"],
+    ["a quoted tenant subdomain", 'x: "abc.portal-preview.us.api.konghq.com"', "yaml"],
+    ["a host with neither scheme nor quote", "serverURL: us.api.konghq.com", "yaml"],
+    ["a mismatched quote pair", "x: 'us.api.konghq.com\"", "yaml"],
+    ["a region variable", "curl -s https://$KONNECT_REGION.api.konghq.com/v1", "sh"],
+  ];
+
+  test.each(unmarked)("%s stays literal", async (_name, code, lang) => {
+    const html = await render(code, lang);
+
+    expect(regionLabels(html)).toEqual([]);
+    expect(visibleText(html)).toBe(code);
+  });
+});
+
+describe("a snippet whose copy control is disabled", () => {
+  test("stays unmarked when the mark flag is false", async () => {
+    const code = "curl -s https://us.api.konghq.com/v2";
+
+    const marked = await highlight(code, "sh", "test-block", true);
+    const skipped = await highlight(code, "sh", "test-block", false);
+
+    expect(regionLabels(marked)).toEqual(["us"]);
+    expect(regionLabels(skipped)).toEqual([]);
+    expect(visibleText(skipped)).toBe(code);
+  });
+});

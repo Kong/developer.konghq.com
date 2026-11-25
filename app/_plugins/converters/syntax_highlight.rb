@@ -18,7 +18,7 @@ module Kramdown
         code = el.value
         id = SecureRandom.uuid
 
-        snippet = CodeHighlighter.new.highlight(code, language, id)
+        snippet = CodeHighlighter.new.highlight(code, language, id, copy)
         ::Jekyll::ComponentTemplates.fetch('syntax_highlighting', 'html', base: 'app/_includes').render(
           {
             'site' => site.site_payload['site'],
