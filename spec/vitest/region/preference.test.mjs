@@ -4,7 +4,7 @@ import {
   REGION_STORAGE_KEY,
   currentRegion,
   setRegion,
-} from "../../app/_assets/javascripts/region.js";
+} from "../../../app/_assets/javascripts/region/preference.js";
 
 afterEach(() => {
   localStorage.clear();

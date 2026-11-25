@@ -1,6 +1,6 @@
 <script>
   import { ref } from 'vue';
-  import { currentRegion } from '../region.js';
+  import { currentRegion } from '../region/preference.js';
 
   const region = ref(currentRegion());
 
@@ -55,7 +55,7 @@
   import DropdownItem from '../components/DropdownItem.vue';
   import DropdownPanel from '../components/DropdownPanel.vue';
   import { useDropdown } from '../components/useDropdown.js';
-  import { setRegion } from '../region.js';
+  import { setRegion } from '../region/preference.js';
 
   defineProps({
     regions: {
