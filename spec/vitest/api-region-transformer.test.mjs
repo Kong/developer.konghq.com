@@ -176,6 +176,8 @@ describe("a Konnect region host gains an api-region span", () => {
 describe("no other host gains an api-region span", () => {
   const unmarked = [
     ["another region code", "curl -s https://au.api.konghq.com", "sh"],
+    ["a second region code", "curl -s https://eu.api.konghq.com", "sh"],
+    ["a third region code", "curl -s https://in.api.konghq.com", "sh"],
     ["the placeholder label", "curl -s https://{region}.api.konghq.com/v2", "sh"],
     ["a quoted placeholder label", "x: '{region}.api.konghq.com'", "yaml"],
     ["the global host", "curl -s https://global.api.konghq.com", "sh"],
@@ -186,6 +188,9 @@ describe("no other host gains an api-region span", () => {
     ["a host with neither scheme nor quote", "serverURL: us.api.konghq.com", "yaml"],
     ["a mismatched quote pair", "x: 'us.api.konghq.com\"", "yaml"],
     ["a region variable", "curl -s https://$KONNECT_REGION.api.konghq.com/v1", "sh"],
+    ["a region variable template", "curl -s https://${var.region}.api.konghq.com/v1", "sh"],
+    ["a svc subdomain of a region", "curl -s https://us.svc.konghq.com", "sh"],
+    ["a mesh host", "grpcs://$KONNECT_REGION.mesh.sync.konghq.com:443", "yaml"],
   ];
 
   test.each(unmarked)("%s stays literal", async (_name, code, lang) => {
