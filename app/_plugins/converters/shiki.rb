@@ -48,7 +48,7 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
           rego: "text"
       };
       const language = languageMap[lang] || lang;
-      const regionRule = /\\/\\/(us)\\.api\\.konghq\\.com|(['"])(us)\\.api\\.konghq\\.com\\2/g;
+      const regionRule = /(?<![\\w.-])(us)\\.api\\.konghq\\.com(?![\\w.-])/g;
       const html = highlighter.codeToHtml(code, {
         lang: language,
         themes: {
@@ -77,7 +77,7 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
               let match;
               let cursor = 0;
               while ((match = regionRule.exec(text)) !== null) {
-                const label = match[1] || match[3];
+                const label = match[1];
                 const start = match.index + match[0].indexOf(label);
                 if (start > cursor) children.push({ type: "text", value: text.slice(cursor, start) });
                 children.push({
