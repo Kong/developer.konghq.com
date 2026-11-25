@@ -114,6 +114,11 @@ RSpec.describe 'syntax_highlighting.html' do
       expect(html).to have_css('.custom-code-block__header')
       expect(html).not_to have_css('.custom-code-block__header clipboard-copy')
     end
+
+    it 'tells the highlighter not to mark the snippet' do
+      html
+      expect(highlighter).to have_received(:highlight).with(anything, anything, anything, false)
+    end
   end
 
   context 'with copy enabled (default)' do
@@ -252,7 +257,7 @@ RSpec.describe 'syntax_highlighting.html' do
 
     it "falls back to the 'text' language for highlighting" do
       html
-      expect(highlighter).to have_received(:highlight).with(anything, 'text', anything)
+      expect(highlighter).to have_received(:highlight).with(anything, 'text', anything, true)
     end
   end
 
@@ -268,7 +273,7 @@ RSpec.describe 'syntax_highlighting.html' do
 
     it 'passes that language through to highlighting' do
       html
-      expect(highlighter).to have_received(:highlight).with(anything, 'yaml', anything)
+      expect(highlighter).to have_received(:highlight).with(anything, 'yaml', anything, true)
     end
   end
 end

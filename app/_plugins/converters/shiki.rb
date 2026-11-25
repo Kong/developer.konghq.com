@@ -38,7 +38,7 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
   end
 
   function :highlight, <<~JS
-    async (code, lang, id) => {
+    async (code, lang, id, mark = true) => {
       const languageMap = {
           bash: "fish",
           sh: "fish",
@@ -48,6 +48,7 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
           rego: "text"
       };
       const language = languageMap[lang] || lang;
+      const regionRule = /https:\\/\\/(us|\\{region\\})\\.api\\.konghq\\.com|(['"])(us|\\{region\\})\\.api\\.konghq\\.com\\2/g;
       const html = highlighter.codeToHtml(code, {
         lang: language,
         themes: {
@@ -64,6 +65,32 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
             },
             code(node) {
               node.properties.id = id;
+            },
+          },
+          {
+            span(node) {
+              if (!mark || !node.children || node.children.length !== 1) return;
+              const child = node.children[0];
+              if (!child || child.type !== "text") return;
+              const text = child.value;
+              const children = [];
+              let match;
+              let cursor = 0;
+              while ((match = regionRule.exec(text)) !== null) {
+                const label = match[1] || match[3];
+                const start = match.index + match[0].indexOf(label);
+                if (start > cursor) children.push({ type: "text", value: text.slice(cursor, start) });
+                children.push({
+                  type: "element",
+                  tagName: "span",
+                  properties: { class: "api-region" },
+                  children: [{ type: "text", value: label }],
+                });
+                cursor = start + label.length;
+              }
+              if (children.length === 0) return;
+              if (cursor < text.length) children.push({ type: "text", value: text.slice(cursor) });
+              node.children = children;
             },
           },
         ],
