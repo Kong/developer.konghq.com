@@ -84,3 +84,4 @@ Flags:
 Use "kongctl get konnect api [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

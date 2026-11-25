@@ -66,3 +66,4 @@ Flags:
 Use "kongctl create organization system-account [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

@@ -9,3 +9,4 @@ Flags:
   -s, --source string        AI Gateway source file (required)
 
 ```
+{:.no-copy-code}

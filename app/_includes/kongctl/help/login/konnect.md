@@ -60,3 +60,4 @@ Flags:
                                     - (default "/v3/internal/oauth/device/token")
 
 ```
+{:.no-copy-code}

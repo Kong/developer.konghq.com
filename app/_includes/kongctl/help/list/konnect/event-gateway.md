@@ -87,3 +87,4 @@ Flags:
 Use "kongctl list konnect event-gateway [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

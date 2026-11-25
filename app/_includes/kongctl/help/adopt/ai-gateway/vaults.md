@@ -67,3 +67,4 @@ Flags:
       --vault-name string                  Exact child name (including UUID-shaped names)
 
 ```
+{:.no-copy-code}

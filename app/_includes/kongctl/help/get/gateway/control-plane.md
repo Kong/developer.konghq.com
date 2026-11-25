@@ -86,3 +86,4 @@ Flags:
 Use "kongctl get gateway control-plane [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

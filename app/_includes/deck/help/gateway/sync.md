@@ -35,3 +35,4 @@ Flags:
       --yes[=true|false]                                    assume yes to prompts and run non-interactively.
 
 ```
+{:.no-copy-code}

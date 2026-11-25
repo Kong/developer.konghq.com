@@ -94,3 +94,4 @@ Flags:
 Use "kongctl create konnect mesh [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

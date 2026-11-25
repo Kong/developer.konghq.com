@@ -60,3 +60,4 @@ Flags:
 Use "kongctl delete konnect [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

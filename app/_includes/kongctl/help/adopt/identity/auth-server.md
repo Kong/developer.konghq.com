@@ -60,3 +60,4 @@ Flags:
 Use "kongctl adopt identity auth-server [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

@@ -82,3 +82,4 @@ Flags:
                                      - Config path: [ konnect.ai-gateway.vault.name ]
 
 ```
+{:.no-copy-code}
