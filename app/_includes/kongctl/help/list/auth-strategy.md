@@ -73,3 +73,4 @@ Flags:
       --type string                  Filter auth strategies by type (key_auth, openid_connect)
 
 ```
+{:.no-copy-code}

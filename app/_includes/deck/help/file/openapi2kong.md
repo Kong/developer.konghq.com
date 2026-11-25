@@ -28,3 +28,4 @@ Flags:
                                               uses the root-level "x-kong-name" directive, or falls back to 'info.title'.)
 
 ```
+{:.no-copy-code}

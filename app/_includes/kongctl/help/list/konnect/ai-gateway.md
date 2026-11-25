@@ -97,3 +97,4 @@ Flags:
 Use "kongctl list konnect ai-gateway [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

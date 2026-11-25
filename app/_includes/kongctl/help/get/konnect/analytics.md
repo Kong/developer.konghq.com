@@ -78,3 +78,4 @@ Flags:
 Use "kongctl get konnect analytics [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

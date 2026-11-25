@@ -70,3 +70,4 @@ Flags:
                                        - Config path: [ konnect.mesh.inspect.type ] (default "policies")
 
 ```
+{:.no-copy-code}

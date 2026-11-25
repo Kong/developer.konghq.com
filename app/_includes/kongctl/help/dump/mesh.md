@@ -76,3 +76,4 @@ Flags:
                                        - Config path: [ konnect.mesh.control-plane.tls-skip-verify ]
 
 ```
+{:.no-copy-code}

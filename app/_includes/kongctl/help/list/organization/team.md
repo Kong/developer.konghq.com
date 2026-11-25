@@ -71,3 +71,4 @@ Flags:
 Use "kongctl list organization team [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

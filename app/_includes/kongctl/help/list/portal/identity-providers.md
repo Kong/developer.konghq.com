@@ -75,3 +75,4 @@ Flags:
       --type string                  Filter identity providers by type
 
 ```
+{:.no-copy-code}

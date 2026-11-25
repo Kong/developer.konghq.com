@@ -70,3 +70,4 @@ Flags:
 Use "kongctl get organization user [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

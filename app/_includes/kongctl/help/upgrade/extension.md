@@ -43,3 +43,4 @@ Flags:
       --yes[=true|false]            Accept the remote extension trust prompt.
 
 ```
+{:.no-copy-code}

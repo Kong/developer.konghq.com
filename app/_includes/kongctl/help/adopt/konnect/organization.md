@@ -59,3 +59,4 @@ Flags:
 Use "kongctl adopt konnect organization [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

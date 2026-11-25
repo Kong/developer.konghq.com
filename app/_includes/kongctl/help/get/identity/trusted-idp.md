@@ -74,3 +74,4 @@ Flags:
 Use "kongctl get identity trusted-idp [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

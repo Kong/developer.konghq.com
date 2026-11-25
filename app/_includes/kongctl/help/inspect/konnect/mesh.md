@@ -91,3 +91,4 @@ Flags:
 Use "kongctl inspect konnect mesh [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}
