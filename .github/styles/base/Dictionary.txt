@@ -478,6 +478,7 @@ KPIs
 KRI
 KRIs
 KRaft
+KWallet
 kscheme
 ksearch
 kubeconfig
