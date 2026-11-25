@@ -48,7 +48,7 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
           rego: "text"
       };
       const language = languageMap[lang] || lang;
-      const regionRule = /https:\\/\\/(us|\\{region\\})\\.api\\.konghq\\.com|(['"])(us|\\{region\\})\\.api\\.konghq\\.com\\2/g;
+      const regionRule = /\\/\\/(us)\\.api\\.konghq\\.com|(['"])(us)\\.api\\.konghq\\.com\\2/g;
       const html = highlighter.codeToHtml(code, {
         lang: language,
         themes: {

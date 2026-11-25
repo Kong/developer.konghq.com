@@ -97,14 +97,6 @@ describe("a Konnect region host gains an api-region span", () => {
     expect(html).toContain('<span class="api-region">us</span>.api.konghq.com');
   });
 
-  test("a scheme-led placeholder host", async () => {
-    const code = "curl -s https://{region}.api.konghq.com/v2";
-    const html = await render(code, "sh");
-
-    expect(regionLabels(html)).toEqual(["{region}"]);
-    expect(visibleText(html)).toBe(code);
-  });
-
   test("a bare host in matching single quotes", async () => {
     const code = "export KONNECT_CONTROL_PLANE_URL='us.api.konghq.com'";
     const html = await render(code, "sh");
@@ -140,10 +132,35 @@ describe("a Konnect region host gains an api-region span", () => {
   });
 
   test("two hosts on one line each gain their own span", async () => {
-    const code = "curl https://us.api.konghq.com https://{region}.api.konghq.com";
+    const code = "curl https://us.api.konghq.com https://us.api.konghq.com/v2";
     const html = await render(code, "sh");
 
-    expect(regionLabels(html)).toEqual(["us", "{region}"]);
+    expect(regionLabels(html)).toEqual(["us", "us"]);
+    expect(visibleText(html)).toBe(code);
+  });
+
+  test("a host whose URL starts the line", async () => {
+    const code = "  https://us.api.konghq.com/v2/control-planes";
+    const html = await render(code, "sh");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+    expect(html).toContain('<span class="api-region">us</span>.api.konghq.com');
+  });
+
+  test("a host whose URL starts the line and ends with a shell continuation", async () => {
+    const code = "  https://us.api.konghq.com/v2/control-planes \\\n    -H 'Content-Type: application/json'";
+    const html = await render(code, "sh");
+
+    expect(regionLabels(html)).toEqual(["us"]);
+    expect(visibleText(html)).toBe(code);
+  });
+
+  test("an unquoted URL after an equals sign", async () => {
+    const code = "export KONNECT_CONTROL_PLANE_URL=https://us.api.konghq.com";
+    const html = await render(code, "sh");
+
+    expect(regionLabels(html)).toEqual(["us"]);
     expect(visibleText(html)).toBe(code);
   });
 
@@ -159,6 +176,8 @@ describe("a Konnect region host gains an api-region span", () => {
 describe("no other host gains an api-region span", () => {
   const unmarked = [
     ["another region code", "curl -s https://au.api.konghq.com", "sh"],
+    ["the placeholder label", "curl -s https://{region}.api.konghq.com/v2", "sh"],
+    ["a quoted placeholder label", "x: '{region}.api.konghq.com'", "yaml"],
     ["the global host", "curl -s https://global.api.konghq.com", "sh"],
     ["a kic subdomain of a region", "curl -s https://us.kic.api.konghq.com", "sh"],
     ["a quoted kic subdomain", 'apiHostname: "us.kic.api.konghq.com"', "yaml"],
