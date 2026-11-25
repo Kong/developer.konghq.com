@@ -149,6 +149,43 @@ test("choosing a region stores it and marks the new option", async () => {
   expect(trigger(wrapper).text().trim()).toBe("eu");
 });
 
+test("choosing a region dispatches exactly one region:change on document", async () => {
+  const wrapper = mountRegion();
+  await openList(wrapper);
+  const seen = [];
+  const listener = (event) => seen.push(event);
+  document.addEventListener("region:change", listener);
+
+  await optionNamed(wrapper, "eu").trigger("click");
+
+  document.removeEventListener("region:change", listener);
+  expect(seen).toHaveLength(1);
+});
+
+test("the region:change event carries the chosen code", async () => {
+  const wrapper = mountRegion();
+  await openList(wrapper);
+  const seen = [];
+  const listener = (event) => seen.push(event.detail?.region);
+  document.addEventListener("region:change", listener);
+
+  await optionNamed(wrapper, "sg").trigger("click");
+
+  document.removeEventListener("region:change", listener);
+  expect(seen).toEqual(["sg"]);
+});
+
+test("choosing a region still shows it and still stores it beside the event", async () => {
+  const wrapper = mountRegion();
+  await openList(wrapper);
+
+  await optionNamed(wrapper, "in").trigger("click");
+
+  expect(trigger(wrapper).text().trim()).toBe("in");
+  expect(optionNamed(wrapper, "in").attributes("aria-selected")).toBe("true");
+  expect(localStorage.getItem("preferredRegion")).toBe("in");
+});
+
 test("the trigger's aria-expanded tracks the open state", async () => {
   const wrapper = mountRegion();
 
