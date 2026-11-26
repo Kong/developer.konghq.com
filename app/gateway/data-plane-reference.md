@@ -143,10 +143,11 @@ To upgrade a Data Plane node to a new version, follow these steps:
 Using the `control_plane_id`, `cloud_gateway_network_id`, and the desired [`version`](/konnect-platform/compatibility/), you can use the API to upgrade a Data Plane node:
 <!-- vale off -->
 
-{% control_plane_request %}
+{% konnect_api_request %}
 url: /v2/cloud-gateways/configurations
 status_code: 201
 method: PUT
+region: global
 headers:
     - 'Accept: application/json'
     - 'Content-Type: application/json'
@@ -162,7 +163,7 @@ body:
       - autoscale: 
         - kind: autopilot
         - base_rps: 100
-{% endcontrol_plane_request %}
+{% endkonnect_api_request %}
 
 <!-- vale on -->
 

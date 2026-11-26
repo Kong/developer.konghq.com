@@ -101,11 +101,10 @@ Make sure that you have a [Konnect token](/konnect-api/#konnect-api-authenticati
 Create a Serverless Gateway control plane by issuing a `POST` request to the [Control Plane API](/api/konnect/control-planes/#/operations/create-control-plane):
 
 <!-- vale off -->
-{% control_plane_request %}
+{% konnect_api_request %}
   url: /v2/control-planes/
   status_code: 201
   method: POST
-  region: us
   headers:
       - 'Authorization: Bearer $KONNECT_TOKEN'
       - 'Accept: application/json'
@@ -116,13 +115,10 @@ Create a Serverless Gateway control plane by issuing a `POST` request to the [Co
       cluster_type: CLUSTER_TYPE_SERVERLESS_V1
       cloud_gateway: true
       auth_type: pinned_client_certs
-{% endcontrol_plane_request %}
-
-Export the generated control plane ID to an environment variable: 
-
-```sh
-export CONTROL_PLANE_ID=YOUR-GENERATED-ID-HERE
-```
+  capture:
+    - variable: CONTROL_PLANE_ID
+      jq: ".id"
+{% endkonnect_api_request %}
 
 <!--vale on -->
 Create a hosted data plane by issuing a `PUT` request to the [Cloud Gateways API](/api/konnect/cloud-gateways/#/operations/create-configuration):
@@ -131,7 +127,7 @@ Create a hosted data plane by issuing a `PUT` request to the [Cloud Gateways API
 {% konnect_api_request %}
   url: /v3/cloud-gateways/configurations
   status_code: 201
-  region: us
+  region: global
   method: PUT
   headers:
       - 'Accept: application/json'
@@ -154,7 +150,7 @@ Create a hosted data plane by issuing a `PUT` request to the [Cloud Gateways API
 Create a Serverless Gateway control plane by issuing a `POST` request to the [Control Plane API](/api/konnect/control-planes/#/operations/create-control-plane):
 
 <!-- vale off -->
-{% control_plane_request %}
+{% konnect_api_request %}
   url: /v2/control-planes/
   status_code: 201
   method: POST
@@ -168,13 +164,10 @@ Create a Serverless Gateway control plane by issuing a `POST` request to the [Co
       cluster_type: CLUSTER_TYPE_SERVERLESS
       cloud_gateway: false
       auth_type: pinned_client_certs
-{% endcontrol_plane_request %}
-
-Export the generated control plane ID to an environment variable: 
-
-```
-export CONTROL_PLANE_ID=YOUR-GENERATED-ID-HERE
-```
+  capture:
+    - variable: CONTROL_PLANE_ID
+      jq: ".id"
+{% endkonnect_api_request %}
 
 <!--vale on -->
 Create a hosted data plane by issuing a `PUT` request to the [Cloud Gateways API](/api/konnect/cloud-gateways/#/operations/create-configuration):
@@ -263,7 +256,7 @@ To securely connect a Serverless Gateway to your backend, you can inject a share
 2. Attach a new plugin to the control plane and Gateway Service that you want to secure:
 
 <!--vale off-->
-{% control_plane_request %}
+{% konnect_api_request %}
 url: /v2/control-planes/{controlPlaneId}/core-entities/services/{serviceId}/plugins
 method: POST
 status_code: 201
@@ -277,7 +270,7 @@ body:
     add:
       headers:
         - 'Authorization:Bearer $SECRET_TOKEN_VALUE'
-{% endcontrol_plane_request %}
+{% endkonnect_api_request %}
 <!--vale on-->
 
 ### Egress IPs
