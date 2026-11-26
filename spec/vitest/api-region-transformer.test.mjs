@@ -84,6 +84,7 @@ function visibleText(html) {
 describe("the extracted highlight function", () => {
   test("is found and evaluated from shiki.rb", () => {
     expect(typeof highlight).toBe("function");
+    expect(highlight.length).toBe(3);
   });
 });
 
@@ -286,6 +287,16 @@ describe("no other host gains an api-region span", () => {
       name: "leaves a label at the tail of a longer name literal",
       code: "curl -s https://myserverus.api.konghq.com",
       lang: "sh",
+    },
+    {
+      name: "leaves a label joined to a word by an underscore literal",
+      code: "curl -s https://foo_us.api.konghq.com",
+      lang: "sh",
+    },
+    {
+      name: "leaves a label whose domain continues through an underscore literal",
+      code: "apiHostname: us.api.konghq.com_x",
+      lang: "yaml",
     },
     {
       name: "leaves a host before a full stop literal",

@@ -114,6 +114,18 @@ describe("the applier follows a choice made without a reload", () => {
     expect(labels()).toEqual(["au", "au"]);
   });
 
+  test("changing the choice twice reaches every span", async () => {
+    setupDom({ spans: ["us", "us"] });
+    await importApplier();
+
+    localStorage.setItem(REGION_STORAGE_KEY, "eu");
+    document.dispatchEvent(new CustomEvent("region:change", { detail: { region: "eu" } }));
+    localStorage.setItem(REGION_STORAGE_KEY, "au");
+    document.dispatchEvent(new CustomEvent("region:change", { detail: { region: "au" } }));
+
+    expect(labels()).toEqual(["au", "au"]);
+  });
+
   test("a storage event for the region key re-applies", async () => {
     localStorage.setItem(REGION_STORAGE_KEY, "eu");
     setupDom();
