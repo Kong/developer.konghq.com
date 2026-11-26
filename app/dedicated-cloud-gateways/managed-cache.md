@@ -211,7 +211,6 @@ To create a managed cache at the control plane level, do the following:
 url: /v2/control-planes?filter%5Bcloud_gateway%5D=true
 status_code: 200
 method: GET
-region: global
 {% endkonnect_api_request %}
 <!--vale on-->
 {% endcapture %}
@@ -760,4 +759,3 @@ end
 ```
 
 This configuration is an example and isn't directly executable. Adjust it as needed for your custom plugin.
-
