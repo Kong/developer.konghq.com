@@ -318,6 +318,68 @@ describe("no other host gains an api-region span", () => {
   });
 });
 
+describe("the region export line gains an api-region span", () => {
+  const marked = [
+    {
+      name: "marks the export line in a sh fence",
+      code: "export KONNECT_REGION='us'",
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks the export line in a bash fence",
+      code: "export KONNECT_REGION='us'",
+      lang: "bash",
+      labels: ["us"],
+    },
+    {
+      name: "marks only the export line in the two-line prereq fence",
+      code: "export KONNECT_TOKEN='YOUR_KONNECT_PAT'\nexport KONNECT_REGION='us'",
+      lang: "bash",
+      labels: ["us"],
+    },
+  ];
+
+  test.each(marked)("$name", async ({ code, lang, labels }) => {
+    const html = await render(code, lang);
+
+    expect(regionLabels(html)).toEqual(labels);
+    expect(visibleText(html)).toBe(code);
+  });
+});
+
+describe("no other export line gains an api-region span", () => {
+  const unmarked = [
+    {
+      name: "leaves another region code in an export line literal",
+      code: "export KONNECT_REGION='eu'",
+    },
+    {
+      name: "leaves a double-quoted export line literal",
+      code: 'export KONNECT_REGION="us"',
+    },
+    {
+      name: "leaves an export line with a trailing comment literal",
+      code: "export KONNECT_REGION='us' # note",
+    },
+    {
+      name: "leaves an indented export line literal",
+      code: "  export KONNECT_REGION='us'",
+    },
+    {
+      name: "leaves an unquoted export line literal",
+      code: "export KONNECT_REGION=us",
+    },
+  ];
+
+  test.each(unmarked)("$name", async ({ code }) => {
+    const html = await render(code, "sh");
+
+    expect(regionLabels(html)).toEqual([]);
+    expect(visibleText(html)).toBe(code);
+  });
+});
+
 describe("an unquoted host in a tokenizer-split fence stays literal (known gap)", () => {
   const cases = [
     {
@@ -349,6 +411,17 @@ describe("an unquoted host in a tokenizer-split fence stays literal (known gap)"
 describe("a snippet whose copy control is disabled", () => {
   test("stays unmarked when the mark flag is false", async () => {
     const code = "curl -s https://us.api.konghq.com/v2";
+
+    const marked = await highlight(code, "sh", "test-block", true);
+    const skipped = await highlight(code, "sh", "test-block", false);
+
+    expect(regionLabels(marked)).toEqual(["us"]);
+    expect(regionLabels(skipped)).toEqual([]);
+    expect(visibleText(skipped)).toBe(code);
+  });
+
+  test("leaves the export line unmarked when the mark flag is false", async () => {
+    const code = "export KONNECT_REGION='us'";
 
     const marked = await highlight(code, "sh", "test-block", true);
     const skipped = await highlight(code, "sh", "test-block", false);
