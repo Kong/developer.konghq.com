@@ -72,3 +72,4 @@ Flags:
 Use "kongctl list ai cost-management [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}
