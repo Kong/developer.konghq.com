@@ -238,20 +238,20 @@ describe("no other host gains an api-region span", () => {
   });
 });
 
-describe("a fence whose tokenizer splits the host", () => {
+describe("an unquoted host in a tokenizer-split fence stays literal (known gap)", () => {
   const cases = [
     ["a bare host", "https://us.api.konghq.com/v2/control-planes"],
     ["a host after an equals sign", "url = https://us.api.konghq.com/v2/control-planes"],
   ];
 
-  test.each(cases)("%s stays literal in a python fence", async (_name, code) => {
+  test.each(cases)("%s stays literal in a python fence because python splits the host", async (_name, code) => {
     const html = await render(code, "python");
 
     expect(regionLabels(html)).toEqual([]);
     expect(visibleText(html)).toBe(code);
   });
 
-  test("the python tokenizer leaves an unquoted host outside a single text token", async () => {
+  test("python splits an unquoted host, so no single text token holds it", async () => {
     const tokens = highlighter
       .codeToTokens("https://us.api.konghq.com/v2", { lang: "python", theme: "catppuccin-latte" })
       .tokens[0].map((token) => token.content);
@@ -260,12 +260,20 @@ describe("a fence whose tokenizer splits the host", () => {
     expect(tokens.some((token) => token.includes("us.api.konghq.com"))).toBe(false);
   });
 
-  test("a quoted host in a python fence stays in one token and is marked", async () => {
+  test("a quoted host in a python fence stays in one token, so it is marked", async () => {
     const code = 'url = "https://us.api.konghq.com/v2"';
     const html = await render(code, "python");
 
     expect(regionLabels(html)).toEqual(["us"]);
     expect(visibleText(html)).toBe(code);
+  });
+
+  test("a marked quoted host shows the split is about quoting, not the language", async () => {
+    const quoted = await render('url = "https://us.api.konghq.com/v2"', "python");
+    const bare = await render("url = https://us.api.konghq.com/v2", "python");
+
+    expect(regionLabels(quoted)).toEqual(["us"]);
+    expect(regionLabels(bare)).toEqual([]);
   });
 });
 
