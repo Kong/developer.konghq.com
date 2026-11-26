@@ -29,10 +29,11 @@ This is a {{site.konnect_short_name}} tutorial and requires a {{site.konnect_sho
 
 1. Create a new personal access token by opening the [{{site.konnect_short_name}} PAT page](https://cloud.konghq.com/global/account/tokens) and selecting **Generate Token**.
 
-2. Export your token to an environment variable:
+2. Export your token and region to environment variables:
 
    ```bash
    export KONNECT_TOKEN='YOUR_KONNECT_PAT'
+   export KONNECT_REGION='us'
    ```
 
 <!--vale off-->

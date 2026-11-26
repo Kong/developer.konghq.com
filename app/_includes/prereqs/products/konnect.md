@@ -6,10 +6,11 @@ This is a Konnect tutorial and requires a Konnect personal access token.
 
 1. Create a new personal access token by opening the [Konnect PAT page](https://cloud.konghq.com/global/account/tokens) and selecting **Generate Token**.
 
-1. Export your token to an environment variable:
+1. Export your token and your region to environment variables:
 
    ```bash
    export KONNECT_TOKEN='YOUR_KONNECT_PAT'
+   export KONNECT_REGION='us'
    ```
 
 1. Run the [quickstart script](https://get.konghq.com/quickstart) to automatically provision a Control Plane and Data Plane, and configure your environment:
