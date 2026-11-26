@@ -10,6 +10,7 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import catppuccinLatte from "shiki/themes/catppuccin-latte.mjs";
 import catppuccinMocha from "shiki/themes/catppuccin-mocha.mjs";
 import fish from "shiki/langs/fish.mjs";
+import python from "shiki/langs/python.mjs";
 import yaml from "shiki/langs/yaml.mjs";
 
 const SHIKI_RB = resolve(process.cwd(), "app/_plugins/converters/shiki.rb");
@@ -42,7 +43,7 @@ let highlight;
 beforeAll(async () => {
   highlighter = await createHighlighterCore({
     themes: [catppuccinLatte, catppuccinMocha],
-    langs: [fish, yaml],
+    langs: [fish, python, yaml],
     engine: createJavaScriptRegexEngine(),
   });
   highlight = new Function("highlighter", `return (${extractedHighlightSource()});`)(highlighter);
@@ -233,6 +234,37 @@ describe("no other host gains an api-region span", () => {
     const html = await render(code, lang);
 
     expect(regionLabels(html)).toEqual([]);
+    expect(visibleText(html)).toBe(code);
+  });
+});
+
+describe("a fence whose tokenizer splits the host", () => {
+  const cases = [
+    ["a bare host", "https://us.api.konghq.com/v2/control-planes"],
+    ["a host after an equals sign", "url = https://us.api.konghq.com/v2/control-planes"],
+  ];
+
+  test.each(cases)("%s stays literal in a python fence", async (_name, code) => {
+    const html = await render(code, "python");
+
+    expect(regionLabels(html)).toEqual([]);
+    expect(visibleText(html)).toBe(code);
+  });
+
+  test("the python tokenizer leaves an unquoted host outside a single text token", async () => {
+    const tokens = highlighter
+      .codeToTokens("https://us.api.konghq.com/v2", { lang: "python", theme: "catppuccin-latte" })
+      .tokens[0].map((token) => token.content);
+
+    expect(tokens.join("")).toBe("https://us.api.konghq.com/v2");
+    expect(tokens.some((token) => token.includes("us.api.konghq.com"))).toBe(false);
+  });
+
+  test("a quoted host in a python fence stays in one token and is marked", async () => {
+    const code = 'url = "https://us.api.konghq.com/v2"';
+    const html = await render(code, "python");
+
+    expect(regionLabels(html)).toEqual(["us"]);
     expect(visibleText(html)).toBe(code);
   });
 });
