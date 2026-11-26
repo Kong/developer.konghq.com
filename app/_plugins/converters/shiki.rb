@@ -2,7 +2,7 @@
 
 require 'nodo'
 
-class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
+class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation,Metrics/ClassLength
   require :shiki
 
   script do
