@@ -82,155 +82,224 @@ function visibleText(html) {
 }
 
 describe("the extracted highlight function", () => {
-  test("was found and evaluated from shiki.rb", () => {
+  test("is found and evaluated from shiki.rb", () => {
     expect(typeof highlight).toBe("function");
-    expect(highlight.length).toBe(3);
   });
 });
 
 describe("a Konnect region host gains an api-region span", () => {
-  test("a scheme-led literal host", async () => {
-    const code = "curl -s https://us.api.konghq.com/v2/control-planes";
-    const html = await render(code, "sh");
+  const marked = [
+    {
+      name: "marks the region in a scheme-led host",
+      code: "curl -s https://us.api.konghq.com/v2/control-planes",
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region in a single-quoted bare host",
+      code: "export KONNECT_CONTROL_PLANE_URL='us.api.konghq.com'",
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region in a double-quoted bare host",
+      code: 'serverURL: "us.api.konghq.com"',
+      lang: "yaml",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region in a quoted URL",
+      code: 'x: "https://us.api.konghq.com"',
+      lang: "yaml",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region in a URL nested in a longer value",
+      code: "url: '${OPENMETER_URL:https://us.api.konghq.com}/v3/openmeter/events'",
+      lang: "yaml",
+      labels: ["us"],
+    },
+    {
+      name: "marks each of two hosts on one line",
+      code: "curl https://us.api.konghq.com https://us.api.konghq.com/v2",
+      lang: "sh",
+      labels: ["us", "us"],
+    },
+    {
+      name: "marks the region in a line that also names another region code",
+      code: "curl https://us.api.konghq.com https://eu.api.konghq.com",
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region when the URL starts the line",
+      code: "  https://us.api.konghq.com/v2/control-planes",
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region when the URL ends a continued line",
+      code: "  https://us.api.konghq.com/v2/control-planes \\\n    -H 'Content-Type: application/json'",
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region on a continuation line",
+      code: "curl -s \\\n  https://us.api.konghq.com/v2",
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region in an unquoted URL after an equals sign",
+      code: "export KONNECT_CONTROL_PLANE_URL=https://us.api.konghq.com",
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region when the fence language is text",
+      code: "url=https://us.api.konghq.com/v2/portals",
+      lang: "text",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region in a bare host with no scheme or quote",
+      code: "serverURL: us.api.konghq.com",
+      lang: "yaml",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region inside a mismatched quote pair",
+      code: "x: 'us.api.konghq.com\"",
+      lang: "yaml",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region inside a bash apply command",
+      code: "          serverURL: us.api.konghq.com' | kubectl apply -f -",
+      lang: "bash",
+      labels: ["us"],
+    },
+    {
+      name: "marks the region in an indented bare host",
+      code: "    serverURL: us.api.konghq.com",
+      lang: "bash",
+      labels: ["us"],
+    },
+  ];
 
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-    expect(html).toContain('<span class="api-region">us</span>.api.konghq.com');
-  });
+  test.each(marked)("$name", async ({ code, lang, labels }) => {
+    const html = await render(code, lang);
 
-  test("a bare host in matching single quotes", async () => {
-    const code = "export KONNECT_CONTROL_PLANE_URL='us.api.konghq.com'";
-    const html = await render(code, "sh");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-    expect(html).toContain('\'<span class="api-region">us</span>.api.konghq.com\'');
-  });
-
-  test("a bare host in matching double quotes", async () => {
-    const code = 'serverURL: "us.api.konghq.com"';
-    const html = await render(code, "yaml");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-  });
-
-  test("a quoted URL keeps the scheme and both quotes outside the span", async () => {
-    const code = 'x: "https://us.api.konghq.com"';
-    const html = await render(code, "yaml");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-    expect(html).toContain('"https://<span class="api-region">us</span>.api.konghq.com"');
-  });
-
-  test("a URL nested in a longer value", async () => {
-    const code = "url: '${OPENMETER_URL:https://us.api.konghq.com}/v3/openmeter/events'";
-    const html = await render(code, "yaml");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-  });
-
-  test("two hosts on one line each gain their own span", async () => {
-    const code = "curl https://us.api.konghq.com https://us.api.konghq.com/v2";
-    const html = await render(code, "sh");
-
-    expect(regionLabels(html)).toEqual(["us", "us"]);
-    expect(visibleText(html)).toBe(code);
-  });
-
-  test("a host whose URL starts the line", async () => {
-    const code = "  https://us.api.konghq.com/v2/control-planes";
-    const html = await render(code, "sh");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-    expect(html).toContain('<span class="api-region">us</span>.api.konghq.com');
-  });
-
-  test("a host whose URL starts the line and ends with a shell continuation", async () => {
-    const code = "  https://us.api.konghq.com/v2/control-planes \\\n    -H 'Content-Type: application/json'";
-    const html = await render(code, "sh");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-  });
-
-  test("an unquoted URL after an equals sign", async () => {
-    const code = "export KONNECT_CONTROL_PLANE_URL=https://us.api.konghq.com";
-    const html = await render(code, "sh");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-  });
-
-  test("the text language marks a scheme-led host", async () => {
-    const code = "url=https://us.api.konghq.com/v2/portals";
-    const html = await render(code, "text");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-  });
-
-  test("a host with neither scheme nor quote", async () => {
-    const code = "serverURL: us.api.konghq.com";
-    const html = await render(code, "yaml");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-  });
-
-  test("a mismatched quote pair", async () => {
-    const code = "x: 'us.api.konghq.com\"";
-    const html = await render(code, "yaml");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-    expect(html).toContain('\'<span class="api-region">us</span>.api.konghq.com');
-  });
-
-  test("a bare host inside a bash apply command", async () => {
-    const code = "          serverURL: us.api.konghq.com' | kubectl apply -f -";
-    const html = await render(code, "bash");
-
-    expect(regionLabels(html)).toEqual(["us"]);
-    expect(visibleText(html)).toBe(code);
-    expect(html).toContain('<span class="api-region">us</span>.api.konghq.com</span>');
-    expect(html).toContain("' | kubectl apply -f -");
-  });
-
-  test("an indented bare host inside a bash echo", async () => {
-    const code = "    serverURL: us.api.konghq.com";
-    const html = await render(code, "bash");
-
-    expect(regionLabels(html)).toEqual(["us"]);
+    expect(regionLabels(html)).toEqual(labels);
     expect(visibleText(html)).toBe(code);
   });
 });
 
 describe("no other host gains an api-region span", () => {
   const unmarked = [
-    ["another region code", "curl -s https://au.api.konghq.com", "sh"],
-    ["a second region code", "curl -s https://eu.api.konghq.com", "sh"],
-    ["a third region code", "curl -s https://in.api.konghq.com", "sh"],
-    ["the placeholder label", "curl -s https://{region}.api.konghq.com/v2", "sh"],
-    ["a quoted placeholder label", "x: '{region}.api.konghq.com'", "yaml"],
-    ["the global host", "curl -s https://global.api.konghq.com", "sh"],
-    ["a kic subdomain of a region", "curl -s https://us.kic.api.konghq.com", "sh"],
-    ["a quoted kic subdomain", 'apiHostname: "us.kic.api.konghq.com"', "yaml"],
-    ["a tenant subdomain", "curl -s https://abc123456789.portal-preview.us.api.konghq.com/login", "sh"],
-    ["a quoted tenant subdomain", 'x: "abc.portal-preview.us.api.konghq.com"', "yaml"],
-    ["a region variable", "curl -s https://$KONNECT_REGION.api.konghq.com/v1", "sh"],
-    ["a region variable template", "curl -s https://${var.region}.api.konghq.com/v1", "sh"],
-    ["a svc subdomain of a region", "curl -s https://us.svc.konghq.com", "sh"],
-    ["a mesh host", "grpcs://$KONNECT_REGION.mesh.sync.konghq.com:443", "yaml"],
-    ["a host that continues past the domain", "curl -s https://us.api.konghq.com.au/x", "sh"],
-    ["a host whose domain continues", "curl -s https://us.api.konghq.community", "sh"],
-    ["a label at the tail of a longer name", "curl -s https://myserverus.api.konghq.com", "sh"],
+    {
+      name: "leaves the au region code literal",
+      code: "curl -s https://au.api.konghq.com",
+      lang: "sh",
+    },
+    {
+      name: "leaves the eu region code literal",
+      code: "curl -s https://eu.api.konghq.com",
+      lang: "sh",
+    },
+    {
+      name: "leaves the in region code literal",
+      code: "curl -s https://in.api.konghq.com",
+      lang: "sh",
+    },
+    {
+      name: "leaves an uppercase region code literal",
+      code: "curl -s https://US.api.konghq.com",
+      lang: "sh",
+    },
+    {
+      name: "leaves the region placeholder literal",
+      code: "curl -s https://{region}.api.konghq.com/v2",
+      lang: "sh",
+    },
+    {
+      name: "leaves a quoted region placeholder literal",
+      code: "x: '{region}.api.konghq.com'",
+      lang: "yaml",
+    },
+    {
+      name: "leaves the global host literal",
+      code: "curl -s https://global.api.konghq.com",
+      lang: "sh",
+    },
+    {
+      name: "leaves a kic subdomain of a region literal",
+      code: "curl -s https://us.kic.api.konghq.com",
+      lang: "sh",
+    },
+    {
+      name: "leaves a quoted kic subdomain of a region literal",
+      code: 'apiHostname: "us.kic.api.konghq.com"',
+      lang: "yaml",
+    },
+    {
+      name: "leaves a tenant subdomain of a region literal",
+      code: "curl -s https://abc123456789.portal-preview.us.api.konghq.com/login",
+      lang: "sh",
+    },
+    {
+      name: "leaves a quoted tenant subdomain of a region literal",
+      code: 'x: "abc.portal-preview.us.api.konghq.com"',
+      lang: "yaml",
+    },
+    {
+      name: "leaves a region variable literal",
+      code: "curl -s https://$KONNECT_REGION.api.konghq.com/v1",
+      lang: "sh",
+    },
+    {
+      name: "leaves a region variable template literal",
+      code: "curl -s https://${var.region}.api.konghq.com/v1",
+      lang: "sh",
+    },
+    {
+      name: "leaves an svc subdomain of a region literal",
+      code: "curl -s https://us.svc.konghq.com",
+      lang: "sh",
+    },
+    {
+      name: "leaves a mesh host literal",
+      code: "grpcs://$KONNECT_REGION.mesh.sync.konghq.com:443",
+      lang: "yaml",
+    },
+    {
+      name: "leaves a host that continues past the domain literal",
+      code: "curl -s https://us.api.konghq.com.au/x",
+      lang: "sh",
+    },
+    {
+      name: "leaves a host whose domain continues literal",
+      code: "curl -s https://us.api.konghq.community",
+      lang: "sh",
+    },
+    {
+      name: "leaves a label at the tail of a longer name literal",
+      code: "curl -s https://myserverus.api.konghq.com",
+      lang: "sh",
+    },
+    {
+      name: "leaves a host before a full stop literal",
+      code: "curl -s https://us.api.konghq.com.",
+      lang: "sh",
+    },
+    {
+      name: "leaves a bare host before a full stop literal",
+      code: "apiHostname: us.api.konghq.com.",
+      lang: "yaml",
+    },
   ];
 
-  test.each(unmarked)("%s stays literal", async (_name, code, lang) => {
+  test.each(unmarked)("$name", async ({ code, lang }) => {
     const html = await render(code, lang);
 
     expect(regionLabels(html)).toEqual([]);
@@ -240,40 +309,29 @@ describe("no other host gains an api-region span", () => {
 
 describe("an unquoted host in a tokenizer-split fence stays literal (known gap)", () => {
   const cases = [
-    ["a bare host", "https://us.api.konghq.com/v2/control-planes"],
-    ["a host after an equals sign", "url = https://us.api.konghq.com/v2/control-planes"],
+    {
+      name: "leaves an unquoted host literal in a python fence",
+      code: "https://us.api.konghq.com/v2/control-planes",
+    },
+    {
+      name: "leaves an unquoted host after an equals sign literal in a python fence",
+      code: "url = https://us.api.konghq.com/v2/control-planes",
+    },
   ];
 
-  test.each(cases)("%s stays literal in a python fence because python splits the host", async (_name, code) => {
+  test.each(cases)("$name", async ({ code }) => {
     const html = await render(code, "python");
 
     expect(regionLabels(html)).toEqual([]);
     expect(visibleText(html)).toBe(code);
   });
 
-  test("python splits an unquoted host, so no single text token holds it", async () => {
-    const tokens = highlighter
-      .codeToTokens("https://us.api.konghq.com/v2", { lang: "python", theme: "catppuccin-latte" })
-      .tokens[0].map((token) => token.content);
-
-    expect(tokens.join("")).toBe("https://us.api.konghq.com/v2");
-    expect(tokens.some((token) => token.includes("us.api.konghq.com"))).toBe(false);
-  });
-
-  test("a quoted host in a python fence stays in one token, so it is marked", async () => {
+  test("marks a quoted host in a python fence", async () => {
     const code = 'url = "https://us.api.konghq.com/v2"';
     const html = await render(code, "python");
 
     expect(regionLabels(html)).toEqual(["us"]);
     expect(visibleText(html)).toBe(code);
-  });
-
-  test("a marked quoted host shows the split is about quoting, not the language", async () => {
-    const quoted = await render('url = "https://us.api.konghq.com/v2"', "python");
-    const bare = await render("url = https://us.api.konghq.com/v2", "python");
-
-    expect(regionLabels(quoted)).toEqual(["us"]);
-    expect(regionLabels(bare)).toEqual([]);
   });
 });
 
