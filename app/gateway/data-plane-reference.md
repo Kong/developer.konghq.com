@@ -155,7 +155,7 @@ headers:
 body:
     control_plane_id: $CONTROL_PLANE_ID
     version: 3.10
-    control_plane_geo: ap-northeast-1
+    control_plane_geo: us
     dataplane_groups:
       - provider: aws 
       - region: $REGION

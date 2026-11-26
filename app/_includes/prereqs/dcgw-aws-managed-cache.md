@@ -34,7 +34,14 @@ curl -s -H "Authorization: Bearer $KONNECT_TOKEN" \
   jq '.providers[] | select(.provider == "aws") | .regions[] | {region, availability_zones, cidr_blocks}'
 ```
 
-Use a supported `region`, its `availability_zones`, and a CIDR subnet inside one of the supported `cidr_blocks` in the following configuration, which creates the public network, the control plane, a live data plane on that network, and the managed cache:
+Use a supported `region`, its `availability_zones`, and a CIDR subnet inside one of the supported `cidr_blocks` in the following configuration, which creates the public network, the control plane, a live data plane on that network, and the managed cache.
+
+Export the AWS region and availability zones for your Konnect geo. Choose an AWS region in the same geo as `KONNECT_REGION`:
+
+```bash
+export TF_VAR_aws_region='us-east-2'
+export TF_VAR_availability_zones='["use2-az1","use2-az2","use2-az3"]'
+```
 
 <!--vale off-->
 ```hcl
@@ -43,14 +50,18 @@ variable "provider_id" {
   type = string
 }
 
+variable "aws_region" {
+  type = string
+}
+
+variable "availability_zones" {
+  type = list(string)
+}
+
 resource "konnect_cloud_gateway_network" "my_cloudgatewaynetwork" {
-  name   = "Terraform Network"
-  region = "us-east-2"
-  availability_zones = [
-    "use2-az1",
-    "use2-az2",
-    "use2-az3"
-  ]
+  name               = "Terraform Network"
+  region             = var.aws_region
+  availability_zones = var.availability_zones
 
   cidr_block      = "10.0.0.0/16"
 
@@ -64,13 +75,13 @@ resource "konnect_gateway_control_plane" "test_cp" {
 
 resource "konnect_cloud_gateway_configuration" "test_cp_configuration" {
   control_plane_id  = konnect_gateway_control_plane.test_cp.id
-  control_plane_geo = "us"
+  control_plane_geo = var.region
   api_access        = "public"
   version           = "3.15"
   dataplane_groups = [
     {
       provider                  = "aws"
-      region                    = "us-east-2"
+      region                    = var.aws_region
       cloud_gateway_network_id  = konnect_cloud_gateway_network.my_cloudgatewaynetwork.id
       autoscale = {
         configuration_data_plane_group_autoscale_autopilot = {
@@ -87,7 +98,7 @@ resource "konnect_cloud_gateway_addon" "managed_cache" {
   owner = {
     control_plane = {
       control_plane_id  = konnect_gateway_control_plane.test_cp.id
-      control_plane_geo = "us"
+      control_plane_geo = var.region
     }
   }
   config = {
