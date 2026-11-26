@@ -7,7 +7,6 @@ Managed caches are created at the control plane level. To create a managed cache
 url: /v2/control-planes?filter%5Bcloud_gateway%5D=true
 status_code: 201
 method: GET
-region: global
 {% endkonnect_api_request %}
 <!--vale on-->
 {% endcapture %}
@@ -64,4 +63,4 @@ region: global
    {% endcapture %}
    {{ get_addon | indent: 3}}
 
-   This can take about 15 minutes. 
+   This can take about 15 minutes.
