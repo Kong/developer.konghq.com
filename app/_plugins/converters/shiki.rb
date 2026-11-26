@@ -93,6 +93,39 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
               node.children = children;
             },
           },
+          {
+            line(node) {
+              if (!mark || !node.children) return;
+              const flatten = (children) =>
+                children
+                  .map((child) => (child.type === "text" ? child.value : flatten(child.children || [])))
+                  .join("");
+              if (flatten(node.children) !== "export KONNECT_REGION='us'") return;
+              const markIn = (children) => {
+                for (let i = 0; i < children.length; i++) {
+                  const child = children[i];
+                  if (child.type === "element") {
+                    markIn(child.children || []);
+                  } else if (child.type === "text" && child.value.includes("us")) {
+                    const index = child.value.indexOf("us");
+                    const replacement = [];
+                    if (index > 0) replacement.push({ type: "text", value: child.value.slice(0, index) });
+                    replacement.push({
+                      type: "element",
+                      tagName: "span",
+                      properties: { class: "api-region" },
+                      children: [{ type: "text", value: "us" }],
+                    });
+                    const rest = child.value.slice(index + 2);
+                    if (rest) replacement.push({ type: "text", value: rest });
+                    children.splice(i, 1, ...replacement);
+                    i += replacement.length - 1;
+                  }
+                }
+              };
+              markIn(node.children);
+            },
+          },
         ],
       });
       return html;
