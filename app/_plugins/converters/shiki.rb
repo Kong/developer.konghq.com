@@ -49,6 +49,7 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation,Metrics
       };
       const language = languageMap[lang] || lang;
       const regionRule = /(?<![\\w.-])(us)\\.api\\.konghq\\.com(?![\\w.-])/g;
+      const geoRule = /(?<![\\w.-])["']?control_plane_geo["']?\\s*:\\s*["']?(us)(?:["'](?=\\s*(?:[,\\]}]|$))|\\s*(?=[,\\]}]\\s*$|$))/g;
       const html = highlighter.codeToHtml(code, {
         lang: language,
         themes: {
@@ -73,22 +74,31 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation,Metrics
               const child = node.children[0];
               if (!child || child.type !== "text") return;
               const text = child.value;
+              const hits = [];
+              for (const rule of [regionRule, geoRule]) {
+                rule.lastIndex = 0;
+                let match;
+                while ((match = rule.exec(text)) !== null) {
+                  const label = match[1];
+                  const start = match.index + match[0].indexOf(label);
+                  hits.push({ start, end: start + label.length });
+                }
+              }
+              if (hits.length === 0) return;
+              hits.sort((a, b) => a.start - b.start);
               const children = [];
-              let match;
               let cursor = 0;
-              while ((match = regionRule.exec(text)) !== null) {
-                const label = match[1];
-                const start = match.index + match[0].indexOf(label);
-                if (start > cursor) children.push({ type: "text", value: text.slice(cursor, start) });
+              for (const hit of hits) {
+                if (hit.start < cursor) continue;
+                if (hit.start > cursor) children.push({ type: "text", value: text.slice(cursor, hit.start) });
                 children.push({
                   type: "element",
                   tagName: "span",
                   properties: { class: "api-region" },
-                  children: [{ type: "text", value: label }],
+                  children: [{ type: "text", value: text.slice(hit.start, hit.end) }],
                 });
-                cursor = start + label.length;
+                cursor = hit.end;
               }
-              if (children.length === 0) return;
               if (cursor < text.length) children.push({ type: "text", value: text.slice(cursor) });
               node.children = children;
             },

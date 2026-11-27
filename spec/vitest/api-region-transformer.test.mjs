@@ -12,6 +12,7 @@ import catppuccinMocha from "shiki/themes/catppuccin-mocha.mjs";
 import fish from "shiki/langs/fish.mjs";
 import python from "shiki/langs/python.mjs";
 import yaml from "shiki/langs/yaml.mjs";
+import terraform from "shiki/langs/terraform.mjs";
 
 const SHIKI_RB = resolve(process.cwd(), "app/_plugins/converters/shiki.rb");
 const HIGHLIGHT_HEREDOC = /function :highlight,\s*<<~JS\n([\s\S]*?)\n\s*JS\n/;
@@ -43,7 +44,7 @@ let highlight;
 beforeAll(async () => {
   highlighter = await createHighlighterCore({
     themes: [catppuccinLatte, catppuccinMocha],
-    langs: [fish, python, yaml],
+    langs: [fish, python, yaml, terraform],
     engine: createJavaScriptRegexEngine(),
   });
   highlight = new Function("highlighter", `return (${extractedHighlightSource()});`)(highlighter);
@@ -377,6 +378,177 @@ describe("no other export line gains an api-region span", () => {
 
     expect(regionLabels(html)).toEqual([]);
     expect(visibleText(html)).toBe(code);
+  });
+});
+
+describe("a control_plane_geo field gains an api-region span", () => {
+  const marked = [
+    {
+      name: "marks a quoted field with a trailing comma",
+      code: `curl --json '{\n    "control_plane_geo": "us",\n    "name": "cp"\n  }'`,
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks a quoted field with no trailing comma",
+      code: `curl --json '{\n    "control_plane_geo": "us"\n  }'`,
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks a quoted field followed by another property on the same line",
+      code: `curl --json '{"control_plane_geo": "us", "name": "cp"}'`,
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks a field nested inside an owner object",
+      code: `curl --json '{\n    "owner": {\n      "kind": "control-plane",\n      "control_plane_geo": "us"\n    }\n  }'`,
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks a single-quoted field on one line",
+      code: `curl --json '{"control_plane_geo": "us"}'`,
+      lang: "sh",
+      labels: ["us"],
+    },
+    {
+      name: "marks a field and a host on one line with two spans",
+      code: `{"control_plane_geo": "us"} https://us.api.konghq.com/v2`,
+      lang: "text",
+      labels: ["us", "us"],
+    },
+    {
+      name: "marks an unquoted field that ends the line",
+      code: `control_plane_geo: us`,
+      lang: "text",
+      labels: ["us"],
+    },
+    {
+      name: "marks an unquoted field before a trailing comma",
+      code: `control_plane_geo: us,`,
+      lang: "text",
+      labels: ["us"],
+    },
+    {
+      name: "marks an unquoted field before a closing brace",
+      code: `control_plane_geo: us}`,
+      lang: "text",
+      labels: ["us"],
+    },
+    {
+      name: "marks a quoted field followed only by a space and a brace",
+      code: `{"control_plane_geo": "us" }`,
+      lang: "text",
+      labels: ["us"],
+    },
+    {
+      name: "marks the field in the managed-cache owner body",
+      code: `curl --json '{\n  "name": "managed-cache",\n  "owner": {\n    "kind": "control-plane",\n    "control_plane_id": "$CONTROL_PLANE_ID",\n    "control_plane_geo": "us"\n  }\n}'`,
+      lang: "sh",
+      labels: ["us"],
+    },
+  ];
+
+  test.each(marked)("$name", async ({ code, lang, labels }) => {
+    const html = await render(code, lang);
+
+    expect(regionLabels(html)).toEqual(labels);
+    expect(visibleText(html)).toBe(code);
+  });
+});
+
+describe("no other control_plane_geo value gains an api-region span", () => {
+  const unmarked = [
+    {
+      name: "leaves the eu region code literal",
+      code: `curl --json '{\n  "control_plane_geo": "eu"\n}'`,
+      lang: "sh",
+    },
+    {
+      name: "leaves the au region code literal",
+      code: `curl --json '{\n  "control_plane_geo": "au"\n}'`,
+      lang: "sh",
+    },
+    {
+      name: "leaves the region placeholder literal",
+      code: `curl --json '{\n  "control_plane_geo": "{region}"\n}'`,
+      lang: "sh",
+    },
+    {
+      name: "leaves the region variable literal",
+      code: `curl --json '{\n  "control_plane_geo": "$REGION"\n}'`,
+      lang: "sh",
+    },
+    {
+      name: "leaves a provider region that begins with the label literal",
+      code: `curl --json '{\n  "control_plane_geo": "us-east-2"\n}'`,
+      lang: "sh",
+    },
+    {
+      name: "leaves a dataplane group region literal",
+      code: `curl --json '{\n  "dataplane_groups": [\n    {\n      "region": "us"\n    }\n  ]\n}'`,
+      lang: "sh",
+    },
+    {
+      name: "leaves a longer value that begins with the label literal",
+      code: `curl --json '{\n  "control_plane_geo": "us and more"\n}'`,
+      lang: "sh",
+    },
+    {
+      name: "leaves a longer value that begins with the label and a comma literal",
+      code: `curl --json '{\n  "control_plane_geo": "us, extra"\n}'`,
+      lang: "sh",
+    },
+    {
+      name: "leaves an unquoted longer value that begins with the label literal",
+      code: "control_plane_geo: us and more",
+      lang: "text",
+    },
+    {
+      name: "leaves a key that contains the field name literal",
+      code: `curl --json '{\n  "x_control_plane_geo_y": "us"\n}'`,
+      lang: "sh",
+    },
+    {
+      name: "leaves the Terraform form literal",
+      code: `resource "konnect_cloud_gateway_addon" "managed_cache" {\n  owner = {\n    control_plane = {\n      control_plane_geo = var.region\n    }\n  }\n}`,
+      lang: "terraform",
+    },
+    {
+      name: "leaves a bare field line in a fish fence literal",
+      code: `"control_plane_geo": "us",`,
+      lang: "sh",
+    },
+    {
+      name: "leaves a field line in a yaml fence literal",
+      code: `"control_plane_geo": "us",`,
+      lang: "yaml",
+    },
+    {
+      name: "leaves an unquoted yaml field literal",
+      code: "control_plane_geo: us",
+      lang: "yaml",
+    },
+  ];
+
+  test.each(unmarked)("$name", async ({ code, lang }) => {
+    const html = await render(code, lang);
+
+    expect(regionLabels(html)).toEqual([]);
+    expect(visibleText(html)).toBe(code);
+  });
+
+  test("leaves the field unmarked when the mark flag is false", async () => {
+    const code = `curl --json '{\n  "control_plane_geo": "us"\n}'`;
+
+    const marked = await highlight(code, "sh", "test-block", true);
+    const skipped = await highlight(code, "sh", "test-block", false);
+
+    expect(regionLabels(marked)).toEqual(["us"]);
+    expect(regionLabels(skipped)).toEqual([]);
+    expect(visibleText(skipped)).toBe(code);
   });
 });
 
