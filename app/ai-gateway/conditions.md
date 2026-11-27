@@ -196,7 +196,7 @@ rows:
     description: |
       The path split on `/`, with empty segments excluded.
       For example, `/a/b/c` yields `["a", "b", "c"]`.
-      Test membership with `in`. Indexing, such as `http.path_segments[0]`, isn't supported.
+      Test membership with `in`, or index the list such as `http.path_segments[0]`.
     example: '`"admin" in http.path_segments`'
   - field: "`http.headers.<header_name>`"
     type: "`string`"
@@ -335,22 +335,28 @@ actors != null
 
 The condition runs the AI Policy only for requests where something is acting on behalf of the Principal, such as an AI agent, and skips it for a user calling directly.
 
-To write a rule about a *particular* actor, use a CEL-based ACL on the [AI Model](/ai-gateway/entities/ai-model/) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) instead.
-AI Policy conditions can't index lists or call `exists()`, so they can't reach the attributes of an individual actor.
-See [Differences from {{site.base_gateway}} plugin conditions](#differences-from-kong-gateway-plugin-conditions).
+To write a rule about a *particular* actor, check that `actors` isn't `null` first, then index the list or call `exists()`:
+
+```sh
+actors != null && actors.exists(a, a.id == "6c1c95a0-5fcb-4b9c-9c39-6a4f0c4d0b3e")
+```
+
+`actors` is `null` for every request without a Principal, so an unguarded `actors.exists(...)` or `actors[0]` returns a `500` error.
+A `null` check prevents that, because the expression stops evaluating at the first `false` operand.
+
+For more complex rules about a particular actor, you can also use a CEL-based ACL on the [AI Model](/ai-gateway/entities/ai-model/) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/).
 
 <!--vale off-->
 {% comment %}
-TODO (actors, AI Gateway 2.4): confirm against the RC which CEL surfaces accept
-list indexing and exists() with `actors`.
+TODO (cel-acls, AI Gateway 2.4): confirm which CEL surfaces CEL-based ACLs
+(access.acls.allow_when / deny_when) accept.
 
-AI Policy conditions reject default(), size(), exists(), all(), and list
-indexing. That restriction is already documented in "Differences from Kong
-Gateway plugin conditions" on this page, and is why the example here is limited
-to `actors != null`.
+Resolved for AI Policy conditions on 2.4.0-rc.1: conditions accept size(),
+exists(), all(), and list indexing, including on `actors` behind a `!= null`
+check, which is what the example here uses.
 
-CEL-based ACLs (access.acls.allow_when / deny_when) may not carry the same
-restriction: the merged ACL schema tests in Kong/kong-ee#24739 accept both
+CEL-based ACLs (access.acls.allow_when / deny_when) may still carry their own
+restrictions: the merged ACL schema tests in Kong/kong-ee#24739 accept both
 `actors.exists(a, a.metadata.kind == "agent")` and
 `default(actors[0].metadata.tier == 3, false)`. If ACLs do accept them, the
 worked two-party example belongs in _includes/md/ai-gateway/v2/cel-acls.md and
@@ -450,6 +456,18 @@ rows:
       Tests the string against a regular expression.
   - type: "`has()`"
     description: "Returns `true` if the key exists in the map. Required before you access inner keys of `kong.ctx.shared` or `principal.metadata`."
+  - type: "`size()`"
+    description: |
+      Returns the number of entries in a list or map, or the number of characters in a string.
+      For example, `size(http.path_segments) > 0`.
+  - type: "`exists()`, `all()`"
+    description: |
+      Macro functions over a list. `exists(x, predicate)` returns `true` if the predicate matches at least one entry, and `all(x, predicate)` returns `true` if it matches every entry.
+      Calling either one on a `null` list is a runtime error, so check for `null` first.
+  - type: "`list[index]`"
+    description: |
+      Returns the entry at a zero-based index, such as `http.path_segments[0]`.
+      Indexing a `null` list is a runtime error, so check for `null` first.
   - type: "`cond ? a : b`"
     description: "Conditional expression."
 {% endtable %}
@@ -499,7 +517,7 @@ rows:
 
 * **Syntax error:** The expression isn't valid CEL, for example `http.headers.x_tier ====`.
 * **Unsupported variable:** The expression uses a variable that isn't in the supported list, for example `http.request.headers.x_tier`.
-* **Unsupported function or operation:** The expression uses a function or operation that isn't available, for example `size()` or indexing a list with `[0]`.
+* **Unsupported function or operation:** The expression uses a function or operation that isn't available.
 * **Non-boolean result:** The expression doesn't evaluate to `true` or `false`, for example `http.path` on its own.
 
 ## Debugging
@@ -535,8 +553,6 @@ The matched and not matched lines appear only at `debug`.
 If you already use [plugin conditions](/gateway/plugins/conditions/) in {{site.base_gateway}}, the following differences apply to AI Policies:
 
 * `default()` is available only when it wraps the whole expression. See [Default values](#default-values).
-* `size()` isn't available.
-* You can't index lists or call `exists()` and `all()` on fields.
 * `route.*` and `service.*` refer to generated resources, not your AI entities.
 * Don't use `plugins.*` fields. They reference plugins by name, and {{site.ai_gateway}} generates those plugins with names you don't control.
 
