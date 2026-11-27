@@ -273,12 +273,22 @@ method: GET
 
 {% endnavtab %}
 {% navtab "Terraform" %}
+1. Export your {{site.konnect_short_name}} region as a Terraform variable:
+
+   ```sh
+   export TF_VAR_region="$KONNECT_REGION"
+   ```
+
 1. Add the [`konnect_cloud_gateway_addon` resource](https://registry.terraform.io/providers/Kong/konnect/latest/docs/resources/cloud_gateway_addon) to your Terraform configuration:
 
    ```hcl
    echo '
+   variable "region" {
+     type    = string
+     default = "us"
+   }
    resource "konnect_gateway_control_plane" "test_cp" {
-     name         = "CGW Control Plane"
+     name          = "CGW Control Plane"
      cloud_gateway = true
    }
    resource "konnect_cloud_gateway_addon" "managed_cache" {
@@ -286,7 +296,7 @@ method: GET
      owner = {
        control_plane = {
          control_plane_id  = konnect_gateway_control_plane.test_cp.id
-         control_plane_geo = "us"
+         control_plane_geo = var.region
        }
      }
      config = {
