@@ -674,7 +674,6 @@ config:
 
 ## Load balancing and failover
 
-<!-- Inferred from the AI Agent schema; the MCP Server schema doesn't publish these fields yet. -->
 An AI MCP Server with a single upstream MCP server has a single point of failure.
 When the upstream MCP server is slow or its region has an outage, every client of the AI MCP Server is affected.
 To avoid this, run the upstream MCP server in more than one place, for example in several regions for latency or data residency, or as a primary with a standby, and define [`config.targets`](#schema-aigateway-mcpserver-config-targets) instead of a single [`config.url`](#schema-aigateway-mcpserver-config-url).
@@ -704,7 +703,7 @@ rows:
   - goal: "Send each client to the fastest replica"
     how: "Use `lowest-latency` so {{site.ai_gateway}} sends requests to the target with the lowest response time."
   - goal: "Keep an MCP session on the same replica"
-    how: "Use `consistent-hashing` and hash on the `Mcp-Session-Id` header, so every request in a session reaches the same target."
+    how: "Use `consistent-hashing` and hash on a header that the client sends on every request, including `initialize`, such as a client or user identifier. Don't hash on `Mcp-Session-Id`."
 {% endtable %}
 <!-- vale on -->
 
@@ -736,6 +735,14 @@ rows:
 A failover target is a backup that you mark with `failover: true`.
 {{site.ai_gateway}} uses failover targets only when every regular target is unavailable.
 Failover targets aren't supported with `consistent-hashing`, because that algorithm must keep a given hash value on a fixed target.
+At least one target must be a regular target, so you can't mark every target as a failover target.
+
+### Target health
+
+You can't configure health checks for targets.
+{{site.ai_gateway}} marks a target as unavailable after three failed connection attempts and stops sending traffic to it.
+Requests that reach a target before it is marked can fail.
+Traffic then goes to the remaining regular targets, or to the failover targets when no regular target is left.
 
 ### Supported server modes
 
@@ -750,11 +757,13 @@ The upstream behind each target depends on the mode:
 
 ### Sessions and multiple targets
 
-<!-- INFERRED, NOT CONFIRMED: how Mcp-Session-Id interacts with the balancer, and whether the first request of a session (initialize) can be hashed.
 MCP clients on revisions before `2026-07-28` identify a session with the `Mcp-Session-Id` header.
-Clients on the `2026-07-28` revision don't use sessions and send no `Mcp-Session-Id`, so there's no session to pin and the following guidance doesn't apply to them. See [MCP versions](#mcp-versions). -->
+Clients on the `2026-07-28` revision don't use sessions and send no `Mcp-Session-Id`, so there's no session to pin and the following guidance doesn't apply to them. See [MCP versions](#mcp-versions).
+
 In `passthrough-listener` and `upstream-server` modes, session state lives on the upstream MCP server, so the replica that created a session must handle every later request in it.
-If your upstream replicas keep session state in memory, use `consistent-hashing` with `hash_on_header: Mcp-Session-Id`.
+If your upstream replicas keep session state in memory, use `consistent-hashing` with a `hash_on_header` header that the client sends on every request, including the first `initialize` request, such as a client or user identifier.
+Don't hash on `Mcp-Session-Id`.
+The `initialize` request doesn't carry a session ID yet, so the balancer sends every new session to the same replica, and the later requests of a session are hashed onto any replica, including one that doesn't hold the session.
 [Session affinity](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-session-affinity) is available only on AI Models, so use consistent hashing to keep a session on one target.
 If your upstream replicas share session state or are stateless, any algorithm works.
 If you use a failover target instead of `consistent-hashing`, requests in an existing session reach a replica that doesn't hold the session, and clients must start a new session.
@@ -769,7 +778,6 @@ In the following example, a `passthrough-listener` AI MCP Server serves traffic 
 type: mcp_server
 formats:
   - konnect-api
-  - kongctl
 data:
   display_name: KongAir Flight Search MCP Server
   name: kongair-flight-search-mcp

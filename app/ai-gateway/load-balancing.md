@@ -787,6 +787,7 @@ rows:
 ## Load balancing for AI Agents and MCP Servers
 
 The algorithms, retry and fallback, and health check settings on this page apply to the AI Model entity.
+Targets of AI Agents and AI MCP Servers use fixed health checks that you can't configure.
 AI Agents and AI MCP Servers balance traffic differently.
 You define multiple `config.targets` for replicas of the same upstream agent or MCP server.
 You then choose one of four algorithms: `round-robin`, `least-connections`, `lowest-latency`, or `consistent-hashing`.
