@@ -400,8 +400,24 @@ has(kong.ctx.shared.my_flag) && kong.ctx.shared.my_flag == "enabled"
 has(access_token.claims.tier) && access_token.claims.tier == "free"
 ```
 
+### Default values
+
+`default(expression, fallback)` returns the value of `expression`, or `fallback` if evaluating `expression` fails at runtime.
+Use it to turn a runtime error into a boolean result:
+
+```yaml
+condition: 'default(kong.ctx.shared.foo == "x", false)'
+```
+
+Keep the following in mind:
+
+* `default()` must wrap the whole expression, and `fallback` must be a literal value.
+* To catch errors in one part of a compound expression, use `has()` within that part instead.
+
 {:.warning}
-> {{site.ai_gateway}} doesn't support `default()` in AI Policy conditions. The `default()` function that {{site.base_gateway}} plugin conditions use to catch runtime errors is rejected when you save the AI Policy. Use `has()` instead.
+> Don't use `default()` inside a larger expression, for example `default(x, false) && y` or `!default(x, false)`.
+> {{site.ai_gateway}} saves such a condition, but the data plane rejects it when it syncs the configuration.
+> Other configuration changes to {{site.ai_gateway}} then stop reaching the data plane until you change or remove the condition.
 
 ### Operators and functions
 
@@ -483,7 +499,7 @@ rows:
 
 * **Syntax error:** The expression isn't valid CEL, for example `http.headers.x_tier ====`.
 * **Unsupported variable:** The expression uses a variable that isn't in the supported list, for example `http.request.headers.x_tier`.
-* **Unsupported function or operation:** The expression uses a function or operation that isn't available, for example `default()`, `size()`, or indexing a list with `[0]`.
+* **Unsupported function or operation:** The expression uses a function or operation that isn't available, for example `size()` or indexing a list with `[0]`.
 * **Non-boolean result:** The expression doesn't evaluate to `true` or `false`, for example `http.path` on its own.
 
 ## Debugging
@@ -518,7 +534,8 @@ The matched and not matched lines appear only at `debug`.
 
 If you already use [plugin conditions](/gateway/plugins/conditions/) in {{site.base_gateway}}, the following differences apply to AI Policies:
 
-* `default()` and `size()` aren't available.
+* `default()` is available only when it wraps the whole expression. See [Default values](#default-values).
+* `size()` isn't available.
 * You can't index lists or call `exists()` and `all()` on fields.
 * `route.*` and `service.*` refer to generated resources, not your AI entities.
 * Don't use `plugins.*` fields. They reference plugins by name, and {{site.ai_gateway}} generates those plugins with names you don't control.
