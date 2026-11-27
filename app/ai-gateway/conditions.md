@@ -441,8 +441,6 @@ rows:
     description: "Group expressions to control evaluation order."
   - type: "`==`, `!=`, `<`, `<=`, `>`, `>=`"
     description: "Standard value comparison."
-  - type: "`+`"
-    description: "String concatenation."
   - type: "`in`"
     description: "Tests whether a value is a member of a list."
   - type: "`contains()`"
@@ -517,7 +515,7 @@ rows:
 
 * **Syntax error:** The expression isn't valid CEL, for example `http.headers.x_tier ====`.
 * **Unsupported variable:** The expression uses a variable that isn't in the supported list, for example `http.request.headers.x_tier`.
-* **Unsupported function or operation:** The expression uses a function or operation that isn't available.
+* **Unsupported function or operation:** The expression uses a function or operation that isn't available, for example string concatenation with `+`.
 * **Non-boolean result:** The expression doesn't evaluate to `true` or `false`, for example `http.path` on its own.
 
 ## Debugging
