@@ -65,37 +65,38 @@ There are two types of sources you can add to {{site.context_mesh}}:
 
 You can configure each source with the following fields:
 
-{% feature_table %}
-item_title: Field
+{% table %}
 columns:
+  - title: Field
+    key: field
   - title: Description
     key: description
   - title: Required
     key: required
-features:
-  - title: "Display name"
+rows:
+  - field: "Display name"
     description: Source name in the UI.
-    required: true
-  - title: "Name"
+    required: "Yes"
+  - field: "Name"
     description: |
       Machine name. Must be unique within the org. Auto-populated from the **Display name**.
-    required: true
-  - title: "Description"
+    required: "Yes"
+  - field: "Description"
     description: Auto-populated from the {{site.konnect}} Catalog description or API spec where possible.
-    required: false
-  - title: "Labels"
-    description: Key-value tags for filtering/searching across {{site.konnect}}. In the API, send `{}` if you don't want to add any labels.
-    required: Only with the API
-  - title: "Base URL"
+    required: "No"
+  - field: "Labels"
+    description: Key-value tags for filtering/searching across {{site.konnect}}. Optional in the UI. The API requires this field, so send `{}` if you don't want to add any labels.
+    required: "No"
+  - field: "Base URL"
     description: |
       Overrides the base URL defined in the OpenAPI spec.
-    required: false
-  - title: "Custom headers"
+    required: "No"
+  - field: "Custom headers"
     description: |
       Extra HTTP headers injected onto every request that {{site.context_mesh}} forwards to the source's backing service, for example to identify the caller. Stored unencrypted, so don't use them for secrets or sensitive information.
-    required: false
+    required: "No"
 
-{% endfeature_table %}
+{% endtable %}
 
 You can update these fields at any time to change a {{site.context_mesh}} source's configuration.
 
@@ -168,7 +169,7 @@ body_cmd: $(cat source.json)
 {% endnavtab %}
 {% navtab "UI" %}
 
-1. In the {{site.konnect_short_name}} sidebar, click **{{site.context_mesh}}**.
+1. In the {{site.konnect_short_name}} API sidebar, click **{{site.context_mesh}}**.
 1. In the {{site.context_mesh}} sidebar, click **Sources**.
 1. Click **New source**.
 1. Select **API**.
@@ -214,7 +215,7 @@ The `url` must include the protocol (`http` or `https`) and can't contain query 
 {% endnavtab %}
 {% navtab "UI" %}
 
-1. In the {{site.konnect_short_name}} sidebar, click **{{site.context_mesh}}**.
+1. In the {{site.konnect_short_name}} API sidebar, click **{{site.context_mesh}}**.
 1. In the {{site.context_mesh}} sidebar, click **Sources**.
 1. Click **New source**.
 1. Select **MCP Server**.
@@ -290,7 +291,7 @@ To import an API from the {{site.konnect_catalog}}, you need the API ID and the 
 {% endnavtab %}
 {% navtab "UI" %}
 
-1. In the {{site.konnect_short_name}} sidebar, click **{{site.context_mesh}}**.
+1. In the {{site.konnect_short_name}} API sidebar, click **{{site.context_mesh}}**.
 1. In the {{site.context_mesh}} sidebar, click **Sources**.
 1. Click **New source**.
 1. In the **Import from Catalog** tab, select the Catalog APIs to include as sources.

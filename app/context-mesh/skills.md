@@ -65,6 +65,8 @@ A skill is a single `SKILL.md` file, written in the [Agent Skills format](https:
 
 For example, a Travel Assistant MCP server exposes tools like `listFlights`. A skill on that server can describe the steps an agent should follow to search, compare, and book a flight using those tools.
 
+Add skills to {{site.context_mesh}} to serve a shared library of instructions to several agents. Every agent that connects to the MCP server can discover and read the same skills, so you maintain each procedure in one place instead of copying it into each agent's configuration. When you update a skill, every agent connected to that server gets the new version.
+
 {:.success}
 > Use a skill when an agent needs a multi-step procedure for combining the server's tools, such as the order in which to call them or what to confirm with the user.
 >
@@ -81,33 +83,34 @@ Skills have the following properties:
 
 You can configure each skill with the following fields:
 
-{% feature_table %}
-item_title: Field
+{% table %}
 columns:
+  - title: Field
+    key: field
   - title: Description
     key: description
   - title: Required
     key: required
-features:
-  - title: "Display name"
+rows:
+  - field: "Display name"
     description: Skill name in the UI.
-    required: true
-  - title: "Name"
+    required: "Yes"
+  - field: "Name"
     description: |
       Machine name. {{site.context_mesh}} sets it from the `name` in the `SKILL.md` frontmatter, so you don't enter it. It must be unique within the MCP server.
-    required: true
-  - title: "Description"
+    required: "Yes"
+  - field: "Description"
     description: A description of the skill, up to 1,024 characters.
-    required: true
-  - title: "Source"
+    required: "Yes"
+  - field: "Source"
     description: |
       Where the skill content comes from. Set `type` to `raw` and put the full `SKILL.md` content in `config.contents`.
-    required: true
-  - title: "Labels"
-    description: Key-value tags for filtering/searching across {{site.konnect}}. In the API, send `{}` if you don't want to add any labels.
-    required: Only with the API
+    required: "Yes"
+  - field: "Labels"
+    description: Key-value tags for filtering/searching across {{site.konnect}}. Optional in the UI. The API requires this field, so send `{}` if you don't want to add any labels.
+    required: "No"
 
-{% endfeature_table %}
+{% endtable %}
 
 ### SKILL.md frontmatter
 
@@ -239,7 +242,7 @@ body_cmd: $(cat skill.json)
 {% endnavtab %}
 {% navtab "UI" %}
 
-1. In the {{site.konnect_short_name}} sidebar, click **{{site.context_mesh}}**.
+1. In the {{site.konnect_short_name}} API sidebar, click **{{site.context_mesh}}**.
 1. In the {{site.context_mesh}} sidebar, click **MCP Servers**.
 1. Click your MCP server.
 1. In **Capabilities**, click the **Skills** tab.

@@ -95,32 +95,33 @@ To complete a task, the agent discovers the tools it needs, then writes one scri
 
 When you create a {{site.context_mesh}} MCP server, you configure it with the following parameters:
 
-{% feature_table %}
-item_title: Parameter
+{% table %}
 columns:
+  - title: Parameter
+    key: field
   - title: Description
     key: description
   - title: Required
     key: required
-features:
-  - title: "Sources"
+rows:
+  - field: "Sources"
     description: "[{{site.context_mesh}} sources](/context-mesh/sources/) you've previously added."
-    required: true
-  - title: "Display name"
+    required: "Yes"
+  - field: "Display name"
     description: MCP server's name in the UI.
-    required: true
-  - title: "Name"
+    required: "Yes"
+  - field: "Name"
     description: |
       Machine name. Must be unique within the org. Auto-populated from the **Display name**.
-    required: true
-  - title: "Description"
+    required: "Yes"
+  - field: "Description"
     description: The {{site.context_mesh}} MCP server description.
-    required: false
-  - title: "Labels"
-    description: Key-value tags for filtering/searching across {{site.konnect}}. In the API, send `{}` if you don't want to add any labels.
-    required: Only with the API
+    required: "No"
+  - field: "Labels"
+    description: Key-value tags for filtering/searching across {{site.konnect}}. Optional in the UI. The API requires this field, so send `{}` if you don't want to add any labels.
+    required: "No"
 
-{% endfeature_table %}
+{% endtable %}
 
 You can deploy the {{site.context_mesh}} MCP server at creation or later.
 
@@ -263,7 +264,7 @@ body:
 {% endnavtab %}
 {% navtab "UI" %}
 
-1. In the {{site.konnect_short_name}} sidebar, click **{{site.context_mesh}}**.
+1. In the {{site.konnect_short_name}} API sidebar, click **{{site.context_mesh}}**.
 1. In the {{site.context_mesh}} sidebar, click **MCP Servers**.
 1. Click **New MCP server**.
 1. In **Add a source**, select as many sources as the context needs.
@@ -329,7 +330,7 @@ body:
 {% endnavtab %}
 {% navtab "UI" %}
 
-1. In the {{site.konnect_short_name}} sidebar, click **{{site.context_mesh}}**.
+1. In the {{site.konnect_short_name}} API sidebar, click **{{site.context_mesh}}**.
 1. In the {{site.context_mesh}} sidebar, click **MCP Servers**.
 1. Click your MCP server.
 1. Click the **Sources** tab.
@@ -424,7 +425,7 @@ To see the current blocked capabilities, send a `GET` request to the [Get Interf
 
 To set up blocked capabilities from the UI:
 
-1. In the {{site.konnect_short_name}} sidebar, click **{{site.context_mesh}}**.
+1. In the {{site.konnect_short_name}} API sidebar, click **{{site.context_mesh}}**.
 1. In the {{site.context_mesh}} sidebar, click **MCP Servers**.
 1. Click your MCP server.
 1. Click the **Sources** tab.
@@ -479,7 +480,7 @@ body:
 {% endnavtab %}
 {% navtab "UI" %}
 
-1. In the {{site.konnect_short_name}} sidebar, click **{{site.context_mesh}}**.
+1. In the {{site.konnect_short_name}} API sidebar, click **{{site.context_mesh}}**.
 1. In the {{site.context_mesh}} sidebar, click **MCP Servers**.
 1. Click your MCP server.
 1. Click **Deploy**.
