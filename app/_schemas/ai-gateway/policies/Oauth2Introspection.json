@@ -13,16 +13,6 @@
     "config": {
       "type": "object",
       "properties": {
-        "introspect_request": {
-          "type": "boolean",
-          "description": "A boolean indicating whether to forward information about the current downstream request to the introspect endpoint. If true, headers `X-Request-Path` and `X-Request-Http-Method` will be inserted into the introspect request.",
-          "default": false
-        },
-        "hide_credentials": {
-          "type": "boolean",
-          "description": "An optional boolean value telling the policy to hide the credential to the upstream API server. It will be removed by Kong before proxying the request.",
-          "default": true
-        },
         "run_on_preflight": {
           "type": "boolean",
           "description": "A boolean value that indicates whether the policy should run (and try to authenticate) on `OPTIONS` preflight requests. If set to `false`, then `OPTIONS` requests will always be allowed.",
@@ -42,29 +32,6 @@
           "description": "A string indicating whether to associate OAuth2 `username` or `client_id` with the consumer's username. OAuth2 `username` is mapped to a consumer's `username` field, while an OAuth2 `client_id` maps to a consumer's `custom_id`.",
           "default": "username"
         },
-        "introspection_url": {
-          "type": "string",
-          "description": "A string representing a URL, such as https://example.com/path/to/resource?q=search."
-        },
-        "ttl": {
-          "type": "number",
-          "description": "The TTL in seconds for the introspection response. Set to 0 to disable the expiration.",
-          "default": 30
-        },
-        "token_type_hint": {
-          "type": "string",
-          "description": "The `token_type_hint` value to associate to introspection requests."
-        },
-        "timeout": {
-          "type": "integer",
-          "description": "An optional timeout in milliseconds when sending data to the upstream server.",
-          "default": 10000
-        },
-        "keepalive": {
-          "type": "integer",
-          "description": "An optional value in milliseconds that defines how long an idle connection lives before being closed.",
-          "default": 60000
-        },
         "custom_introspection_headers": {
           "type": "object",
           "additionalProperties": {
@@ -81,11 +48,44 @@
           "description": "A list of custom claims to be forwarded from the introspection response to the upstream request. Claims are forwarded in headers with prefix `X-Credential-{claim-name}`.",
           "default": []
         },
+        "introspection_url": {
+          "type": "string",
+          "description": "A string representing a URL, such as https://example.com/path/to/resource?q=search."
+        },
+        "token_type_hint": {
+          "type": "string",
+          "description": "The `token_type_hint` value to associate to introspection requests."
+        },
+        "timeout": {
+          "type": "integer",
+          "description": "An optional timeout in milliseconds when sending data to the upstream server.",
+          "default": 10000
+        },
+        "keepalive": {
+          "type": "integer",
+          "description": "An optional value in milliseconds that defines how long an idle connection lives before being closed.",
+          "default": 60000
+        },
+        "introspect_request": {
+          "type": "boolean",
+          "description": "A boolean indicating whether to forward information about the current downstream request to the introspect endpoint. If true, headers `X-Request-Path` and `X-Request-Http-Method` will be inserted into the introspect request.",
+          "default": false
+        },
+        "hide_credentials": {
+          "type": "boolean",
+          "description": "An optional boolean value telling the policy to hide the credential to the upstream API server. It will be removed by Kong before proxying the request.",
+          "default": true
+        },
+        "ttl": {
+          "type": "number",
+          "description": "The TTL in seconds for the introspection response. Set to 0 to disable the expiration.",
+          "default": 30
+        },
         "authorization_value": {
           "type": "string",
           "description": "The value to set as the `Authorization` header when querying the introspection endpoint. This depends on the OAuth 2.0 server, but usually is the `client_id` and `client_secret` as a Base64-encoded Basic Auth string (`Basic MG9hNWl...`).",
-          "x-encrypted": true,
-          "x-referenceable": true
+          "x-referenceable": true,
+          "x-encrypted": true
         }
       },
       "required": [

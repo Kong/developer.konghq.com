@@ -22,28 +22,33 @@
     "config": {
       "type": "object",
       "properties": {
-        "guarding_mode": {
+        "continue_on_detection": {
+          "type": "boolean",
+          "description": "If true, the guardrail will not block the request or response. Block data and details will still be visible via kong logs. You can expect this field to work coherently with `guarding_mode` parameter.",
+          "default": false
+        },
+        "rejection_mode": {
           "type": "string",
           "enum": [
-            "BOTH",
-            "INPUT",
-            "OUTPUT"
+            "none",
+            "stealth",
+            "verbose"
           ],
-          "description": "The guardrail mode to use for the request.",
-          "default": "INPUT"
+          "description": "Controls block response format and status code. 'none' returns 400 with plain text block reason, 'stealth' 403 without details and 'verbose' returns 403 with rich JSON details. In streaming mode, the final SSE chunk includes finish_reason='blocked_by_guard' and 'verbose' will include a 'guardrail_result' metadata entry under 'data.choices[0]' in OpenAI format.",
+          "default": "none"
         },
-        "aws_role_session_name": {
+        "guardrails_id": {
           "type": "string",
-          "description": "The identifier of the assumed role session"
+          "description": "The guardrail identifier used in the request to apply the guardrail."
         },
-        "aws_sts_endpoint_url": {
+        "guardrails_version": {
           "type": "string",
-          "description": "Override the STS endpoint URL when assuming a different role"
+          "description": "The guardrail version used in the request to apply the guardrail. Note that the value of this field must match the pattern `(([1-9][0-9]{0,7})|(DRAFT))` according to the AWS documentation https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ApplyGuardrail.html#API_runtime_ApplyGuardrail_RequestSyntax."
         },
-        "log_blocked_content": {
-          "type": "boolean",
-          "description": "Whether to log prompts and responses that are blocked by the guardrail.",
-          "default": false
+        "timeout": {
+          "type": "number",
+          "description": "Connection timeout with the guardrail service.",
+          "default": 10000
         },
         "text_source": {
           "type": "string",
@@ -54,11 +59,6 @@
           ],
           "description": "Select where to pick the 'text' for the guardrail service request.",
           "default": "concatenate_all_content"
-        },
-        "response_buffer_size": {
-          "type": "number",
-          "description": "The amount of streamed answer text, in characters, that the policy accumulates before it calls the guardrail service. This only applies to the response content guard, and one call carries at most chunking.max_chunk_size characters of that text. With streaming.withhold_response false, the text of one window reaches the client before the call that covers it returns.",
-          "default": 100
         },
         "streaming": {
           "type": "object",
@@ -83,136 +83,9 @@
           "description": "The settings that change when a guarded stream may send the bytes of its answer. They do not change how one text is cut for one call; chunking holds that.",
           "x-min-runtime-version": "2.4"
         },
-        "aws_access_key_id": {
-          "type": "string",
-          "description": "The AWS access key ID to use for authentication",
-          "x-referenceable": true,
-          "x-encrypted": true
-        },
-        "aws_secret_access_key": {
-          "type": "string",
-          "description": "The AWS secret access key to use for authentication",
-          "x-referenceable": true,
-          "x-encrypted": true
-        },
-        "proxy_config": {
-          "type": "object",
-          "properties": {
-            "auth_username": {
-              "type": "string",
-              "description": "The username to authenticate with, if the forward proxy is protected by basic authentication.",
-              "x-referenceable": true
-            },
-            "auth_password": {
-              "type": "string",
-              "description": "The password to authenticate with, if the forward proxy is protected by basic authentication.",
-              "x-referenceable": true,
-              "x-encrypted": true
-            },
-            "no_proxy": {
-              "type": "string",
-              "description": "Comma-separated list of hosts that should not be proxied."
-            },
-            "http_proxy_host": {
-              "type": "string",
-              "description": "A string representing a host name, such as example.com."
-            },
-            "http_proxy_port": {
-              "type": "integer",
-              "maximum": 65535,
-              "minimum": 0,
-              "description": "An integer representing a port number between 0 and 65535, inclusive."
-            },
-            "https_proxy_host": {
-              "type": "string",
-              "description": "A string representing a host name, such as example.com."
-            },
-            "https_proxy_port": {
-              "type": "integer",
-              "maximum": 65535,
-              "minimum": 0,
-              "description": "An integer representing a port number between 0 and 65535, inclusive."
-            },
-            "proxy_scheme": {
-              "type": "string",
-              "enum": [
-                "http"
-              ],
-              "description": "The proxy scheme to use when connecting. Only `http` is supported.",
-              "default": "http"
-            }
-          }
-        },
-        "ssl_verify": {
-          "type": "boolean",
-          "description": "Whether to verify the SSL certificate of the guardrail service endpoint.",
-          "default": true
-        },
-        "continue_on_detection": {
-          "type": "boolean",
-          "description": "If true, the guardrail will not block the request or response. Block data and details will still be visible via kong logs. You can expect this field to work coherently with `guarding_mode` parameter.",
-          "default": false
-        },
-        "guardrails_id": {
-          "type": "string",
-          "description": "The guardrail identifier used in the request to apply the guardrail."
-        },
-        "timeout": {
-          "type": "number",
-          "description": "Connection timeout with the guardrail service.",
-          "default": 10000
-        },
-        "aws_region": {
-          "type": "string",
-          "description": "The AWS region to use for the Bedrock API"
-        },
-        "guardrails_version": {
-          "type": "string",
-          "description": "The guardrail version used in the request to apply the guardrail. Note that the value of this field must match the pattern `(([1-9][0-9]{0,7})|(DRAFT))` according to the AWS documentation https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ApplyGuardrail.html#API_runtime_ApplyGuardrail_RequestSyntax."
-        },
-        "stop_on_error": {
-          "type": "boolean",
-          "description": "Stop processing if an error occurs.",
-          "default": true
-        },
-        "allow_masking": {
-          "type": "boolean",
-          "description": "Allow masking the request/response instead of blocking it. Streaming will be disabled if this is enabled.",
-          "default": false
-        },
-        "message_selection": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "scope": {
-                "type": "string",
-                "enum": [
-                  "history",
-                  "round"
-                ]
-              },
-              "message_countback": {
-                "type": "integer",
-                "maximum": 1000,
-                "minimum": 1
-              }
-            }
-          },
-          "description": "The parts of the request to send to the guardrail service, each with its own window: the text of a role, a tool call, a tool result, or the reasoning. An absent key is not inspected. Replaces text_source and allow_all_conversation_history. A round window starts after the last assistant message, so an appended assistant turn empties it and the guard does not run. On a route an untrusted caller reaches, use scope 'history' for the user turn. The selected content leaves the gateway.",
-          "x-min-runtime-version": "2.4"
-        },
         "chunking": {
           "type": "object",
           "properties": {
-            "max_chunk_size": {
-              "type": "integer",
-              "maximum": 1000000,
-              "minimum": 1000,
-              "description": "The largest chunk, in characters, that one guardrail call sends. Set it to the input limit of the guardrail service in use. 10000 is a common input limit of guardrail services.",
-              "default": 10000,
-              "x-min-runtime-version": "2.4"
-            },
             "min_chunk_size": {
               "type": "integer",
               "maximum": 1000000,
@@ -275,24 +148,151 @@
               "description": "How a text above chunking.max_chunk_size is cut. fixed_size cuts inside a fixed window at a sentence end. recursive cuts at the coarsest separator of chunking.recursive_separators that fits the window.",
               "default": "fixed_size",
               "x-min-runtime-version": "2.4"
+            },
+            "max_chunk_size": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 1000,
+              "description": "The largest chunk, in characters, that one guardrail call sends. Set it to the input limit of the guardrail service in use. 10000 is a common input limit of guardrail services.",
+              "default": 10000,
+              "x-min-runtime-version": "2.4"
             }
           },
           "description": "The settings that cut a text above chunking.max_chunk_size into chunks. A stored configuration always holds this object with its defaults. The object carries enabled false, so one call sends the whole text. An explicit null is refused: omit the object, or send enabled false.",
           "x-min-runtime-version": "2.4"
         },
+        "aws_region": {
+          "type": "string",
+          "description": "The AWS region to use for the Bedrock API"
+        },
+        "ssl_verify": {
+          "type": "boolean",
+          "description": "Whether to verify the SSL certificate of the guardrail service endpoint.",
+          "default": true
+        },
+        "allow_masking": {
+          "type": "boolean",
+          "description": "Allow masking the request/response instead of blocking it. Streaming will be disabled if this is enabled.",
+          "default": false
+        },
+        "message_selection": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "history",
+                  "round"
+                ]
+              },
+              "message_countback": {
+                "type": "integer",
+                "maximum": 1000,
+                "minimum": 1
+              }
+            }
+          },
+          "description": "The parts of the request to send to the guardrail service, each with its own window: the text of a role, a tool call, a tool result, or the reasoning. An absent key is not inspected. Replaces text_source and allow_all_conversation_history. A round window starts after the last assistant message, so an appended assistant turn empties it and the guard does not run. On a route an untrusted caller reaches, use scope 'history' for the user turn. The selected content leaves the gateway.",
+          "x-min-runtime-version": "2.4"
+        },
+        "response_buffer_size": {
+          "type": "number",
+          "description": "The amount of streamed answer text, in characters, that the policy accumulates before it calls the guardrail service. This only applies to the response content guard, and one call carries at most chunking.max_chunk_size characters of that text. With streaming.withhold_response false, the text of one window reaches the client before the call that covers it returns.",
+          "default": 100
+        },
+        "aws_secret_access_key": {
+          "type": "string",
+          "description": "The AWS secret access key to use for authentication",
+          "x-referenceable": true,
+          "x-encrypted": true
+        },
+        "aws_role_session_name": {
+          "type": "string",
+          "description": "The identifier of the assumed role session"
+        },
+        "guarding_mode": {
+          "type": "string",
+          "enum": [
+            "BOTH",
+            "INPUT",
+            "OUTPUT"
+          ],
+          "description": "The guardrail mode to use for the request.",
+          "default": "INPUT"
+        },
+        "aws_access_key_id": {
+          "type": "string",
+          "description": "The AWS access key ID to use for authentication",
+          "x-referenceable": true,
+          "x-encrypted": true
+        },
+        "proxy_config": {
+          "type": "object",
+          "properties": {
+            "https_proxy_port": {
+              "type": "integer",
+              "maximum": 65535,
+              "minimum": 0,
+              "description": "An integer representing a port number between 0 and 65535, inclusive."
+            },
+            "proxy_scheme": {
+              "type": "string",
+              "enum": [
+                "http"
+              ],
+              "description": "The proxy scheme to use when connecting. Only `http` is supported.",
+              "default": "http"
+            },
+            "auth_username": {
+              "type": "string",
+              "description": "The username to authenticate with, if the forward proxy is protected by basic authentication.",
+              "x-referenceable": true
+            },
+            "auth_password": {
+              "type": "string",
+              "description": "The password to authenticate with, if the forward proxy is protected by basic authentication.",
+              "x-referenceable": true,
+              "x-encrypted": true
+            },
+            "no_proxy": {
+              "type": "string",
+              "description": "Comma-separated list of hosts that should not be proxied."
+            },
+            "http_proxy_host": {
+              "type": "string",
+              "description": "A string representing a host name, such as example.com."
+            },
+            "http_proxy_port": {
+              "type": "integer",
+              "maximum": 65535,
+              "minimum": 0,
+              "description": "An integer representing a port number between 0 and 65535, inclusive."
+            },
+            "https_proxy_host": {
+              "type": "string",
+              "description": "A string representing a host name, such as example.com."
+            }
+          }
+        },
+        "stop_on_error": {
+          "type": "boolean",
+          "description": "Stop processing if an error occurs.",
+          "default": true
+        },
         "aws_assume_role_arn": {
           "type": "string",
           "description": "The target AWS IAM role ARN used to access the guardrails service"
         },
-        "rejection_mode": {
+        "aws_sts_endpoint_url": {
           "type": "string",
-          "enum": [
-            "none",
-            "stealth",
-            "verbose"
-          ],
-          "description": "Controls block response format and status code. 'none' returns 400 with plain text block reason, 'stealth' 403 without details and 'verbose' returns 403 with rich JSON details. In streaming mode, the final SSE chunk includes finish_reason='blocked_by_guard' and 'verbose' will include a 'guardrail_result' metadata entry under 'data.choices[0]' in OpenAI format.",
-          "default": "none"
+          "description": "Override the STS endpoint URL when assuming a different role"
+        },
+        "log_blocked_content": {
+          "type": "boolean",
+          "description": "Whether to log prompts and responses that are blocked by the guardrail.",
+          "default": false
         }
       },
       "required": [
