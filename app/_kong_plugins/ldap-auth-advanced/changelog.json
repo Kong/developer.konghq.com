@@ -18,6 +18,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.13.0.14": [
+    {
+      "message": "Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.12.0.0": [
     {
       "message": "Fixed a group validation issue where LDAP group names containing asterisk (`*`) characters were incorrectly marked as invalid during Kong Manager RBAC authentication. Group names with asterisk characters (such as `*Dev - EXAMPLE - TOP`) now properly validate and allow role mapping.\n",
