@@ -141,3 +141,11 @@ paths = [
   "!api-specs/**",
 ]
 source_files = ["review-rules/ui-inventory.md"]
+
+[[review.packs]]
+name = "Support articles"
+paths = [
+  "app/_support/**/*.md",
+  "!app/_support/security/**",
+]
+source_files = ["review-rules/support.md"]
