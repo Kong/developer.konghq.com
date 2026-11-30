@@ -245,11 +245,12 @@ rows:
 
 ## Notification rules
 
-A notification rule alerts channels as a budget's spend reaches thresholds.
+A notification rule sends alerts as a budget's spend reaches thresholds.
 Each limit budget can have one rule.
-A rule has thresholds, channels, and an optional custom message.
+A rule has thresholds, channels, recipients, and an optional custom message.
 The rule sends alerts to [notification channels](/ai-cost-management/notification-channels/), which you create once and list in the rules of any budget.
 A rule can list up to 10 channels.
+On a budget for a person or a team, the rule can also email the people that the alert is about. See [Recipients](#recipients).
 
 ### Thresholds
 
@@ -266,6 +267,124 @@ When you change the limit, the thresholds can trigger alerts again.
 
 When you create or replace a rule, {{site.ai_cost_management}} evaluates it right away.
 A threshold that spend has already reached in the current budget window sends an alert, unless a higher threshold has already sent one.
+
+### Recipients
+
+Recipients are built-in alert targets that you don't create as channels.
+A rule can turn on the following recipients:
+
+* **Affected user**: The person whose spend reached the threshold.
+* **Team manager**: The manager of the person's team, or the manager of the team whose spend reached the threshold. The rule can also alert the managers above them, up to 10 levels.
+
+{:.info}
+> Recipients aren't available for every organization yet.
+> If your organization doesn't have them, the {{site.konnect_short_name}} UI doesn't show them, and the API rejects a rule that turns one on.
+
+Recipients get alerts by email only.
+{{site.ai_cost_management}} reads each address from {{site.identity}} when it sends the alert, and doesn't store it.
+The [org structure upload](/ai-cost-management/org-chart/#org-structure-file) or your identity provider sets these addresses.
+
+Each address gets one email per alert, even when a channel of the same rule also lists it.
+Recipients get the same wording as channels, including a [custom message](#custom-message).
+A team manager's email also says why they get the alert.
+
+#### Budgets that can have recipients
+
+The scope of the budget decides which recipients its rule can have:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Budget for
+    key: budget
+  - title: Affected user
+    key: subject
+  - title: Team manager
+    key: team_manager
+rows:
+  - budget: |
+      A person: a budget with `"each": "subject"`, or a budget that filters on one user with `subject eq principal/UUID`.
+      A [spend limit](/ai-cost-management/org-chart/#set-a-spend-limit-on-a-team-or-user) on a user is this kind of budget.
+    subject: "Yes"
+    team_manager: "Yes"
+  - budget: |
+      A team: a budget with `"each": "team"`, or a budget that filters on one team with `team eq principal/UUID`.
+      A spend limit on a team is this kind of budget.
+    subject: "No"
+    team_manager: "Yes"
+  - budget: Any other budget
+    subject: "No"
+    team_manager: "No"
+{% endtable %}
+<!--vale on-->
+
+A budget filters on one user or one team only when it uses the `eq` operator with the same reference in every `or` branch.
+An `in` filter with one value doesn't count.
+
+#### Team manager levels
+
+The team manager recipient has a `levels` setting from 0 to 10:
+
+* With `0`, only the team manager gets the alert.
+* With `1`, the team manager and the manager above them get the alert.
+* Each further level adds the next manager up.
+
+For a person, the team manager is the manager of each team that the person is a direct member of.
+For a team, it's the manager of the team.
+If the org chart has fewer levels than the rule asks for, the alert goes to the managers that the org chart has.
+
+An inactive manager doesn't get the alert and doesn't count as a level.
+The next active manager above them gets the alert instead.
+
+#### Add recipients to a rule
+
+{% navtabs "add-recipients" %}
+{% navtab "Konnect UI" %}
+
+When you create or edit a budget for a person or a team, in the **Notify** dropdown menu, under **Built in**, select **Affected user** or **Team manager**.
+If you selected **Team manager**, from the **Levels above** dropdown menu, select the number of levels.
+
+On a budget that can't have a recipient, the recipient is disabled and shows the reason.
+
+{% endnavtab %}
+{% navtab "Konnect API" %}
+
+To add recipients, send a `PUT` request to the [`/v1/ai-cost-management/budgets/{budgetId}/notification-rule` endpoint](/api/konnect/ai-cost-management/v1/#/operations/replace-notification-rule) with the `recipients` field.
+Replace `BUDGET_ID` with the `id` of a budget with `"each": "subject"`:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/budgets/$BUDGET_ID/notification-rule
+status_code: 201
+method: PUT
+headers:
+  - 'Content-Type: application/json'
+  - 'Accept: application/json, application/problem+json'
+body:
+  thresholds:
+    - percent: 80
+    - percent: 100
+  channels: []
+  recipients:
+    subject: true
+    team_manager:
+      levels: 1
+{% endkonnect_api_request %}
+<!--vale on-->
+
+This rule emails each user at 80% and 100% of their limit, and emails their team manager and the manager above.
+
+The `recipients` field has the following settings:
+
+* `subject`: `true` turns on the affected user. The default is `false`.
+* `team_manager`: `null` turns off the team manager. To turn it on, set `levels` from 0 to 10.
+
+The `PUT` request replaces the whole rule.
+If you leave out `recipients`, both recipients turn off.
+If the budget can't have a recipient that you turn on, the request returns a `400` error.
+
+{% endnavtab %}
+{% endnavtabs %}
 
 ### Custom message
 
@@ -418,14 +537,76 @@ The following sample event shows an 80% threshold reached by a pooled budget, wi
       "error": null,
       "updated_at": "2026-07-27T14:05:02Z"
     }
-  ]
+  ],
+  "recipient_deliveries": []
 }
 ```
 {:.no-copy-code.collapsible}
 
 The `value` field is `null` because the budget is pooled.
 For a budget with `each`, `value` holds the value whose derived budget reached the threshold.
-A lower threshold that didn't send an alert has the same shape, with an empty `deliveries` array.
+A lower threshold that didn't send an alert has the same shape, with empty `deliveries` and `recipient_deliveries` arrays.
+
+#### Recipient deliveries
+
+The `recipient_deliveries` array lists one delivery for each [recipient](#recipients) that the rule turns on, with the affected user first:
+
+```json
+"recipient_deliveries": [
+  {
+    "recipient": "subject",
+    "status": "delivered",
+    "error": null,
+    "addresses_published": 1,
+    "managers_truncated": false,
+    "updated_at": "2026-07-27T14:05:01Z"
+  },
+  {
+    "recipient": "team_manager",
+    "status": "failed",
+    "error": "no_team_manager",
+    "addresses_published": null,
+    "managers_truncated": null,
+    "updated_at": "2026-07-27T14:05:02Z"
+  }
+]
+```
+{:.no-copy-code}
+
+A recipient delivery has the following fields:
+
+* `recipient`: `subject` for the affected user, or `team_manager`.
+* `status`: `pending`, `delivered`, or `failed`.
+* `addresses_published`: The number of addresses that {{site.ai_cost_management}} sent the alert to. It's `null` until the delivery is `delivered`.
+* `managers_truncated`: `true` when {{site.ai_cost_management}} stopped before it reached every level of managers. It's `null` until the delivery is `delivered`.
+* `error`: The reason a delivery failed.
+
+A recipient delivery fails right away with one of the following errors:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Error
+    key: error
+  - title: Description
+    key: description
+rows:
+  - error: "`not_a_user`"
+    description: |
+      The person isn't an active user in {{site.identity}}.
+      For example, the subject is a `consumer/UUID` or an `oidc/...` reference.
+  - error: "`no_email_address`"
+    description: The person has no email address, or none of the managers found has one.
+  - error: "`no_team_manager`"
+    description: |
+      The person isn't a direct member of a team with a manager, or the team has no manager.
+      This error also applies when every manager found is inactive.
+  - error: "`recipient_lookup_failed`"
+    description: "{{site.ai_cost_management}} couldn't read the recipients from {{site.identity}}."
+{% endtable %}
+<!--vale on-->
+
+A recipient delivery can also fail with the same sending errors as an email channel.
 
 ## Set up a budget
 

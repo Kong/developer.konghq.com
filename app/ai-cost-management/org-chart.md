@@ -227,6 +227,7 @@ The following rules apply to limits set from the org chart:
 * The org chart shows only the limit set directly on the selected team or user. It doesn't show limits that apply through a parent team, a group, or an organization-wide budget.
 * If several limits apply to a user, the lowest limit applies.
 * Like any budget, a spend limit tracks spend and sends notifications, but it doesn't block requests. See [Budgets in {{site.ai_cost_management}}](/ai-cost-management/budgets/).
+* A spend limit's notification rule can email the user or the team's manager when spend reaches a threshold. See [Recipients](/ai-cost-management/budgets/#recipients).
 
 ### Team scope in budgets
 
