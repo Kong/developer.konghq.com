@@ -31,6 +31,7 @@ apikey
 APIm
 APIOps
 apis
+apk
 apiVersion
 appendPolicies
 AppRole
@@ -229,6 +230,7 @@ digitalocean
 discovery_support
 distroless
 dlp
+dnf
 DN
 dns
 dockerfile
@@ -346,6 +348,7 @@ headmatter
 healthcheck
 healthchecks
 helpdesk
+hermes
 hostname
 hostnames
 hotfix
@@ -398,6 +401,7 @@ inlineString
 inso
 Instana
 instrumentations
+Intune
 invalidation
 invalidations
 involvedObject
@@ -410,7 +414,9 @@ Istio
 Istio's
 istioctl
 item_title
+Jamf
 jaq
+Jamf
 Javascript
 jetstack
 Jira
@@ -468,6 +474,7 @@ konnect
 KPI
 KPIs
 KRaft
+KWallet
 kscheme
 ksearch
 kubeconfig
@@ -481,8 +488,10 @@ kumactl
 kustomization
 kustomizations
 kustomize
+KWallet
 keystores
 kv
+KWallet
 Lakera
 langchain
 lapis
@@ -547,6 +556,7 @@ misconfiguration
 misconfigurations
 misconfigured
 misrouted
+mkcert
 mockbin
 modelarmor
 moesif
@@ -606,11 +616,13 @@ oidc
 okta
 Okta's
 ollama
+omp
 onboard
 onboarding
 onwards
 opa
 openai
+opencode
 openid
 openresty
 openshift
@@ -651,6 +663,7 @@ PostgreSQL
 PowerShell
 preferred_name
 premade
+preinstall
 prepend
 prepended
 prepending
@@ -832,6 +845,8 @@ subtrees
 sudo
 Supabase
 superset
+supersedence
+Supersedence
 supports_konnect
 svg
 svgs

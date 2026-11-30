@@ -4,20 +4,46 @@ groups:
     sections:
       - items:
           - path: /kong-harnesses/
+          - path: /kong-harnesses/install/
+          - path: /kong-harnesses/deploy-with-intune/
+          - path: /kong-harnesses/upgrade-with-intune/
+          - path: /kong-harnesses/remove-kong-harnesses/
+          - path: /kong-harnesses/delete-invalid-profiles-and-leftover-keys/
+          - path: /kong-harnesses/support/
+          - path: /kong-harnesses/profiles-for-administrators/
+          - path: /kong-harnesses/changelog/
+
+  - title: Sign In Guides
+    sections:
+      - items:
+          - path: /kong-harnesses/sign-in/
+          - path: /kong-harnesses/sign-in/claude-code/
+          # - path: /kong-harnesses/sign-in/codex/
+          # - path: /kong-harnesses/sign-in/opencode/
+          # - path: /kong-harnesses/sign-in/hermes/
+          # - path: /kong-harnesses/sign-in/omp/
+          # - path: /kong-harnesses/sign-in/pi/
 
   - title: CLI References
     sections:
+      - items:
+          - path: /kong-harnesses/commands/
       - title: Get Started
         items:
           - path: /kong-harnesses/setup/
       - title: Sign In and Out
         items:
+          - path: /kong-harnesses/sign-in/errors/
           - path: /kong-harnesses/login/
           - path: /kong-harnesses/logout/
       - title: Manage Profiles
         items:
           - path: /kong-harnesses/profile/
+          - path: /kong-harnesses/identity-provider/
+          - path: /kong-harnesses/identity-provider/providers/
+          - path: /kong-harnesses/identity-provider/checks/
           - path: /kong-harnesses/profile/*/**
+          - path: /kong-harnesses/profile-file/
       - title: Get Access Tokens
         items:
           - path: /kong-harnesses/credential/
@@ -33,3 +59,15 @@ groups:
       - title: Diagnose Problems
         items:
           - path: /kong-harnesses/doctor/
+          - path: /kong-harnesses/troubleshooting/
+          - path: /kong-harnesses/errors/
+
+  - title: Claude Code
+    sections:
+      - items:
+          - path: /kong-harnesses/claude-code-features-behind-the-gateway/
+          - path: /kong-harnesses/claude-code-outside-traffic/
+          - path: /kong-harnesses/claude-code-web-and-slack/
+          - path: /kong-harnesses/fleet-build-options/
+          - path: /kong-harnesses/roll-out-claude-code-through-mdm/
+          - path: /kong-harnesses/remove-a-claude-code-fleet-build/
