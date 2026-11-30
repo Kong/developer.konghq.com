@@ -40,7 +40,7 @@ A rerun doesn't change what is already correct:
 
 * `setup` keeps a usable sign-in.
 * `setup` changes the settings of a configured client only when they don't match the profile, for example after the profile changes its model aliases.
-  When someone else changed the settings that {{site.kong_harnesses}} wrote, `setup` stops at the client configuration step, as ["settings are inconsistent"](/kong-harnesses/errors/#settings-are-inconsistent-or-settings-no-longer-match-what-this-tool-installed) describes.
+  When someone else changed the settings that {{site.kong_harnesses}} wrote, `setup` stops at the client configuration step, as the `settings are inconsistent` row in [Client setup errors](/kong-harnesses/errors/#client-setup-errors) describes.
 * With a profile file or HTTPS URL, `setup` imports the profile again only when the source differs from the installed profile.
 * Without a source or `--profile`, `setup` starts profile creation again from the first question.
 
