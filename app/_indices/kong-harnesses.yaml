@@ -10,6 +10,7 @@ groups:
           - path: /kong-harnesses/remove-kong-harnesses/
           - path: /kong-harnesses/delete-invalid-profiles-and-leftover-keys/
           - path: /kong-harnesses/support/
+          - path: /kong-harnesses/profiles-for-administrators/
           - path: /kong-harnesses/changelog/
 
   - title: Sign In Guides
@@ -25,6 +26,8 @@ groups:
 
   - title: CLI References
     sections:
+      - items:
+          - path: /kong-harnesses/commands/
       - title: Get Started
         items:
           - path: /kong-harnesses/setup/
@@ -36,6 +39,9 @@ groups:
       - title: Manage Profiles
         items:
           - path: /kong-harnesses/profile/
+          - path: /kong-harnesses/identity-provider/
+          - path: /kong-harnesses/identity-provider/providers/
+          - path: /kong-harnesses/identity-provider/checks/
           - path: /kong-harnesses/profile/*/**
           - path: /kong-harnesses/profile-file/
       - title: Get Access Tokens
@@ -59,6 +65,7 @@ groups:
   - title: Claude Code
     sections:
       - items:
+          - path: /kong-harnesses/claude-code-features-behind-the-gateway/
           - path: /kong-harnesses/claude-code-outside-traffic/
           - path: /kong-harnesses/claude-code-web-and-slack/
           - path: /kong-harnesses/fleet-build-options/
