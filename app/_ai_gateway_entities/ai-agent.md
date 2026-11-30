@@ -470,6 +470,14 @@ rows:
 A failover target is a backup that you mark with `failover: true`.
 {{site.ai_gateway}} uses failover targets only when every regular target is unavailable.
 Failover targets aren't supported with `consistent-hashing`, because that algorithm must keep a given hash value on a fixed target.
+At least one target must be a regular target, so you can't mark every target as a failover target.
+
+### Target health
+
+Targets use a fixed health check that you can't customize.
+{{site.ai_gateway}} marks a target as unavailable after three failed connection attempts and stops sending traffic to it.
+Requests that reach a target before it is marked can fail.
+Traffic then goes to the remaining regular targets, or to the failover targets when no regular target is left.
 
 ### Example
 
@@ -479,7 +487,6 @@ In the following example, the AI Agent serves traffic from two regional replicas
 type: agent
 formats:
   - konnect-api
-  - kongctl
 data:
   display_name: KongAir Flight Booking Agent
   name: kongair-flight-booking-agent
