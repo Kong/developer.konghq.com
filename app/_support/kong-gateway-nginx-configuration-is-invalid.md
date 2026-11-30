@@ -41,3 +41,5 @@ This issue can be caused by starting Kong with a custom template that is based o
 ## Solution
 
 As there can be changes between releases, it is important when moving between versions that you ensure your custom templates are up to date. For notes on creating a custom template, see the custom Nginx templates reference.
+
+Check the [breaking changes](/gateway/breaking-changes/) for each version you upgrade through. {% include gateway/custom-nginx-template-changes.md %}

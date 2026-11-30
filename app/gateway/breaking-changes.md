@@ -33,6 +33,26 @@ affect your current installation.
 You may need to adopt different [upgrade paths](/gateway/upgrade/) depending on your
 deployment methods, set of features in use, or custom plugins, for example.
 
+## 3.17.x breaking changes
+
+Review the [changelog](/gateway/changelog/#3-17-0-0) for all the changes in this release.
+
+### 3.17.0.0
+
+Breaking changes in the 3.17.0.0 release.
+
+#### OpenResty upgrade and custom Nginx templates
+
+{{site.base_gateway}} 3.17 upgrades OpenResty to 1.31.9.1 to support HTTP/2 connections to upstream services.
+This change only affects [custom Nginx templates](/gateway/nginx-directives/#custom-nginx-templates).
+
+#### CONNECT requests with a path return 400
+
+{{site.base_gateway}} now returns `400` instead of `405` for a `CONNECT` request that uses a path, such as `CONNECT / HTTP/1.1`.
+A `CONNECT` request in authority form, such as `CONNECT example.com:443 HTTP/1.1`, still returns `405`.
+{{site.base_gateway}} never proxied `CONNECT` requests, so only the error code changes.
+If your monitoring or tests expect `405`, update them.
+
 ## 3.16.x breaking changes
 
 Review the [changelog](/gateway/changelog/#3-16-0-0) for all the changes in this release.

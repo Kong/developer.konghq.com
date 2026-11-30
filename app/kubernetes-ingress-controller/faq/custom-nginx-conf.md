@@ -20,11 +20,15 @@ works_on:
   - konnect
 related_resources:
   - text: Nginx directives
-    url: /gateway/nginx-directive/
+    url: /gateway/nginx-directives/
+  - text: "{{site.base_gateway}} breaking changes"
+    url: /gateway/breaking-changes/
 ---
 
 
 You can specify a custom `nginx.conf` file by creating a `ConfigMap` or `Secret` and mounting it inside your container that contains an `nginx_kong.lua` template.
+
+Base the template on the `nginx_kong.lua` file from the {{site.base_gateway}} version you run. {% include gateway/custom-nginx-template-changes.md %}
 
 Use the following fields in `values.yaml`:
 * `deployment.userDefinedVolumes`: this field takes an array of objects that get appended as-is to the existing `spec.template.spec.volumes` array in the {{ site.base_gateway }} deployment resource. 

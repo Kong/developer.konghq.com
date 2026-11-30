@@ -137,6 +137,9 @@ configuration.
 
 ### Custom Nginx templates
 
+{:.warning}
+> {% include gateway/custom-nginx-template-changes.md %}
+
 You can pass an `--nginx-conf` argument to specify an Nginx configuration template when starting, reloading, and restarting {{site.base_gateway}} with [Kong CLI commands](/gateway/cli/reference/).
 The template uses the
 [Penlight](http://stevedonovan.github.io/Penlight/api/index.html) [templating engine](http://stevedonovan.github.io/Penlight/api/libraries/pl.template.html), which is compiled using
