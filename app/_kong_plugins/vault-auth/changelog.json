@@ -1,4 +1,11 @@
 {
+  "3.15.0.10": [
+    {
+      "message": "Fixed CVE-2026-125083 by honoring credential rotation, revocation, and consumer reassignment, preventing rotated, revoked, or reassigned credentials from remaining usable on Vault KV v2 mounts.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.14.0.20": [
     {
       "message": "Fixed CVE-2026-125083 by honoring credential rotation, revocation, and consumer reassignment, preventing rotated, revoked, or reassigned credentials from remaining usable on Vault KV v2 mounts.",
