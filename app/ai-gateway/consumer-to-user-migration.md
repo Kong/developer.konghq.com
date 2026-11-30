@@ -80,15 +80,18 @@ Set the following environment variables:
 
 * `KONNECT_TOKEN`: The token from the prerequisites.
 * `KONNECT_PROXY_URL`: The address your clients send requests to, for example `http://localhost:8000` for a local data plane.
+* `AI_GATEWAY_NAME`: The name of your {{site.ai_gateway}}.
+* `DIRECTORY_NAME`: The name of your {{site.identity}} directory.
 * `AI_GATEWAY_ID` and `DIRECTORY_ID`: Captured by name in the following requests.
 
 ```sh
 export KONNECT_TOKEN='YOUR-KONNECT-TOKEN'
 export KONNECT_PROXY_URL='http://localhost:8000'
+export AI_GATEWAY_NAME='YOUR-AI-GATEWAY-NAME'
+export DIRECTORY_NAME='YOUR-DIRECTORY-NAME'
 ```
 
-Capture the ID of your {{site.ai_gateway}} by name.
-Export `AI_GATEWAY_NAME` as the name of your {{site.ai_gateway}} first:
+Capture the ID of your {{site.ai_gateway}} by name:
 
 <!--vale off-->
 {% konnect_api_request %}
@@ -101,8 +104,7 @@ capture:
 {% endkonnect_api_request %}
 <!--vale on-->
 
-Capture the ID of your {{site.identity}} directory by name.
-Export `DIRECTORY_NAME` as the name of your directory first:
+Capture the ID of your {{site.identity}} directory by name:
 
 <!--vale off-->
 {% konnect_api_request %}
