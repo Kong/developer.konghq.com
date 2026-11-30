@@ -30646,5 +30646,91 @@
         "scope": "Default"
       }
     ]
+  },
+  "3.14.0.20": {
+    "kong-ee": [
+      {
+        "message": "Bumped libexpat to 2.10.0.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-123640.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-118899.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed CVE-2026-125089 by no longer caching GraphQL mutations, preventing later callers from receiving the first caller's response instead of running their own mutation when an identical mutation request is sent within `cache_ttl`. The plugin also no longer caches requests with a GraphQL document that it cannot parse, JSON bodies without a `query` string, or request bodies larger than 64 KB.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth-advanced**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by setting an invited admin to `APPROVED` when it registers through `POST /admins/register`, preventing the admin from remaining in the `INVITED` state after registration.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by requiring permission to create admins and full ownership of the target admin's roles for `GET /admins/:admin?generate_register_url=true`, preventing a caller without those privileges from obtaining a registration token and URL for another admin.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by verifying that the caller holds every role they assign to or remove from another principal on the `/admins/:admin/roles` and `/rbac/users/:user/roles` endpoints, preventing a delegated caller from granting or revoking roles beyond its own privileges. Callers with full access can still delegate any role.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by rejecting the `status` field in `PATCH /admins/:admin` and checking the caller's privileges against the target admin, preventing a delegated caller from changing the status or identity fields (`username`, `custom_id`, `email`, `rbac_token_enabled`) of a more-privileged admin. `DELETE /admins/:admin` and `PATCH /admins/:admin/workspaces/:workspace` are subject to the same check.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by always allowing an admin to be retrieved from the workspace where the admin's record lives, preventing `GET /{workspace}/admins/:id` from returning `404` and blocking registration URL generation when all of the admin's roles are in other workspaces.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by only accepting changes to an admin in the workspace where the admin's record lives, preventing the admin from being modified from another workspace through identity `PATCH` and `DELETE` requests, workspace moves, or registration token generation. Read requests are unchanged. Changes to an admin whose record lives in another workspace must use that workspace's prefixed path. Unprefixed requests that change the admin now return `404`.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125092 in request path handling by omitting the fragment (`#`) from the request target, preventing the fragment from affecting routing and plugin selection. `kong.request.get_path()`, `kong.request.get_raw_path()`, `kong.request.get_path_with_query()`, and the `X-Forwarded-Path` header now omit the fragment. Clients that need a literal `#` in the path must send it as `%23`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-92440 in the router configuration by logging a warning when `route_match_calculation` is set to `original`, preventing route-scoped security plugins from being bypassed unnoticed in deployments that use that setting.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "**vault-auth**: Fixed CVE-2026-125083 by honoring credential rotation, revocation, and consumer reassignment, preventing rotated, revoked, or reassigned credentials from remaining usable on Vault KV v2 mounts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Fixed an issue where, on the Teams page, admins whose record lives in another workspace could not be edited, deleted, moved, or sent a registration link.",
+        "type": "bugfix",
+        "scope": "Default"
+      }
+    ]
   }
 }
