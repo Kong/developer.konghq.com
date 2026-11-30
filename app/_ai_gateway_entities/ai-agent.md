@@ -474,7 +474,7 @@ At least one target must be a regular target, so you can't mark every target as 
 
 ### Target health
 
-You can't configure health checks for targets.
+Targets use a fixed health check that you can't customize.
 {{site.ai_gateway}} marks a target as unavailable after three failed connection attempts and stops sending traffic to it.
 Requests that reach a target before it is marked can fail.
 Traffic then goes to the remaining regular targets, or to the failover targets when no regular target is left.
