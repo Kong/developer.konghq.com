@@ -112,3 +112,5 @@ You should see an entry in the format we defined. For example:
 2025-04-18T17:44:12+00:00 - GET /anything HTTP/1.1 - 200 - Kong-Request-ID: 8b899f70-2804-44f5-a8be-910bc03c8b00#1
 ```
 {:.no-copy-code}
+
+<!-- test: non-support page routing, do not merge -->
