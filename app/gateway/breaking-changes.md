@@ -57,7 +57,7 @@ Breaking changes in the 3.16.0.0 release.
 #### CEL engine change: cel-rust to cel-cpp
 
 {{site.base_gateway}} 3.15 introduced `cel-rust` as the CEL engine for [conditional plugin execution](/gateway/plugins/expressions/).
-Due to stability gaps, missing capabilities (such as optional values and native type inference), and bugs in that implementation, {{site.base_gateway}} 3.16 migrates the CEL engine to `cel-cpp` (Google's official CEL reference implementation).
+Due to stability gaps, missing capabilities (for example, optional values and native type inference), and bugs in that implementation, {{site.base_gateway}} 3.16 migrates the CEL engine to `cel-cpp` (Google's official CEL reference implementation).
 
 Because `cel-rust` didn't fully comply with the CEL spec while `cel-cpp` does, a small number of expressions behave differently after the migration.
 This only affects conditional plugin execution, and only the two behaviors described in the following table:
@@ -91,7 +91,7 @@ rows:
     after: |
       Raises a `no such key` error.
     impact: |
-      Affects the currently supported maps: `kong.ctx.shared[key]` and `principal.metadata[key]`.
+      Affects the supported maps: `kong.ctx.shared[key]` and `principal.metadata[key]`.
       <br><br>
       For example, if the expression includes map-type variables (`kong.ctx.shared` and `principal.metadata`), such as `kong.ctx.shared["my_flag"] == "enabled"` configured as a condition of a plugin:
       <br><br>
@@ -709,7 +709,7 @@ Review the [changelog](/gateway/changelog/#3-9-0-0) for all the changes in this 
 
 Breaking changes in the 3.9.0.0 release.
 
-#### Node ID deprecation in `kong.conf`
+#### Node ID deprecation in kong.conf
 
 Manually specifying a `node_id` via Kong configuration (`kong.conf`) is deprecated.
 The `node_id` parameter is planned to be removed in 4.x.
@@ -767,12 +767,12 @@ Review the [changelog](/gateway/changelog/#3-8-0-0) for all the changes in this 
 
 Breaking changes in the 3.8.0.0 release.
 
-#### `kong.logrotate` configuration file no longer overwritten during upgrade
+#### kong.logrotate configuration file no longer overwritten during upgrade
 
 The `kong.logrotate` configuration file will no longer be overwritten during upgrade.
 When upgrading, set the environment variable `DEBIAN_FRONTEND=noninteractive` on Debian/Ubuntu to avoid any interactive prompts and enable fully automatic upgrades.
 
-#### `log_statistics` defaults to `false` for AI Proxy
+#### AI Proxy log statistics default to false
 
 A configuration validation was added to the [AI Proxy plugin](/plugins/ai-proxy/) to prevent users from enabling `log_statistics` for
 providers that don't support statistics. In addition, the default of `log_statistics` was changed from
@@ -800,7 +800,7 @@ If your plugin is using rate limiting library (as in you import `local ratelimit
 * *Shared Redis config:* Change `local redis = require "kong.enterprise_edition.redis"` to `local redis = require "kong.enterprise_edition.tools.redis.v2"`
 * *Rate limiting library:* Change `local ratelimiting = require("kong.tools.public.rate-limiting").new_instance("your-plugin-name")` to `local ratelimiting = require("kong.tools.public.rate-limiting").new_instance("your-plugin-name", { redis_config_version = "v2" })`
 
-#### Deprecated `sentinel_addresses` and `cluster_addresses` for Redis
+#### Deprecated Redis sentinel and cluster address fields
 
 The following plugins switched `cluster_addresses` to `cluster_nodes` and `sentinel_addresses` to `sentinel_nodes` for Redis configuration:
 
@@ -1020,7 +1020,7 @@ rows:
       Clients must specify a `Content-Length` header that represents the length of the request body.
       Not including this header, or relying on `Transfer-Encoding: chunked` will result in an HTTP response with the error code 500.
       <br><br>
-      Currently known affected plugins:
+      Known affected plugins:
       <br><br>
       * [jq](/plugins/jq/)
       * [Request Size Limiting](/plugins/request-size-limiting/)
@@ -1513,7 +1513,7 @@ setting the upstream headers for a credential.
 
 #### Blue-green deployments
 
-*Traditional mode*: Blue-green upgrades from versions of 2.8.1 and below to 3.0.0 are not currently supported.
+*Traditional mode*: Blue-green upgrades from versions of 2.8.1 and below to 3.0.0 are not supported.
 This is a known issue planned to be fixed in the next 2.8 release. When that version is released, 2.x users should upgrade to that version before beginning a blue-green upgrade to 3.0.
 
 *Hybrid mode*: See the [upgrade instructions](#migrate-db) below.
@@ -1828,7 +1828,7 @@ cd kong
 git diff -w 2.0.0 3.0.0 kong/templates/nginx_kong*.lua
 ```
 
-Adjust the starting version number (2.0.0 in the example) to the version number you are currently using.
+Adjust the starting version number (2.0.0 in the example) to the version number you use.
 
 To produce a patch file, use the following command:
 
@@ -1836,7 +1836,7 @@ To produce a patch file, use the following command:
 git diff 2.0.0 3.0.0 kong/templates/nginx_kong*.lua > kong_config_changes.diff
 ```
 
-Adjust the starting version number to the version number (2.0.0 in the example) you are currently using.
+Adjust the starting version number to the version number (2.0.0 in the example) you use.
 
 {% endnavtab %}
 {% navtab "Enterprise" %}
