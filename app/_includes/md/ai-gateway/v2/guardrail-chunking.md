@@ -40,9 +40,13 @@ With the default overlap, a 30,000-character prompt takes about 4 calls at a 10,
 {% endunless %}
 
 {:.info}
-> `min_chunk_size` must be between three quarters of `max_chunk_size` and `max_chunk_size`, and it defaults to {{ min_window }} characters on this Policy.
-> When you change `max_chunk_size`, change `min_chunk_size` with it.
-> {{site.ai_gateway}} rejects a configuration that sets only `max_chunk_size` when the default minimum falls outside that range.
+> {{site.ai_gateway}} rejects a configuration that breaks these rules:
+>
+> * [`min_chunk_size`](./reference/#schema--config-chunking-min-chunk-size) must be between 75% and 100% of [`max_chunk_size`](./reference/#schema--config-chunking-max-chunk-size). The default is {{ min_window }}, which is 80% of the default `max_chunk_size`.
+> * [`overlap`](./reference/#schema--config-chunking-overlap) must be smaller than `min_chunk_size`.
+>
+> The default `min_chunk_size` stays at {{ min_window }} when you change `max_chunk_size`, so set both together.
+> For example, a `max_chunk_size` of 5,000 needs a `min_chunk_size` between 3,750 and 5,000.
 {% if include.messages %}
 
 This Policy sends a list of messages.
@@ -51,7 +55,7 @@ A single message larger than the window is split by text.
 {% endif %}
 {% if include.audit %}
 
-The [audit logs](/ai-gateway/ai-audit-log-reference/) record how many calls the Policy made for each request and response.
+The [audit logs](/ai-gateway/ai-audit-log-reference/) record how many text units the Policy read for each request and response. A text unit is one part, or one masking boundary window. The count is `0` when the Policy skips the check.
 In `verbose` rejection mode, the response also reports the blocked part in `detail.chunk`: `index` is the number of the part, starting at 1, and `count` is the total number of parts.
 {% endif %}
 
@@ -104,4 +108,8 @@ For streamed responses, the Policy splits the answer text as it accumulates, so 
 * `parallelism` doesn't apply to a stream.
 * By default, the client reads the answer as the model writes it. A block that lands later reaches the client as a final event with `finish_reason: blocked_by_guard`, after the text that was already sent.
   To hold the answer back until the check clears it, set [`config.streaming.withhold_response`](./reference/#schema--config-streaming-withhold-response) to `true`. The answer then arrives one call behind, and a block replaces the blocked text.
+* [`config.streaming.release_mode`](./reference/#schema--config-streaming-release-mode) sets when a withheld answer reaches the client. It has no effect unless `withhold_response` is `true`.
+  * `per_scan` (default): The Policy releases the text that each clean call covers, so the client reads the answer in bursts, one call behind.
+  * `at_eof`: The Policy releases the answer only after the last call returns. The client reads no byte of a blocked answer, and otherwise receives the whole answer at once.
+* A withheld answer is released early in two cases, whatever the mode: when the held answer passes 1 MB, and when a guard call reaches its timeout.
 {% endif %}

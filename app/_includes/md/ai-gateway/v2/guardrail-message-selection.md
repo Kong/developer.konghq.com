@@ -53,7 +53,7 @@ Each key accepts two settings:
 {% endif %}
 
 An empty value, like `tool_result: {}`, reads every message of that kind.
-Messages are sent oldest first. If a selection matches nothing, the Policy skips the guardrail call and the request continues.
+Messages are sent oldest first. If a selection matches nothing, the Policy skips the guardrail call and the request continues. The Policy writes a notice to the {{site.ai_gateway}} log, and the audit log records a count of `0` for that check.
 If the selected content is larger than the Policy {% if include.local %}checks{% else %}sends{% endif %} in one {% if include.local %}pass{% else %}call{% endif %}, see [Text chunking](#text-chunking).
 
 {:.warning}

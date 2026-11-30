@@ -71,8 +71,8 @@ To mask content, set `response.mask` to a template that renders the masked text 
 An empty rendering means the part holds nothing to mask, and the part keeps its own text. Masking has three requirements:
 
 * `allow_masking` must be `true`.
-* `text_source` must be `last_message`, because the Policy writes the masked text back into that one message.
-* `chunking.overlap` must be at most half of `chunking.max_chunk_size`.
+* [`text_source`](./reference/#schema--config-text-source) must be `last_message`, because the Policy writes the masked text back into that one message.
+* [`chunking.overlap`](./reference/#schema--config-chunking-overlap) must be at most half of [`chunking.max_chunk_size`](./reference/#schema--config-chunking-max-chunk-size).
   A masked part can't repeat, so the Policy cuts without overlap and then masks the text around each cut in a second set of calls.
   `overlap` sets how many characters on each side of a cut that second set covers.
 

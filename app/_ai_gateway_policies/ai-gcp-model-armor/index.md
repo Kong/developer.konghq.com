@@ -222,5 +222,5 @@ To log the raw content of blocked requests and responses, enable [`config.log_bl
 
 * Only chat prompts and chat responses are inspected; embeddings and other modalities are not checked.
 * Inspects one chat message or one response body at a time. Combining multiple messages reduces accuracy.
-* For SSE streaming, the Policy inspects the response in segments, so unsafe content can reach the client before the Policy blocks the stream. A violation that only appears across several segments might not be blocked.
+* For SSE streaming, the Policy inspects the response in segments, so unsafe content can reach the client before the Policy blocks the stream. To hold the answer until the check clears it, set [`config.streaming.withhold_response`](./reference/#schema--config-streaming-withhold-response) to `true`. A violation that only appears across several segments might not be blocked.
 * Only one `template_id` can be configured per AI Policy.

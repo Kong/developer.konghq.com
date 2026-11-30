@@ -68,10 +68,10 @@ The quota varies by AWS Region, so convert your own quota to characters before y
 
 When `allow_masking` is `true`, the Policy joins the masked parts in order. Two rules apply:
 
-* `chunking.overlap` must be at most half of `chunking.max_chunk_size`.
+* [`chunking.overlap`](./reference/#schema--config-chunking-overlap) must be at most half of [`chunking.max_chunk_size`](./reference/#schema--config-chunking-max-chunk-size).
   A masked part can't repeat, so the Policy cuts without overlap and then masks the text around each cut in a second set of calls.
   `overlap` sets how many characters on each side of a cut that second set covers.
-* `text_source` must be `last_message`, because any other source sends the request body as one encoded JSON string, which can't be cut at a sentence end.
+* [`text_source`](./reference/#schema--config-text-source) must be `last_message` when you don't set [`message_selection`](./reference/#schema--config-message-selection), because any other source sends the request body as one encoded JSON string, which can't be cut at a sentence end. A `message_selection` replaces `text_source`, so this rule doesn't apply to it.
 
 ## Rejection modes
 
