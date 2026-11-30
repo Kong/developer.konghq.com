@@ -72,7 +72,7 @@ The following details apply to responses:
 
 * `tool_result` selects the output of tools that the provider runs on its own side. Tools that you run yourself answer in the next request, so they never appear in a response.
 * The Policy doesn't support masking.
-* The Policy supports `message_selection` only on routes that don't use passthrough mode.
+* The Policy doesn't support [`message_selection`](./reference/#schema--config-message-selection) on routes that use passthrough mode, because the response keeps the provider format. A Policy that sets `message_selection` on a passthrough response returns an error instead of ignoring the setting.
 
 ### Streamed responses
 
