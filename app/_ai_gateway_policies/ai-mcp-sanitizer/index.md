@@ -111,7 +111,7 @@ Skipping binary content avoids sending large payloads to the PII service for no 
 Choose targets based on which direction of the tool call includes PII and whether you need streaming:
 
 * **Sanitize only `tool_arguments`** if your agents send user data to a third-party tool and you need to keep streaming.
-  With `recover_redacted` set to `false`, this target doesn't hold responses, so the [streaming changes](#streaming-and-performance-trade-offs) don't apply.
+  When `recover_redacted` is `false`, this target doesn't hold responses, so the [streaming changes](#streaming-and-performance-trade-offs) don't apply.
   You must set `recover_redacted` to `false` explicitly, because it defaults to `true` and enabling it also holds the result.
   The default configuration (`tool_arguments` with `recover_redacted: true`) therefore triggers the streaming changes.
 * **Sanitize only `tool_results`** if your tools return records from a system of record, such as a CRM or a medical database, and you want to keep that data out of the LLM context.
@@ -221,7 +221,7 @@ The `recover_redacted` setting is `true` by default.
 
 Recovery applies to values that the Policy redacted in `tool_arguments`.
 {{site.ai_gateway}} rejects a configuration that enables `recover_redacted` when `sanitize_targets` includes `tool_results`, because recovery would put the original values back into the sanitized result.
-With `recover_redacted` set to `false`, the agent receives the placeholders that the tool returns.
+When `recover_redacted` is `false`, the agent receives the placeholders that the tool returns.
 
 ## Error handling
 
