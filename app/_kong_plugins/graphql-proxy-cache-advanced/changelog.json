@@ -109,6 +109,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.22": [
+    {
+      "message": "Fixed CVE-2026-125089 by no longer caching GraphQL mutations, preventing later callers from receiving the first caller's response instead of running their own mutation when an identical mutation request is sent within `cache_ttl`. The plugin also no longer caches requests with a GraphQL document that it cannot parse, JSON bodies without a `query` string, or request bodies larger than 64 KB.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.8.0.0": [
     {
       "message": "Added Redis cluster_max_redirections configuration option.",

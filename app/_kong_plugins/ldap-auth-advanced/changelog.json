@@ -53,6 +53,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.22": [
+    {
+      "message": "Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.9.1.2": [
     {
       "message": "Fixed an issue where binary string was truncated at the first null character.\n",

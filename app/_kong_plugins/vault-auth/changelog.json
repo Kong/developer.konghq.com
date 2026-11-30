@@ -6,6 +6,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.22": [
+    {
+      "message": "Fixed CVE-2026-125083 by honoring credential rotation, revocation, and consumer reassignment, preventing rotated, revoked, or reassigned credentials from remaining usable on Vault KV v2 mounts.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.5.0.0": [
     {
       "message": "Enhance error responses for authentication failures in the Admin API",
