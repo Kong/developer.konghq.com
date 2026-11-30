@@ -86,7 +86,7 @@ cleanup:
         kong-harnesses profile delete quickstart
         ```
 
-        `profile delete` asks you to type `quickstart` to confirm.
+        `logout` and `profile delete` each ask you to type `quickstart` to confirm.
     - title: Clean up Okta
       content: |
         In the Okta Admin Console, go to **Applications > Applications**, and deactivate the `kong-harnesses` app.
@@ -202,29 +202,7 @@ When `profile activate` configures {{ site.claude_code }} for an `http://` gatew
 It also fails when project or managed settings could send the gateway through a proxy, or when `doctor` can't check project or managed proxy settings.
 Separate `NO_PROXY` entries with commas, and keep the setting in every shell where you run kong-harnesses.
 
-{% navtabs "no-proxy" %}
-{% navtab "macOS and Linux" %}
-
-Set both `NO_PROXY` and `no_proxy`:
-
-```sh
-list="127.0.0.1,localhost${no_proxy:+,$no_proxy}${NO_PROXY:+,$NO_PROXY}"
-export no_proxy="$list" NO_PROXY="$list"
-```
-
-To keep the setting for new terminals, add these lines to your shell profile.
-
-{% endnavtab %}
-{% navtab "Windows" %}
-
-```powershell
-$env:NO_PROXY = '127.0.0.1,localhost' + $(if ($env:NO_PROXY) { ",$env:NO_PROXY" })
-```
-
-To keep the setting for new PowerShell windows, add `127.0.0.1,localhost` to the `NO_PROXY` user environment variable.
-
-{% endnavtab %}
-{% endnavtabs %}
+{% include kong-harnesses/no-proxy-tabs.md %}
 
 Create a profile named `quickstart` with [`kong-harnesses profile create`](/kong-harnesses/profile/create/):
 

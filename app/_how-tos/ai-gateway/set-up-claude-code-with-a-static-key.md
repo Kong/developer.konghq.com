@@ -94,7 +94,7 @@ cleanup:
         kong-harnesses profile delete quickstart
         ```
 
-        `profile delete` asks you to type `quickstart` to confirm.
+        `logout` and `profile delete` each ask you to type `quickstart` to confirm.
     - title: Revoke the key
       include_content: md/ai-gateway/v2/delete-consumer-credential
     - title: Clean up {{site.ai_gateway}} resources
@@ -103,9 +103,9 @@ cleanup:
 faqs:
   - q: How do I replace or revoke a kong-harnesses static key?
     a: |
-      Replace a saved kong-harnesses static key on your computer with the command in [Sign in again](/kong-harnesses/sign-in/#sign-in-again).
+      To replace the saved key on your computer, run `kong-harnesses login --replace --profile PROFILE_NAME`, as [kong-harnesses login](/kong-harnesses/login/) describes.
       A running {{ site.claude_code }} session keeps the old key for up to five minutes.
-      Signing out removes the key from your computer only, as [Sign out](/kong-harnesses/sign-in/#sign-out) describes.
+      [`kong-harnesses logout`](/kong-harnesses/logout/) removes the key from your computer only.
       The key works at {{site.ai_gateway}} until an administrator revokes it.
       To revoke a leaked key at the gateway, [delete the API key of the AI Consumer](/api/konnect/ai-gateway/#/operations/delete-ai-gateway-consumer-credential).
 ---
@@ -271,29 +271,7 @@ The gateway origin is `http://127.0.0.1:8000`, the address of the quickstart dat
 If your shell sets a proxy, add `127.0.0.1` to the no-proxy list in the shell that runs kong-harnesses.
 The setting exists only in the shell where you set it, so set it again in each new shell, or keep it as the tab for your system describes:
 
-{% navtabs "no-proxy" %}
-{% navtab "macOS and Linux" %}
-
-Set both `NO_PROXY` and `no_proxy`:
-
-```sh
-list="127.0.0.1,localhost${no_proxy:+,$no_proxy}${NO_PROXY:+,$NO_PROXY}"
-export no_proxy="$list" NO_PROXY="$list"
-```
-
-To keep the setting for new terminals, add these lines to your shell profile.
-
-{% endnavtab %}
-{% navtab "Windows" %}
-
-```powershell
-$env:NO_PROXY = '127.0.0.1,localhost' + $(if ($env:NO_PROXY) { ",$env:NO_PROXY" })
-```
-
-To keep the setting for new PowerShell windows, add `127.0.0.1,localhost` to the `NO_PROXY` user environment variable.
-
-{% endnavtab %}
-{% endnavtabs %}
+{% include kong-harnesses/no-proxy-tabs.md %}
 
 For loopback HTTP and proxy rules, see [Plain HTTP gateways](/kong-harnesses/profile-file/#plain-http-gateways).
 
@@ -316,7 +294,8 @@ This guide sets up only {{ site.claude_code }}, so you can ignore warnings about
 > It first checks each client, skips each client that fails these checks, and names the fix.
 > For example, it skips a client when the gateway doesn't serve its route or refuses the sign-in, or when the client needs an `https://` gateway.
 > If a client that passes these checks then refuses the profile, `setup` stops before it writes the settings of any client.
-> A developer who has only a key can run `kong-harnesses setup --client claude-code` without a profile file, as [Set up without a profile file](/kong-harnesses/setup/#set-up-without-a-profile-file) describes.
+> A developer who has only a key can run `kong-harnesses setup --client claude-code` without a profile file.
+> `setup` then asks the questions of [`profile create`](/kong-harnesses/profile/create/), such as the gateway origin and the model, and then asks for the key.
 
 ## Save the key and configure {{ site.claude_code }}
 
@@ -428,9 +407,10 @@ kong-harnesses profile activate quickstart --client claude-code
 `profile activate` sends a test request with the key to the gateway, writes the {{ site.claude_code }} settings, and then runs the `doctor` checks.
 It shows each problem that it finds with a fix.
 Fix the problems and run the same command again.
+If `profile activate` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
 
 Some {{ site.claude_code }} features need a claude.ai or Anthropic Console account, or send data to Anthropic, so they change behind the gateway.
-[Features that change behind the gateway](/ai-gateway/set-up-claude-code-with-kong-harnesses/#features-that-change-behind-the-gateway) lists them.
+[{{ site.claude_code }} features behind the gateway](/kong-harnesses/claude-code-features-behind-the-gateway/) lists them.
 
 ## Validate
 
