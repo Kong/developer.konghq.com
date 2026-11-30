@@ -106,7 +106,7 @@ The default is `tool_arguments`.
   {{site.ai_gateway}} also doesn't sanitize `resource` entries, including the text they contain. See [Limitations](#limitations).
 
 Rewriting tool names and protocol fields would break tool dispatch, access control, and protocol negotiation.
-Skipping `image` and `audio` content avoids sending large binary payloads to the PII service for no benefit.
+Skipping `image` and `audio` content avoids sending large binary payloads to the PII service unnecessarily.
 
 ## Choose what to sanitize
 
@@ -193,9 +193,11 @@ When `block_if_detected` is `true` and the PII service finds sensitive data to a
 
 Both cases return the same error: code `1004` and the message `Request blocked: PII detected`.
 The error uses the format and HTTP status that match the client's [MCP protocol revision](/ai-gateway/mcp-version-support/).
-For protocol revision `2026-07-28`, the HTTP status is `400`. For earlier revisions, the JSON-RPC error is returned in a `200` response.
+For protocol revision `2026-07-28`, the HTTP status is `400`.
+For earlier revisions, the JSON-RPC error is returned in a `200` response.
 
-The [`rejection_mode`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-rejection-mode) setting controls the `error.data` field of the error. It doesn't change the HTTP status on MCP traffic:
+The [`rejection_mode`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-rejection-mode) setting controls the `error.data` field of the error.
+It doesn't change the HTTP status on MCP traffic:
 
 {% table %}
 columns:
@@ -243,13 +245,6 @@ A PII service answer that has fewer entries than {{site.ai_gateway}} sent is dis
 * A JSON or SSE response that has no `result`, such as an error that the MCP server returns or a notification, is relayed to the caller unchanged.
   {{site.ai_gateway}} doesn't sanitize the error message.
 
-## Limitations
-
-* The Policy doesn't sanitize `resource` entries in `result.content[]`. An embedded resource can contain plain text, and that text reaches the agent unchanged.
-* Recovery replaces every occurrence of a placeholder string in the result, including a placeholder that the tool server generated on its own.
-* {{site.ai_gateway}} doesn't validate the `regex` of a [custom pattern](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-custom-patterns) when you save the configuration. A pattern that the PII service can't use fails when a call is processed, and [`stop_on_error`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-stop-on-error) decides what happens next.
-* If you enable `payloads` in the AI MCP Server's [`config.logging`](/ai-gateway/entities/ai-mcp-server/#schema-aigateway-mcpserver-config-logging), the logs contain the original tool call arguments. See [Logging and analytics](#logging-and-analytics).
-
 ## Differences from the AI PII Sanitizer Policy
 
 The AI MCP Sanitizer Policy shares most settings with the AI PII Sanitizer Policy.
@@ -287,7 +282,8 @@ rows:
 ## Scopes
 
 Attach the AI MCP Sanitizer Policy to an [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) by adding the Policy name to the server's [`policies`](/ai-gateway/entities/ai-mcp-server/#schema-aigateway-mcpserver-policies) field.
-You can also attach the Policy globally. {{site.ai_gateway}} rejects it on any other entity, such as a model, consumer, or agent.
+You can also attach the Policy globally.
+{{site.ai_gateway}} rejects it on any other entity, such as a model, consumer, or agent.
 For details about how scopes work, see [AI Policy scopes](/ai-gateway/entities/ai-policy/#ai-policy-scopes).
 
 ## AI PII Anonymizer service
@@ -305,8 +301,16 @@ The AI MCP Sanitizer Policy adds sanitization details to the MCP logs.
 * [`anonymize`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-anonymize) must contain at least one value.
   The default is `all_and_credentials`.
 * If `anonymize` includes `custom`, you must set [`custom_patterns`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-custom-patterns).
-  `custom_patterns` can't be empty. Each pattern needs a `name` and a `regex`.
-  The optional `score` is a number between 0 and 1 and defaults to 0.5.
-* [`sanitize_targets`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-sanitize-targets) must contain at least one target, either `tool_arguments` or `tool_results`.
+  Each pattern needs a [`name`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-custom-patterns-name) and a [`regex`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-custom-patterns-regex).
+* [`sanitize_targets`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-sanitize-targets) must contain at least one target.
   The default is `tool_arguments`.
 * [`recover_redacted`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-recover-redacted) must be `false` when `sanitize_targets` includes `tool_results`.
+
+## Limitations
+
+* The Policy doesn't sanitize `resource` entries in `result.content[]`.
+  An embedded resource can contain plain text, and {{site.ai_gateway}} sends that text to the agent unchanged.
+* Recovery replaces every occurrence of a placeholder string in the result, including a placeholder that the tool server generated on its own.
+* {{site.ai_gateway}} doesn't validate the [`regex`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-custom-patterns-regex) of a [custom pattern](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-custom-patterns) when you save the configuration.
+  A pattern that the PII service can't use fails when a call is processed, and [`stop_on_error`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-stop-on-error) decides what happens next.
+* If you enable `payloads` in the AI MCP Server's [`config.logging`](/ai-gateway/entities/ai-mcp-server/#schema-aigateway-mcpserver-config-logging), the logs contain the original tool call arguments. See [Logging and analytics](#logging-and-analytics).
