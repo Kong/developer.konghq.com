@@ -61,10 +61,9 @@ related_resources:
 ---
 
 <!-- TODO before publishing (speculative draft, nothing here is tested):
-- min_version is 2.4 (see the release note in the reference page). Add a prereq for a data plane build that includes conversation capture.
-- No RC exists yet, so none of this is tested. Sampling rule variable names: the examples use the ACL variable `consumer.username` from the spec, but the data plane code evaluates access log attributes (`kong.auth.consumer.username`). Run the PATCH and the validation against an RC and fix the rule.
-- The settings endpoint is `x-internal` and `x-unstable` in the Konnect spec (platform-api PR 4020). Confirm it is public.
-- Confirm that `consumer.username` is the AI Consumer name, and that the consumers endpoint accepts a name in the path.
+- min_version is 2.4, and the capture code is in aigw-2.4.0-rc.1. Add a prereq for a data plane build that includes conversation capture.
+- Nothing here is tested live. Sampling rule variable names (source-verified 2026-11-30): the examples use the ACL variable `consumer.username` from the spec, but the data plane evaluates access log attributes (`kong.auth.consumer.username`), so this rule never matches today. Koko probably rejects the attribute names. Fix in Koko or the data plane first, then run the PATCH and the validation and update the rule.
+- The settings endpoint is `x-internal` and `x-unstable` in the Konnect spec (platform-api main, 2026-11-30). Confirm it is public.
 - Replace the last sentence of Validate with the real check once the Konnect view of captured conversations is known, and state the expected delay.
   UI status as of 2026-11-20: no capture toggle or conversation view exists yet. KM-3635 (UI part, To Do) is blocked on KOKO-4869 (control plane API, In Progress) and AG-2227 (data plane, In Progress), with no design linked.
   Observability > Sessions exists in Konnect but is probably the separate Sessions feature (planned for the "Nov 26" release, docs issue #8115), not conversation capture. It has no consumer filter (only Status, Model, Gateway ID, User).

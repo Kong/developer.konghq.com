@@ -40,12 +40,13 @@ related_resources:
 ---
 
 <!-- TODO confirm before publishing:
-- Release: min_version is 2.4 (Aha AI-240 and Jira AG-2227 target 2.4 GA, and Koko sends the settings to 2.4 or later data planes). It depends on kong-ee PR 23705 merging before the 2.4 cut. Otherwise move to 2.5 and set `published: false`.
-- Sampling rule variables: Koko validates `sampling_rule` against the ACL expression variables (for example `consumer.username`), but the data plane evaluates access log attribute names (for example `kong.auth.consumer.username`). Confirm with a live PATCH which names work end to end before publishing the examples.
-- Maximum payload size: Koko hard-codes `max_payload_size_bytes` to 2400 for every data plane (koko-private `internal/ai-gateway/settings/settings.go`), while the data plane default is 2,000,000. Confirm the intended value with the Koko and AI Gateway teams, then document the limit.
-- The spec marks the settings endpoints `x-internal` and `x-unstable`. Confirm with the PM that they are public.
-- Trace export isn't in kong-ee PR 23705 (access logs only). Koko strips `traces` for 2.4 data planes. Re-add traces content when a release ships it.
-- `sampling_rate` for payload capture isn't exposed by the API, so it isn't documented.
+- Release: min_version is 2.4. kong-ee PRs 23705 (export) and 25210 (conversation attributes) are both in aigw-2.4.0-rc.1, and Koko sends the settings to 2.4 or later data planes.
+- Sampling rule variables (source-verified 2026-11-30, not tested live): Koko validates `sampling_rule` against the ACL expression variables (for example `consumer.username`) and passes it to the data plane unchanged. The data plane evaluates access log attribute names (for example `kong.auth.consumer.username`, `url.path`), so a rule written with ACL variables compiles but never matches, and Koko probably rejects the attribute names. Needs a fix in Koko or the data plane, then a live PATCH, before the examples can stay.
+- Maximum payload size: Koko hard-codes `max_payload_size_bytes` to 1,000,000 (koko-private commit acc7adb4de, 2026-11-27). The Koko design doc still says 2400 and the data plane default is 2,000,000. Confirm 1 MB is final.
+- The spec marks the settings endpoints `x-internal` and `x-unstable`, and they aren't in this repo's api-specs. Confirm with the PM that they are public.
+- Trace export isn't in kong-ee PR 23705 (access logs only). Koko strips `traces` for 2.4 data planes and sends them to 2.5 or later. Add traces content when a release ships it.
+- `sampling_rate` and `compression_enabled` aren't exposed by the API (Koko hard-codes them), so they aren't documented.
+- Conversation attributes: confirm with a live run that AI Model requests carry them, and which setting turns them on (AI Proxy Advanced `conversation_state.enabled`, shown as Session Affinity in Konnect).
 - Agent debugging, prompt review, and audit use cases (not in the PRD).
 -->
 
@@ -123,8 +124,32 @@ Conversation capture exports access logs from the data plane: the same access lo
 When payload capture is on, prompts and responses are included in the access log.
 See the [spans attributes reference](/ai-gateway/llm-open-telemetry/) for the Gen AI attributes.
 
+Access logs for AI requests can also carry attributes that place the request in a conversation:
+
+{% table %}
+columns:
+  - title: Attribute
+    key: attribute
+  - title: Value
+    key: value
+rows:
+  - attribute: "`gen_ai.conversation.id`"
+    value: "The ID of the conversation (session) that the request belongs to."
+  - attribute: "`kong.gen_ai.proxy.conversation.session.source`"
+    value: "How the session was identified: `explicit` when the client names the session, `parent` when the request continues an earlier response, or `content` when {{site.ai_gateway}} derives it from the conversation history."
+  - attribute: "`kong.gen_ai.proxy.conversation.turn.id`"
+    value: "The ID of the user turn that the request belongs to."
+  - attribute: "`kong.gen_ai.proxy.conversation.turn.index`"
+    value: "The position of that user turn in the conversation."
+  - attribute: "`kong.gen_ai.proxy.conversation.step`"
+    value: "The position of the request within its user turn."
+  - attribute: "`kong.gen_ai.proxy.conversation.tool_call.ids` and `kong.gen_ai.proxy.conversation.tool_call.names`"
+    value: "The IDs and names of the tool calls that the request answers."
+{% endtable %}
+
+These attributes let you group the requests of one agent session and follow its turns and tool calls.
+
 The data plane exports this data to the {{site.konnect_short_name}} telemetry endpoint (`cluster_telemetry_endpoint`) over mutual TLS (mTLS), reusing the certificate it already uses to connect to {{site.konnect_short_name}}.
-Requests that the gateway handles internally aren't exported.
 
 ## Capture controls
 
@@ -158,7 +183,8 @@ Payload capture then decides whether they are exported.
 
 <!-- TODO confirm against an RC: the spec describes payload capture as additive ("a payload is captured when the entity that serves the request logs payloads, or when payload capture is enabled and the request matches `sampling_rule`"), but the data plane code (kong-ee PR 23705) drops payloads from the exported access log unless capture is enabled and the rule matches, and needs the entity to log payloads first. This page follows the data plane code. kong-ee PR 25066 later removes the entity requirement. -->
 {{site.ai_gateway}} exports a payload only when payload capture is enabled and the request matches the sampling rule, if you set one.
-A body above the maximum payload size is left out of the export, not truncated.
+The maximum size of each request or response body is 1 MB (1,000,000 bytes), and you can't change it.
+{{site.ai_gateway}} leaves out a larger body instead of truncating it.
 
 Unlike payload capture in Debugger sessions, conversation capture doesn't require a Data Processing Addendum or an organization-level entitlement.
 Because payloads can contain sensitive data, review your own data handling requirements before you turn it on.
@@ -180,7 +206,7 @@ For example, the rule `consumer.username == 'support-bot'` captures conversation
 
 ## PII scrubbing
 
-{{site.ai_gateway}} redacts the values of the `authorization`, `apikey`, and `cookie` request headers in the data plane before export, and replaces each with `REDACTED`.
+{{site.ai_gateway}} redacts the values of the `authorization`, `proxy-authorization`, `apikey`, and `cookie` request headers in the data plane before export, and replaces each with `REDACTED`.
 Other headers are exported as they are.
 {{site.ai_gateway}} doesn't inspect the contents of prompts and responses, so it doesn't redact card numbers, personal data, or other sensitive values inside them.
 
@@ -227,7 +253,8 @@ To return every setting with its default value, add `view=effective`.
 ## Limitations
 
 - Custom sanitization rules aren't supported.
-- Capture doesn't cover requests that are short-circuited before they reach the AI Model.
+- Payloads are exported only for requests that an AI Model, AI Agent, or AI MCP Server serves with payload logging turned on. Other requests, such as requests that authentication rejects or that don't match a route, still produce an access log, but without a payload.
+- The data plane drops access logs that it can't export, for example when its export queue is full.
 - Capture works with {{site.konnect_short_name}} data planes only.
 
 <!-- TODO confirm: each limitation. Add memory and performance guidance after load testing. -->
