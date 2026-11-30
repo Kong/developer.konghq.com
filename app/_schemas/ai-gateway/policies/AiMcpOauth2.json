@@ -22,9 +22,51 @@
     "config": {
       "type": "object",
       "properties": {
-        "resource": {
+        "mtls_introspection_endpoint": {
           "type": "string",
-          "description": "The resource identifier."
+          "description": "The mTLS alias for the introspection endpoint."
+        },
+        "client_secret": {
+          "type": "string",
+          "description": "The client secret for authentication.",
+          "x-referenceable": true,
+          "x-encrypted": true
+        },
+        "keepalive": {
+          "type": "boolean",
+          "description": "Enable HTTP keepalive for requests.",
+          "default": true
+        },
+        "introspection_format": {
+          "type": "string",
+          "enum": [
+            "base64",
+            "base64url",
+            "string"
+          ],
+          "description": "Controls introspection response format."
+        },
+        "jwks_endpoint": {
+          "type": "string",
+          "description": "The JWKS endpoint URL for fetching the authorization server's public keys. If not provided, the policy will attempt to discover it from the authorization server metadata."
+        },
+        "ssl_verify": {
+          "type": "boolean",
+          "description": "Verify the SSL certificate.",
+          "default": true
+        },
+        "scopes_supported": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Recommended scopes that are used in authorization requests to request access to this protected resource."
+          },
+          "minItems": 1
+        },
+        "passthrough_credentials": {
+          "type": "boolean",
+          "description": "Keep the credentials used for authentication in the request. If multiple credentials are sent with the same request, the policy will keep those that were used for successful authentication.",
+          "default": false
         },
         "credential_claim": {
           "type": "array",
@@ -36,15 +78,77 @@
             "sub"
           ]
         },
+        "insecure_relaxed_audience_validation": {
+          "type": "boolean",
+          "description": "If enabled, the policy will not validate the audience of the access token. Disable it if the authorization server does not correctly set the audience claim according to RFC 8707 and MCP specification.",
+          "default": false
+        },
+        "client_auth": {
+          "type": "string",
+          "enum": [
+            "client_secret_basic",
+            "client_secret_jwt",
+            "client_secret_post",
+            "none",
+            "private_key_jwt",
+            "self_signed_tls_client_auth",
+            "tls_client_auth"
+          ],
+          "description": "The client authentication method."
+        },
+        "client_jwk": {
+          "type": "string",
+          "description": "The client JWK for private_key_jwt authentication.",
+          "x-encrypted": true,
+          "x-referenceable": true
+        },
+        "client_alg": {
+          "type": "string",
+          "enum": [
+            "ES256",
+            "ES384",
+            "ES512",
+            "EdDSA",
+            "HS256",
+            "HS384",
+            "HS512",
+            "PS256",
+            "PS384",
+            "PS512",
+            "RS256",
+            "RS384",
+            "RS512"
+          ],
+          "description": "The client JWT signing algorithm."
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Additional headers for the introspection request."
+        },
+        "metadata_discovery_retry": {
+          "type": "integer",
+          "description": "The number of retry attempts for metadata discovery requests per URL.",
+          "default": 3
+        },
+        "metadata_endpoint": {
+          "type": "string",
+          "description": "The path for OAuth 2.0 Protected Resource Metadata. Default to $resource/.well-known/oauth-protected-resource. For example, if the configured resource is https://api.example.com/mcp, the metadata endpoint is /mcp/.well-known/oauth-protected-resource."
+        },
+        "resource": {
+          "type": "string",
+          "description": "The resource identifier."
+        },
+        "consumer_groups_optional": {
+          "type": "boolean",
+          "description": "Do not terminate the request if consumer groups mapping fails.",
+          "default": false
+        },
         "proxy_config": {
           "type": "object",
           "properties": {
-            "http_proxy_port": {
-              "type": "integer",
-              "maximum": 65535,
-              "minimum": 0,
-              "description": "An integer representing a port number between 0 and 65535, inclusive."
-            },
             "https_proxy_host": {
               "type": "string",
               "description": "A string representing a host name, such as example.com."
@@ -81,13 +185,49 @@
             "http_proxy_host": {
               "type": "string",
               "description": "A string representing a host name, such as example.com."
+            },
+            "http_proxy_port": {
+              "type": "integer",
+              "maximum": 65535,
+              "minimum": 0,
+              "description": "An integer representing a port number between 0 and 65535, inclusive."
             }
           }
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Additional arguments to send in the POST body."
+        },
+        "http_version": {
+          "type": "number",
+          "description": "The HTTP version used for requests.",
+          "default": 1.1
+        },
+        "timeout": {
+          "type": "number",
+          "description": "Network I/O timeout in milliseconds.",
+          "default": 10000
+        },
+        "max_request_body_size": {
+          "type": "integer",
+          "description": "max allowed body size allowed to be introspected. 0 means unlimited, but the size of this body will still be limited by Nginx's client_max_body_size.",
+          "default": 8388608
         },
         "expected_audience": {
           "type": "string",
           "minLength": 1,
           "description": "The expected `aud` claim value for access token audience validation. When unset, the policy expects `config.resource`. When `config.insecure_relaxed_audience_validation` is `true`, audience validation is disabled and this field is ignored."
+        },
+        "authorization_servers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The authorization server identifier."
+          },
+          "minItems": 1
         },
         "consumer_groups_claim": {
           "type": "array",
@@ -97,45 +237,32 @@
           "minItems": 1,
           "description": "The claim used for consumer groups mapping. If multiple values are set, it means the claim is inside a nested object of the token payload."
         },
-        "insecure_relaxed_audience_validation": {
+        "cache_introspection": {
           "type": "boolean",
-          "description": "If enabled, the policy will not validate the audience of the access token. Disable it if the authorization server does not correctly set the audience claim according to RFC 8707 and MCP specification.",
-          "default": false
+          "description": "If enabled, the policy will cache the introspection response for the access token. This can improve performance by reducing the number of introspection requests to the authorization server.",
+          "default": true
         },
-        "metadata_discovery_retry": {
+        "metadata_discovery_endpoint": {
+          "type": "string",
+          "description": "Custom OAuth 2.0 authorization server metadata discovery URL. If provided, the policy will use this URL directly instead of trying standard well-known discovery paths. The custom endpoint URL should end with either '/.well-known/openid-configuration' or '/.well-known/oauth-authorization-server'."
+        },
+        "jwks_cache_ttl": {
           "type": "integer",
-          "description": "The number of retry attempts for metadata discovery requests per URL.",
-          "default": 3
+          "description": "The cache TTL in seconds for JWKS.",
+          "default": 3600
         },
-        "jwt_claims_leeway": {
+        "metadata_cache_ttl": {
           "type": "integer",
-          "description": "The leeway in seconds for JWT claims validation (exp, nbf). This allows tokens that are slightly expired or not yet valid due to clock skew.",
-          "default": 0
+          "description": "The cache TTL in seconds for discovered authorization server metadata.",
+          "default": 3600
         },
-        "upstream_headers": {
+        "consumer_claim": {
           "type": "array",
           "items": {
-            "type": "object",
-            "properties": {
-              "header": {
-                "type": "string",
-                "description": "The name of the header."
-              },
-              "path": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "minItems": 1,
-                "description": "The path of the header value."
-              }
-            },
-            "required": [
-              "header",
-              "path"
-            ]
+            "type": "string"
           },
-          "description": "Map token claims to upstream headers using path-based access. Each entry specifies a header name and a path (array of strings) to traverse the token claims. Mutually exclusive with claim_to_header."
+          "minItems": 1,
+          "description": "The claim used for consumer mapping. If multiple values are set, it means the claim is inside a nested object of the token payload."
         },
         "consumer_by": {
           "type": "array",
@@ -154,10 +281,14 @@
             "username"
           ]
         },
-        "metadata_cache_ttl": {
+        "jwt_claims_leeway": {
           "type": "integer",
-          "description": "The cache TTL in seconds for discovered authorization server metadata.",
-          "default": 3600
+          "description": "The leeway in seconds for JWT claims validation (exp, nbf). This allows tokens that are slightly expired or not yet valid due to clock skew.",
+          "default": 0
+        },
+        "introspection_endpoint": {
+          "type": "string",
+          "description": "The Token Introspection Endpoint. If not provided, the policy will attempt to use JWKS to verify the token. If the token is opaque, this field must be provided."
         },
         "token_exchange": {
           "type": "object",
@@ -176,6 +307,10 @@
             "request": {
               "type": "object",
               "properties": {
+                "actor_token": {
+                  "type": "string",
+                  "description": "Static actor token value (when source is config)."
+                },
                 "actor_token_type": {
                   "type": "string",
                   "description": "The token type identifier of actor token.",
@@ -197,28 +332,6 @@
                   "minItems": 1,
                   "description": "Scopes used in the token exchange request."
                 },
-                "requested_token_type": {
-                  "type": "string",
-                  "description": "The desired output token type.",
-                  "default": "urn:ietf:params:oauth:token-type:access_token"
-                },
-                "actor_token_header": {
-                  "type": "string",
-                  "description": "Header name containing actor token (when source is header)."
-                },
-                "actor_token": {
-                  "type": "string",
-                  "description": "Static actor token value (when source is config)."
-                },
-                "resource": {
-                  "type": "string",
-                  "description": "The absolute URI of target MCP service where token will be used."
-                },
-                "subject_token_type": {
-                  "type": "string",
-                  "description": "The type of token to be exchanged.",
-                  "default": "urn:ietf:params:oauth:token-type:access_token"
-                },
                 "actor_token_source": {
                   "type": "string",
                   "enum": [
@@ -228,6 +341,24 @@
                   ],
                   "description": "Where to obtain actor token.",
                   "default": "none"
+                },
+                "resource": {
+                  "type": "string",
+                  "description": "The absolute URI of target MCP service where token will be used."
+                },
+                "requested_token_type": {
+                  "type": "string",
+                  "description": "The desired output token type.",
+                  "default": "urn:ietf:params:oauth:token-type:access_token"
+                },
+                "subject_token_type": {
+                  "type": "string",
+                  "description": "The type of token to be exchanged.",
+                  "default": "urn:ietf:params:oauth:token-type:access_token"
+                },
+                "actor_token_header": {
+                  "type": "string",
+                  "description": "Header name containing actor token (when source is header)."
                 }
               }
             },
@@ -277,6 +408,49 @@
           "description": "The client ID for authentication.",
           "x-referenceable": true
         },
+        "tls_client_auth_key": {
+          "type": "string",
+          "description": "PEM-encoded private key for mTLS."
+        },
+        "tls_client_auth_ssl_verify": {
+          "type": "boolean",
+          "description": "Verify server certificate in mTLS.",
+          "default": true
+        },
+        "upstream_headers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "header": {
+                "type": "string",
+                "description": "The name of the header."
+              },
+              "path": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "description": "The path of the header value."
+              }
+            },
+            "required": [
+              "header",
+              "path"
+            ]
+          },
+          "description": "Map token claims to upstream headers using path-based access. Each entry specifies a header name and a path (array of strings) to traverse the token claims. Mutually exclusive with claim_to_header."
+        },
+        "consumer_optional": {
+          "type": "boolean",
+          "description": "Do not terminate the request if consumer mapping fails.",
+          "default": false
+        },
+        "tls_client_auth_cert": {
+          "type": "string",
+          "description": "PEM-encoded client certificate for mTLS."
+        },
         "claim_to_header": {
           "type": "array",
           "items": {
@@ -298,180 +472,6 @@
           },
           "minItems": 1,
           "description": "Map top-level token claims to upstream headers. Mutually exclusive with upstream_headers."
-        },
-        "tls_client_auth_cert": {
-          "type": "string",
-          "description": "PEM-encoded client certificate for mTLS."
-        },
-        "args": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Additional arguments to send in the POST body."
-        },
-        "introspection_format": {
-          "type": "string",
-          "enum": [
-            "base64",
-            "base64url",
-            "string"
-          ],
-          "description": "Controls introspection response format."
-        },
-        "max_request_body_size": {
-          "type": "integer",
-          "description": "max allowed body size allowed to be introspected. 0 means unlimited, but the size of this body will still be limited by Nginx's client_max_body_size.",
-          "default": 8388608
-        },
-        "authorization_servers": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "description": "The authorization server identifier."
-          },
-          "minItems": 1
-        },
-        "scopes_supported": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "description": "Recommended scopes that are used in authorization requests to request access to this protected resource."
-          },
-          "minItems": 1
-        },
-        "consumer_groups_optional": {
-          "type": "boolean",
-          "description": "Do not terminate the request if consumer groups mapping fails.",
-          "default": false
-        },
-        "metadata_discovery_endpoint": {
-          "type": "string",
-          "description": "Custom OAuth 2.0 authorization server metadata discovery URL. If provided, the policy will use this URL directly instead of trying standard well-known discovery paths. The custom endpoint URL should end with either '/.well-known/openid-configuration' or '/.well-known/oauth-authorization-server'."
-        },
-        "ssl_verify": {
-          "type": "boolean",
-          "description": "Verify the SSL certificate.",
-          "default": true
-        },
-        "timeout": {
-          "type": "number",
-          "description": "Network I/O timeout in milliseconds.",
-          "default": 10000
-        },
-        "introspection_endpoint": {
-          "type": "string",
-          "description": "The Token Introspection Endpoint. If not provided, the policy will attempt to use JWKS to verify the token. If the token is opaque, this field must be provided."
-        },
-        "cache_introspection": {
-          "type": "boolean",
-          "description": "If enabled, the policy will cache the introspection response for the access token. This can improve performance by reducing the number of introspection requests to the authorization server.",
-          "default": true
-        },
-        "jwks_endpoint": {
-          "type": "string",
-          "description": "The JWKS endpoint URL for fetching the authorization server's public keys. If not provided, the policy will attempt to discover it from the authorization server metadata."
-        },
-        "jwks_cache_ttl": {
-          "type": "integer",
-          "description": "The cache TTL in seconds for JWKS.",
-          "default": 3600
-        },
-        "client_jwk": {
-          "type": "string",
-          "description": "The client JWK for private_key_jwt authentication.",
-          "x-referenceable": true,
-          "x-encrypted": true
-        },
-        "client_alg": {
-          "type": "string",
-          "enum": [
-            "ES256",
-            "ES384",
-            "ES512",
-            "EdDSA",
-            "HS256",
-            "HS384",
-            "HS512",
-            "PS256",
-            "PS384",
-            "PS512",
-            "RS256",
-            "RS384",
-            "RS512"
-          ],
-          "description": "The client JWT signing algorithm."
-        },
-        "tls_client_auth_key": {
-          "type": "string",
-          "description": "PEM-encoded private key for mTLS."
-        },
-        "http_version": {
-          "type": "number",
-          "description": "The HTTP version used for requests.",
-          "default": 1.1
-        },
-        "metadata_endpoint": {
-          "type": "string",
-          "description": "The path for OAuth 2.0 Protected Resource Metadata. Default to $resource/.well-known/oauth-protected-resource. For example, if the configured resource is https://api.example.com/mcp, the metadata endpoint is /mcp/.well-known/oauth-protected-resource."
-        },
-        "consumer_claim": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "description": "The claim used for consumer mapping. If multiple values are set, it means the claim is inside a nested object of the token payload."
-        },
-        "consumer_optional": {
-          "type": "boolean",
-          "description": "Do not terminate the request if consumer mapping fails.",
-          "default": false
-        },
-        "headers": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Additional headers for the introspection request."
-        },
-        "keepalive": {
-          "type": "boolean",
-          "description": "Enable HTTP keepalive for requests.",
-          "default": true
-        },
-        "passthrough_credentials": {
-          "type": "boolean",
-          "description": "Keep the credentials used for authentication in the request. If multiple credentials are sent with the same request, the policy will keep those that were used for successful authentication.",
-          "default": false
-        },
-        "mtls_introspection_endpoint": {
-          "type": "string",
-          "description": "The mTLS alias for the introspection endpoint."
-        },
-        "client_secret": {
-          "type": "string",
-          "description": "The client secret for authentication.",
-          "x-referenceable": true,
-          "x-encrypted": true
-        },
-        "client_auth": {
-          "type": "string",
-          "enum": [
-            "client_secret_basic",
-            "client_secret_jwt",
-            "client_secret_post",
-            "none",
-            "private_key_jwt",
-            "self_signed_tls_client_auth",
-            "tls_client_auth"
-          ],
-          "description": "The client authentication method."
-        },
-        "tls_client_auth_ssl_verify": {
-          "type": "boolean",
-          "description": "Verify server certificate in mTLS.",
-          "default": true
         }
       },
       "required": [

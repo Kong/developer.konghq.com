@@ -29,87 +29,24 @@
     "config": {
       "type": "object",
       "properties": {
-        "sample_ratio": {
-          "type": "number",
-          "maximum": 1,
-          "minimum": 0,
-          "description": "How often to sample requests that do not contain trace IDs. Set to `0` to turn sampling off, or to `1` to sample **all** requests. ",
-          "default": 0.001
-        },
-        "default_service_name": {
-          "type": "string",
-          "description": "Set a default service name to override `unknown-service-name` in the Zipkin spans."
-        },
-        "header_type": {
-          "type": "string",
-          "enum": [
-            "aws",
-            "b3",
-            "b3-single",
-            "datadog",
-            "gcp",
-            "ignore",
-            "instana",
-            "jaeger",
-            "ot",
-            "preserve",
-            "w3c"
-          ],
-          "description": "All HTTP requests going through the policy are tagged with a tracing HTTP request. This property codifies what kind of tracing header the policy expects on incoming requests",
-          "default": "preserve"
-        },
-        "default_header_type": {
-          "type": "string",
-          "enum": [
-            "aws",
-            "b3",
-            "b3-single",
-            "datadog",
-            "gcp",
-            "instana",
-            "jaeger",
-            "ot",
-            "w3c"
-          ],
-          "description": "Allows specifying the type of header to be added to requests with no pre-existing tracing headers and when `config.header_type` is set to `\"preserve\"`. When `header_type` is set to any other value, `default_header_type` is ignored.",
-          "default": "b3"
-        },
-        "include_credential": {
-          "type": "boolean",
-          "description": "Specify whether the credential of the currently authenticated consumer should be included in metadata sent to the Zipkin server.",
-          "default": true
-        },
-        "traceid_byte_count": {
+        "connect_timeout": {
           "type": "integer",
-          "enum": [
-            8,
-            16
-          ],
-          "description": "The length in bytes of each request's Trace ID.",
-          "default": 16
+          "maximum": 2147483646,
+          "minimum": 0,
+          "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.",
+          "default": 2000
         },
-        "static_tags": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "value": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "name",
-              "value"
-            ]
-          },
-          "description": "The tags specified on this property will be added to the generated request traces."
+        "http_response_header_for_traceid": {
+          "type": "string"
         },
         "queue": {
           "type": "object",
           "properties": {
+            "max_retry_time": {
+              "type": "number",
+              "description": "Time in seconds before the queue gives up calling a failed handler for a batch.",
+              "default": 60
+            },
             "initial_retry_delay": {
               "type": "number",
               "maximum": 1000000,
@@ -157,41 +94,12 @@
             "max_bytes": {
               "type": "integer",
               "description": "Maximum number of bytes that can be waiting on a queue, requires string content."
-            },
-            "max_retry_time": {
-              "type": "number",
-              "description": "Time in seconds before the queue gives up calling a failed handler for a batch.",
-              "default": 60
             }
           }
         },
         "propagation": {
           "type": "object",
           "properties": {
-            "extract": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "aws",
-                  "b3",
-                  "datadog",
-                  "gcp",
-                  "instana",
-                  "jaeger",
-                  "ot",
-                  "w3c"
-                ]
-              },
-              "description": "Header formats used to extract tracing context from incoming requests. If multiple values are specified, the first one found will be used for extraction. If left empty, Kong will not extract any tracing context information from incoming requests and generate a trace with no parent and a new trace ID."
-            },
-            "clear": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Header names to clear after context extraction. This allows to extract the context from a certain header and then remove it from the request, useful when extraction and injection are performed on different header formats and the original header should not be sent to the upstream. If left empty, no headers are cleared."
-            },
             "inject": {
               "type": "array",
               "items": {
@@ -226,45 +134,35 @@
               ],
               "description": "The default header format to use when extractors did not match any format in the incoming headers and `inject` is configured with the value: `preserve`. This can happen when no tracing header was found in the request, or the incoming tracing header formats were not included in `extract`.",
               "default": "b3"
+            },
+            "extract": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "aws",
+                  "b3",
+                  "datadog",
+                  "gcp",
+                  "instana",
+                  "jaeger",
+                  "ot",
+                  "w3c"
+                ]
+              },
+              "description": "Header formats used to extract tracing context from incoming requests. If multiple values are specified, the first one found will be used for extraction. If left empty, Kong will not extract any tracing context information from incoming requests and generate a trace with no parent and a new trace ID."
+            },
+            "clear": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Header names to clear after context extraction. This allows to extract the context from a certain header and then remove it from the request, useful when extraction and injection are performed on different header formats and the original header should not be sent to the upstream. If left empty, no headers are cleared."
             }
           },
           "default": {
             "default_format": "b3"
           }
-        },
-        "phase_duration_flavor": {
-          "type": "string",
-          "enum": [
-            "annotations",
-            "tags"
-          ],
-          "description": "Specify whether to include the duration of each phase as an annotation or a tag.",
-          "default": "annotations"
-        },
-        "http_endpoint": {
-          "type": "string",
-          "description": "A string representing a URL, such as https://example.com/path/to/resource?q=search."
-        },
-        "tags_header": {
-          "type": "string",
-          "description": "The Zipkin policy will add extra headers to the tags associated with any HTTP requests that come with a header named as configured by this property.",
-          "default": "Zipkin-Tags"
-        },
-        "http_span_name": {
-          "type": "string",
-          "enum": [
-            "method",
-            "method_path"
-          ],
-          "description": "Specify whether to include the HTTP path in the span name.",
-          "default": "method"
-        },
-        "connect_timeout": {
-          "type": "integer",
-          "maximum": 2147483646,
-          "minimum": 0,
-          "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.",
-          "default": 2000
         },
         "send_timeout": {
           "type": "integer",
@@ -280,13 +178,115 @@
           "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.",
           "default": 5000
         },
-        "http_response_header_for_traceid": {
-          "type": "string"
+        "include_credential": {
+          "type": "boolean",
+          "description": "Specify whether the credential of the currently authenticated consumer should be included in metadata sent to the Zipkin server.",
+          "default": true
+        },
+        "traceid_byte_count": {
+          "type": "integer",
+          "enum": [
+            8,
+            16
+          ],
+          "description": "The length in bytes of each request's Trace ID.",
+          "default": 16
+        },
+        "header_type": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "b3",
+            "b3-single",
+            "datadog",
+            "gcp",
+            "ignore",
+            "instana",
+            "jaeger",
+            "ot",
+            "preserve",
+            "w3c"
+          ],
+          "description": "All HTTP requests going through the policy are tagged with a tracing HTTP request. This property codifies what kind of tracing header the policy expects on incoming requests",
+          "default": "preserve"
+        },
+        "static_tags": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ]
+          },
+          "description": "The tags specified on this property will be added to the generated request traces."
         },
         "local_service_name": {
           "type": "string",
           "description": "The name of the service as displayed in Zipkin.",
           "default": "kong"
+        },
+        "default_service_name": {
+          "type": "string",
+          "description": "Set a default service name to override `unknown-service-name` in the Zipkin spans."
+        },
+        "default_header_type": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "b3",
+            "b3-single",
+            "datadog",
+            "gcp",
+            "instana",
+            "jaeger",
+            "ot",
+            "w3c"
+          ],
+          "description": "Allows specifying the type of header to be added to requests with no pre-existing tracing headers and when `config.header_type` is set to `\"preserve\"`. When `header_type` is set to any other value, `default_header_type` is ignored.",
+          "default": "b3"
+        },
+        "phase_duration_flavor": {
+          "type": "string",
+          "enum": [
+            "annotations",
+            "tags"
+          ],
+          "description": "Specify whether to include the duration of each phase as an annotation or a tag.",
+          "default": "annotations"
+        },
+        "http_endpoint": {
+          "type": "string",
+          "description": "A string representing a URL, such as https://example.com/path/to/resource?q=search."
+        },
+        "sample_ratio": {
+          "type": "number",
+          "maximum": 1,
+          "minimum": 0,
+          "description": "How often to sample requests that do not contain trace IDs. Set to `0` to turn sampling off, or to `1` to sample **all** requests. ",
+          "default": 0.001
+        },
+        "tags_header": {
+          "type": "string",
+          "description": "The Zipkin policy will add extra headers to the tags associated with any HTTP requests that come with a header named as configured by this property.",
+          "default": "Zipkin-Tags"
+        },
+        "http_span_name": {
+          "type": "string",
+          "enum": [
+            "method",
+            "method_path"
+          ],
+          "description": "Specify whether to include the HTTP path in the span name.",
+          "default": "method"
         }
       }
     },

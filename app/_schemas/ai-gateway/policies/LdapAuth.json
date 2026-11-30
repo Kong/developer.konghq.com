@@ -1,15 +1,5 @@
 {
   "properties": {
-    "model": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "description": "Custom type for representing a foreign key with a null value allowed.",
-      "x-foreign": true
-    },
     "config": {
       "type": "object",
       "properties": {
@@ -17,24 +7,34 @@
           "type": "string",
           "description": "Base DN as the starting point for the search; e.g., dc=example,dc=com"
         },
-        "timeout": {
-          "type": "number",
-          "description": "An optional timeout in milliseconds when waiting for connection with LDAP server.",
-          "default": 10000
+        "hide_credentials": {
+          "type": "boolean",
+          "description": "An optional boolean value telling the policy to hide the credential to the upstream server. It will be removed by Kong before proxying the request.",
+          "default": true
         },
-        "keepalive": {
-          "type": "number",
-          "description": "An optional value in milliseconds that defines how long an idle connection to LDAP server will live before being closed.",
-          "default": 60000
+        "anonymous": {
+          "type": "string",
+          "description": "An optional string (consumer UUID or username) value to use as an “anonymous” consumer if authentication fails. If empty (default null), the request fails with an authentication failure `4xx`."
+        },
+        "header_type": {
+          "type": "string",
+          "description": "An optional string to use as part of the Authorization header",
+          "default": "ldap"
         },
         "realm": {
           "type": "string",
           "description": "When authentication fails the policy sends `WWW-Authenticate` header with `realm` attribute value."
         },
-        "ldaps": {
-          "type": "boolean",
-          "description": "Set to `true` to connect using the LDAPS protocol (LDAP over TLS).  When `ldaps` is configured, you must use port 636. If the `ldap` setting is enabled, ensure the `start_tls` setting is disabled.",
-          "default": false
+        "ldap_host": {
+          "type": "string",
+          "description": "A string representing a host name, such as example.com."
+        },
+        "ldap_port": {
+          "type": "integer",
+          "maximum": 65535,
+          "minimum": 0,
+          "description": "An integer representing a port number between 0 and 65535, inclusive.",
+          "default": 389
         },
         "start_tls": {
           "type": "boolean",
@@ -55,30 +55,20 @@
           "description": "Cache expiry time in seconds.",
           "default": 60
         },
-        "hide_credentials": {
+        "timeout": {
+          "type": "number",
+          "description": "An optional timeout in milliseconds when waiting for connection with LDAP server.",
+          "default": 10000
+        },
+        "keepalive": {
+          "type": "number",
+          "description": "An optional value in milliseconds that defines how long an idle connection to LDAP server will live before being closed.",
+          "default": 60000
+        },
+        "ldaps": {
           "type": "boolean",
-          "description": "An optional boolean value telling the policy to hide the credential to the upstream server. It will be removed by Kong before proxying the request.",
-          "default": true
-        },
-        "anonymous": {
-          "type": "string",
-          "description": "An optional string (consumer UUID or username) value to use as an “anonymous” consumer if authentication fails. If empty (default null), the request fails with an authentication failure `4xx`."
-        },
-        "header_type": {
-          "type": "string",
-          "description": "An optional string to use as part of the Authorization header",
-          "default": "ldap"
-        },
-        "ldap_host": {
-          "type": "string",
-          "description": "A string representing a host name, such as example.com."
-        },
-        "ldap_port": {
-          "type": "integer",
-          "maximum": 65535,
-          "minimum": 0,
-          "description": "An integer representing a port number between 0 and 65535, inclusive.",
-          "default": 389
+          "description": "Set to `true` to connect using the LDAPS protocol (LDAP over TLS).  When `ldaps` is configured, you must use port 636. If the `ldap` setting is enabled, ensure the `start_tls` setting is disabled.",
+          "default": false
         }
       },
       "required": [
@@ -109,6 +99,16 @@
         "ws",
         "wss"
       ]
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "description": "Custom type for representing a foreign key with a null value allowed.",
+      "x-foreign": true
     },
     "route": {
       "type": "object",

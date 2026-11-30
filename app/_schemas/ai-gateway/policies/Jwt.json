@@ -13,6 +13,21 @@
     "config": {
       "type": "object",
       "properties": {
+        "uri_param_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of querystring parameters that Kong will inspect to retrieve JWTs.",
+          "default": [
+            "jwt"
+          ]
+        },
+        "secret_is_base64": {
+          "type": "boolean",
+          "description": "If true, the policy assumes the credential’s secret to be base64 encoded. You will need to create a base64-encoded secret for your Consumer, and sign your JWT with the original secret.",
+          "default": false
+        },
         "claims_to_verify": {
           "type": "array",
           "items": {
@@ -24,12 +39,10 @@
           },
           "description": "A list of registered claims (according to RFC 7519) that Kong can verify as well. Accepted values: one of exp or nbf."
         },
-        "maximum_expiration": {
-          "type": "number",
-          "maximum": 31536000,
-          "minimum": 0,
-          "description": "A value between 0 and 31536000 (365 days) limiting the lifetime of the JWT to maximum_expiration seconds in the future.",
-          "default": 0
+        "run_on_preflight": {
+          "type": "boolean",
+          "description": "A boolean value that indicates whether the policy should run (and try to authenticate) on OPTIONS preflight requests. If set to false, then OPTIONS requests will always be allowed.",
+          "default": true
         },
         "header_names": {
           "type": "array",
@@ -45,35 +58,6 @@
           "type": "string",
           "description": "When authentication fails the policy sends `WWW-Authenticate` header with `realm` attribute value."
         },
-        "key_claim_name": {
-          "type": "string",
-          "description": "The name of the claim in which the key identifying the secret must be passed. The policy will attempt to read this claim from the JWT payload and the header, in that order.",
-          "default": "iss"
-        },
-        "secret_is_base64": {
-          "type": "boolean",
-          "description": "If true, the policy assumes the credential’s secret to be base64 encoded. You will need to create a base64-encoded secret for your Consumer, and sign your JWT with the original secret.",
-          "default": false
-        },
-        "anonymous": {
-          "type": "string",
-          "description": "An optional string (consumer UUID or username) value to use as an “anonymous” consumer if authentication fails."
-        },
-        "run_on_preflight": {
-          "type": "boolean",
-          "description": "A boolean value that indicates whether the policy should run (and try to authenticate) on OPTIONS preflight requests. If set to false, then OPTIONS requests will always be allowed.",
-          "default": true
-        },
-        "uri_param_names": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "A list of querystring parameters that Kong will inspect to retrieve JWTs.",
-          "default": [
-            "jwt"
-          ]
-        },
         "cookie_names": {
           "type": "array",
           "items": {
@@ -81,6 +65,22 @@
           },
           "description": "A list of cookie names that Kong will inspect to retrieve JWTs.",
           "default": []
+        },
+        "key_claim_name": {
+          "type": "string",
+          "description": "The name of the claim in which the key identifying the secret must be passed. The policy will attempt to read this claim from the JWT payload and the header, in that order.",
+          "default": "iss"
+        },
+        "anonymous": {
+          "type": "string",
+          "description": "An optional string (consumer UUID or username) value to use as an “anonymous” consumer if authentication fails."
+        },
+        "maximum_expiration": {
+          "type": "number",
+          "maximum": 31536000,
+          "minimum": 0,
+          "description": "A value between 0 and 31536000 (365 days) limiting the lifetime of the JWT to maximum_expiration seconds in the future.",
+          "default": 0
         }
       }
     },
