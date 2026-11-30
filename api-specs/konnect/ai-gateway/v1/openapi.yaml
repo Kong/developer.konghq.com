@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Konnect AI Gateway
-  version: 2.4.6
+  version: 2.4.8
   description: The API for configuring AI Gateways in Konnect.
   x-extensions-note: |
     Entities and properties may be annotated with `x-min-runtime-version`, the
@@ -18,8 +18,8 @@ info:
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@3ef6c283cf47d1f600a1e650ec69df79d314353b
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/3ef6c283cf47d1f600a1e650ec69df79d314353b'
+  x-oas-source: kong/platform-api@3e1c0290830cf7b2aed615cbb1e5e5cc2f9f7d7e
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/3e1c0290830cf7b2aed615cbb1e5e5cc2f9f7d7e'
 servers:
   - url: 'https://us.api.konghq.com/v1'
     description: United-States Production region
@@ -6560,7 +6560,6 @@ components:
           minLength: 1
       required:
         - type
-        - workspace_instance_id
     AIGatewayTargetDeepseekConfig:
       description: Deepseek-specific configuration for a model.
       type: object
@@ -7087,7 +7086,6 @@ components:
       required:
         - type
         - format
-        - upstream_url
     AIGatewayTargetMistralConfig:
       description: Mistral-specific configuration for a model.
       type: object
@@ -7591,7 +7589,6 @@ components:
             - vllm
       required:
         - type
-        - upstream_url
     AIGatewayTargetXaiConfig:
       description: Xai-specific configuration for a model.
       type: object
@@ -7852,7 +7849,13 @@ components:
       type: object
       properties:
         api_endpoint:
-          description: The custom API endpoint for the Gemini model.
+          description: |
+            The Vertex AI API endpoint (hostname) for the Gemini model.
+            When unset, it is derived from `location_id` as `aiplatform.googleapis.com`
+            when the location is `global`, `aiplatform.{us,eu}.rep.googleapis.com`
+            when the location is `us` or `eu`, and `{location_id}-aiplatform.googleapis.com`
+            otherwise.
+            An explicitly set value always takes precedence over the derived endpoint.
           type: string
           minLength: 1
         location_id:
@@ -7864,7 +7867,6 @@ components:
           type: string
           minLength: 1
       required:
-        - api_endpoint
         - location_id
         - project_id
     AIGatewayAllowACL:
