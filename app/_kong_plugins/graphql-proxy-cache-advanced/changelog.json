@@ -87,6 +87,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.13.0.14": [
+    {
+      "message": "Fixed CVE-2026-125089 by no longer caching GraphQL mutations, preventing later callers from receiving the first caller's response instead of running their own mutation when an identical mutation request is sent within `cache_ttl`. The plugin also no longer caches requests with a GraphQL document that it cannot parse, JSON bodies without a `query` string, or request bodies larger than 64 KB.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.10.0.20": [
     {
       "message": "Security: Fixed CVE-2026-92558 by fixing cache key generation, preventing cache entries from being shared across different requests.",
