@@ -16672,7 +16672,7 @@
         "scope": "Plugin"
       },
       {
-        "message": "**key-auth, key-auth-enc, basic-auth, hmac-auth, ldap-auth, oauth2, oauth2-introspection, vault-auth, ldap-auth-advanced**: Changed the default value of `hide_credentials` from `false` to `true` to enhance security. Users should verify their configurations if relying on the previous default.",
+        "message": "**key-auth, key-auth-enc, basic-auth, hmac-auth, ldap-auth, oauth2, oauth2-introspection, vault-auth, ldap-auth-advanced, openid-connect**: Changed the default value of `hide_credentials` from `false` to `true` to enhance security. Users should verify their configurations if relying on the previous default.",
         "type": "Breaking Change",
         "scope": "Plugin"
       },
