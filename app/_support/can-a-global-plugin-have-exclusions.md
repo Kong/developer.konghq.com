@@ -22,3 +22,5 @@ Can a plugin enabled globally have exclusions? Scenario: I have 10 services and 
 No, a globally enabled plugin applies to all traffic. However, its configuration depends on the entities it is associated with. Values from global plugins can be overridden by plugins configured at a lower level, such as on a service or route.
 
 For more details, please review the documentation on plugin precedence .
+
+<!-- test: support article routing, do not merge -->
