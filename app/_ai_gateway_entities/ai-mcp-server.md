@@ -295,7 +295,7 @@ rows:
 {% endtable %}
 <!-- vale on -->
 
-When you create a **Passthrough** AI MCP Server in the {{site.konnect_short_name}} UI, you can click **Browse library** next to the **Upstream URL** field to connect a third-party MCP server, such as GitHub or Slack.
+When you create a passthrough AI MCP Server in the {{site.konnect_short_name}} UI, you can click **Browse library** next to the **Upstream URL** field to connect a third-party MCP server.
 {{site.konnect_short_name}} fills in the display name and the upstream URL, and you can change both afterwards.
 
 {:.info}
