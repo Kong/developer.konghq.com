@@ -239,7 +239,8 @@ A thought signature is an opaque `thoughtSignature` value that Gemini thinking m
 Gemini uses the signature on the matching part of the next request to keep reasoning context across multi-turn conversations and function calls.
 
 When an AI Model uses the `openai` format with a Gemini target, {{site.ai_gateway}} doesn't return `thoughtSignature` in the OpenAI-compatible response, for streaming or non-streaming requests.
-When it translates assistant tool calls in the conversation history to Gemini, {{site.ai_gateway}} sets a placeholder signature on them so that Gemini accepts the history.
+When it translates assistant tool calls in the conversation history to Gemini, {{site.ai_gateway}} sends the `thought_signature` that the tool call carries.
+If a tool call has no `thought_signature`, {{site.ai_gateway}} sets a placeholder signature on it so that Gemini accepts the history.
 
 To receive the real `thoughtSignature`, use the native Gemini format, which returns Gemini's response without translating it.
 
