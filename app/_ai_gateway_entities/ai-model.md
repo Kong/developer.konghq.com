@@ -131,6 +131,8 @@ When you expose an AI Model, you choose which AI capabilities it provides throug
 * **`model` type**: for synchronous request/response workloads. Available capabilities: `generate`, `agentic`, `embeddings`, `audio/speech`, `audio/transcription`, `audio/translation`, `image`, `video`, `realtime`, `rerank`, `decisions`.
 * **`api` type**: for asynchronous batch processing. Available capabilities: `batches`, `files`, `skills`.
 
+The `decisions` capability works with the default `openai` format on OpenAI and Azure OpenAI, and with the native `typesafe` format on TypeSafe AI and Fireworks AI. See [Configure an OpenAI Decisions model](/ai-gateway/ai-providers/openai/#configure-an-openai-decisions-model) for the OpenAI request shape.
+
 Not every LLM service supports every capability. The set of capabilities you can declare on an AI Model depends on what the AI Model Provider in [`targets`](#schema-aigateway-model-targets) exposes. See [{{site.ai_gateway}} providers](/ai-gateway/ai-providers/) for per-provider details.
 
 <!-- vale off -->

@@ -84,7 +84,7 @@ rows:
 {% when 'batches' %}{% assign cap_label = batches_label %}{% assign cap_path_template = "`/batches`" %}{% assign cap_description = "Batch processing of requests" %}
 {% when 'files' %}{% assign cap_label = files_label %}{% assign cap_path_template = "`/files`" %}{% assign cap_description = "File management and storage" %}
 {% when 'skills' %}{% assign cap_label = skills_label %}{% assign cap_path_template = "`/skills`" %}{% assign cap_description = "Manage reusable skill bundles hosted with the provider" %}
-{% when 'decisions' %}{% assign cap_label = decisions_label %}{% assign cap_path_template = "`/v1/systemone`" %}{% assign cap_description = "Typed decision requests with per-option probabilities and a confidence score" %}
+{% when 'decisions' %}{% assign cap_label = decisions_label %}{% assign cap_path_template = "`/v1/systemone`" %}{% if provider.capabilities.decisions.path_template %}{% assign cap_path_template = provider.capabilities.decisions.path_template %}{% endif %}{% assign cap_description = "Typed decision requests that return structured answers such as probabilities, choices, or scores" %}
 {% endcase %}
 {% if compare_provider %}
 {% if cap_supported and cap_supported_compare %}
