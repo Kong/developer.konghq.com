@@ -30,6 +30,8 @@ related_resources:
     url: /ai-gateway/
   - text: AI Model entity
     url: /ai-gateway/entities/ai-model/
+  - text: Keep conversations on one AI Model target with session affinity
+    url: /ai-gateway/use-session-affinity/
 ---
 
 {{site.ai_gateway}} provides load balancing capabilities to distribute requests across multiple LLM models. You can use these features to improve fault tolerance, optimize resource utilization, and balance traffic across your AI systems.
@@ -99,27 +101,11 @@ rows:
       * Prioritizes models with the fastest response times.
       * Suited for latency-sensitive applications.
       * Less suitable for long-lived connections like WebSockets.
-  - algorithm: "Intelligent"
-    description: |
-      Uses a [classifier](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-classifier) service to sort the first prompt of each conversation by task type, such as code generation, debugging, or general chat.
-      It then selects a target by weighing published benchmark quality for that task against cost.
-      The [`cost_quality_tradeoff`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-cost-quality-tradeoff) setting controls how much weight quality and cost get.
-      Use intelligent load balancing instead of semantic load balancing.
-      <br><br>
-      For details, see [How intelligent routing works](#how-intelligent-routing-works).
-    considerations: |
-      * Works without a vector database, target descriptions, or embeddings.
-      * Reads the whole request instead of comparing an embedding to a similarity threshold.
-      * Sends request content to the classifier service.
-      * Targets must have benchmark and price data, accept image input, and support at least 1 million tokens of context.
-      * Best for pools of models with different strengths and prices.
   - algorithm: "Semantic"
     description: |
       Routes requests based on semantic similarity between the prompt and model descriptions. Embeddings are generated using a specified model (for example, `text-embedding-3-small`), and similarity is calculated using vector search.
       <br><br>
       Multiple targets can share identical descriptions. When they do, the balancer performs round-robin fallback among them if the primary target fails. Weights affect fallback order.
-      <br>
-      Kong recommends using [intelligent load balancing](#how-intelligent-routing-works) instead of semantic load balancing.
     considerations: |
       * Requires a vector database (for example, Redis) for similarity matching.
       * The `distance_metric` and `threshold` settings control matching sensitivity.
@@ -159,70 +145,8 @@ rows:
     algorithm: "`lowest-usage`"
   - goal: "Prefer a primary target and use others only as fallback"
     algorithm: "`priority`"
-  - goal: "Let {{site.ai_gateway}} choose a model by task type, balancing benchmark quality and cost, without writing descriptions or running a vector database"
-    algorithm: "`intelligent`"
 {% endtable %}
 <!--vale on-->
-
-### How intelligent routing works
-
-Intelligent routing selects a target from the content of each conversation, so you don't maintain a routing rule for every case.
-Static routing rules and the [semantic](/ai-gateway/semantic-similarity/) algorithm both require you to describe ahead of time which prompts belong to which target.
-The intelligent algorithm instead determines what kind of task the prompt describes, then selects a target using published benchmark results for that task and each model's cost.
-Use intelligent load balancing when coding assistants or other agents send all requests to one endpoint, and you want {{site.ai_gateway}} to choose the model for each conversation instead of each client.
-It fits a pool of models that differ in capability and price.
-
-We recommend using intelligent load balancing instead of semantic load balancing.
-To move from semantic to intelligent, change the algorithm, remove the vector database and embeddings configuration, and add a classifier.
-The intelligent algorithm ignores the target descriptions you wrote for semantic.
-
-Intelligent routing requires {{site.ai_gateway}} 2.4 or later.
-
-For each new conversation, {{site.ai_gateway}} does the following:
-
-1. Sends the conversation to the [classifier](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-classifier), which assigns it one of a fixed set of task categories.
-   The categories are code generation, code review, debugging, shell execution, agent dispatcher, and general.
-1. Removes targets that don't meet the [intelligent routing requirements](#intelligent-routing-requirements).
-1. Scores each remaining target.
-   The score combines the target's published benchmark result for the task category with its expected cost, based on the typical mix of input, cached, and output tokens for that category.
-   If the eligible models don't share a benchmark for the task category, {{site.ai_gateway}} scores all of them on a general-purpose benchmark instead.
-1. Selects the highest-scoring target.
-
-The [`cost_quality_tradeoff`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-cost-quality-tradeoff) setting controls the score.
-At the cost end of the range, {{site.ai_gateway}} selects the cheapest eligible target.
-At the quality end, it selects the target with the best benchmark result for the task.
-Values in between balance both.
-
-{{site.ai_gateway}} classifies a conversation once.
-Follow-up turns and retries of a single request reuse the original decision, so a long conversation doesn't re-rank targets or trigger another classification call.
-Follow-up turns go to the target that served earlier turns, as described in [Session affinity](#session-affinity).
-Intelligent routing always uses session affinity.
-
-If the selected target fails, the usual [retry and fallback](#retry-and-fallback) behavior applies.
-{{site.ai_gateway}} tries the remaining targets in their ranked order and doesn't classify the request again.
-
-{:.warning}
-> **Warning**: The classifier receives the content of the conversation, so prompts leave the data plane.
-
-<!-- TODO (AG-2164): The classifier `model` type uses the Typesafe provider. Confirm with engineering the exact name to use for the hosted classifier, and whether sending prompts to it needs a data-handling statement. -->
-<!-- TODO (AG-2164): Confirm the failure behavior when the classifier times out or can't pick a category. The engineering plan describes an error response (no CATCHALL fallback) and distinct status codes. Document the codes once confirmed. -->
-<!-- TODO (AG-2164): Confirm the type of `cost_quality_tradeoff`. The platform API spec uses `balanced`, `cost`, and `quality`. The plugin schema uses a number from 0 to 1. -->
-
-#### Intelligent routing requirements
-
-Intelligent routing has the following requirements:
-
-* Targets can't use the `passthrough` route type.
-* Targets must accept image input and have a context window of at least 1 million tokens.
-  Text-only models and models with smaller context windows can't be targets.
-* Targets must use models in the {{site.ai_gateway}} benchmark catalog.
-  <!-- TODO (AG-2164, PR review): Check with engineering whether the benchmark catalog is available to users, and where. If it is, link it here; if not, explain how users can tell which models qualify. -->
-  Each target must also have a price from its cost fields or from the [price catalog](/ai-cost-management/price-catalog/).
-  {{site.ai_gateway}} excludes a target if its model isn't in the catalog or if it doesn't have a price.
-* The AI Model must configure a [classifier](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-classifier).
-  Use `type: model` to call a classifier through a configured provider, or `type: custom` to call your own classifier service by URL.
-
-
 
 ### Algorithm examples
 
@@ -452,72 +376,7 @@ data:
 To balance by spend instead, set [`tokens_count_strategy`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-tokens-count-strategy) to `cost`.
 
 {% endnavtab %}
-{% navtab "Intelligent" %}
-
-If developers use coding assistants that all call one endpoint, you can let {{site.ai_gateway}} choose the model for each conversation instead of configuring each client.
-
-The following AI Model classifies each new conversation with a classifier service, then selects between `gpt-4.1-mini` and `claude-sonnet-4-6`, which have different benchmark results, based on the task category.
-Both models accept image input and have a context window of at least 1 million tokens, which intelligent routing requires.
-
-When `cost_quality_tradeoff` is `balanced`, {{site.ai_gateway}} weighs each model's benchmark quality for that task against its cost:
-
-{% entity_example %}
-type: model
-formats:
-  - konnect-api
-  - kongctl
-data:
-  display_name: chat-routed-by-task
-  name: chat-routed-by-task
-  type: model
-  capabilities:
-    - generate
-  formats:
-    - type: openai
-  policies: []
-  targets:
-    - name: gpt-4.1-mini
-      provider: my-openai-account
-      config:
-        type: openai
-    - name: claude-sonnet-4-6
-      provider: my-anthropic-account
-      config:
-        type: anthropic
-  config:
-    route:
-      paths:
-        - /v1
-      model:
-        body_param: model
-        values:
-          - chat-routed-by-task
-    balancer:
-      algorithm: intelligent
-      cost_quality_tradeoff: balanced
-      classifier:
-        type: custom
-        url: https://classifier.example.com
-        format: /v1/systemone
-        auth:
-          type: basic
-          headers:
-            - name: Authorization
-              value: ${classifier_auth_header}
-variables:
-  classifier_auth_header:
-    value: $CLASSIFIER_AUTH_HEADER
-    secret: true
-    description: The full Authorization header value for your classifier service, for example `Bearer <token>`.
-{% endentity_example %}
-
-To select the cheapest eligible model, set `cost_quality_tradeoff` to `cost`.
-To select the model with the best benchmark results for each task, set it to `quality`.
-
-{% endnavtab %}
 {% endnavtabs %}
-
-<!-- TODO (AG-2164): gpt-4.1-mini and claude-sonnet-4-6 are in the kong-ee benchmark catalog (benchmarks.lua) with image input and at least 1M context. Confirm with engineering that the catalog and the per-category scores ship in 2.4 as written. Add priority and semantic tabs. Priority: the repo's AI Model spec has no field on targets for priority groups. Semantic: needs embeddings and vectordb examples. The intelligent tab follows the platform-api spec (kong-ee#24442 uses a numeric cost_quality_tradeoff and a different classifier auth shape), so recheck it when the spec merges. -->
 
 ## Session affinity
 
@@ -527,6 +386,7 @@ Session affinity requires {{site.ai_gateway}} 2.4 or later.
 
 Configure session affinity in [`config.balancer.session_affinity`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-session-affinity) on the AI Model.
 It works with every algorithm except consistent-hashing.
+For a step-by-step example, see [Keep conversations on one AI Model target with session affinity](/ai-gateway/use-session-affinity/).
 
 ### Why use session affinity
 
@@ -545,13 +405,47 @@ If a turn goes to a different target, the conversation still works and you only 
 
 #### How a conversation is bound to a target
 
-Clients don't need to send a session header or key.
-{{site.ai_gateway}} identifies a conversation from what the client already sends:
+{{site.ai_gateway}} identifies a conversation from what the client already sends, so clients don't need to change their requests.
+{{site.ai_gateway}} uses the first identifier in the following table that the request carries:
 
-1. If the request includes the provider's identifier for the previous response, {{site.ai_gateway}} uses it.
-   This applies to `previous_response_id` in OpenAI Responses requests and the previous message ID in Anthropic Messages requests.
-1. Otherwise, {{site.ai_gateway}} uses a fingerprint of the conversation history up to the latest assistant message.
-   This applies to Chat Completions and compatible providers, which don't return a stable response ID.
+<!--vale off-->
+{% table %}
+columns:
+  - title: Order
+    key: order
+  - title: Identifier
+    key: identifier
+  - title: What the client sends
+    key: sends
+  - title: Details
+    key: details
+rows:
+  - order: "1"
+    identifier: "Response ID"
+    sends: |
+      `previous_response_id` in an OpenAI Responses request.
+    details: |
+      The response ID names the previous turn directly.
+      Affinity continues to work after the client compacts the history.
+  - order: "2"
+    identifier: "Named session"
+    sends: |
+      A session header: `x-claude-code-session-id`, `x-opencode-session-id`, `session-id`, `x-session-id`, or `thread-id`.
+      Claude Code can also send the session ID in `metadata.user_id`.
+    details: |
+      {{site.ai_gateway}} scopes the session to the authenticated [Consumer](/ai-gateway/entities/ai-consumer/), or to the credential when the request has no Consumer.
+      Affinity continues to work after the client compacts the history.
+  - order: "3"
+    identifier: "History fingerprint"
+    sends: |
+      Nothing extra. {{site.ai_gateway}} uses the message history that every request already contains.
+    details: |
+      Applies to Chat Completions, Anthropic Messages, and any other request without a response ID or a named session.
+      The fingerprint covers the history up to a previous assistant message, plus the model, system prompt, and tool definitions.
+{% endtable %}
+<!--vale on-->
+
+To try a named session, see [Keep conversations on one AI Model target with session affinity](/ai-gateway/use-session-affinity/).
 
 The binding works as follows:
 
@@ -606,7 +500,8 @@ rows:
     when: |
       You run more than one data plane node.
     tradeoffs: |
-      The state is shared through a Datastore of type `redis-ee`, so any node can look up the conversation's target.
+      The state is shared through Redis, so any node can look up the conversation's target.
+      You connect to Redis with a Datastore of type `redis-ee` or with connection fields set in `storage`.
       You need to provision and monitor Redis.
 {% endtable %}
 
@@ -619,32 +514,40 @@ Memory use grows with the number of active conversations and the TTL.
 #### Limitations
 
 * **Context compaction can break the link.** Clients such as coding agents sometimes compact or summarize the history.
-  When a request includes a provider response ID, affinity continues to work after compaction.
-  When {{site.ai_gateway}} relies on the history fingerprint alone, the compacted history no longer matches, and the configured algorithm selects the target.
+  When a request includes a response ID or a named session, affinity continues to work after compaction.
+  When {{site.ai_gateway}} relies on the history fingerprint alone, a compacted history no longer matches, and the configured algorithm selects the target.
+  Changing the model, system prompt, or tool definitions during a conversation also breaks the match.
+* **Short conversations have no fingerprint.** A conversation with less than about 1 KB of content, including the system prompt and tool definitions, has no history fingerprint, so {{site.ai_gateway}} can't match it.
+  Requests that carry a response ID or a named session aren't affected.
 * **Fallback to the configured algorithm.** If the state store is unavailable, or a conversation's entry expired or was evicted, the configured algorithm selects the target without returning an error.
   The cost is a provider prompt-cache miss.
-* **Identical conversations.** {{site.ai_gateway}} identifies conversations by their content, so two clients that send identical message histories can be sent to the same target.
+* **Identical conversations.** When {{site.ai_gateway}} identifies a conversation by its content, two clients that send identical message histories can be sent to the same target.
 * **Single Datastore scope.** Affinity isn't shared across gateways.
   State is shared only among the data plane nodes that use the same Datastore.
 
-<!-- TODO (observability): AI-186 lists affinity outcome (hit, miss, rebound), identity source, and provider cached-token counts per session in Konnect observability. Add the metric and span attribute names once engineering confirms them. -->
-
 #### Configure session affinity
 
-The following AI Model `config.balancer` fragment enables session affinity on the `lowest-latency` algorithm and shares state through Redis:
+The following AI Model fragment enables session affinity on the `lowest-latency` algorithm and shares state through a Redis Datastore named `shared-redis`.
+The `datastores` entry with the `session-affinity` purpose connects the AI Model to the Datastore:
 
 ```yaml
+datastores:
+  - name: shared-redis
+    purpose: session-affinity
 config:
   balancer:
     algorithm: lowest-latency
+    latency_strategy: e2e
     session_affinity:
       enabled: true
       ttl: 21600
       storage:
         type: redis
-        datastore:
-          name: shared-redis
 ```
+
+To connect to Redis without a Datastore, set the connection fields, such as `host` and `port`, in `storage` and omit the `datastores` entry.
+Set `storage.type` to `local`, or omit `storage`, to keep state in the memory of each node.
+For a complete walkthrough with `local` storage, see [Keep conversations on one AI Model target with session affinity](/ai-gateway/use-session-affinity/).
 
 ### Request routing rules
 

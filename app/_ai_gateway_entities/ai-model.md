@@ -302,7 +302,7 @@ When an AI Model has more than one target, the [load balancer](#schema-aigateway
 
 ### Algorithms
 
-The [`algorithm`](#schema-aigateway-model-config-balancer-algorithm) field lets you choose how to distribute requests across target models based on your priorities. Select a strategy to optimize for cost, latency, even distribution, intelligent routing, or failover behavior.
+The [`algorithm`](#schema-aigateway-model-config-balancer-algorithm) field lets you choose how to distribute requests across target models based on your priorities. Select a strategy to optimize for cost, latency, even distribution, or failover behavior.
 
 
 <!-- vale off -->
@@ -337,7 +337,7 @@ This preserves provider prompt-cache savings while allowing the configured [algo
 You can use session affinity with every algorithm except consistent hashing. 
 It doesn't require clients to send a session header.
 
-For a multi-node data plane, store affinity state in a Redis Datastore so any node can serve the conversation. For use cases, storage guidance, and limitations, see [Session affinity](/ai-gateway/load-balancing/#session-affinity).
+For a multi-node data plane, store affinity state in a Redis Datastore so any node can serve the conversation. For use cases, storage guidance, and limitations, see [Session affinity](/ai-gateway/load-balancing/#session-affinity). To try it, see [Keep conversations on one AI Model target with session affinity](/ai-gateway/use-session-affinity/).
 
 ### Retry and fallback
 
