@@ -239,18 +239,18 @@ A thought signature is an opaque `thoughtSignature` value that Gemini thinking m
 Gemini uses the signature on the matching part of the next request to keep reasoning context across multi-turn conversations and function calls.
 
 When an AI Model uses the `openai` format with a Gemini target, {{site.ai_gateway}} doesn't return `thoughtSignature` in the OpenAI-compatible response, for streaming or non-streaming requests.
-When it translates assistant tool calls in the conversation history to Gemini, {{site.ai_gateway}} sends the `thought_signature` that the tool call carries.
+When it translates assistant tool calls in the conversation history to Gemini, {{site.ai_gateway}} sends the `thought_signature` set on the tool call.
 If a tool call has no `thought_signature`, {{site.ai_gateway}} sets a placeholder signature on it so that Gemini accepts the history.
 
 To receive the real `thoughtSignature`, use the native Gemini format, which returns Gemini's response without translating it.
 
 ## Gemini Interactions API
 
-The [Gemini Interactions API](https://ai.google.dev/gemini-api/docs/interactions) is Google's recommended API for Gemini. It supports server-side conversation state and background runs.
-{{site.ai_gateway}} supports it through native Interactions requests only: it [forwards them unchanged](#forward-native-interactions-requests) to Gemini.
+The [Gemini Interactions API](https://ai.google.dev/gemini-api/docs/interactions) supports server-side conversation state and background runs.
+{{site.ai_gateway}} [forwards native Interactions requests](#forward-native-interactions-requests) to Gemini unchanged.
 
 {:.info}
-> You can't configure {{site.ai_gateway}} to translate other formats, such as OpenAI Responses API requests, to the Gemini Interactions API. Clients must send native Interactions requests, for example with the [Google GenAI SDK](https://ai.google.dev/gemini-api/docs/libraries).
+> Clients that send other formats, such as OpenAI Responses API requests, can't use the Interactions API through {{site.ai_gateway}}. Send native Interactions requests instead.
 
 {{site.ai_gateway}} authenticates to Gemini with the credentials in the [AI Model Provider](/ai-gateway/entities/ai-model-provider/).
 
@@ -282,7 +282,8 @@ data:
   policies: []
 {% endentity_example %}
 
-Then send requests to the Interactions path through the AI Model's route. The following request uses Gemini Standard:
+Then send requests to the Interactions path through the AI Model's route.
+The following request uses Gemini Standard:
 
 ```sh
 curl -X POST http://localhost:8000/gemini/v1beta/interactions \
