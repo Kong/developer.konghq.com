@@ -185,7 +185,7 @@ rows:
       Customize based on your tolerance for specific errors and desired failover behavior.
   - setting: "[`connect_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-connect-timeout)"
     description: |
-      Sets the maximum time allowed to establish a TCP connection with a target. The default is `60000` milliseconds.
+      Sets the maximum time allowed to establish a TCP connection with a target.
       Lower it for faster detection of unreachable servers; raise it if some servers may respond slowly under load.
   - setting: "[`read_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-read-timeout)"
     description: |
