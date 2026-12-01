@@ -146,7 +146,7 @@ When configuring API packages, keep the following limitations in mind:
 * If two operations have the same path and method, they are generated as the same operation.
 * All operations for a control plane are removed when you unlink the control plane.
 * APIs can only be mapped to one control plane at a time.
-* You can't change a version or edit a spec for an API if it would remove an operation because this would result in a breaking change. To remove an operation, we recommend unlinking the control plane from the API.
+* You can't change a version or edit a spec for an API if it would remove an operation because this would result in a breaking change. To remove an operation, use the [Konnect API Catalog Update API endpoint](https://developer.konghq.com/api/konnect/api-builder/v3/#/operations/update-api) with the the `force=true` query parameter.
 
 ## Package APIs with Dev Portal
 
