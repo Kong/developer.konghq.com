@@ -24,7 +24,7 @@ rows:
     aws: |
         * ap-south-1
         * ap-south-2
-  - geo: "SG (Singapore) (beta)"
+  - geo: "SG (Singapore)"
     aws: |
         * ap-southeast-1
   - geo: "UK (United Kingdom)"
