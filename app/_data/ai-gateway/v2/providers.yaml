@@ -1276,7 +1276,7 @@ providers:
         supported: true
         streaming: true
         upstream_path: '`/v1/chat/completions`'
-        model_example: 'gpt-4o'
+        model_example: 'gpt-6.2-sol'
         min_version: '2.0'
       completions:
         supported: true
@@ -1316,7 +1316,7 @@ providers:
         supported: true
         streaming: true
         upstream_path: '`/v1/assistants` and `/v1/responses`'
-        model_example: 'gpt-4o'
+        model_example: 'gpt-6.2-sol'
         min_version: '2.0'
         note:
           content: 'Requires header `OpenAI-Beta: assistants=v2`. Streaming is supported for the Responses API from version 2.3.0.'
