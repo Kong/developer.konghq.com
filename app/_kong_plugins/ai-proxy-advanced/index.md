@@ -152,6 +152,9 @@ The [AI load balancer](/ai-gateway/load-balancing/) supports configurable retrie
 
 {% new_in 3.10 %} Fallback works across targets with any supported format. You can mix providers freely, for example OpenAI and {{ site.mistral }}. Earlier versions require compatible formats between fallback targets. For configuration details, see [Retry and fallback configuration](/ai-gateway/load-balancing/#retry-and-fallback).
 
+{:.warning}
+> The plugin takes timeouts and retries only from `config.balancer`. It ignores the timeouts and retries of the Gateway Service. For the defaults, see [Retry and fallback configuration](/ai-gateway/load-balancing/#retry-and-fallback-configuration).
+
 {:.success}
 > Client errors don't trigger failover.
 > To failover on additional error types, set [`config.balancer.failover_criteria`](/plugins/ai-proxy-advanced/reference/#schema--config-balancer-failover-criteria) to include HTTP codes like `http_429` or `http_502`, and `non_idempotent` for POST requests.

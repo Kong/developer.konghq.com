@@ -175,26 +175,35 @@ columns:
 rows:
   - setting: "[`retries`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-retries)"
     description: |
-      Defines how many times to retry a failed request before reporting failure to the client.
+      Defines how many times to retry a failed request before reporting failure to the client. The default is `5`.
+      Retries also apply when the plugin has only one target.
       Increase for better resilience to transient errors; decrease if you need lower latency and faster failure.
   - setting: "[`failover_criteria`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-failover-criteria)"
     description: |
-      Specifies which types of failures (e.g., `http_429`, `http_500`) should trigger a failover to a different target.
+      Specifies which types of failures (e.g., `http_429`, `http_500`) should trigger a failover to a different target. The default is `error` and `timeout`.
+      A request with a non-idempotent method, such as `POST`, is retried only if `non_idempotent` is in this list.
       Customize based on your tolerance for specific errors and desired failover behavior.
   - setting: "[`connect_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-connect-timeout)"
     description: |
-      Sets the maximum time allowed to establish a TCP connection with a target.
+      Sets the maximum time allowed to establish a TCP connection with a target. The default is `60000` milliseconds.
       Lower it for faster detection of unreachable servers; raise it if some servers may respond slowly under load.
   - setting: "[`read_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-read-timeout)"
     description: |
-      Defines the maximum time to wait for a server response after sending a request.
+      Defines the maximum time to wait for a server response after sending a request. The default is `60000` milliseconds.
       Lower it for real-time applications needing quick responses; increase it for long-running operations.
   - setting: "[`write_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-write-timeout)"
     description: |
-      Sets the maximum time allowed to send the request payload to the server.
+      Sets the maximum time allowed to send the request payload to the server. The default is `60000` milliseconds.
       Increase if large request bodies are common; keep short for small, fast payloads.
 {% endtable %}
 <!--vale on-->
+
+{:.warning}
+> **Timeouts and retries come only from `config.balancer`.**
+> The plugin does not use the timeouts or `retries` of the {{site.base_gateway}} Gateway Service that the route uses.
+> The Gateway Service is only a placeholder for the plugin. Set the values in `config.balancer` instead.
+>
+> If you do not configure `config.balancer`, the plugin uses the defaults: 60000 milliseconds for each timeout and 5 retries.
 
 #### Retry and fallback scenarios
 
