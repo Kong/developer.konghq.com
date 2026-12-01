@@ -27,7 +27,7 @@ works_on:
 ## What is a listener?
 
 A listener defines the IP addresses and TCP port at which the engine accepts HTTP `POST` requests.
-HTTP-sourced channels are exposed on a listener.
+HTTP-sourced [channels](/webhook-engine/entities/channel/) are exposed on a listener.
 
 ## Set up a listener
 
