@@ -28,9 +28,10 @@ breadcrumbs:
 related_resources:
   - text: Plan a {{ site.claude_code }} fleet build with kong-harnesses
     url: /kong-harnesses/fleet-build-options/
-  # TODO: restore when the maintain page is published
-  # - text: Keep a {{ site.claude_code }} fleet on tested versions and move it to a new model
-  #   url: /kong-harnesses/maintain-a-claude-code-fleet/
+  - text: Pin a {{ site.claude_code }} fleet to a tested version range
+    url: /kong-harnesses/pin-a-claude-code-fleet/
+  - text: Move a {{ site.claude_code }} fleet to a new model
+    url: /kong-harnesses/move-a-claude-code-fleet-to-a-new-model/
   - text: Remove a {{ site.claude_code }} fleet build with kong-harnesses
     url: /kong-harnesses/remove-a-claude-code-fleet-build/
   - text: Set up {{ site.claude_code }} with kong-harnesses

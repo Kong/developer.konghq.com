@@ -32,11 +32,12 @@ related_resources:
     url: /kong-harnesses/fleet-build-options/
   - text: Troubleshoot a failed rollout
     url: /kong-harnesses/roll-out-claude-code-through-mdm/#troubleshoot-a-failed-rollout
-  # TODO: restore when these pages are published
-  # - text: Remove kong-harnesses
-  #   url: /kong-harnesses/remove-kong-harnesses/
-  # - text: Keep a {{ site.claude_code }} fleet on tested versions and move it to a new model
-  #   url: /kong-harnesses/maintain-a-claude-code-fleet/
+  - text: Remove kong-harnesses
+    url: /kong-harnesses/remove-kong-harnesses/
+  - text: Pin a {{ site.claude_code }} fleet to a tested version range
+    url: /kong-harnesses/pin-a-claude-code-fleet/
+  - text: Move a {{ site.claude_code }} fleet to a new model
+    url: /kong-harnesses/move-a-claude-code-fleet-to-a-new-model/
 ---
 
 Removing a {{ site.claude_code }} fleet build takes the managed settings, the machine-wide profile, and the `managed-mcp.json` file that you deployed with [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/) off your managed computers.
@@ -46,8 +47,7 @@ Do the steps in this order, so that your deployment tool doesn't install the fil
 
 You need:
 
-* **kong-harnesses on your administration computer**
-  <!-- TODO: link the kong-harnesses install page when it is published (/kong-harnesses/install/). -->
+* **kong-harnesses on your administration computer.** See [Install kong-harnesses for every user of a computer](/kong-harnesses/install/).
 * **The build record of the deployed build.** The record is the `kong-harnesses-fleet-BUILD_ID.json` file that the build wrote to its `--output-dir`.
 * **The current MDM policy, for an MDM build.** Export the policy that the managed computers get now.
   For where each platform stores it, see [MDM policy location](/kong-harnesses/fleet-build-options/#mdm-policy-location).

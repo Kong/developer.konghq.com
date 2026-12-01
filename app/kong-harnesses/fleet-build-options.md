@@ -25,9 +25,10 @@ breadcrumbs:
 related_resources:
   - text: Roll out {{ site.claude_code }} through MDM
     url: /kong-harnesses/roll-out-claude-code-through-mdm/
-  # TODO: restore when the maintain page is published
-  # - text: Keep a {{ site.claude_code }} fleet on tested versions and move it to a new model
-  #   url: /kong-harnesses/maintain-a-claude-code-fleet/
+  - text: Pin a {{ site.claude_code }} fleet to a tested version range
+    url: /kong-harnesses/pin-a-claude-code-fleet/
+  - text: Move a {{ site.claude_code }} fleet to a new model
+    url: /kong-harnesses/move-a-claude-code-fleet-to-a-new-model/
   - text: Remove a {{ site.claude_code }} fleet build with kong-harnesses
     url: /kong-harnesses/remove-a-claude-code-fleet-build/
   - text: "{{ site.claude_code }} managed settings"
