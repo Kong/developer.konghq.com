@@ -27,7 +27,7 @@ tags:
 automated_tests: false
 
 min_version:
-  ai-gateway: '2.4'
+  ai-gateway: '2.3'
 
 tldr:
   q: How do I sign in to {{ site.claude_code }} with kong-harnesses?

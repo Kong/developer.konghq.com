@@ -3,7 +3,7 @@
 How do I set up {{ site.claude_code }} for my developers?
 {% elsif include.section == "answer" %}
 
-Setup with [kong-harnesses](/kong-harnesses/) requires {{site.ai_gateway}} 2.4 or later.
+Setup with [kong-harnesses](/kong-harnesses/) requires {{site.ai_gateway}} 2.3 or later.
 Protect the AI Model with an `openid-connect` [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/), and create a kong-harnesses profile for the gateway with `kong-harnesses profile create --model {{ include.model }}`.
 The command asks for the details of your identity provider and gateway, or takes them as flags.
 [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/) walks through each step with Okta, including the identity provider and gateway values.

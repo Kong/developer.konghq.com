@@ -14,7 +14,7 @@ tools:
   - kong-harnesses
 
 min_version:
-  ai-gateway: '2.4'
+  ai-gateway: '2.3'
 
 tags:
   - cli

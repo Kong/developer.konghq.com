@@ -25,7 +25,7 @@ tags:
 automated_tests: false
 
 min_version:
-  ai-gateway: '2.4'
+  ai-gateway: '2.3'
 
 tldr:
   q: How do I sign in to a kong-harnesses profile and manage my sign-in?

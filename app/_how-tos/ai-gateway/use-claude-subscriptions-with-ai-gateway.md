@@ -14,7 +14,7 @@ tools:
   - kongctl
 
 min_version:
-  ai-gateway: '2.4'
+  ai-gateway: '2.3'
 
 automated_tests: false
 
