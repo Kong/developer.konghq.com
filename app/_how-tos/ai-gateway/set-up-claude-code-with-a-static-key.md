@@ -44,6 +44,8 @@ related_resources:
     url: /ai-gateway/entities/ai-consumer/
   - text: kong-harnesses login
     url: /kong-harnesses/login/
+  - text: "{{ site.claude_code }} features behind the gateway"
+    url: /kong-harnesses/claude-code-features-behind-the-gateway/
 
 prereqs:
   inline:
@@ -118,9 +120,6 @@ It gives the key to {{ site.claude_code }} when {{ site.claude_code }} needs it,
 The key doesn't expire.
 It works until an administrator revokes it in {{site.ai_gateway}}.
 
-In this guide, you configure {{site.ai_gateway}} and create the kong-harnesses profile as an administrator does.
-Then you set up {{ site.claude_code }} as a developer does.
-
 ## Create an AI Consumer and its key
 
 An [AI Consumer](/ai-gateway/entities/ai-consumer/) identifies the developer at the gateway.
@@ -151,13 +150,6 @@ Give each developer an AI Consumer and a key of their own.
    ```
    {: data-test-step="block"}
 
-1. Remove an older `CONSUMER_API_KEY` from this shell.
-   If the variable was exported before, the shell keeps exporting it, and the programs that you start from this shell get the new key:
-
-   ```sh
-   unset CONSUMER_API_KEY
-   ```
-
 1. Create an API key for the AI Consumer:
 
    {% capture developer_credential %}
@@ -186,13 +178,7 @@ Give each developer an AI Consumer and a key of their own.
 
    {:.info}
    > The server generates the `api_key` value and shows it only in this response.
-   > `CONSUMER_API_KEY` keeps it in this shell for the sign-in step of this guide.
-   > The command doesn't export the variable, so the programs that you start from this shell don't get the key.
-   >
-   > If the request fails, or the response has no key, the command exits with an error and `CONSUMER_API_KEY` is empty.
-   > Fix the error and run the command again.
-   > If the error is `409`, a key named `developer-key` already exists.
-   > The API returns a key only when it creates it.
+   > `CONSUMER_API_KEY` keeps it in this shell, without exporting it, for the sign-in step of this guide.
    > If you lose the key, expand **Revoke the key** in [Cleanup](#cleanup) and run its requests, then create the key again.
 
 ## Create the AI Model
@@ -268,14 +254,13 @@ It doesn't hold secrets.
 A static-key profile doesn't name an identity provider, so it needs only a name, the gateway origin and the model.
 
 The gateway origin is `http://127.0.0.1:8000`, the address of the quickstart data plane.
-If your shell sets a proxy, add `127.0.0.1` to the no-proxy list in the shell that runs kong-harnesses.
-The setting exists only in the shell where you set it, so set it again in each new shell, or keep it as the tab for your system describes:
+If your shell sets a proxy, add `127.0.0.1` to the no-proxy list in the shell that runs kong-harnesses:
 
 {% include kong-harnesses/no-proxy-tabs.md %}
 
 For loopback HTTP and proxy rules, see [Plain HTTP gateways](/kong-harnesses/profile-file/#plain-http-gateways).
 
-Create a profile named `quickstart` that signs in with a static key:
+Create a profile named `quickstart` that signs in with a static key, using [`kong-harnesses profile create`](/kong-harnesses/profile/create/):
 
 ```sh
 kong-harnesses profile create --name quickstart --sign-in static-key --gateway-origin http://127.0.0.1:8000 --model claude-sonnet-5-5
@@ -290,12 +275,6 @@ This guide sets up only {{ site.claude_code }}, so you can ignore warnings about
 > For supported profile file encodings, see [Profile file encoding](/kong-harnesses/profile-file/#profile-file-encoding).
 > The profile doesn't contain the key, so send each developer their own key through a password manager or another secure channel.
 > Developers then run [`kong-harnesses setup`](/kong-harnesses/setup/) with the profile URL or file and `--client claude-code`, such as `kong-harnesses setup <profile>.json --client claude-code`.
-> Without `--client`, `setup` configures every installed client that the profile lists.
-> It first checks each client, skips each client that fails these checks, and names the fix.
-> For example, it skips a client when the gateway doesn't serve its route or refuses the sign-in, or when the client needs an `https://` gateway.
-> If a client that passes these checks then refuses the profile, `setup` stops before it writes the settings of any client.
-> A developer who has only a key can run `kong-harnesses setup --client claude-code` without a profile file.
-> `setup` then asks the questions of [`profile create`](/kong-harnesses/profile/create/), such as the gateway origin and the model, and then asks for the key.
 
 ## Save the key and configure {{ site.claude_code }}
 
@@ -304,7 +283,7 @@ Then remove the key from the clipboard and from the shell:
 
 {% navtabs "save-the-key" %}
 {% navtab "macOS" %}
-1. Turn off Handoff in **System Settings** > **General** > **AirDrop & Handoff**.
+1. In **System Settings** > **General** > **AirDrop & Handoff**, turn off **Handoff**.
    Universal Clipboard sends the clipboard to your other Apple devices, so it can send the key to them.
 
 1. In the shell where you created the key, copy the key:
@@ -313,7 +292,7 @@ Then remove the key from the clipboard and from the shell:
    printf %s "$CONSUMER_API_KEY" | pbcopy
    ```
 
-1. Save the key in the profile:
+1. Save the key in the profile with [`kong-harnesses login`](/kong-harnesses/login/):
 
    ```sh
    kong-harnesses login --profile quickstart
@@ -367,7 +346,7 @@ Each time the Keychain asks whether kong-harnesses can use the saved key, click 
 1. If you turned off clipboard sync, turn it on again.
 {% endnavtab %}
 {% navtab "Windows" %}
-1. Turn off **Clipboard history** and **Clipboard history across your devices** in **Settings** > **System** > **Clipboard**.
+1. In **Settings** > **System** > **Clipboard**, turn off **Clipboard history** and **Clipboard history across your devices**.
    Clipboard sync can send the key to your other devices.
 
 1. In the WSL shell where you created the key, copy the key:
@@ -398,7 +377,7 @@ Each time the Keychain asks whether kong-harnesses can use the saved key, click 
 
 If your computer keeps a clipboard history, delete the key from it too.
 
-Configure {{ site.claude_code }} to use the profile:
+Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
 
 ```sh
 kong-harnesses profile activate quickstart --client claude-code
@@ -409,19 +388,15 @@ It shows each problem that it finds with a fix.
 Fix the problems and run the same command again.
 If `profile activate` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
 
-Some {{ site.claude_code }} features need a claude.ai or Anthropic Console account, or send data to Anthropic, so they change behind the gateway.
-[{{ site.claude_code }} features behind the gateway](/kong-harnesses/claude-code-features-behind-the-gateway/) lists them.
-
 ## Validate
 
-Run `kong-harnesses doctor` to check the setup:
+Run [`kong-harnesses doctor`](/kong-harnesses/doctor/) to check the setup:
 
 ```sh
 kong-harnesses doctor --profile quickstart --client claude-code
 ```
 
-`doctor` checks the saved key, the connection to the gateway, the gateway route that {{ site.claude_code }} uses, and the {{ site.claude_code }} settings.
-A static-key profile doesn't use an identity provider, so `doctor` skips the issuer check.
+`doctor` checks the gateway route that {{ site.claude_code }} uses and the {{ site.claude_code }} settings.
 It shows a fix for each problem it finds, and it doesn't change any settings.
 
 To also send one model request, add `--inference`.
