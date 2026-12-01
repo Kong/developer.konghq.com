@@ -99,11 +99,24 @@ The default is `tool_arguments`.
 
 {{site.ai_gateway}} sanitizes only the fields that contain user data:
 
-* **Sanitized:** string values in the tool call arguments, the user data in `params.inputResponses` (the answers a client sends back when a tool server asks for more input during a multi round-trip call), `text` entries in `result.content[]`, string values in `result.structuredContent`, and a `result` that is itself a string.
-  The `tool_arguments` target covers the arguments and `params.inputResponses`. The `tool_results` target covers the result.
-  When a `text` entry holds a JSON document, {{site.ai_gateway}} sanitizes the string values in the document and leaves the field names and numbers unchanged.
-* **Not sanitized:** the tool name, JSON-RPC envelope fields such as `jsonrpc` and `id`, the keys and `requestState` of `params.inputResponses`, `result.isError`, `result._meta`, and `result.content[]` entries of type `image` or `audio`.
-  {{site.ai_gateway}} also doesn't sanitize `resource` entries, including the text they contain. See [Limitations](#limitations).
+**Sanitized:**
+
+* String values in the tool call arguments.
+* The user data in `params.inputResponses`. These are the answers a client sends back when a tool server asks for more input during a multi round-trip call.
+* `text` entries in `result.content[]`.
+* String values in `result.structuredContent`.
+* A `result` that is itself a string.
+
+The `tool_arguments` target covers the arguments and `params.inputResponses`. The `tool_results` target covers the result.
+When a `text` entry holds a JSON document, {{site.ai_gateway}} sanitizes the string values in the document and leaves the field names and numbers unchanged.
+
+**Not sanitized:**
+
+* The tool name.
+* JSON-RPC envelope fields such as `jsonrpc` and `id`.
+* The keys and `requestState` of `params.inputResponses`.
+* `result.isError` and `result._meta`.
+* `result.content[]` entries of type `image`, `audio`, or `resource`, including the text in a `resource` entry. See [Limitations](#limitations).
 
 Rewriting tool names and protocol fields would break tool dispatch, access control, and protocol negotiation.
 Skipping `image` and `audio` content avoids sending large binary payloads to the PII service unnecessarily.
@@ -118,10 +131,10 @@ Choose targets based on which direction of the tool call includes PII and whethe
   The default configuration (`tool_arguments` with `recover_redacted: true`) therefore triggers the streaming changes.
 * **Sanitize only `tool_results`** if your tools return records from a system of record, such as a CRM or a medical database, and you want to keep that data out of the LLM context.
   {{site.ai_gateway}} forwards the arguments to the tool server unchanged.
-  Set [`recover_redacted`](#recover-redacted-values) to `false`.
 * **Sanitize both** if user data goes to the tool and the tool returns PII too.
-  Set [`recover_redacted`](#recover-redacted-values) to `false`.
   The streaming changes apply because `tool_results` is targeted.
+
+When you target `tool_results`, you must set [`recover_redacted`](#recover-redacted-values) to `false`.
 
 ## How it works
 
@@ -166,7 +179,6 @@ It handles both JSON and SSE-framed responses, and re-frames sanitized SSE respo
 ## Streaming and performance trade-offs
 
 Sanitizing a tool result requires the complete result before {{site.ai_gateway}} sends any of it to the agent.
-The PII service scores text as a whole, and a placeholder can't replace bytes that {{site.ai_gateway}} has already sent.
 For that reason, targeting `tool_results` changes how a [`passthrough-listener`](/ai-gateway/entities/ai-mcp-server/#schema-aigateway-mcpserver-type) server proxies traffic.
 {{site.ai_gateway}} buffers a streamed `tools/call` response and sends it as one body.
 For an upstream that streams a response incrementally, time to first byte becomes time to last byte.
@@ -230,19 +242,23 @@ When `recover_redacted` is `false`, the agent receives the placeholders that the
 ## Error handling
 
 The AI MCP Sanitizer Policy uses [`stop_on_error`](/ai-gateway/policies/ai-mcp-sanitizer/reference/#schema--config-stop-on-error) to decide what happens when the PII service is unreachable, returns a non-200 response, or returns a malformed response.
-When `stop_on_error` is `true`, {{site.ai_gateway}} fails the call with a JSON-RPC error with code `1007` and the message `Blocked: sanitization could not be completed`.
-The error uses the format and HTTP status that match the client's [MCP protocol revision](/ai-gateway/mcp-version-support/).
-For protocol revision `2026-07-28`, the HTTP status is `500`.
-For earlier revisions, the JSON-RPC error is returned in a `200` response.
+A response from the PII service that has fewer entries than {{site.ai_gateway}} sent counts as a failure. {{site.ai_gateway}} never applies a partly sanitized result.
+
+When `stop_on_error` is `true`, {{site.ai_gateway}} fails the call with a JSON-RPC error.
+The error has code `1007` and the message `Blocked: sanitization could not be completed`.
+Its format and HTTP status match the client's [MCP protocol revision](/ai-gateway/mcp-version-support/):
+
+* For protocol revision `2026-07-28`, the HTTP status is `500`.
+* For earlier revisions, {{site.ai_gateway}} returns the JSON-RPC error in a `200` response.
+
 When `stop_on_error` is `false`, the call continues without sanitization.
-A PII service answer that has fewer entries than {{site.ai_gateway}} sent is discarded as a whole and handled the same way, so {{site.ai_gateway}} never applies a partly sanitized result.
 
 `stop_on_error` covers only the call to the PII service. {{site.ai_gateway}} always handles the following cases the same way, whatever `stop_on_error` is set to:
 
 * A tool response that isn't JSON-RPC, such as plain text, is sanitized as text.
   A tool response that isn't text is relayed unchanged.
 * {{site.ai_gateway}} sanitizes each result in a tool response that contains more than one result.
-* A JSON or SSE response that has no `result`, such as an error that the MCP server returns or a notification, is relayed to the caller unchanged.
+* A JSON or SSE response that doesn't have a `result`, such as an error that the MCP server returns or a notification, is relayed to the caller unchanged.
   {{site.ai_gateway}} doesn't sanitize the error message.
 
 ## Differences from the AI PII Sanitizer Policy

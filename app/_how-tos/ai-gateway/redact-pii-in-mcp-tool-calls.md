@@ -30,8 +30,10 @@ tags:
 tldr:
   q: How do I keep PII out of MCP tool calls?
   a: |
-    Start the AI PII Anonymizer service, then create an AI MCP Sanitizer [AI Policy](/ai-gateway/entities/ai-policy/) that targets `tool_arguments` and `tool_results`, and attach it to an [AI MCP Server](/ai-gateway/entities/ai-mcp-server/).
-    {{site.ai_gateway}} then sends the tool server placeholders instead of the PII in the arguments, and returns placeholders instead of the PII in the result.
+    Start the AI PII Anonymizer service.
+    Create an AI MCP Sanitizer [AI Policy](/ai-gateway/entities/ai-policy/) that targets `tool_arguments` and `tool_results`, and attach it to an [AI MCP Server](/ai-gateway/entities/ai-mcp-server/).
+    {{site.ai_gateway}} then sends the tool server placeholders instead of the PII in the arguments.
+    It also returns placeholders instead of the PII in the result.
 
 related_resources:
   - text: AI MCP Sanitizer Policy
@@ -152,6 +154,17 @@ ai_gateway_mcp_servers:
             description: ID of the pet to retrieve
 {% endentity_examples %}
 
+## Add a pet that contains PII directly to the Petstore API
+
+Add a pet directly to the Petstore API, so that its name doesn't go through the Policy. Later, you read this pet back through {{site.ai_gateway}}:
+
+```sh
+curl -s -X POST http://localhost:8080/api/v3/pet \
+  -H 'Content-Type: application/json' \
+  -d '{"id":9002,"name":"Milo, owner john.smith@example.com","photoUrls":["https://example.com/milo.png"],"status":"available"}'
+```
+{: data-test-step="block" }
+
 ## Add a pet that contains PII through the AI MCP Server
 
 Call the `add-pet` tool with a pet name that contains an email address and a phone number:
@@ -169,17 +182,6 @@ expected:
 render_output: false
 {% endvalidation %}
 <!--vale on-->
-
-## Add a pet that contains PII directly to the Petstore API
-
-Add a second pet directly to the Petstore API, so that its name doesn't go through the Policy:
-
-```sh
-curl -s -X POST http://localhost:8080/api/v3/pet \
-  -H 'Content-Type: application/json' \
-  -d '{"id":9002,"name":"Milo, owner john.smith@example.com","photoUrls":["https://example.com/milo.png"],"status":"available"}'
-```
-{: data-test-step="block" }
 
 ## Validate
 
@@ -208,7 +210,7 @@ Rex, owner PLACEHOLDER2, PLACEHOLDER1
 
 ### Check the tool call result
 
-Call the `get-pet-by-id` tool for the second pet:
+Call the `get-pet-by-id` tool for the pet that you added directly to the Petstore API:
 
 <!--vale off-->
 {% validation custom-command %}
