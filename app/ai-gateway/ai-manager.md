@@ -168,7 +168,7 @@ Kong AI Manager exports in the same format as the project, so decK input produce
 Export from the **Files** panel on the **Overview** page.
 You can export one file, or choose **Export all** to export the whole project.
 
-Before the download, the export dialog shows the file name, a warning if the file contains secret values, and a sample command to apply it:
+Before the download, the export dialog shows the filename, a warning if the file contains secret values, and a sample command to apply it:
 
 * For decK projects, Kong AI Manager shows the `deck ai sync` command, which requires decK v1.70.0 or later. **Export all** produces a single file.
 * For {{site.operator_product_name}} projects, Kong AI Manager shows `kubectl apply`. **Export all** downloads a zip archive that keeps every file at its path.
