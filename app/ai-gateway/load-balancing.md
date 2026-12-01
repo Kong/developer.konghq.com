@@ -193,7 +193,7 @@ rows:
       Lower it for real-time applications needing quick responses; increase it for long-running operations.
   - setting: "[`write_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-write-timeout)"
     description: |
-      Sets the maximum time allowed to send the request payload to the server. The default is `60000` milliseconds.
+      Sets the maximum time allowed to send the request payload to the server.
       Increase if large request bodies are common; keep short for small, fast payloads.
 {% endtable %}
 <!--vale on-->
