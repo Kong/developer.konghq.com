@@ -175,8 +175,8 @@ columns:
 rows:
   - setting: "[`retries`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-retries)"
     description: |
-      Defines how many times to retry a failed request before reporting failure to the client. The default is `5`.
-      Retries also apply when the plugin has only one target.
+      Defines how many times to retry a failed request before reporting failure to the client.
+      Retries also apply when the plugin has only one target and you set [the algorithm](/ai-gateway/entities/ai-model/#algorithms) to `least-connections`.
       Increase for better resilience to transient errors; decrease if you need lower latency and faster failure.
   - setting: "[`failover_criteria`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-failover-criteria)"
     description: |
