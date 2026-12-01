@@ -32,12 +32,6 @@ rows:
 {:.info}
 > **\[1\]**: Only when [`config.sync_rate`](./reference/#schema--config-sync-rate) option is set to `0` (synchronous behavior).
 
-{% comment %}
-COMMENTING THIS OUT BECAUSE SERVERLESS DOES NOT SUPPORT AIGW 2.0
-{:.info}
-> On Serverless deployments, only the `local` strategy is supported.
-{% endcomment %}
-
 Two common use cases for rate limiting are:
 
 1. [_Every transaction counts_](#every-transaction-counts): The highest level of accuracy is needed. An example is a transaction with financial consequences.
