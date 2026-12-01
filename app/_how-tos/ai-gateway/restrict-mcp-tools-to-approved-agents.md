@@ -345,8 +345,7 @@ body:
   type: conversion-listener
   enabled: true
   access:
-    acl_attribute_type:
-      - consumer
+    acl_attribute_type: consumer
     auth_strategies:
       - delegated-oidc
     acls:
