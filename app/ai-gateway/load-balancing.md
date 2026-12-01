@@ -189,7 +189,7 @@ rows:
       Lower it for faster detection of unreachable servers; raise it if some servers may respond slowly under load.
   - setting: "[`read_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-read-timeout)"
     description: |
-      Defines the maximum time to wait for a server response after sending a request. The default is `60000` milliseconds.
+      Defines the maximum time to wait for a server response after sending a request.
       Lower it for real-time applications needing quick responses; increase it for long-running operations.
   - setting: "[`write_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-write-timeout)"
     description: |
