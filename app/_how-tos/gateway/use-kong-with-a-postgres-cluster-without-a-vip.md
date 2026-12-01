@@ -27,7 +27,7 @@ search_aliases:
   - multi-host datastore
 
 tldr:
-  q: How do I run {{site.base_gateway}} against a PostgreSQL cluster that has no virtual IP (VIP) or load balancer?
+  q: How do I run {{site.base_gateway}} against a PostgreSQL cluster without a virtual IP (VIP) or load balancer?
   a: |
     Set `pg_host` to a comma-separated list of every node in the cluster.
     {{site.base_gateway}} connects to the node that accepts writes, and finds the new primary after a switchover without a reload.
@@ -135,7 +135,7 @@ An entry without a port uses [`pg_port`](/gateway/configuration/#pg-port).
 To use a different port for a node, write the entry as `host:port`.
 
 {:.warning}
-> When building the `KONG_PG_HOST` list, use the following guidelines:
+> When you build the `KONG_PG_HOST` list, use the following guidelines:
 > * Do not list nodes of different clusters. {{site.base_gateway}} treats every entry as a copy of the same database.
 > * Do not list a node that you do not control. {{site.base_gateway}} sends the database credentials to every node in the list.
 > * Do not use a DNS name that resolves to many addresses as one entry. {{site.base_gateway}} treats each entry as one node, and does not try each address of a name. List each node as a separate entry.
@@ -233,7 +233,7 @@ status_code: 201
 
 {{ after-switchover | indent: 3 }}
 
-   You should get a `201 Created` response again.
+   The response is `201 Created` again.
 
 The request can take longer than usual, because {{site.base_gateway}} first has to find the new primary.
 

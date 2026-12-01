@@ -116,7 +116,7 @@ Each worker finds the primary independently, so after a start or a switchover ea
 If the first node in the list drops packets, the first connection of each worker waits up to `pg_timeout`.
 
 If you set [`pg_max_concurrent_queries`](/gateway/configuration/#pg-max-concurrent-queries), other queries in the same worker wait during that search.
-Once a query finds the primary, the waiting queries start from the primary.
+After a query finds the primary, the waiting queries start from the primary.
 
 To shorten the worst case, set a lower `pg_timeout`.
 
@@ -154,7 +154,7 @@ To see the `info` entry, set `log_level` to `info` or `debug`.
 
 ## Limitations and failure modes
 
-The following table describes situations where multi-host failover behaves in a way you might not expect:
+The following table describes situations where multi-host failover behaves in unexpected ways:
 
 <!--vale off-->
 {% table %}

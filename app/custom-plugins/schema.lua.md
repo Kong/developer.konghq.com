@@ -391,6 +391,16 @@ A tier on a `record`, `array`, `set`, or `map` also applies to everything inside
 {% navtabs 'plugin-schemas' %}
 {% navtab "Konnect API" %}
 To check the tiers of a bundled plugin's fields, get its schema with the [`/schemas/plugins`](/api/konnect/control-planes-config/#/operations/fetch-plugin-schema) endpoint of the {{site.konnect_short_name}} Control Plane Config API:
+
+```sh
+curl -s "https://us.api.konghq.com/v2/control-planes/{controlPlaneId}/core-entities/schemas/plugins/{pluginName}" \
+  -H "Authorization: Bearer $KONNECT_TOKEN"
+```
+
+To check the tiers of a custom plugin schema, use the [`/plugin-schemas`](/api/konnect/control-planes-config/#/operations/get-plugin-schema) endpoint:
+
+```sh
+curl -s "https://us.api.konghq.com/v2/control-planes/{controlPlaneId}/core-entities/plugin-schemas/{name}" \
   -H "Authorization: Bearer $KONNECT_TOKEN"
 ```
 
@@ -426,6 +436,20 @@ Set `classification` to `CONFIDENTIAL` on every field that holds a credential or
 
 The following example sets the tier of a secret field as a string, which doesn't need `require()`:
 
+```lua
+{
+  api_key = {
+    type = "string",
+    encrypted = true,
+    classification = "confidential",
+  },
+},
+```
+
+If you can't upgrade all data planes first, for example during a staged upgrade, set the attribute only on versions that support it.
+This approach doesn't apply to plugins that you upload to {{site.konnect_short_name}}, because they can't use `require()`.
+The `typedefs` table raises an error for a name that it doesn't define, so a check like `typedefs.classification and ...` fails on earlier versions.
+The following example uses `pcall` to look up the constants, so that the schema loads on earlier versions too:
 
 ```lua
 local typedefs = require "kong.db.schema.typedefs"
