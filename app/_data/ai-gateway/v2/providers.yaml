@@ -331,14 +331,10 @@ providers:
         model_example: ''
         min_version: ''
       decisions:
-        supported: true
+        supported: false
         streaming: false
-        path_template: '`/v1/decisions`'
-        upstream_path: '`/openai/v1/decisions`'
-        model_example: 'gpt-6-luna'
-        min_version: '2.4'
-        note:
-          content: 'Set the model to the name of your `gpt-6-luna` deployment. Azure supports only `gpt-6-luna` for Decisions, and the API is available only in regions where that model is available (not East US 2). See [Configure an OpenAI Decisions model](/ai-gateway/ai-providers/openai/#configure-an-openai-decisions-model) for the request shape, token usage, and cost.'
+        model_example: ''
+        min_version: ''
     limitations:
       provider_specific: []
       statistics_logging:
@@ -1370,14 +1366,10 @@ providers:
         model_example: ''
         min_version: ''
       decisions:
-        supported: true
+        supported: false
         streaming: false
-        path_template: '`/v1/decisions`'
-        upstream_path: '`/v1/decisions`'
-        model_example: 'gpt-6-luna'
-        min_version: '2.4'
-        note:
-          content: 'See [Configure an OpenAI Decisions model](/ai-gateway/ai-providers/openai/#configure-an-openai-decisions-model) for the request shape, token usage, and cost.'
+        model_example: ''
+        min_version: ''
     limitations:
       provider_specific: []
       statistics_logging:
