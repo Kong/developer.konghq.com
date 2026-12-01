@@ -137,7 +137,7 @@ Import files from the **Files** panel on the **Overview** page.
 You can import individual `.yaml`, `.yml`, or `.json` files, or import a folder, which imports every YAML and JSON file in it and keeps each file's path.
 When the project is empty, Kong AI Manager asks you to choose the project format, for example **decK configuration**.
 
-To explore the UI before importing your own files, choose **Import** in the **Files** panel, then **Load example**.
+To explore the UI before importing your own files, choose **Try sample project** in the empty **Files** panel.
 It adds a demo configuration for a fictional airline.
 
 If you import a file in the other format into a project that already has files, Kong AI Manager skips the file and shows a warning.
@@ -151,7 +151,7 @@ Use the following pages to manage the main {{site.ai_gateway}} resources:
 
 * **Models**: [AI Models](/ai-gateway/entities/ai-model/), including their target providers, routes, access control, and policies.
 * **MCP servers**: [AI MCP Servers](/ai-gateway/entities/ai-mcp-server/). Each server connects in one of three modes: **Passthrough**, **Interface**, or **From API**.
-* **Agents**: [AI Agents](/ai-gateway/entities/ai-agent/). Each agent has a type, for example **A2A (Agent-to-Agent)**.
+* **Agents**: [AI Agents](/ai-gateway/entities/ai-agent/). Agents use either the **A2A (Agent-to-Agent)** protocol, or HTTP.
 
 How a save works depends on the project type:
 
@@ -168,9 +168,9 @@ Kong AI Manager exports in the same format as the project, so decK input produce
 Export from the **Files** panel on the **Overview** page.
 You can export one file, or choose **Export all** to export the whole project.
 
-Before the download, the export shows the exact file content and a sample command to apply it:
+Before the download, the export dialog shows the filename, a warning if the file contains secret values, and a sample command to apply it:
 
-* For decK projects, Kong AI Manager shows `deck ai sync` or `deck file ai2kong`. **Export all** produces a single file.
+* For decK projects, Kong AI Manager shows the `deck ai sync` command, which requires decK v1.70.0 or later. **Export all** produces a single file.
 * For {{site.operator_product_name}} projects, Kong AI Manager shows `kubectl apply`. **Export all** downloads a zip archive that keeps every file at its path.
 
 For decK projects, Kong AI Manager validates each entity against the {{site.ai_gateway}} API request schema and shows mismatches as warnings. Warnings never block an export.
@@ -182,7 +182,7 @@ For decK projects, Kong AI Manager validates each entity against the {{site.ai_g
 
 Apply the exported file with the command for your project format:
 
-* **decK**: run [`deck ai sync`](/deck/ai/sync/) against your on-prem {{site.ai_gateway}} deployment.
+* **decK**: run [`deck ai sync`](/deck/ai/sync/) (decK v1.70.0 or later) against your on-prem {{site.ai_gateway}} deployment.
 * **{{site.operator_product_name}}**: run `kubectl apply` against the cluster that runs {{site.operator_product_name}}.
 
 ## Supported versions
