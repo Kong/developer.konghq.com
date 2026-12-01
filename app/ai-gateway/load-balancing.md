@@ -163,7 +163,7 @@ flowchart LR
 
 The {{site.ai_gateway}} load balancer supports fine-grained control over failover behavior on the [Model entity](/ai-gateway/entities/ai-model/). Use [`failover_criteria`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-failover-criteria) to define when a request should retry on the next target model. By default, retries occur on `error` and `timeout`. An `error` means a failure occurred while connecting to the server, forwarding the request, or reading the response header. A `timeout` indicates that any of those stages exceeded the allowed time.
 
-You can add more criteria to adjust retry behavior as needed:
+You can add more criteria to adjust retry behavior as needed. check the default values for these fields in the schema](/ai-gateway/entities/ai-model/#schema).
 
 <!--vale off-->
 {% table %}
