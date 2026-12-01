@@ -199,11 +199,8 @@ rows:
 <!--vale on-->
 
 {:.warning}
-> **Timeouts and retries come only from `config.balancer`.**
-> The plugin does not use the timeouts or `retries` of the {{site.base_gateway}} Gateway Service that the route uses.
-> The Gateway Service is only a placeholder for the plugin. Set the values in `config.balancer` instead.
->
-> If you do not configure `config.balancer`, the plugin uses the defaults: 60000 milliseconds for each timeout and 5 retries.
+> {:.warning}
+> Set timeouts and retries in `config.balancer`. On-prem, an AI Model [converts](/ai-gateway/configure-on-prem/) to a Gateway Service, a Route, and the AI Proxy Advanced plugin. The plugin ignores that Gateway Service's timeouts and `retries`.
 
 #### Retry and fallback scenarios
 
