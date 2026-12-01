@@ -1,0 +1,7 @@
+extends: existence
+message: "Remove the Liquid comment ('%s'). Delete unused content instead of commenting it out."
+level: warning
+nonword: true
+scope: raw
+tokens:
+  - '{%-?\s*comment\s*-?%}'
