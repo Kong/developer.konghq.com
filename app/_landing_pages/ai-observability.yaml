@@ -119,7 +119,7 @@ rows:
       - blocks:
           - type: card
             config:
-              title: Sessions
+              title: Sessions {% assign beta = site.data.stages.beta %}{% include badge.html url=beta.url text=beta.text css_class="bg-semantic-yellow-secondary text-semantic-yellow-primary" %}
               description: |
                 Follow a conversation across requests, with its content and the spans of each request.
               icon: /assets/icons/chat.svg
