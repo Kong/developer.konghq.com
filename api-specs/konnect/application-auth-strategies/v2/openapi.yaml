@@ -1,13 +1,13 @@
 openapi: 3.0.3
 info:
   title: Konnect Application Auth Strategies
-  version: 2.1.4
+  version: 2.2.0
   description: The API for Kong Konnect Portal Application Configuration
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@79e4cdc9c9e94e8ff795d636c5f281c219391897
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/79e4cdc9c9e94e8ff795d636c5f281c219391897'
+  x-oas-source: kong/platform-api@7d81737427baf75de75d91e2af5664c7beba4572
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/7d81737427baf75de75d91e2af5664c7beba4572'
 servers:
   - url: 'https://us.api.konghq.com/v2'
     description: United-States Production region
@@ -1156,6 +1156,10 @@ components:
           required:
             - value
             - unit
+        allow_key_import:
+          description: Whether admin-imported API keys are accepted for applications using this strategy (the admin key-import endpoint returns 403 while this is false). Defaults to false.
+          type: boolean
+          default: false
       additionalProperties: false
       title: AppAuthStrategyConfigKeyAuth
     PartialAppAuthStrategyConfigKeyAuth:
@@ -1189,6 +1193,10 @@ components:
           required:
             - value
             - unit
+        allow_key_import:
+          description: Whether admin-imported API keys are accepted for applications using this strategy (the admin key-import endpoint returns 403 while this is false). Defaults to false.
+          type: boolean
+          default: false
       additionalProperties: false
       title: PartialAppAuthStrategyConfigKeyAuth
     PartialAppAuthStrategyConfigOpenIDConnect:

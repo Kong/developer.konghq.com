@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Konnect AI Gateway
-  version: 2.4.8
+  version: 2.4.11
   description: The API for configuring AI Gateways in Konnect.
   x-extensions-note: |
     Entities and properties may be annotated with `x-min-runtime-version`, the
@@ -18,8 +18,8 @@ info:
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@3e1c0290830cf7b2aed615cbb1e5e5cc2f9f7d7e
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/3e1c0290830cf7b2aed615cbb1e5e5cc2f9f7d7e'
+  x-oas-source: kong/platform-api@5f9045333a72c408ea7b3093c29abd76aea5dd47
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/5f9045333a72c408ea7b3093c29abd76aea5dd47'
 servers:
   - url: 'https://us.api.konghq.com/v1'
     description: United-States Production region
@@ -15946,6 +15946,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
@@ -18162,6 +18163,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
@@ -21920,6 +21922,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
@@ -24177,6 +24180,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
