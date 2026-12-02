@@ -85,7 +85,7 @@ You can declare up to 10 dimensions, each with a `name` and a `value`.
 The `value` is a [CEL expression](/gateway/plugins/expressions/) that {{site.base_gateway}} evaluates for each request, and the result is added to the analytics event as `analytics.<name>`.
 For example, a dimension named `department` is sent as `analytics.department`.
 
-<!-- TODO: Add how the dimension shows up in Explorer and the Requests API after the Analytics side is confirmed. -->
+Each dimension is available in [{{site.observability}} Explorer](/observability/explorer/#custom-dimensions), where you can filter and group requests by `analytics.<name>`.
 
 ## How it works
 
