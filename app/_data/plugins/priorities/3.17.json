@@ -25,6 +25,7 @@
   "ai-semantic-cache": 765,
   "ai-semantic-prompt-guard": 775,
   "ai-semantic-response-guard": 782,
+  "analytics-dimensions": 17,
   "app-dynamics": 999999,
   "aws-lambda": 750,
   "azure-functions": 749,

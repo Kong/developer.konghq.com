@@ -272,6 +272,11 @@
           "minimum": 1,
           "type": "integer"
         },
+        "producer_idempotent": {
+          "default": false,
+          "description": "Prevent duplicate messages when the plugin retries a request to Kafka. Requires `producer_request_acks` to be `-1`.",
+          "type": "boolean"
+        },
         "producer_request_acks": {
           "default": 1,
           "description": "The number of acknowledgments the producer requires the leader to have received before considering a request complete. Allowed values: 0 for no acknowledgments; 1 for only the leader; and -1 for the full ISR (In-Sync Replica set).",
@@ -306,6 +311,23 @@
           "default": 2000,
           "description": "Time to wait for a Produce response in milliseconds.",
           "type": "integer"
+        },
+        "producer_transaction_timeout": {
+          "default": 10000,
+          "description": "The maximum time in milliseconds that a transaction can stay open. After this time, Kafka aborts it. Must be greater than `producer_request_timeout`, and cannot be greater than the `transaction.max.timeout.ms` setting of the Kafka broker (900000 by default).",
+          "maximum": 900000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "producer_transactional": {
+          "default": false,
+          "description": "Write the message to all topics of a request in one transaction, so that either all topics get the message or none does. Requests of one plugin instance in one worker run one after the other, and a request that waits longer than `producer_request_timeout` gets 503. Consumers must use `isolation.level=read_committed` to see only committed messages. Requires `producer_idempotent`, `topics_query_arg` and `producer_async` set to `false`.",
+          "type": "boolean"
+        },
+        "producer_transactional_id_prefix": {
+          "default": "kong-tx",
+          "description": "The prefix of the transactional ID that the plugin uses for Kafka transactions.",
+          "type": "string"
         },
         "schema_registry": {
           "description": "The plugin-global schema registry configuration. This can be overwritten by the topic configuration.",

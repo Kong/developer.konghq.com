@@ -26,7 +26,7 @@
         },
         "strict_key_check": {
           "default": false,
-          "description": "Defines how the plugin behaves when the JWK algorithm doesn't match the JWE header algorithm, or when an RSA key used with `RSA-OAEP` or `RSA-OAEP-256` is smaller than 2048 bits. When `false` (default), the plugin logs a warning and continues to decrypt the token. When `true`, the plugin rejects the request with an HTTP 403 response.",
+          "description": "Defines how the plugin behaves when the JWK algorithm doesn't match the JWE header algorithm, or when an RSA key used with `RSA-OAEP`, `RSA-OAEP-256`, `RSA-OAEP-384`, or `RSA-OAEP-512` is smaller than 2048 bits. When `false` (default), the plugin logs a warning and continues to decrypt the token. When `true`, the plugin rejects the request with an HTTP 403 response.",
           "type": "boolean"
         }
       },
