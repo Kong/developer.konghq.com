@@ -135,6 +135,8 @@ rows:
                 url: /ai-access-management/concepts/#virtual-keys
               - text: Token Vault
                 url: /identity/token-vault/
+              - text: Authenticate to a GitHub MCP server with Token Vault and Okta
+                url: /ai-gateway/use-token-vault-with-github-mcp-server/
               - text: Roles and permissions
                 url: /ai-management/roles-and-permissions/#access-management
 
@@ -172,4 +174,14 @@ rows:
             icon: /assets/icons/identity.svg
             cta:
               url: /identity/principals/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Migrate AI Consumers to users
+            description: |
+              Migrate callers that authenticate as AI Consumers to users and agents without changing their API keys.
+            icon: /assets/icons/ai-gateway.svg
+            cta:
+              url: /ai-gateway/consumer-to-user-migration/
               align: end

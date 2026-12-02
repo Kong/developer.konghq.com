@@ -1,13 +1,13 @@
 openapi: 3.0.2
 info:
   title: Konnect Notification Hub
-  version: 1.2.0
+  version: 1.2.1
   description: Notification Hub API for Konnect.
   contact:
     name: Kong
     url: 'https://konghq.com'
-  x-oas-source: kong/platform-api@a9e82dbfa8e61d134e1099658ec3974fbfda8aa3
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/a9e82dbfa8e61d134e1099658ec3974fbfda8aa3'
+  x-oas-source: kong/platform-api@109856f34fac7a62683c4ca235d118a8ba01625b
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/109856f34fac7a62683c4ca235d118a8ba01625b'
 servers:
   - url: 'https://global.api.konghq.com/v1'
     description: Global Base URL

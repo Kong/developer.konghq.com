@@ -2,7 +2,7 @@
 
 ## Deploy command
 
-Run from the repo root (`get.konghq.com`), with Docker running:
+Run from the root of the `get.konghq.com` repo (a separate checkout from this docs repo), with Docker running. Only deploy a new gateway after the user confirms the image and tag:
 
 ```bash
 DEBUG=true KONNECT_DOMAIN=konghq.tech sh ai/index \
@@ -16,8 +16,8 @@ DEBUG=true KONNECT_DOMAIN=konghq.tech sh ai/index \
 What each piece does, traced through `ai/index` and the sourced `quickstart` script:
 
 - `DEBUG=true` makes `ai/index` copy the **local** `./quickstart` file instead of downloading it from get.konghq.com. This means it requires `./quickstart` to exist in the repo root — confirm with `ls quickstart` before you rely on it. Without `DEBUG=true`, it downloads the *published* quickstart, which won't have unreleased fixes.
-- `KONNECT_DOMAIN=konghq.tech` is read by `ai/index`'s own overridden functions (`fetch_konnect_cp`, `create_konnect_cp`, `deploy_konnect_certs`, `delete_konnect_cp`) — these hit `https://<region>.api.${KONNECT_DOMAIN}/v1/ai-gateways`, i.e. the *new* AI Gateway 2.0 API surface, not the older `/v2/control-planes` API that plain `quickstart` uses by default.
-- `-i` / `-t` set the Docker image name/tag for the AI Gateway data-plane container (`kong-ai-gateway-dev:ai-2.0.0-rc.3`-style).
+- `KONNECT_DOMAIN=konghq.tech` is read by `ai/index`'s own overridden functions (`fetch_konnect_cp`, `create_konnect_cp`, `deploy_konnect_certs`, `delete_konnect_cp`) — these hit `https://<region>.api.${KONNECT_DOMAIN}/v1/ai-gateways`, i.e. the *new* AI Gateway 2.x API surface, not the older `/v2/control-planes` API that plain `quickstart` uses by default.
+- `-i` / `-t` set the Docker image name/tag for the AI Gateway data-plane container (for example `kong-ai-gateway-dev:2.4.0-rc.1`; always ask the user which exact image to use).
 - `-k $KONNECT_TOKEN` supplies the Konnect PAT and flips the script into Konnect mode (vs. a local-only Docker deploy).
 - `-a <gateway-name>` sets `APP_NAME`, which `ai/index`'s `customize_defaults` hook uses to set the default control-plane/AI-Gateway name (unless `-n` is also passed). **This is the literal name that gets created** — don't pass a doc's placeholder token (like `CP_NAME`) verbatim; substitute a real name first, and confirm with the user if a doc leaves this ambiguous.
 - `--deck-output` sets `IS_WITH_DECK=true` in the underlying `quickstart` script.
@@ -82,7 +82,7 @@ EOF
 
 ## GA/production local gateways vs prerelease `.tech` gateways
 
-Not every local AI Gateway you're handed is the prerelease `ai/index` workflow above. A `docker ps` container running a **stable, non-`rc.` image tag** (e.g. `kong/kong-ai-gateway:2.0.3`, versus `kong-ai-gateway-dev:ai-2.0.0-rc.3`) may well be a real GA gateway hooked up to **production** Konnect (`us.api.konghq.com`), created by the generic `quickstart` script rather than the `ai/index` prerelease deploy path. Check before assuming `.tech`:
+Not every local AI Gateway you're handed is the prerelease `ai/index` workflow above. A `docker ps` container running a **stable, non-`rc.` image tag** (e.g. `kong/kong-ai-gateway:<2.x.y>`, versus `kong-ai-gateway-dev:2.4.0-rc.1`) may well be a real GA gateway hooked up to **production** Konnect (`us.api.konghq.com`), created by the generic `quickstart` script rather than the `ai/index` prerelease deploy path. Check before assuming `.tech`:
 
 ```bash
 curl -s "https://us.api.konghq.com/v1/ai-gateways/${AI_GATEWAY_ID}" \
@@ -103,7 +103,7 @@ This is easy to miss: with `stop_on_failure: false` (the schema default for at l
 
 **A vectordb driver's failed-init state is cached per Kong worker.** If you fix the backend after a failed first request (e.g., swap plain Redis for Redis Stack), a new request on the same already-warm worker won't retry — restart the data-plane container to force a clean re-init and confirm the fix actually took.
 
-## Tooling: what can and can't introspect an AI Gateway 2.0 resource
+## Tooling: what can and can't introspect an AI Gateway 2.x resource
 
 - **Stable `kongctl` (e.g. Homebrew-installed) does not support `ai-gateways`.** `kongctl dump declarative --resources ai-gateways` on a stable build fails with `unsupported resource type: ai-gateways`.
 - **A prerelease `kongctl` build does support it.** Install one with:
@@ -122,4 +122,4 @@ This is easy to miss: with `stop_on_failure: false` (the schema default for at l
 
 - **`deck` (decK) has no concept of `/v1/ai-gateways` either**, as of v1.50.0. `deck gateway dump --konnect-control-plane-name <name> ...` looks up the classic `/v2/control-planes` resource and fails with `Error: control plane not found: <name>` for anything that's only an AI Gateway. Don't spend time trying to make decK work here — use the prerelease `kongctl` or raw API calls instead.
 
-- **The classic Kong Admin API (port 8001, etc.) is not exposed on the AI Gateway 2.0 data-plane image.** A `curl` to it connects successfully at the TCP level but gets an empty reply — no HTTP response at all. This is expected: AIGW 2.0 is a fully Konnect-managed control-plane model, not the classic Kong Route/Service Admin API. Don't chase this as a bug; it's by design. If you need to inspect what config the data plane actually has, use `GET /v1/ai-gateways/{id}/nodes` and the prerelease `kongctl` dump instead (see `spec-and-debugging.md`).
+- **The classic Kong Admin API (port 8001, etc.) is not exposed on the AI Gateway 2.x data-plane image.** A `curl` to it connects successfully at the TCP level but gets an empty reply — no HTTP response at all. This is expected: AIGW 2.x is a fully Konnect-managed control-plane model, not the classic Kong Route/Service Admin API. Don't chase this as a bug; it's by design. If you need to inspect what config the data plane actually has, use `GET /v1/ai-gateways/{id}/nodes` and the prerelease `kongctl` dump instead (see `spec-and-debugging.md`).

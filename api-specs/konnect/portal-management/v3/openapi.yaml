@@ -1,13 +1,13 @@
 openapi: 3.0.3
 info:
   title: Portal Management V3
-  version: 3.21.0
+  version: 3.22.2
   description: The management API for Portals
   contact:
     name: Kong
     url: 'https://konghq.com'
-  x-oas-source: kong/platform-api@dff4bda96b670d898e70bdcef56767dce417ac8a
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/dff4bda96b670d898e70bdcef56767dce417ac8a'
+  x-oas-source: kong/platform-api@c5c54717b75f4f35e7ccc14ef82ae26e03fbc65c
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/c5c54717b75f4f35e7ccc14ef82ae26e03fbc65c'
 servers:
   - url: 'https://us.api.konghq.com/v3'
     description: United-States Production region
@@ -1149,6 +1149,62 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      tags:
+        - Applications
+    post:
+      operationId: import-application-credential
+      summary: Import an Application Credential
+      description: |-
+        Imports an existing API key credential for an application. This operation is import-only;
+        Konnect does not generate a new key, so the exact key value must be supplied in the request.
+
+        **Important notes:**
+        - The application's auth strategy TTL starts at import. Keys that never expired at the
+          source will hard-stop working if the strategy has a TTL, and expiration reminder emails
+          go only to the application's developers.
+        - Keys with leading or trailing whitespace or control characters are rejected.
+        - Key import is opt-in per auth strategy: the application's key-auth strategy must have
+          `allow_key_import` enabled, otherwise the request is rejected with `403`.
+        - Clients that send the key in the request body (`key_in_body`) must switch to sending it
+          in a header or query parameter; application auth does not read the request body.
+        - Do not run `key-auth` or `key-auth-enc` and ACE on the same route. Key-auth runs first,
+          and ACE re-authenticates unless anonymous authentication is set.
+        - Auth strategy key names (header and query names) must match what clients already send.
+        - Imported keys must be unique across the Konnect organization to ensure a key can only
+          represent a single application.
+        - Developers can rename or delete imported keys.
+        - Returns `403` when the application already has the maximum number of credentials, and
+          `409` when the key is already in use in the organization or the display name clashes.
+      requestBody:
+        $ref: '#/components/requestBodies/ImportApplicationCredentialRequest'
+      responses:
+        '201':
+          description: The imported credential. The response does not include the key value.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiKeyCredentialListItem'
+              examples:
+                ImportApplicationCredentialExample:
+                  $ref: '#/components/examples/ApiKeyCredentialListItemExample'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
       tags:
         - Applications
   '/portals/{portalId}/ai-settings':
@@ -4343,6 +4399,29 @@ components:
           $ref: '#/components/schemas/StringFieldFilter'
       additionalProperties: false
       title: PortalFormsFilterParameters
+    ImportApplicationCredentialRequest:
+      description: Request body for importing an existing API key credential into an application.
+      type: object
+      properties:
+        key:
+          description: 'The existing API key to import. Konnect does not generate a new key; a hash of the provided value is stored and used for authentication. Keys may not start or end with spaces and may not contain control characters, but interior spaces are allowed.'
+          type: string
+          maxLength: 1024
+          minLength: 32
+          pattern: '^[^\s\x00-\x1F\x7F-\x9F](?:[^\x00-\x1F\x7F-\x9F]*[^\s\x00-\x1F\x7F-\x9F])?$'
+          writeOnly: true
+          x-validation-message: must not have leading or trailing whitespace or control characters
+        display_name:
+          description: An optional display name for the credential. Developers can rename or delete imported keys later.
+          type: string
+          maxLength: 255
+      example:
+        key: example-key-4f8a2c9e1b7d3056af92ce48bd710e5c
+        display_name: My API Key
+      additionalProperties: false
+      required:
+        - key
+      title: ImportApplicationCredentialRequest
     CreateApplicationRequest:
       type: object
       properties:
@@ -4708,7 +4787,7 @@ components:
           type: string
           nullable: true
         auth_strategy:
-          $ref: '#/components/schemas/AuthStrategyKeyAuth'
+          $ref: '#/components/schemas/AuthStrategyKeyAuthAdmin'
         portal:
           description: Information about the portal the application is in.
           type: object
@@ -7792,8 +7871,8 @@ components:
       required:
         - type
         - id
-    AuthStrategyKeyAuth:
-      description: KeyAuth Auth strategy that the application uses.
+    AuthStrategyKeyAuthAdmin:
+      description: 'KeyAuth Auth strategy that the application uses, as seen by portal administrators.'
       type: object
       properties:
         id:
@@ -7830,6 +7909,11 @@ components:
           required:
             - value
             - unit
+        allow_key_import:
+          description: Whether admin-imported API keys are accepted for applications using this strategy (the admin key-import endpoint returns 403 while this is false). Defaults to false.
+          type: boolean
+          default: false
+          readOnly: true
       additionalProperties: false
       required:
         - id
@@ -11175,7 +11259,7 @@ components:
         cname_status: pending
         ssl:
           verification_status: verified
-          domain_verification_method: http
+          domain_verification_method: custom_certificate
     UpdateRegistrationConsumerExample1:
       value:
         id: 18ee2573-dec0-4b83-be99-fa7700bcdc61
@@ -11246,6 +11330,14 @@ components:
             number: 1
             size: 10
             total: 1
+    ApiKeyCredentialListItemExample:
+      value:
+        type: api_key
+        id: 5f9fd312-a987-4628-b4c5-bb4f4fddd5f7
+        display_name: My API Key
+        status: active
+        expires_at: '2025-12-31T23:59:59.000Z'
+        created_at: '2025-01-01T00:00:00.000Z'
     IdentityProviders:
       value:
         - id: a2c3156d-ebb1-432b-b2f1-edcc5f133c60
@@ -11412,6 +11504,13 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/CreatePortalIdpTeamGroupMappingRequest'
+    ImportApplicationCredentialRequest:
+      description: Import an existing API key credential for an application.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ImportApplicationCredentialRequest'
     CreatePortalCustomDomain:
       description: Create a portal custom domain.
       required: true
@@ -11833,6 +11932,11 @@ components:
                 description: ID of the audit log destination.
                 type: string
                 format: uuid
+              include_principal_name:
+                description: Whether to include the principal name in the audit log entries sent to the webhook.
+                type: boolean
+                example: true
+                default: false
           examples:
             Disable Webhook:
               $ref: '#/components/examples/Disable-Portal-Audit-Log-Webhook'
@@ -12574,6 +12678,11 @@ components:
                 description: ID of the audit log destination.
                 type: string
                 format: uuid
+              include_principal_name:
+                description: Whether to include the principal name in the audit log entries sent to the webhook.
+                type: boolean
+                example: true
+                default: false
           examples:
             Get Portal Audit Log Webhook:
               $ref: '#/components/examples/Get-Portal-Audit-Log-Webhook'
