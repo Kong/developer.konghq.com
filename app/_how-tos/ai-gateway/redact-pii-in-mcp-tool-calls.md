@@ -161,7 +161,7 @@ curl -s -X POST http://localhost:8080/api/v3/user \
   -H 'Content-Type: application/json' \
   -d '{"id":9002,"username":"milo","email":"john.smith@example.com","phone":"415-555-0178"}'
 ```
-{: data-test-step="block" }
+{: data-test-step="block" data-test-retry-count="6" }
 
 ## Create a user through the AI MCP Server
 

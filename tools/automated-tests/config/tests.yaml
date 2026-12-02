@@ -46,10 +46,13 @@ products:
         }
         EOF
       - docker network create kong-ai-quickstart-net >/dev/null 2>&1 || true
-      - docker run -d --name automated-tests-keycloak -p 127.0.0.1:8080:8080 --network kong-ai-quickstart-net -e KC_DB_USERNAME=keycloak -e KC_DB_PASSWORD=password -e KC_DB_DATABASE=keycloak -v $REALM_PATH:/opt/keycloak/data/import quay.io/keycloak/keycloak  start-dev --import-realm
+      # Port 8080 belongs to the tutorials' own sidecars (Petstore API, log upstream)
+      # and 8081 to the Keycloak that keycloak-delegated-agents.md starts itself,
+      # so this batch Keycloak is published on 8082.
+      - docker run -d --name automated-tests-keycloak -p 127.0.0.1:8082:8080 --network kong-ai-quickstart-net -e KC_DB_USERNAME=keycloak -e KC_DB_PASSWORD=password -e KC_DB_DATABASE=keycloak -v $REALM_PATH:/opt/keycloak/data/import quay.io/keycloak/keycloak  start-dev --import-realm
       - |-
         timeout 120 bash -c '
-          until curl -fsS http://localhost:8080/realms/master/.well-known/openid-configuration >/dev/null 2>&1; do
+          until curl -fsS http://localhost:8082/realms/master/.well-known/openid-configuration >/dev/null 2>&1; do
             sleep 2
           done
         '
