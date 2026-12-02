@@ -249,6 +249,8 @@ body:
     - $DESTINATION_ID
   entities:
     - $CHANNEL_ID
+  regions:
+    - "*"
   enabled: true
 {% endkonnect_api_request %}
 <!--vale on-->
