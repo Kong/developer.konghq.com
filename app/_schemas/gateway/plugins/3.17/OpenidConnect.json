@@ -1434,7 +1434,7 @@
                         "type": "integer"
                       },
                       "type": {
-                        "description": "`client_id` uses the client id that the plugin selected for the request. `claim` uses the value of the claim in `claim`. `act_chain` uses `act.sub`, `act.act.sub`, and so on (RFC 8693).",
+                        "description": "`client_id` uses the client id that the plugin selected for the request. `claim` uses the value of the claim in `claim`. `act_chain` uses `act.sub`, `act.act.sub`, and so on (RFC 8693). A verified `act.iss` at a level selects the issuer of that actor lookup. A level with no `act.iss` uses the token issuer.",
                         "enum": [
                           "act_chain",
                           "claim",

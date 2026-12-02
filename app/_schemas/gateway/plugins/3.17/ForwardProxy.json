@@ -49,6 +49,18 @@
           "description": "Whether the server certificate will be verified. When ca_certificates is configured, those certificates are used for verification. Otherwise, verification uses the CA certificates specified in lua_ssl_trusted_certificate.",
           "type": "boolean"
         },
+        "keepalive_idle_timeout": {
+          "description": "The maximum time, in milliseconds, that an upstream connection stays in the connection pool. Set `0` to close the connection after each response, which stops connection reuse. Use a low value, or `0`, when a component on the path to the upstream server drops idle connections without a TCP close. When unset, the `lua_socket_keepalive_timeout` NGINX directive decides the value.",
+          "maximum": 2147483646,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "keepalive_pool_size": {
+          "description": "The maximum number of upstream connections that the connection pool keeps. When unset, the `lua_socket_pool_size` NGINX directive decides the value.",
+          "maximum": 2147483646,
+          "minimum": 1,
+          "type": "integer"
+        },
         "proxy_scheme": {
           "default": "http",
           "description": "The proxy scheme to use when connecting. Only `http` is supported.",

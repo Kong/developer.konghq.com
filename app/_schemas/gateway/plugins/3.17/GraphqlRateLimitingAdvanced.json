@@ -11,6 +11,12 @@
           ],
           "type": "string"
         },
+        "custom_key": {
+          "description": "Overrides the computed rate-limiting key with a literal value for this request, regardless of `identifier`.",
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
         "dictionary_name": {
           "default": "kong_rate_limiting_counters",
           "description": "The shared dictionary where counters will be stored until the next sync cycle.",
@@ -445,6 +451,22 @@
       "properties": {
         "id": {
           "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "expressions": {
+      "properties": {
+        "custom_key": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "limit": {
+          "items": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "type": "array"
         }
       },
       "type": "object"

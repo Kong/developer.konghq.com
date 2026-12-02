@@ -17,9 +17,11 @@
             "properties": {
               "id": {
                 "description": "A string representing a UUID (universally unique identifier).",
+                "nullable": true,
                 "type": "string"
               },
               "region": {
+                "nullable": true,
                 "type": "string"
               },
               "scope": {

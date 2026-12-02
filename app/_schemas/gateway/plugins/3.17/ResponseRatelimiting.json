@@ -7,6 +7,12 @@
           "description": "A boolean value that determines if the requests should be blocked as soon as one limit is being exceeded. This will block requests that are supposed to consume other limits too.",
           "type": "boolean"
         },
+        "custom_key": {
+          "description": "Overrides the computed rate-limiting key with a literal value for this request, regardless of `limit_by`.",
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
         "fault_tolerant": {
           "default": true,
           "description": "A boolean value that determines if the requests should be proxied even if Kong has troubles connecting a third-party datastore. If `true`, requests will be proxied anyway, effectively disabling the rate-limiting function until the datastore is working again. If `false`, then the clients will see `500` errors.",
@@ -316,6 +322,15 @@
       "description": "If set, the plugin will activate only for requests where the specified has been authenticated. (Note that some plugins can not be restricted to consumers this way.). Leave unset for the plugin to activate regardless of the authenticated Consumer.",
       "properties": {
         "id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "expressions": {
+      "properties": {
+        "custom_key": {
+          "maxLength": 1024,
           "type": "string"
         }
       },
