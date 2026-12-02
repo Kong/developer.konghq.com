@@ -164,31 +164,27 @@ When a channel already has a pending test, a new request returns that test inste
 
 ## Webhook channels
 
-A webhook channel sends budget alerts to your own HTTPS endpoint through the {{site.konnect_short_name}} [Notification Hub](/konnect-platform/notification-hub/).
+A webhook channel sends budget alerts to an HTTPS endpoint through the {{site.konnect_short_name}} [Notification Hub](/konnect-platform/notification-hub/).
 You set up the endpoint as an HTTP destination in Notification Hub, then create a webhook channel that uses that destination.
 
-When a budget's spend reaches a threshold, {{site.ai_cost_management}} sends the alert to Notification Hub.
-Notification Hub signs the alert in the [Standard Webhooks](https://www.standardwebhooks.com/) format and sends it to the destination.
-Notification Hub manages the destination's URL, custom headers, signing secret, retries, and delivery log.
-The channel only stores the ID of the destination.
+When a budget's spend reaches a threshold, Notification Hub sends a signed alert to the destination in the [Standard Webhooks](https://www.standardwebhooks.com/) format.
+To change the endpoint URL, custom headers, or signing secret, edit the destination in Notification Hub.
 
-{:.info}
-> Webhook channels are only available in the US region.
-
-Only users with the Organization Admin role can create, edit, test, enable, repair, or delete a webhook channel.
-Any user who can edit a budget can add a webhook channel to the budget's [notification rule](/ai-cost-management/budgets/#notification-rules), like an email or Slack channel.
+Only users with the Organization Admin role can create, edit, test, enable, or delete a webhook channel.
+Any user who can edit a budget can add a webhook channel to the budget's [notification rule](/ai-cost-management/budgets/#notification-rules), the same way as an email or Slack channel.
 
 ### Set up a webhook channel
 
 Before you create a webhook channel, you need the following:
 
-* The Organization Admin role.
-* An HTTPS endpoint that can receive `POST` requests and verify Standard Webhooks signatures.
-* An HTTP destination for the endpoint in Notification Hub. To create one, see [Create an HTTP destination](/how-to/configure-konnect-notification-webhooks/#create-an-http-destination).
+* The Organization Admin role
+* An HTTPS endpoint that can receive `POST` requests and verify Standard Webhooks signatures
+* An [HTTP destination](/how-to/configure-konnect-notification-webhooks/#create-an-http-destination) for the endpoint in Notification Hub
 
 Notification Hub shows the signing secret of a destination only once, when you create the destination.
 Add the signing secret to your endpoint before you add the channel to a budget.
-Notification Hub sends alerts to a new destination right away, and it [disables a destination](#destination-states) after 10 failed deliveries in a row.
+Notification Hub starts sending alerts to a new destination right away.
+After 10 failed deliveries in a row, Notification Hub [disables the destination](#destination-states).
 
 {% navtabs "set-up-webhook-channel" %}
 {% navtab "UI" %}
@@ -205,17 +201,15 @@ To create a webhook channel:
 1. Optional: Click **Send a test** to [test the destination](#test-a-webhook-channel).
 1. Click **Create channel**.
 
-{{site.konnect_short_name}} creates the channel and subscribes the destination to the channel's alerts in Notification Hub.
-The **Destination** list shows a destination that another webhook channel uses as unavailable.
+If another webhook channel already uses a destination, the **Destination** dropdown menu shows it as unavailable.
 
 {% endnavtab %}
 {% navtab "Konnect API" %}
 
-When you create a webhook channel with the API, {{site.konnect_short_name}} doesn't subscribe the destination for you.
-Create the channel first, then create the subscription in Notification Hub.
+With the API, create the channel first, then subscribe its destination to the channel's alerts in Notification Hub.
 
 Create the subscription before you add the channel to a budget's notification rule.
-Notification Hub drops an alert that happened before the subscription existed.
+Notification Hub discards alerts that {{site.ai_cost_management}} sends before the subscription exists.
 
 To create a webhook channel, send a `POST` request to the [`/v1/ai-cost-management/notification-channels` endpoint](/api/konnect/ai-cost-management/v1/#/operations/create-cost-notification-channel) with the `konnect_webhook` type.
 Replace `DESTINATION_ID` with the `id` of your Notification Hub destination:
@@ -253,31 +247,24 @@ body:
   name: AI Cost Management budget alerts
   destination_ids:
     - $DESTINATION_ID
-  regions:
-    - US
   entities:
     - $CHANNEL_ID
   enabled: true
 {% endkonnect_api_request %}
 <!--vale on-->
 
-The `entities` list holds only the ID of the channel.
-Don't use `*` in `entities`, because a destination subscribed with `*` receives the alerts of every webhook channel in the organization.
-
 {% endnavtab %}
 {% endnavtabs %}
 
+{:.info}
+> You can't change the destination of a webhook channel.
+> To use another destination, create a new channel.
+
 ### Test a webhook channel
 
-A webhook channel doesn't use the {{site.ai_cost_management}} channel test.
-The `/v1/ai-cost-management/notification-channels/{channelId}/tests` endpoint returns a `400` error for a webhook channel.
-
-Instead, you test the destination in Notification Hub.
-Notification Hub sends its own test event, `notificationhub.destination.test`, to that destination only.
-Your endpoint can tell the test event apart from a budget alert by its `type`.
-
-The test only checks that Notification Hub can reach your endpoint.
-It doesn't check that the destination is subscribed to the channel's alerts.
+To test a webhook channel, send a test event to its destination in Notification Hub.
+Test events have the `notificationhub.destination.test` type.
+To separate them from budget alerts in your endpoint, check the `type` field.
 
 {% navtabs "test-webhook-channel" %}
 {% navtab "UI" %}
@@ -303,10 +290,6 @@ region: global
 {% endnavtab %}
 {% endnavtabs %}
 
-A successful test sets a **Pending verification** destination to **Enabled**.
-A failed test doesn't count toward the failed deliveries that disable a destination.
-You can't test a disabled destination, and you can test a destination at most once every 5 seconds.
-
 ### Destination states
 
 The channel list and the channel's details page show the state of the channel's destination:
@@ -325,42 +308,22 @@ rows:
     description: |
       The destination is new.
       Notification Hub already sends alerts to it.
-      The destination changes to **Enabled** the first time the endpoint answers a test or an alert with a `2xx` status code.
+      The destination changes to **Enabled** the first time the endpoint responds to a test or an alert with a `2xx` status code.
   - state: "**Disabled**"
-    description: An organization admin disabled the destination. Notification Hub doesn't send alerts to it.
+    description: A user with the Organization Admin role disabled the destination. Notification Hub doesn't send alerts to it.
   - state: "**Disabled by Hub**"
     description: |
       Notification Hub disabled the destination after 10 failed deliveries in a row.
-      This can happen to a **Pending verification** destination too.
-      The details page shows the reason of the last failure.
+      The details page shows the reason for the last failure.
 {% endtable %}
 <!--vale on-->
 
-Notification Hub doesn't notify anyone when it disables a destination.
-To enable a disabled destination, click **Enable** on the channel's details page.
-
-### Manage a webhook channel
-
-When you edit a webhook channel in {{site.ai_cost_management}}, you can only change its name and labels.
-To change the URL, custom headers, or signing secret, edit the destination in Notification Hub.
-On the channel's details page, click **Manage destination** to open the destinations in Notification Hub.
-
-You can't change the destination of a webhook channel.
-To use another destination, create a new channel.
-
-If the destination's subscription is missing, the channel doesn't receive alerts.
-For example, the subscription is missing when someone deletes it in Notification Hub.
-The channel's details page shows a missing subscription.
-To create it again, click **Repair**.
-If the subscription is disabled, enable it in Notification Hub.
-
-When you delete a webhook channel in the UI, {{site.konnect_short_name}} deletes the channel's subscription and keeps the destination in Notification Hub.
-When you delete a webhook channel with the API, the subscription and the destination both stay in Notification Hub.
-To stop the subscription, delete it in Notification Hub.
+To find a disabled destination, check the channel list for the **Disabled by Hub** state.
+To enable a disabled destination, go to the channel's details page and click **Enable**.
 
 ### Webhook payload
 
-Each alert is a `POST` request with a JSON body.
+Each webhook alert that Notification Hub sends is a `POST` request with a JSON body.
 Notification Hub signs it in the Standard Webhooks format.
 To verify the signature, use the signing secret of the destination.
 
@@ -426,31 +389,29 @@ The following sample shows the `data` of an alert for a budget with `"each": "su
 The alert data follows these rules:
 
 * `event_id` is the ID of the [notification event](/ai-cost-management/budgets/#notification-events) for the alert. Your endpoint can receive the same alert more than once, for example when Notification Hub retries a request. Use `event_id` to remove duplicates. If you receive several copies of one alert, keep the one with the latest `evaluated_at`.
-* `budget` holds the ID, name, labels, and `each` field of the budget. It doesn't include the budget scope. To read the scope, send a `GET` request to the [`/v1/ai-cost-management/budgets/{budgetId}` endpoint](/api/konnect/ai-cost-management/v1/).
+* `budget` contains the ID, name, labels, and `each` field of the budget. To read the budget scope, send a `GET` request to the [`/v1/ai-cost-management/budgets/{budgetId}` endpoint](/api/konnect/ai-cost-management/v1/#/operations/get-cost-budget).
 * `value` is the value of the `each` field that reached the threshold. To protect personal data, some values are `null`:
-  * For `subject`, only a `principal/{uuid}` or `consumer/{uuid}` reference. Other subjects, such as `oidc/...` references, are `null`.
-  * For `model` and `provider`, only identifiers made of letters, digits, and the characters `.`, `_`, `:`, `/`, and `-`, up to 128 characters.
+  * For `subject`, `value` is a `principal/{uuid}` or `consumer/{uuid}` reference. Other subjects, such as `oidc/...` references, are `null`.
+  * For `model` and `provider`, `value` is the identifier when it uses only letters, digits, and the characters `.`, `_`, `:`, `/`, and `-`, and has 128 characters or fewer. Otherwise, it's `null`.
   * For `subject_id`, `cost_center`, `group`, `team`, and tags, always `null`. To find the value, get the notification event with the `event_id`.
   * For a budget without `each`, both `budget.each` and `value` are `null`.
 * Amounts are strings with two decimals, in `USD`. Percentages are numbers.
-* `limit`, `consumed`, `remaining`, and `limit_reached.reached` are the values at `fired_at`. `projected`, `pace`, `limit_reached.on`, and `period.days_left` are measured at `evaluated_at`, when {{site.ai_cost_management}} sends the alert.
-* The budget's name, labels, and `thresholds` are read when {{site.ai_cost_management}} sends the alert. If someone edits the budget before the alert is sent, `thresholds` can be missing the value of `threshold`.
+* `limit`, `consumed`, `remaining`, and `limit_reached.reached` are the values at `fired_at`. `projected`, `pace`, `limit_reached.on`, and `period.days_left` reflect the budget at `evaluated_at`, when {{site.ai_cost_management}} sends the alert.
 * A figure that doesn't apply is `null`.
-* The alert data doesn't include the alert's wording, display names, or links. A [custom message](/ai-cost-management/budgets/#custom-message) doesn't change it.
 
-New fields can be added to the alert data. Make your endpoint ignore fields that it doesn't know.
+{{site.ai_cost_management}} can add new fields to the alert data.
+Configure your endpoint to ignore unknown fields.
 
 ### Webhook deliveries
 
 For a webhook channel, a delivery with the `delivered` status means that Notification Hub accepted the alert.
-It doesn't mean that your endpoint received it.
-To check whether your endpoint received an alert, look up the `event_id` in the delivery log of the destination in Notification Hub.
+To confirm that your endpoint received it, look up the `event_id` in the destination's delivery log in Notification Hub.
 
 A webhook delivery can fail with the following errors:
 
-* `hub_publish_failed`: {{site.ai_cost_management}} couldn't send the alert to Notification Hub. The delivery is retried.
-* `hub_payload_invalid`: The alert data failed validation. The delivery isn't retried.
-* `hub_disabled`: Webhook channels aren't available for the organization. The delivery is retried for up to about 4 hours, then fails.
+* `hub_publish_failed`: {{site.ai_cost_management}} couldn't send the alert to Notification Hub. {{site.ai_cost_management}} retries the delivery.
+* `hub_payload_invalid`: The alert data failed validation. {{site.ai_cost_management}} doesn't retry the delivery.
+* `hub_disabled`: Webhook channels aren't available for the organization. {{site.ai_cost_management}} retries the delivery for about 4 hours, then marks it as failed.
 
 ## Schema
 
