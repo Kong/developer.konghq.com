@@ -1,0 +1,27 @@
+description: 'Add a client app from the X-Client-App request header, or the Consumer username if the header is absent.'
+
+extended_description: |
+  Add a client app from the `X-Client-App` request header.
+  If the request has no `X-Client-App` header, the expression uses the Consumer username.
+  Each analytics event gets the `analytics.client-app` field.
+
+title: 'Add a client app with a fallback value'
+
+weight: 600
+
+targets:
+  - global
+
+config:
+  dimensions:
+    - name: client-app
+      value: 'http.headers.x_client_app != null ? http.headers.x_client_app : consumer.username'
+
+min_version:
+  gateway: '3.17'
+
+tools:
+  - deck
+  - konnect-api
+  - kic
+  - terraform
