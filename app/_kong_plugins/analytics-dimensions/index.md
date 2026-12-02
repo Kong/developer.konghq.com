@@ -70,7 +70,7 @@ faqs:
       Other log plugins still receive these fields.
   - q: Does the Analytics Dimensions plugin work without {{site.konnect_short_name}}?
     a: |
-      No. If {{site.konnect_short_name}} Analytics is not enabled, {{site.base_gateway}} accepts the plugin configuration, but the plugin has no effect.
+      No. If {{site.konnect_short_name}} Analytics isn't enabled, {{site.base_gateway}} accepts the plugin configuration, but the plugin has no effect.
       Each worker logs this warning once:
 
       ```
@@ -89,7 +89,7 @@ For example, a dimension named `department` is sent as `analytics.department`.
 
 ## How it works
 
-The Analytics Dimensions plugin only holds configuration and does not run in the request phases.
+The Analytics Dimensions plugin only holds configuration and doesn't run in the request phases.
 {{site.base_gateway}} evaluates the dimensions at the start of the log phase, while it builds the analytics event.
 This means that:
 
@@ -98,7 +98,7 @@ This means that:
 * Request headers include any changes from other plugins, such as the [Request Transformer](/plugins/request-transformer/) plugin.
 
 Changes to the dimensions apply to new requests after the next configuration sync.
-Analytics events from earlier requests are not updated.
+Analytics events from earlier requests aren't updated.
 
 The plugin can only be applied globally, and it supports HTTP traffic only.
 For WebSocket and server-sent events, the values come from the request that opened the connection.
@@ -110,15 +110,15 @@ For the list of variables, see [Available fields](/gateway/plugins/expressions/#
 
 Use the following rules to write an expression:
 
-* Read a header with dot notation, in lowercase, with `_` in place of `-`. For example, `http.headers.x_tenant_id` reads the `X-Tenant-Id` header. Bracket notation, such as `http.headers["x-tenant-id"]`, is not supported.
+* Read a header with dot notation, in lowercase, with `_` in place of `-`. For example, `http.headers.x_tenant_id` reads the `X-Tenant-Id` header. Bracket notation, such as `http.headers["x-tenant-id"]`, isn't supported.
 * Read a single value from a list. For example, use `consumer_group.names[0]`, not `consumer_group.names`. A list or map result adds no field.
 * Read only a top-level value of `kong.ctx.shared` with dot notation, for example `kong.ctx.shared.team`. The expression sees only string, number, and boolean values in `kong.ctx.shared`.
 * Read a token claim from `access_token.claims.<name>` or `tokens.<source>.<type>.claims.<name>`.
-* Do not wrap the expression in `default()`. A missing value already adds no field, so the schema rejects `default()`.
+* Don't wrap the expression in `default()`. A missing value already adds no field, so the schema rejects `default()`.
 
 {{site.base_gateway}} converts the result of the expression to a string:
 
-* A string stays the same. If it is longer than 256 bytes, {{site.base_gateway}} cuts it to 256 bytes on a UTF-8 character boundary.
+* A string stays the same. If it's longer than 256 bytes, {{site.base_gateway}} cuts it to 256 bytes on a UTF-8 character boundary.
 * A number becomes its decimal string, and a boolean becomes `true` or `false`.
 * `null`, an empty string, a list, or a map adds no field.
 
@@ -186,7 +186,7 @@ the 'authorization' request header is a denied source
 ## Choose a dimension source
 
 Use sources that have a small set of possible values, such as a department, a team, a tenant, or a client app.
-Do not use sources with a new value on most requests, such as request IDs, session IDs, full paths, or timestamps.
+Don't use sources with a new value on most requests, such as request IDs, session IDs, full paths, or timestamps.
 
 Clients set their own request headers and can send any value in them.
 For chargeback, use an identity source that {{site.base_gateway}} sets, such as Principal metadata, a Consumer Group, or a token claim.

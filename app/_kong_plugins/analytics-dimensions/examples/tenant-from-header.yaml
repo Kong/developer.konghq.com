@@ -5,7 +5,7 @@ extended_description: |
   Each analytics event gets the `analytics.tenant-id` field.
 
   The expression reads the header in lowercase, with `_` in place of `-`.
-  The client sets this header, so do not use it for chargeback.
+  The client sets this header, so don't use it for chargeback.
 
 title: 'Add a tenant ID from a request header'
 
