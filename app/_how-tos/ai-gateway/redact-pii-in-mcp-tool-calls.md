@@ -75,7 +75,7 @@ The AI MCP Sanitizer Policy sends the text it sanitizes to the [AI PII Anonymize
 docker run -d \
   --name ai-pii-service \
   --network kong-ai-quickstart-net \
-  kong/ai-pii-service:v0.3.1-en
+  kong/ai-pii-service:latest-en
 ```
 {: data-test-step="block" }
 
