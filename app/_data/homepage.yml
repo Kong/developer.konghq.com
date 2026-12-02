@@ -47,10 +47,9 @@ agents_section:
       key_cta:
         text: "Get AI Gateway key"
         url: https://cloud.konghq.com/global/account/tokens
-      description: "Connectivity and governance layer for modern AI-native applications."
       ctas:
-        - text: "Other ways to get started"
-          url: /ai-gateway/#guided-quickstarts
+        - text: "Copy prompt for your agent"
+          copy: "Connect to the Konnect MCP server at https://us.mcp.konghq.com (if my Konnect org is in another region, use eu, au, or in instead of us). Use the agent instructions on https://developer.konghq.com/ai-gateway/get-started/ to create an AI Gateway and start a local data plane for it. The setup is done when the data plane node shows as connected in Konnect."
         - text: "View all AI Gateway docs"
           url: /ai-gateway/
       icon: /assets/icons/ai.svg
@@ -65,7 +64,6 @@ agents_section:
         - "/plugin marketplace add kong/ai-marketplace"
         - "/plugin install kong-konnect@ai-marketplace"
         - "/reload-plugins"
-      description: "Everything in Konnect MCP, plus the context: debugging, Terraform/kongctl/decK authoring, and setup workflows."
       cta_url: /skills/
       cta_text: "Browse all skills"
       icon: /assets/icons/brain.svg
