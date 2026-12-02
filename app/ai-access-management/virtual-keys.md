@@ -266,6 +266,14 @@ body:
 
 The response includes the key in `secret`. This is the only response that includes it.
 
+## Use a virtual key
+
+Each AI Model, AI MCP Server, and AI Agent page in {{site.konnect_short_name}} has a **Connect** section with an example request in cURL, Node.js, or Python. To call the resource with your virtual key:
+
+1. Copy the example request.
+1. Replace the header (like `Authorization: Bearer <YOUR_API_KEY>`) with `apikey: <your-virtual-key>`.
+1. Run the request.
+
 ## Manage virtual keys
 
 The **Virtual keys** list in **Access Management** shows the virtual keys held by users, agents, and groups. Each user, agent, and group also lists its own keys in its details.

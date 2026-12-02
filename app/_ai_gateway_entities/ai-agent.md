@@ -40,6 +40,8 @@ related_resources:
     url: /ai-gateway/set-up-kong-identity-for-a2a/
   - text: Route A2A agent traffic through {{site.ai_gateway}}
     url: /ai-gateway/get-started-with-ai-agent/
+  - text: AI Management roles and permissions
+    url: /ai-management/roles-and-permissions/
 
 faqs:
   - q: What's the difference between an `a2a` AI Agent and an `http` AI Agent?
@@ -122,6 +124,11 @@ AI Agents can be created and managed through:
 * [kongctl](/kongctl/)
 
 For configuration examples and step-by-step setup instructions, see the following [Set up an AI Agent](#set-up-an-ai-agent) section.
+
+What you can do with AI Agents in {{site.konnect_short_name}} depends on your [AI Management role](/ai-management/roles-and-permissions/#agents):
+
+* Org Admins create, edit, and delete AI Agents.
+* Team Managers and Individual Users can view AI Agents and request new ones with **Request an agent**. On an AI Agent's page, the **Connect** section has an example request. To call the AI Agent with your own key, see [Use a virtual key](/ai-access-management/virtual-keys/#use-a-virtual-key).
 
 ## AI Agent types
 

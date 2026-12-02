@@ -110,7 +110,7 @@ For configuration examples and step-by-step setup instructions, see [Set up an A
 What you can do with AI Models in {{site.konnect_short_name}} depends on your [AI Management role](/ai-management/roles-and-permissions/#models):
 
 * Org Admins create, edit, and delete AI Models.
-* Team Managers and Individual Users can view AI Models and request new ones with **Request a model**. On an AI Model's page, the **Connect** section has an example request to call the AI Model. Replace `<YOUR_API_KEY>` in the example with a [virtual key](/ai-access-management/virtual-keys/). To create a virtual key, click **Manage virtual keys**.
+* Team Managers and Individual Users can view AI Models and request new ones with **Request a model**. On an AI Model's page, the **Connect** section has an example request. To call the AI Model with your own key, see [Use a virtual key](/ai-access-management/virtual-keys/#use-a-virtual-key).
 
 ## How it works
 
