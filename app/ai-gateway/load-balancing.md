@@ -2,7 +2,7 @@
 title: "Load balancing with {{site.ai_gateway_name}}"
 layout: reference
 content_type: reference
-description: "This guide provides an overview of load balancing and retry and fallback strategies in {{site.ai_gateway}}."
+description: "Load balancing algorithms, session affinity, and retry and fallback strategies for distributing requests across the targets of an AI Model in {{site.ai_gateway}}."
 breadcrumbs:
   - /ai-gateway/
 
@@ -145,6 +145,8 @@ rows:
     algorithm: "`lowest-usage`"
   - goal: "Prefer a primary target and use others only as fallback"
     algorithm: "`priority`"
+  - goal: "Keep each conversation on one target while using any algorithm except `consistent-hashing`"
+    algorithm: "[Session affinity](#session-affinity)"
 {% endtable %}
 <!--vale on-->
 
@@ -241,7 +243,7 @@ data:
       hash_on_header: X-User-ID
 {% endentity_example %}
 
-This works when clients send a stable value on every request. If yours don't, use [session affinity](#session-affinity) instead.
+Consistent hashing works when clients send a stable value on every request. If yours don't, use [session affinity](#session-affinity) instead.
 
 {% endnavtab %}
 {% navtab "Least-connections" %}
@@ -395,18 +397,18 @@ In a long conversation, such as one with a coding agent, each turn includes the 
 When a turn goes to a different target than the earlier turns, the provider reprocesses the whole history at full cost and latency instead of reusing its cached prefix.
 
 Before session affinity, the only way to keep a conversation on one target was consistent hashing.
-That forced a choice between prompt-cache savings and your preferred strategy (round-robin, latency, cost, or priority).
-It also depended on clients sending a stable header on every request, which most clients don't do.
+Consistent hashing forced a choice between prompt-cache savings and your preferred strategy (round-robin, latency, cost, or priority).
+Consistent hashing also depended on clients sending a stable header on every request, which most clients don't do.
 
 Use session affinity when you want to balance new conversations by cost, latency, or priority, but keep each running conversation on one target.
 
-Session affinity is a performance optimization, not a correctness feature.
-If a turn goes to a different target, the conversation still works and you only lose the provider's cached prefix.
+Session affinity is a performance optimization.
+If a turn goes to a different target, the conversation still works and you lose only the provider's cached prefix.
 
-#### How a conversation is bound to a target
+### How a conversation is bound to a target
 
 {{site.ai_gateway}} identifies a conversation from what the client already sends, so clients don't need to change their requests.
-{{site.ai_gateway}} uses the first identifier in the following table that the request carries:
+{{site.ai_gateway}} uses the first identifier in the following table that the request includes:
 
 <!--vale off-->
 {% table %}
@@ -445,8 +447,6 @@ rows:
 {% endtable %}
 <!--vale on-->
 
-To try a named session, see [Keep conversations on one AI Model target with session affinity](/ai-gateway/use-session-affinity/).
-
 The binding works as follows:
 
 1. The configured algorithm selects a target for the first turn.
@@ -456,7 +456,7 @@ The binding works as follows:
 Only a successful response updates the recorded target.
 A failed final attempt doesn't change which target a conversation is bound to.
 
-#### Failover and re-binding
+### Failover and re-binding
 
 If the recorded target can't take a follow-up request, the configured algorithm selects a new target.
 A target can't take a request when it's unhealthy, over its rate limit, or no longer part of the AI Model.
@@ -466,7 +466,7 @@ Later turns go to the new target, and the client doesn't see an error.
 Retries and failover follow the [retry and fallback](#retry-and-fallback) settings.
 When a retry or failover ends on a different target, that target becomes the conversation's new target after a successful response.
 
-#### Relationship to consistent hashing
+### Relationship to consistent hashing
 
 `consistent-hashing` is an algorithm that routes by a hash of a header value you control, such as a user ID.
 Session affinity is a layer on top of an algorithm that routes by conversation, so it doesn't need a header.
@@ -475,7 +475,7 @@ You can't combine the two.
 We recommend session affinity when your goal is prompt-cache reuse within a conversation, because it works with any algorithm and without client changes.
 Keep `consistent-hashing` when you need requests routed by an identity you choose, such as a user ID.
 
-#### Storage and requirements
+### Storage and requirements
 
 {{site.ai_gateway}} stores which target served each conversation.
 Set `storage.type` based on how your data plane is deployed:
@@ -509,9 +509,9 @@ We recommend `redis` for any multi-node data plane because `local` storage only 
 
 Use `ttl` to control how long {{site.ai_gateway}} remembers a conversation's target.
 Memory use grows with the number of active conversations and the TTL.
-{{site.ai_gateway}} stores a small record per turn, not the conversation history.
+{{site.ai_gateway}} stores a small record per turn and never stores the conversation history.
 
-#### Limitations
+### Limitations
 
 * **Context compaction can break the link.** Clients such as coding agents sometimes compact or summarize the history.
   When a request includes a response ID or a named session, affinity continues to work after compaction.
@@ -525,7 +525,7 @@ Memory use grows with the number of active conversations and the TTL.
 * **Single Datastore scope.** Affinity isn't shared across gateways.
   State is shared only among the data plane nodes that use the same Datastore.
 
-#### Configure session affinity
+### Configure session affinity
 
 The following AI Model fragment enables session affinity on the `lowest-latency` algorithm and shares state through a Redis Datastore named `shared-redis`.
 The `datastores` entry with the `session-affinity` purpose connects the AI Model to the Datastore:
@@ -547,7 +547,6 @@ config:
 
 To connect to Redis without a Datastore, set the connection fields, such as `host` and `port`, in `storage` and omit the `datastores` entry.
 Set `storage.type` to `local`, or omit `storage`, to keep state in the memory of each node.
-For a complete walkthrough with `local` storage, see [Keep conversations on one AI Model target with session affinity](/ai-gateway/use-session-affinity/).
 
 ### Request routing rules
 
@@ -660,7 +659,7 @@ rows:
     action: "Set [`tokens_count_strategy`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-tokens-count-strategy) to `cost`"
     description: |
       Route requests by considering cost, balancing model performance with budget targets.
-      Targets with no cost fields are priced from the [price catalog](/ai-cost-management/price-catalog/#how-a-request-is-priced).
+      Targets without cost fields are priced from the [price catalog](/ai-cost-management/price-catalog/#how-a-request-is-priced).
 {% endtable %}
 <!--vale on-->
 
