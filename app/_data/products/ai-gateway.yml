@@ -12,15 +12,33 @@ releases:
     sunset_eol: 2027-01-04
     distributions:
       - os: Ubuntu
+        version: "24.04"
+        package: true
+        docker: false
+        arm: true
+        fips: true
+      - os: Ubuntu
         version: "26.04"
+        package: false
+        docker: true
+        arm: true
+        fips: true
+      - os: RHEL
+        version: "9.x"
+        package: true
+        docker: false
         arm: true
         fips: true
       - os: RHEL
         version: "10.x"
+        package: false
+        docker: true
         arm: true
         fips: true
       - os: Distroless
         version: "N/A"
+        package: false
+        docker: true
         arm: true
         fips: true
   - release: "2.2"
@@ -32,14 +50,20 @@ releases:
     distributions:
       - os: Ubuntu
         version: "24.04"
+        package: true
+        docker: true
         arm: true
         fips: true
       - os: RHEL
         version: "9.x"
+        package: true
+        docker: true
         arm: true
         fips: true
       - os: Distroless
         version: "N/A"
+        package: false
+        docker: true
         arm: true
         fips: true
   - release: "2.1"

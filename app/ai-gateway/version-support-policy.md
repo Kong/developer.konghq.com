@@ -120,6 +120,7 @@ Kong supports the following versions of {{site.ai_gateway_name}}:
 {:.info .no-icon}
 > **Notes**:
 > * **OS End of Life**: If you're running a supported version of {{site.ai_gateway_name}} on an OS that doesn't appear in this table, that OS has reached End of Life and Kong no longer supports it.
+> * **Packages and Docker images**: Some OS versions are available only as packages or only as base images for Docker images. Check the **Package** and **Docker image** columns.
 > * **ARM support**: Packages and Docker images are available for both AMD64 (x86_64) and ARM64 (aarch64). Docker images are multi-architecture.
 > * **FIPS mode**: FIPS 140-3 packages and Docker images are only available for AMD64. ARM64 is not supported.
 
