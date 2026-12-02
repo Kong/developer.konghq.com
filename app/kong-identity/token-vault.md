@@ -499,7 +499,15 @@ body:
 {% endkonnect_api_request %}
 <!--vale on-->
 
-* `selector` is a CEL expression (up to 1,024 characters) evaluated against the calling principal. It can use `principal.id`, `principal.display_name`, `principal.groups`, and `principal.metadata`. `principal.groups` lists the groups the principal belongs to, directly or through a nested team. Each item is an object with an `id` key and a `type` key (`group` or `team`), so match a group with `exists()` on its `id`, as in the example. A direct comparison such as `"<group-id>" in principal.groups` is rejected.
+* `selector` is a CEL expression (up to 1,024 characters) that decides which callers get this credential. Token Vault checks it against the principal making the request. It can use either:
+
+* `principal.id`
+* `principal.display_name`
+* `principal.groups`
+* `principal.metadata`
+
+`principal.groups` lists the groups the principal belongs to, directly or through a nested team. Each item is an object with an `id` key and a `type` key (`group` or `team`).
+To check whether the caller belongs to a group, compare against each group's id: `principal.groups.exists(g, g.id == "<group-id>")`. Writing "<group-id>" in principal.groups doesn't work and is rejected.
 * `priority` is required with a selector, and not allowed without one. Each priority must be unique on the provider, otherwise the request returns a `409`.
 
 When the {{site.ai_gateway_name}} requests a credential, Token Vault evaluates the selectors in ascending priority order and releases the first match. 
