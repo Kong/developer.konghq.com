@@ -119,11 +119,36 @@ The following creates a new AI MCP Server. Suggested values are shown in backtic
 1. From the **Gateway** dropdown menu, select your {{site.ai_gateway}}.
 1. From the **New** dropdown menu, select "MCP server".
 1. In the **Display name** field, enter `{{ include.presenter.data['display_name'] }}`.
-1. From the **Connection** options, select **{{ connection }}**.
+1. In **Connection**, select **{{ connection }}**.
 {% if connection == 'Interface' %}
 1. In **Configuration**, from the **Sources** dropdown menu, select the sources to expose.
+{% elsif connection == 'Passthrough' %}
+{% if include.presenter.data['config']['targets'] %}
+1. In **Upstream**, select **Multiple targets**.
+{% for target in include.presenter.data['config']['targets'] %}
+{% if forloop.index > 2 %}
+1. Click **Add target**.
+{% endif %}
+1. In target row {{ forloop.index }}, in the **Address** field, enter `{{ target['address'] }}`.
+{% if target['weight'] and target['weight'] != 100 %}
+1. In target row {{ forloop.index }}, in the **Weight** field, enter `{{ target['weight'] }}`.
+{% endif %}
+{% if target['failover'] %}
+1. In target row {{ forloop.index }}, enable **Failover only**.
+{% endif %}
+{% endfor %}
+{% assign algorithm = include.presenter.data['config']['balancer']['algorithm'] %}
+{% if algorithm %}
+1. In **Load balancing**, from the **Algorithm** dropdown menu, select "{{ algorithm | replace: '-', ' ' | capitalize }}".
+{% endif %}
 {% else %}
+1. In **Upstream**, select **Single URL**.
 1. In the **Upstream URL** field, enter `{{ include.presenter.data['config']['url'] | default: 'https://mcp.example.com' }}`.
+1. Optional: To connect a third-party MCP server such as GitHub or Slack, click **Browse library** instead.
+1. Optional: In the **Choose an MCP server** dialog, click the MCP server. {{site.konnect_short_name}} fills in the display name and the upstream URL, which you can change afterwards.
+{% endif %}
+{% else %}
+1. In the **Upstream URL** field, enter `{{ include.presenter.data['config']['url'] | default: 'https://api.example.com' }}`.
 {% endif %}
 1. In **Routing config**, in the **Base path** field, enter `{{ include.presenter.data['config']['route']['paths'][0] | default: '/' }}`.
 1. Optional: In **Tools**, click **Add tool** to define or restrict the tools.

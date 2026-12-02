@@ -119,6 +119,13 @@ faqs:
     a: |
       Set [`config.certificates`](#schema-aigateway-mcpserver-config-certificates) for mTLS, or [`config.ca_certificates`](#schema-aigateway-mcpserver-config-ca-certificates) for a private CA.
       See [Upstream TLS](#upstream-tls).
+
+  - q: Can I create an AI MCP Server without the Admin role?
+    a: |
+      No, creating an AI MCP Server requires the [Admin role](/konnect-platform/teams-and-roles/#ai-gateways) on the {{site.ai_gateway}}. 
+      However, you can request one in the {{site.konnect_short_name}} UI by clicking **Request an MCP server**.
+      Pick a server from the library, or click **Request a server that isn't listed** and enter the URL of a remote MCP server.
+      You don't need credentials for the server. You can also explain what the platform team needs to evaluate the request in the **Why you need it** field.
 ---
 
 ## What is an AI MCP Server?
@@ -296,6 +303,9 @@ rows:
     mode: "`upstream-server`"
 {% endtable %}
 <!-- vale on -->
+
+When you create a passthrough AI MCP Server in the {{site.konnect_short_name}} UI, you can click **Browse library** next to the **Upstream URL** field to connect a third-party MCP server.
+{{site.konnect_short_name}} fills in the display name and the upstream URL, and you can change both afterwards.
 
 {:.info}
 > `allowed_versions` and `cache` only apply to `listener` and `conversion-listener` modes. `passthrough-listener` keeps the base server configuration and doesn't accept either field; `upstream-server` instead accepts `upstream_protocol_version`. See [MCP versions](#mcp-versions).
@@ -760,6 +770,7 @@ type: mcp_server
 formats:
   - konnect-api
   - kongctl
+  - ui
 data:
   display_name: KongAir Flight Search MCP Server
   name: kongair-flight-search-mcp
