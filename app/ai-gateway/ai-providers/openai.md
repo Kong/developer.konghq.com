@@ -92,6 +92,8 @@ data:
   type: model
   capabilities:
     - decisions
+  formats:
+    - type: openai
   config:
     route:
       paths:
@@ -99,6 +101,8 @@ data:
   targets:
     - name: gpt-6-luna
       provider: my-openai-account
+      config:
+        type: openai
 {% endentity_example %}
 
 With this configuration, the AI Model serves requests at `{route path}/v1/decisions`.
