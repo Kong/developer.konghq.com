@@ -17,6 +17,9 @@ variables:
   host:
     description: The sanitizer service's host
     value: $SANITIZER_SERVICE_HOST
+  port:
+    description: The sanitizer service's port
+    value: $SANITIZER_SERVICE_PORT
 
 name: block-tool-calls-that-contain-pii
 display_name: Block tool calls that contain PII
@@ -29,7 +32,7 @@ config:
   sanitize_targets:
     - tool_arguments
     - tool_results
-  port: 8080
+  port: ${port}
   host: ${host}
   recover_redacted: false
   block_if_detected: true

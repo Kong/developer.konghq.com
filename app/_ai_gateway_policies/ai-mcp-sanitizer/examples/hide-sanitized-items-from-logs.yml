@@ -12,11 +12,15 @@ scopes:
 requirements:
   - An existing [AI MCP Server](/ai-gateway/entities/ai-mcp-server/).
   - An [AI PII Anonymizer service image](/ai-gateway/policies/ai-mcp-sanitizer/#ai-pii-anonymizer-service), pulled and running.
+  - An existing [logging policy](/ai-gateway/policies/?category=logging), such as [HTTP Log](/ai-gateway/policies/http-log/) or [File Log](/ai-gateway/policies/file-log/).
 
 variables:
   host:
     description: The sanitizer service's host
     value: $SANITIZER_SERVICE_HOST
+  port:
+    description: The sanitizer service's port
+    value: $SANITIZER_SERVICE_PORT
 
 name: hide-sanitized-items-from-logs
 display_name: Hide sanitized items from logs
@@ -29,7 +33,7 @@ config:
     - phone
   sanitize_targets:
     - tool_arguments
-  port: 8080
+  port: ${port}
   host: ${host}
   recover_redacted: false
   skip_logging_sanitized_items: true

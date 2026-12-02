@@ -17,6 +17,9 @@ variables:
   host:
     description: The sanitizer service's host
     value: $SANITIZER_SERVICE_HOST
+  port:
+    description: The sanitizer service's port
+    value: $SANITIZER_SERVICE_PORT
 
 name: recover-redacted-values
 display_name: Restore redacted values in tool results
@@ -28,7 +31,7 @@ config:
     - email
   sanitize_targets:
     - tool_arguments
-  port: 8080
+  port: ${port}
   host: ${host}
   recover_redacted: true
   stop_on_error: true
