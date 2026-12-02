@@ -387,6 +387,7 @@ The following sample shows the `data` of an alert for a budget with `"each": "su
   }
 }
 ```
+{:.no-copy-code}
 
 The alert data follows these rules:
 
