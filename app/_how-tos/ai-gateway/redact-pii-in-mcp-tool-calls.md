@@ -121,10 +121,10 @@ ai_gateway_mcp_servers:
         paths:
           - /petstore
     tools:
-      - name: add-pet
-        description: Add a pet
+      - name: create-user
+        description: Create a user
         method: POST
-        path: /petstore/pet
+        path: /petstore/user
         request_body:
           content:
             application/json:
@@ -133,41 +133,39 @@ ai_gateway_mcp_servers:
                 properties:
                   id:
                     type: integer
-                  name:
+                  username:
                     type: string
-                  photoUrls:
-                    type: array
-                    items:
-                      type: string
-                  status:
+                  email:
                     type: string
-      - name: get-pet-by-id
-        description: Get a pet by ID
+                  phone:
+                    type: string
+      - name: get-user-by-name
+        description: Get a user by username
         method: GET
-        path: /petstore/pet/{petId}
+        path: /petstore/user/{username}
         parameters:
-          - name: petId
+          - name: username
             in: path
             required: true
             schema:
-              type: integer
-            description: ID of the pet to retrieve
+              type: string
+            description: Username of the user to retrieve
 {% endentity_examples %}
 
-## Add a pet that contains PII directly to the Petstore API
+## Create a user directly in the Petstore API
 
-Add a pet directly to the Petstore API, so that its name doesn't go through the Policy. Later, you read this pet back through {{site.ai_gateway}}:
+Create a user directly in the Petstore API, so that its email address and phone number don't go through the Policy. Later, you read this user back through {{site.ai_gateway}}:
 
 ```sh
-curl -s -X POST http://localhost:8080/api/v3/pet \
+curl -s -X POST http://localhost:8080/api/v3/user \
   -H 'Content-Type: application/json' \
-  -d '{"id":9002,"name":"Milo, owner john.smith@example.com","photoUrls":["https://example.com/milo.png"],"status":"available"}'
+  -d '{"id":9002,"username":"milo","email":"john.smith@example.com","phone":"415-555-0178"}'
 ```
 {: data-test-step="block" }
 
-## Add a pet that contains PII through the AI MCP Server
+## Create a user through the AI MCP Server
 
-Call the `add-pet` tool with a pet name that contains an email address and a phone number:
+Call the `create-user` tool with an email address and a phone number:
 
 <!--vale off-->
 {% validation custom-command %}
@@ -175,8 +173,8 @@ command: |
   npx -y @modelcontextprotocol/inspector@0.22.0 --cli \
     http://localhost:8000/petstore \
     --transport http --method tools/call \
-    --tool-name add-pet \
-    --tool-arg 'body={"id":9001,"name":"Rex, owner jane.doe@example.com, 415-555-0132","photoUrls":["https://example.com/rex.png"],"status":"available"}'
+    --tool-name create-user \
+    --tool-arg 'body={"id":9001,"username":"rex","email":"jane.doe@example.com","phone":"415-555-0132"}'
 expected:
   return_code: 0
 render_output: false
@@ -189,28 +187,32 @@ Check that the Policy redacted the tool call arguments and the tool call result.
 
 ### Check the tool call arguments
 
-Read the first pet directly from the Petstore API, without going through {{site.ai_gateway}}, to see what the tool server stored:
+Read the first user directly from the Petstore API, without going through {{site.ai_gateway}}, to see what the tool server stored:
 
 <!--vale off-->
 {% validation custom-command %}
 command: |
-  curl -s http://localhost:8080/api/v3/pet/9001 | jq -r '.name'
+  curl -s http://localhost:8080/api/v3/user/rex | jq '{username, email, phone}'
 expected:
   return_code: 0
 render_output: false
 {% endvalidation %}
 <!--vale on-->
 
-The tool server stored placeholders instead of the email address and phone number:
+The tool server stored placeholders instead of the email address and the phone number. The username isn't PII that you selected in `anonymize`, so it stays unchanged:
 
-```text
-Rex, owner PLACEHOLDER2, PLACEHOLDER1
+```json
+{
+  "username": "rex",
+  "email": "PLACEHOLDER1",
+  "phone": "PLACEHOLDER2"
+}
 ```
 {:.no-copy-code}
 
 ### Check the tool call result
 
-Call the `get-pet-by-id` tool for the pet that you added directly to the Petstore API:
+Call the `get-user-by-name` tool for the user that you created directly in the Petstore API:
 
 <!--vale off-->
 {% validation custom-command %}
@@ -218,17 +220,21 @@ command: |
   npx -y @modelcontextprotocol/inspector@0.22.0 --cli \
     http://localhost:8000/petstore \
     --transport http --method tools/call \
-    --tool-name get-pet-by-id \
-    --tool-arg path_petId=9002 | jq -r '.content[0].text' | jq -r '.name'
+    --tool-name get-user-by-name \
+    --tool-arg path_username=milo | jq -r '.content[0].text' | jq '{username, email, phone}'
 expected:
   return_code: 0
 render_output: false
 {% endvalidation %}
 <!--vale on-->
 
-The Petstore API stored the email address, but the result that the agent receives contains a placeholder instead:
+The Petstore API stored the original email address and phone number, but the result that the agent receives contains placeholders instead:
 
-```text
-Milo, owner PLACEHOLDER1
+```json
+{
+  "username": "milo",
+  "email": "PLACEHOLDER1",
+  "phone": "PLACEHOLDER2"
+}
 ```
 {:.no-copy-code}
