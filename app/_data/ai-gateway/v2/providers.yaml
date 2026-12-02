@@ -717,7 +717,7 @@ providers:
         supported: true
         streaming: false
         upstream_path: 'Uses `batchEmbedContents` API'
-        model_example: 'text-embedding-004'
+        model_example: 'gemini-embedding-001'
         min_version: '2.0'
       files:
         supported: true
@@ -744,13 +744,13 @@ providers:
         supported: true
         streaming: false
         upstream_path: 'Uses `generateContent` API'
-        model_example: 'gemini-2.5-flash-preview-image-generation'
+        model_example: 'gemini-2.5-flash-image'
         min_version: '2.0'
       realtime:
         supported: true
         streaming: true
         upstream_path: 'Uses `BidiGenerateContent` API'
-        model_example: 'gemini-2.5-flash-preview-native-audio'
+        model_example: 'gemini-2.5-flash-native-audio-latest'
         min_version: '2.0'
         note:
           content: 'Realtime processing for Gemini is supported in the native format from SDK only'
@@ -768,7 +768,7 @@ providers:
       agentic:
         supported: true
         streaming: true
-        upstream_path: 'Uses the `interactions` API. {{site.ai_gateway}} translates OpenAI Responses requests to Interactions requests.'
+        upstream_path: 'Uses the `interactions` API. Supports native Interactions requests only, with the `gemini` or `passthrough` format.'
         model_example: 'gemini-3-flash-preview'
         min_version: '2.4'
       audio_speech:
@@ -806,6 +806,8 @@ providers:
           - '/v1beta/batches'
           - '/upload/v1beta/files'
           - '/v1beta/files'
+          - '/v1/interactions'
+          - '/v1beta/interactions'
     limitations:
       provider_specific:
         - 'Gemini only supports `auth.allow_override = false`.'
@@ -815,7 +817,7 @@ providers:
     url_patterns:
       - 'https://aiplatform.googleapis.com/'
     min_version: '2.0'
-    variant_trigger: 'set `config.gcp_environment` (with `api_endpoint`, `location_id`, and `project_id`) on the AI Model''s target; see [Select Gemini Standard or Gemini Enterprise](#select-gemini-standard-or-gemini-enterprise)'
+    variant_trigger: 'set `config.gcp_environment` (with `location_id` and `project_id`) on the AI Model''s target; see [Select Gemini Standard or Gemini Enterprise](#select-gemini-standard-or-gemini-enterprise)'
     capabilities:
       generate:
         supported: true
@@ -857,7 +859,7 @@ providers:
       image:
         supported: true
         streaming: false
-        upstream_path: 'Uses `generateContent` API'
+        upstream_path: 'Uses `generateContent` API, or `predict` API for Imagen models'
         model_example: 'gemini-2.5-flash-preview-image-generation'
         min_version: '2.0'
       video:
@@ -869,7 +871,7 @@ providers:
       agentic:
         supported: true
         streaming: true
-        upstream_path: 'Uses the `interactions` API. {{site.ai_gateway}} translates OpenAI Responses requests to Interactions requests.'
+        upstream_path: 'Uses the `interactions` API. Supports native Interactions requests only, with the `gemini` or `passthrough` format.'
         model_example: 'gemini-3-flash-preview'
         min_version: '2.4'
       audio_speech:
@@ -912,6 +914,8 @@ providers:
           - '/v1/projects/{project_id}/locations/{location}/publishers/{publisher}/models/{model_name}:predictLongRunning'
           - '/v1/projects/{project_id}/locations/{location}/rankingConfigs/{config_name}:rank'
           - '/v1/projects/{project_id}/locations/{location}/batchPredictionJobs'
+          - '/v1/projects/{project_id}/locations/{location}/interactions'
+          - '/v1beta1/projects/{project_id}/locations/{location}/interactions'
     limitations:
       provider_specific: []
       statistics_logging: []

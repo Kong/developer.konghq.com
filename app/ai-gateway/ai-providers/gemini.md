@@ -139,12 +139,21 @@ data:
   policies: []
 {% endentity_example %}
 
-`targets[].config.gcp_environment` requires `api_endpoint`, `location_id`, and `project_id`. Set `api_endpoint` to the hostname for your location: `aiplatform.googleapis.com` for `global`, `{location_id}-aiplatform.googleapis.com` for a single region such as `us-east5`, or `aiplatform.{location_id}.rep.googleapis.com` for the multi-region locations `us` and `eu`. You can also set it to a Private Service Connect endpoint.
+`targets[].config.gcp_environment` requires `location_id` and `project_id`.
+The `api_endpoint` setting is optional.
+When you don't set it, {{site.ai_gateway}} derives the hostname from `location_id`:
+
+* `aiplatform.googleapis.com` for `global`
+* `{location_id}-aiplatform.googleapis.com` for a single region such as `us-east5`
+* `aiplatform.{location_id}.rep.googleapis.com` for the multi-region locations `us` and `eu`
+
+Set `api_endpoint` to override the derived hostname, for example to use a Private Service Connect endpoint.
 
 ## Select Gemini Standard or Gemini Enterprise
 
 Gemini Standard and Gemini Enterprise use the same `gemini` provider type.
-{{site.ai_gateway}} routes to Gemini Enterprise only when the AI Model target sets `config.gcp_environment` with `api_endpoint`, `location_id`, and `project_id`. Otherwise, it routes to Gemini Standard, whatever the credential type.
+{{site.ai_gateway}} routes to Gemini Enterprise only when the AI Model target sets `config.gcp_environment` with `location_id` and `project_id`.
+Otherwise, it routes to Gemini Standard, whatever the credential type.
 
 For clients that send native Gemini requests, the request path must match the variant:
 
@@ -230,19 +239,20 @@ A thought signature is an opaque `thoughtSignature` value that Gemini thinking m
 Gemini uses the signature on the matching part of the next request to keep reasoning context across multi-turn conversations and function calls.
 
 When an AI Model uses the `openai` format with a Gemini target, {{site.ai_gateway}} doesn't return `thoughtSignature` in the OpenAI-compatible response, for streaming or non-streaming requests.
-When it translates assistant tool calls in the conversation history to Gemini, {{site.ai_gateway}} sets a placeholder signature on them so that Gemini accepts the history.
+When it translates assistant tool calls in the conversation history to Gemini, {{site.ai_gateway}} sends the `thought_signature` set on the tool call.
+If a tool call has no `thought_signature`, {{site.ai_gateway}} sets a placeholder signature on it so that Gemini accepts the history.
 
 To receive the real `thoughtSignature`, use the native Gemini format, which returns Gemini's response without translating it.
 
 ## Gemini Interactions API
 
-The [Gemini Interactions API](https://ai.google.dev/gemini-api/docs/interactions) is Google's recommended API for Gemini. It supports server-side conversation state and background runs.
-{{site.ai_gateway}} supports it in two ways, depending on which API your clients send:
+The [Gemini Interactions API](https://ai.google.dev/gemini-api/docs/interactions) supports server-side conversation state and background runs.
+{{site.ai_gateway}} [forwards native Interactions requests](#forward-native-interactions-requests) to Gemini unchanged.
 
-* **Native Interactions requests**: {{site.ai_gateway}} [forwards them unchanged](#forward-native-interactions-requests).
-* **OpenAI Responses API requests**: {{site.ai_gateway}} [translates them to Interactions requests](#use-gemini-from-openai-responses-api-clients) and translates the replies back.
+{:.info}
+> Clients that send other formats, such as OpenAI Responses API requests, can't use the Interactions API through {{site.ai_gateway}}. Send native Interactions requests instead.
 
-In both cases, {{site.ai_gateway}} authenticates to Gemini with the credentials in the [AI Model Provider](/ai-gateway/entities/ai-model-provider/).
+{{site.ai_gateway}} authenticates to Gemini with the credentials in the [AI Model Provider](/ai-gateway/entities/ai-model-provider/).
 
 ### Forward native Interactions requests
 
@@ -272,7 +282,8 @@ data:
   policies: []
 {% endentity_example %}
 
-Then send requests to the Interactions path through the AI Model's route. The following request uses Gemini Standard:
+Then send requests to the Interactions path through the AI Model's route.
+The following request uses Gemini Standard:
 
 ```sh
 curl -X POST http://localhost:8000/gemini/v1beta/interactions \
@@ -326,64 +337,3 @@ rows:
     path: "`/v1beta1/projects/{project_id}/locations/{location}/interactions`"
     regions: "`global`, `us`, and `eu`"
 {% endtable %}
-
-### Use Gemini from OpenAI Responses API clients
-
-{{site.ai_gateway}} translates [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) requests to the Gemini Interactions API and translates the replies back.
-Translation works with both Gemini Standard and Gemini Enterprise targets.
-Use it when your clients, such as OpenAI SDK agents or the OpenAI Codex CLI, already send Responses requests.
-Clients that send native Interactions requests use [passthrough](#forward-native-interactions-requests) instead.
-
-Create an [AI Model](/ai-gateway/entities/ai-model/) with the `openai` format and the `agentic` capability.
-The following AI Model accepts Responses requests on `/v1/responses` and sends them to a Gemini target:
-
-{% entity_example %}
-type: model
-data:
-  name: my-gemini-responses
-  display_name: my-gemini-responses
-  type: model
-  capabilities:
-    - agentic
-  formats:
-    - type: openai
-  config:
-    route:
-      paths:
-        - /v1
-  targets:
-    - name: gemini-3-flash-preview
-      provider: my-gemini-account
-      config:
-        type: gemini
-  policies: []
-{% endentity_example %}
-
-The following table shows how to do common tasks with Responses requests:
-
-{% table %}
-columns:
-  - title: Task
-    key: task
-  - title: How it works
-    key: how
-rows:
-  - task: Continue a conversation
-    how: "Send `previous_response_id` with the ID of an earlier response. Gemini keeps the conversation state."
-  - task: Stream the reply
-    how: "Set `\"stream\": true`. {{site.ai_gateway}} returns standard Responses events."
-  - task: Run a long task in the background
-    how: "Set `\"background\": true`, then read or delete the response with `GET` or `DELETE` on `/v1/responses/{id}`."
-  - task: Cancel a running task
-    how: "Send `POST /v1/responses/{id}/cancel`. A cancelled stream ends with a `response.completed` event, because the Responses API doesn't have a `response.cancelled` event. Read `status: cancelled` on the response to tell a cancellation from a success."
-  - task: Call your own functions
-    how: "Send `function` tools in `tools`. Gemini returns its function calls as `function_call` items."
-{% endtable %}
-
-#### Limitations of Responses translation
-
-* Google stores interactions for 55 days on paid tiers and 1 day on the free tier. {{site.ai_gateway}} doesn't keep conversation history.
-* {{site.ai_gateway}} returns a `400` error that names the field when a request includes a field without an Interactions equivalent. It drops `user`, `safety_identifier`, `prompt_cache_key`, and `prompt_cache_retention` instead.
-* {{site.ai_gateway}} returns output that the Responses format can't represent, such as an image in a Deep Research report, in the `x_kong_gemini_content` field of the output item instead of failing the request.
-* {{site.ai_gateway}} accepts `text.verbosity`, but it doesn't change Gemini's output.
-* {{site.ai_gateway}} doesn't translate native Interactions requests to the OpenAI or Anthropic formats.
