@@ -75,7 +75,7 @@ The AI MCP Sanitizer Policy sends the text it sanitizes to the [AI PII Anonymize
 docker run -d \
   --name ai-pii-service \
   --network kong-ai-quickstart-net \
-  kong/ai-pii-service:latest-en
+  kong/ai-pii-service:v0.4.0-en
 ```
 {: data-test-step="block" }
 
@@ -195,6 +195,12 @@ command: |
   curl -s http://localhost:8080/api/v3/user/rex | jq '{username, email, phone}'
 expected:
   return_code: 0
+  message: |
+    {
+      "username": "rex",
+      "email": "PLACEHOLDER1",
+      "phone": "PLACEHOLDER2"
+    }
 render_output: false
 {% endvalidation %}
 <!--vale on-->
@@ -224,6 +230,12 @@ command: |
     --tool-arg path_username=milo | jq -r '.content[0].text' | jq '{username, email, phone}'
 expected:
   return_code: 0
+  message: |
+    {
+      "username": "milo",
+      "email": "PLACEHOLDER1",
+      "phone": "PLACEHOLDER2"
+    }
 render_output: false
 {% endvalidation %}
 <!--vale on-->
