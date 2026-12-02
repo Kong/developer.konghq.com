@@ -310,6 +310,7 @@ metrics:
       - kong.workspace.name
       - kong.auth.consumer.name
       - kong.gen_ai.request.mode
+      - kong.auth.credential.id
   - name: gen_ai.server.time_to_first_token
     min_version: "3.14"
     description: Time from when the model server receives the request until the first output token is generated.
@@ -353,6 +354,7 @@ metrics:
       - kong.workspace.name
       - kong.auth.consumer.name
       - kong.gen_ai.request.mode
+      - kong.auth.credential.id
   - name: kong.gen_ai.cache.fetch.latency
     min_version: "3.14"
     description: Time to fetch a response from the semantic cache.
