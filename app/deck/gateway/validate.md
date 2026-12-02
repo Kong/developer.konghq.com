@@ -38,6 +38,17 @@ For example:
 deck gateway validate --online-entities-list Plugins kong.yaml
 ```
 
+## Use bulk validation (Konnect only)
+
+To improve performance, you can validate the whole configuration with a single request instead of one request per entity.
+Pass the `--use-bulk-validation` flag to opt in. If the control plane doesn't support bulk validation, decK falls back to per-entity validation.
+To fail instead of falling back, use `--require-bulk-validation`.
+For example:
+
+```bash
+deck gateway validate --use-bulk-validation kong.yaml
+```
+
 ## Command usage
 
 {% include_cached deck/help/gateway/validate.md %}
