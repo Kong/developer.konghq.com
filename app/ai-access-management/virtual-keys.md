@@ -73,12 +73,12 @@ By default, the AI Auth Strategy strips the key from the request (`hide_credenti
 
 Virtual keys require {{site.identity}} and [principals](/identity/principals/). To use a virtual key with an [AI Model](/ai-gateway/entities/ai-model/), [AI MCP Server](/ai-gateway/entities/ai-mcp-server/), or [AI Agent](/ai-gateway/entities/ai-agent/), do the following:
 
-1. Assign the entity a Key Auth [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that authenticates against {{site.identity}} (`config.principals.enabled: true`). See [Principal mapping](/ai-gateway/entities/ai-auth-strategy/#principal-mapping).
+1. Assign the entity a Key Auth [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that authenticates against {{site.identity}} (`config.principals.enabled: true`). Set `config.identity_realms` to an empty list, or the AI Auth Strategy can't be created. See [Principal mapping](/ai-gateway/entities/ai-auth-strategy/#principal-mapping).
 1. Create the user, agent, or group that will hold the key.
 1. [Create the virtual key](#create-a-virtual-key).
 1. Send the virtual key in requests to the entity, in the header or query parameter that the AI Auth Strategy defines. By default, this is an `apikey` header or an `apikey` query parameter.
    Prefer the header: a query parameter is part of the request URL, so the key can end up in plain text in access logs.
-   With the default key names, a key sent in an `Authorization: Bearer` header is rejected.
+   Don't send the key as `Authorization: Bearer <key>`. It's always rejected, even if you set `key_names` to `Authorization`.
 
 ## Key holders
 
@@ -139,6 +139,12 @@ You can create a virtual key from any of the following places in {{site.konnect_
 * From a user, agent, or group's details, in the **Virtual keys** section, click **New key**. The holder is preselected.
 * From an AI Model, AI MCP Server, or AI Agent, in the **Connect** section, click **Manage virtual keys**. This opens the **Virtual keys** list.
 
+The holders you can create a key for depend on your [AI Management role](/ai-management/roles-and-permissions/#access-management):
+
+* **Org Admins** can create keys for any user, agent, or group, in {{site.konnect_short_name}} or with the API.
+* **Team Managers** can create keys for themselves and for the groups that they manage, in {{site.konnect_short_name}}.
+* **Individual Users** can only create keys for themselves, in {{site.konnect_short_name}}.
+
 When you create a key, you set the following:
 
 {% table %}
@@ -151,7 +157,7 @@ rows:
   - setting: "**Key name**"
     description: "Optional. How you recognize the key in lists. Names don't need to be unique and can be up to 255 characters."
   - setting: "**Who holds it**"
-    description: "The user, agent, or group that the key belongs to. Choose **A user or agent** or **A group or project**, then select the holder. If the user or agent doesn't exist yet, select **New user or agent** in the holder selector to create it."
+    description: "The user, agent, or group that the key belongs to. Choose **A user or agent** or **A group or project**, then select the holder. If the user or agent doesn't exist yet, select **New user or agent** in the holder selector to create it. Individual Users don't see this option."
   - setting: "**Key value**"
     description: |
       * **Kong generates the key:** {{site.konnect_short_name}} creates a random key.
@@ -260,22 +266,15 @@ body:
 
 The response includes the key in `secret`. This is the only response that includes it.
 
-The holders you can create a key for depend on your [role](/ai-management/roles-and-permissions/):
-
-* **Org Admins** can create keys for any user, agent, or group, in {{site.konnect_short_name}} or with the API.
-* **Individual Users** can only create keys for themselves, in {{site.konnect_short_name}}: in the sidebar, click **Access Management**, then **Virtual Keys**, then **New Key**.
-
-
 ## Manage virtual keys
 
 The **Virtual keys** list in **Access Management** shows the virtual keys held by users, agents, and groups. Each user, agent, and group also lists its own keys in its details.
 
-In the **Virtual keys** list, you can:
+The keys you see in the list depend on your [AI Management role](/ai-management/roles-and-permissions/#access-management):
 
-* Search keys by name.
-* Filter keys by holder type.
-* Sort keys by name, holder, expiry date, or creation date.
-* Delete keys one at a time.
+* Org Admins see all keys.
+* Team Managers see their own keys and the keys of the groups that they manage.
+* Individual Users see only their own keys.
 
 ### Edit a key
 
@@ -320,14 +319,9 @@ Because of this cache, a change to a key can take effect on a gateway after a de
 
 ## Authentication errors
 
-When a request fails authentication with a virtual key, {{site.ai_gateway}} returns `401` with the same body in every case:
+When a request fails authentication with the wrong virtual key, {{site.ai_gateway}} returns a `401` error. If the key is missing in the request, {{site.ai_gateway}} returns `No API key found in request`. 
 
-```json
-{"message": "Unauthorized"}
-```
-{:.no-copy-code}
-
-The response doesn't say which check failed, so check each of the following causes:
+A wrong key always returns `Unauthorized`, so check each of the following causes:
 
 * The request doesn't include a key, or sends it in a header or query parameter that the AI Auth Strategy doesn't check, like `Authorization: Bearer`.
 * The key doesn't exist, was deleted, or has expired.
