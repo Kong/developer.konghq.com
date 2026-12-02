@@ -4,8 +4,7 @@ extended_description: |
   Add a team from the first Consumer Group of the Consumer.
   Each analytics event gets the `analytics.team` field.
 
-  The expression reads `consumer_group.names[0]`.
-  A list result adds no field, so `consumer_group.names` alone adds nothing.
+  The expression reads the first item of `consumer_group.names`, because a list result adds no field.
 
 title: 'Add a team from a Consumer Group'
 

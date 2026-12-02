@@ -53,10 +53,10 @@ faqs:
       For example, `route.name == "internal" ? null : http.headers.x_tenant_id` adds no value for the `internal` Route.
   - q: Why is a dimension missing from some analytics events?
     a: |
-      If the source is absent, the Analytics Dimensions plugin adds no field.
-      If the expression returns `null`, an empty string, a list, or a map, the plugin adds no field.
-      If the expression fails at run time, the plugin adds no field and the data plane logs a `WARN` message that names the dimension.
-      The data plane logs this message at most once per minute for each dimension.
+      The plugin skips a dimension for a request in these cases:
+      * The source is absent.
+      * The expression returns `null`, an empty string, a list, or a map.
+      * The expression fails at run time. The data plane logs a `WARN` message with the dimension name, at most once per minute for each dimension.
   - q: Can a dimension value come from the response?
     a: No. In {{site.base_gateway}} 3.17, the expression variables describe the request only.
   - q: Does the Analytics Dimensions plugin change the proxied request?
@@ -81,32 +81,27 @@ faqs:
 The Analytics Dimensions plugin adds your own fields to each {{site.konnect_short_name}} Analytics event.
 For example, you can add the department of the caller, or a tenant ID from a request header.
 
-You declare up to 10 dimensions.
-Each dimension has a `name` and a `value`.
-The `value` is a [CEL expression](/gateway/plugins/expressions/) that {{site.base_gateway}} evaluates for each request.
-{{site.base_gateway}} adds the result to the analytics event as `analytics.<name>`.
-For example, a dimension named `department` becomes `analytics.department`.
+You can declare up to 10 dimensions, each with a `name` and a `value`.
+The `value` is a [CEL expression](/gateway/plugins/expressions/) that {{site.base_gateway}} evaluates for each request, and the result is added to the analytics event as `analytics.<name>`.
+For example, a dimension named `department` is sent as `analytics.department`.
 
 <!-- TODO: Add how the dimension shows up in Explorer and the Requests API after the Analytics side is confirmed. -->
 
 ## How it works
 
-The Analytics Dimensions plugin holds configuration only.
-It does not run in the request phases.
-{{site.base_gateway}} evaluates the dimensions at the start of the log phase. At that point, {{site.base_gateway}} builds the analytics event.
-This has the following results:
+The Analytics Dimensions plugin only holds configuration and does not run in the request phases.
+{{site.base_gateway}} evaluates the dimensions at the start of the log phase, while it builds the analytics event.
+This means that:
 
-* Requests that another plugin ends early, for example with a `401` or `429` response, also get the dimensions.
-* Consumer, Consumer Group, and token values are final.
-* Request headers have the value after other plugins changed them, for example the [Request Transformer](/plugins/request-transformer/) plugin.
+* Requests that another plugin ends early, for example with a `401` or `429` response, still get the dimensions.
+* Consumer, Consumer Group, and token values are already set.
+* Request headers include any changes from other plugins, such as the [Request Transformer](/plugins/request-transformer/) plugin.
 
-The plugin applies to new requests after the next configuration sync.
-It does not add dimensions to analytics events from earlier requests.
+Changes to the dimensions apply to new requests after the next configuration sync.
+Analytics events from earlier requests are not updated.
 
-The plugin is global only.
-You cannot scope it to a Gateway Service, Route, Consumer, or Consumer Group.
-It supports HTTP traffic only.
-For WebSocket and server-sent events, the values come from the first request of the connection.
+The plugin can only be applied globally, and it supports HTTP traffic only.
+For WebSocket and server-sent events, the values come from the request that opened the connection.
 
 ## Write a value expression
 
@@ -165,7 +160,7 @@ rows:
   - source: Query arguments
     denied: "`apikey`, `api-key`, `access-token`, `token`, `jwt`"
   - source: "`kong.ctx.shared`"
-    denied: "Keys that start with `authenticated_`, and `verified_tokens`, `callouts`, `proxy_cache_hit`, `llm_request_analytics`, and `ai_mcp_oauth2`. Also nested paths, and bracket notation."
+    denied: "Keys that start with `authenticated_`, the `verified_tokens`, `callouts`, `proxy_cache_hit`, `llm_request_analytics`, and `ai_mcp_oauth2` keys, nested paths, and bracket notation"
   - source: Tokens
     denied: "`access_token` and `tokens` paths other than `claims`, for example `access_token.token`"
   - source: Plugin state
@@ -193,5 +188,5 @@ the 'authorization' request header is a denied source
 Use sources that have a small set of possible values, such as a department, a team, a tenant, or a client app.
 Do not use sources with a new value on most requests, such as request IDs, session IDs, full paths, or timestamps.
 
-A client sets its own request headers, so a header value is a claim from the client, not proof.
+Clients set their own request headers and can send any value in them.
 For chargeback, use an identity source that {{site.base_gateway}} sets, such as Principal metadata, a Consumer Group, or a token claim.
