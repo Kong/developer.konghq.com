@@ -38,6 +38,23 @@ agents_section:
       cta_url: /konnect-platform/konnect-mcp/
       icon: /assets/icons/mcp.svg
       featured: true
+    - id: aigw
+      title: "AI Gateway"
+      badge: "New"
+      snippet_label: "QUICKSTART"
+      snippet_lines:
+        - "curl -Ls https://get.konghq.com/ai | bash -s -- -k $KONNECT_TOKEN"
+      key_cta:
+        text: "Get AI Gateway key"
+        url: https://cloud.konghq.com/global/account/tokens
+      description: "Connectivity and governance layer for modern AI-native applications."
+      ctas:
+        - text: "Other ways to get started"
+          url: /ai-gateway/#guided-quickstarts
+        - text: "View all AI Gateway docs"
+          url: /ai-gateway/
+      icon: /assets/icons/ai.svg
+
     - id: skills
       title: "Skills Hub"
       snippet_label: "RUN IN CLAUDE"
@@ -52,19 +69,6 @@ agents_section:
       cta_url: /skills/
       cta_text: "Browse all skills"
       icon: /assets/icons/brain.svg
-    - id: aigw
-      title: "AI Gateway 2.0"
-      badge: "New"
-      snippet_label: "QUICKSTART"
-      snippet_lines:
-        - "curl -Ls https://get.konghq.com/ai | bash -s -- -k $KONNECT_TOKEN"
-      description: "Connectivity and governance layer for modern AI-native applications."
-      ctas:
-        - text: "Other ways to get started"
-          url: /ai-gateway/#guided-quickstarts
-        - text: "View all AI Gateway 2.0 docs"
-          url: /ai-gateway/
-      icon: /assets/icons/ai.svg
 
 ##### Taking out cookbooks until they're updated for AIGW 2.0; when they're ready, remove AIGW section above and uncomment this one.
     # - id: aigw

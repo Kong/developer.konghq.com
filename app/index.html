@@ -158,6 +158,9 @@ edit_and_issue_links: false
                         {%- if fcard.snippet_label_link -%}
                         <a href="{{ fcard.snippet_label_link.url }}" class="text-xs italic text-terciary ml-auto no-icon hover:text-secondary">{{ fcard.snippet_label_link.text }}</a>
                         {%- endif -%}
+                        {%- if fcard.key_cta -%}
+                        <a href="{{ fcard.key_cta.url }}" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1.5 shrink-0 rounded-md bg-brand px-2 py-1 text-xs font-semibold text-button no-icon hover:bg-brand/80 hover:no-underline transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>{{ fcard.key_cta.text }}</a>
+                        {%- endif -%}
                     </div>
                     {%- endif -%}
                     <pre class="bg-transparent m-0 px-5 py-3 border-0 rounded-none whitespace-pre-wrap break-words"><code id="{{ fcard_id }}" class="bg-transparent border-0 p-0 text-xs">{% for line in fcard.snippet_lines %}<span class="text-secondary">{{ line }}</span>
