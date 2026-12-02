@@ -37,9 +37,9 @@ tldr:
 
 prereqs:
   inline:
-    - title: OpenAI API key
-      include_content: md/ai-gateway/v2/prereqs/openai-kongctl
-      icon_url: /assets/icons/openai.svg
+    - title: Mistral API key
+      include_content: md/ai-gateway/v2/prereqs/mistral-kongctl
+      icon_url: /assets/icons/mistral.svg
     - title: "{{site.identity}} directory"
       include_content: prereqs/kong-identity-directory
       icon_url: /assets/icons/identity.svg
@@ -203,10 +203,10 @@ body:
 
 ## Create an access rule for the group
 
-Create an access rule that allows the `employees` group to call `gpt-5-mini`.
+Create an access rule that allows the `employees` group to call `mistral-small-latest`.
 Access rules are called ACLs in the {{site.konnect_short_name}} API.
 
-The rule names the model that the provider serves, `gpt-5-mini`.
+The rule names the model that the provider serves, `mistral-small-latest`.
 You create the AI Model so that clients send that same name.
 
 The Access Policy Engine rejects every request unless an `allow` rule matches, so create the rule before you turn it on.
@@ -219,7 +219,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  display_name: "employees-can-call-gpt-5-mini"
+  display_name: "employees-can-call-mistral-small-latest"
   anchor:
     type: group
     id: $GROUP_ID
@@ -227,7 +227,7 @@ body:
   effect: allow
   resources:
     - type: Model
-      name: gpt-5-mini
+      name: mistral-small-latest
 extract_body:
   - name: 'id'
     variable: ACL_ID
@@ -279,7 +279,7 @@ body:
 {% endkonnect_api_request %}
 <!--vale on-->
 
-Create an [AI Model Provider](/ai-gateway/entities/ai-model-provider/) for OpenAI:
+Create an [AI Model Provider](/ai-gateway/entities/ai-model-provider/) for {{site.mistral}}:
 
 <!--vale off-->
 {% konnect_api_request %}
@@ -289,22 +289,22 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  name: generic-openai
-  display_name: generic-openai
-  type: openai
+  name: generic-mistral
+  display_name: generic-mistral
+  type: mistral
   config:
     auth:
       type: basic
       headers:
         - name: Authorization
-          value: $OPENAI_AUTH_HEADER
+          value: $MISTRAL_AUTH_HEADER
 {% endkonnect_api_request %}
 <!--vale on-->
 
 ## Create an AI Model
 
 Create an [AI Model](/ai-gateway/entities/ai-model/) that uses the AI Auth Strategy to authenticate clients.
-Clients call the model as `gpt-5-mini`, and the target forwards the request to OpenAI under the same name.
+Clients call the model as `mistral-small-latest`, and the target forwards the request to {{site.mistral}} under the same name.
 The Access Policy Engine requires the two names to match.
 If they differ, it can't tell which model a request serves, and it returns a `500` response.
 
@@ -316,8 +316,8 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  name: gpt-5-mini
-  display_name: gpt-5-mini
+  name: mistral-small-latest
+  display_name: mistral-small-latest
   type: model
   enabled: true
   formats:
@@ -332,14 +332,15 @@ body:
       model:
         body_param: model
         values:
-          - gpt-5-mini
+          - mistral-small-latest
   capabilities:
     - generate
   targets:
-    - name: gpt-5-mini
-      provider: generic-openai
+    - name: mistral-small-latest
+      provider: generic-mistral
       config:
-        type: openai
+        type: mistral
+        format: openai
 {% endkonnect_api_request %}
 <!--vale on-->
 
@@ -374,7 +375,7 @@ headers:
   - "apikey: $EMPLOYEE_KEY"
   - 'Content-Type: application/json'
 body:
-  model: gpt-5-mini
+  model: mistral-small-latest
   messages:
     - role: user
       content: What is the capital of France?
@@ -395,7 +396,7 @@ headers:
   - "apikey: $CONTRACTOR_KEY"
   - 'Content-Type: application/json'
 body:
-  model: gpt-5-mini
+  model: mistral-small-latest
   messages:
     - role: user
       content: What is the capital of France?

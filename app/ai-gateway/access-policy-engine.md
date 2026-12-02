@@ -58,7 +58,7 @@ The Access Policy Engine doesn't evaluate the following:
 
 * AI Agent requests
 * Unauthenticated requests
-* Requests from an AI Consumer that isn't linked to a {{site.identity}} principal
+* Requests from an AI Consumer that isn't linked to a {{site.identity}} principal, unless the request authenticates with a verified [OIDC](/ai-gateway/openid-connect/) or OAuth access token (see [Limitations](#limitations))
 
 Those requests pass through without being checked against any rule, so plain consumer traffic on the same control plane keeps working.
 
@@ -269,7 +269,11 @@ The server's `tools/list` response shows that principal only the two tools they 
 * A rule that lists MCP tools matches those tool names on every MCP server that exposes them, including servers other than the one you named.
 * A deny rule on selected tools leaves the MCP session open, so the caller can still use the server's other tools.
   A deny rule on a whole MCP server closes the session.
-* A principal that doesn't have any access rules is rejected, even when an organization-wide rule would allow the request.
+* {{site.ai_gateway}} rejects a request from a principal without access rules, unless an organization-wide allow rule covers the request.
+* {{site.ai_gateway}} evaluates a request that authenticates with a verified OIDC or OAuth access token against the organization-wide rules, even when the request isn't linked to a {{site.identity}} principal.
+  Until you create the first organization-wide rule, these requests pass through.
+  After that, {{site.ai_gateway}} rejects them unless an organization-wide allow rule covers them.
+  We recommend reviewing the routes that use OIDC or OAuth authentication before you create your first organization-wide rule, because the rule starts rejecting those requests.
 * If a gateway node can't read the organization-wide rules, it keeps enforcing the rules attached to each principal and retries.
   An organization-wide deny created during that window isn't enforced until the node can read the rules again, so a new deny rule doesn't take effect immediately.
 * When the Access Policy Engine can't evaluate a request, it returns a `500` response rather than the `403` used for a rejection.
