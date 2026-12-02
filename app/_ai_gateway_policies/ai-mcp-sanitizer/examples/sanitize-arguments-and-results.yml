@@ -17,9 +17,6 @@ variables:
   host:
     description: The sanitizer service's host
     value: $SANITIZER_SERVICE_HOST
-  port:
-    description: The sanitizer service's port
-    value: $SANITIZER_SERVICE_PORT
 
 name: sanitize-arguments-and-results
 display_name: Sanitize tool call arguments and results
@@ -33,7 +30,7 @@ config:
   sanitize_targets:
     - tool_arguments
     - tool_results
-  port: ${port}
+  port: 8080
   host: ${host}
   recover_redacted: false
   stop_on_error: true

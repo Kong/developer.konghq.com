@@ -17,9 +17,6 @@ variables:
   host:
     description: The sanitizer service's host
     value: $SANITIZER_SERVICE_HOST
-  port:
-    description: The sanitizer service's port
-    value: $SANITIZER_SERVICE_PORT
 
 name: custom-employee-id-pattern
 display_name: Redact employee IDs with a custom pattern
@@ -34,7 +31,7 @@ config:
       score: 0.9
   sanitize_targets:
     - tool_arguments
-  port: ${port}
+  port: 8080
   host: ${host}
   recover_redacted: false
   stop_on_error: true
