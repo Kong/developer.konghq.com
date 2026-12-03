@@ -91,40 +91,6 @@ Every other tool stays available to anyone in `engineering`.
 You'll create three principals: a user, an approved agent, and an unapproved one.
 The AI Auth Strategy resolves the user from the token's `sub` claim and the agent from its `azp` claim, and a per-tool CEL-based ACL checks both.
 
-<!--vale off-->
-{% comment %}
-TODO (actors, AI Gateway 2.4): two things in this guide need confirming on the
-RC before it publishes.
-
-1. The ACL expression. The per-tool allow_when below uses exists() and reads
-   actors[0]. AI Policy conditions reject exists(), size(), all(), default(),
-   and list indexing (see "Differences from Kong Gateway plugin conditions" in
-   app/ai-gateway/conditions.md). The merged ACL schema tests in
-   Kong/kong-ee#24739 accept both forms for allow_when/deny_when, but that's
-   the Gateway ACL plugin, not Konnect's validation of access.acls. If Konnect
-   rejects the expression with a 400, the whole premise of this guide needs
-   rethinking, because a two-party rule can't be written without reaching into
-   the list. Raise it with the AI Gateway team before rewriting.
-
-2. Token acquisition. This guide assumes an OIDC provider that issues a token
-   whose sub identifies the user and whose azp identifies the agent's client,
-   and leaves getting that token to the reader. That was deliberate: a Kong
-   Identity auth server client_credentials token sets sub to the client
-   itself, not to a user, so it can't demonstrate delegation on its own.
-   Confirm what can actually mint a delegated token against the RC, then
-   replace the placeholder token variables in the Validate section with real
-   steps. Options worth testing, in order of preference: Kong Identity auth
-   code flow, Keycloak with
-   --features=token-exchange-delegation.
-
-   The act_chain source is deliberately not used here for the same reason:
-   Keycloak's standard token exchange emits no act claim, and nested act
-   support is still an open question in the ERD. If the RC turns out to issue
-   nested act claims cleanly, an act_chain variant is a better demo than azp,
-   because it shows the full chain rather than one client.
-{% endcomment %}
-<!--vale on-->
-
 ## Create the principals
 
 1. Create a principal for the user:

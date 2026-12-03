@@ -19,41 +19,49 @@ access:
       - 'consumer.username == "alice"'
 ```
 
-<!--vale off-->
-{% comment %}
-TODO (actors, AI Gateway 2.4): confirm against the RC whether these ACL
-expressions accept list indexing, exists(), size(), and default().
+Expressions can call `exists()`, `all()`, `map()`, `filter()`, and `size()`, index a list such as `actors[0]`, and call `default()`.
+The only restriction is that `default()` must wrap the whole expression.
+{{site.ai_gateway}} saves an expression such as `default(x, false) && y`, but the data plane rejects it when it syncs the configuration, and no further configuration changes reach the data plane until you fix it.
 
-AI Policy conditions reject all four (see the "Differences from Kong Gateway
-plugin conditions" section of app/ai-gateway/conditions.md), but the merged ACL
-schema tests in Kong/kong-ee#24739 accept
-`actors.exists(a, a.metadata.kind == "agent")` and
-`default(actors[0].metadata.tier == 3, false)`.
+The following example allows a request only when an agent acts for a Principal in one specific group.
+The `actors != null` check is required: `actors` is `null` for every request without a Principal, and an unguarded `exists()` fails to evaluate.
+`principal.groups` is also `null` when the Principal has no groups, so it needs its own check:
 
-This matters because the two-party rule that `actors` exists to express, allow a
-tool only when agent Y acts for a user in group Z, needs exists() or indexing to
-reach a specific actor. If these ACLs accept it, add that worked example here
-and link to it from conditions.md. If they don't, say so on both pages, since
-the ERD and both PRDs lead with an exists() example.
+```yaml
+access:
+  acls:
+    allow_when:
+      - 'actors != null && principal.groups != null && principal.groups.exists(g, g.id == "6c1c95a0-5fcb-4b9c-9c39-6a4f0c4d0b3e") && actors.exists(a, a.metadata.kind == "agent")'
+```
 
-Also confirm: actors[i].groups is an empty list rather than null when an actor
-has no groups (Kong/kong-ee#24739, build_actors), so exists() and size() on it
-need no null guard, unlike `actors` itself. Worth documenting if these
-functions turn out to be available.
-{% endcomment %}
-<!--vale on-->
+For an actor's own groups and metadata, `exists()` and `size()` need no null guard, because {{site.ai_gateway}} sets both to an empty value when an actor has none:
+
+```yaml
+access:
+  acls:
+    allow_when:
+      - 'actors != null && actors[0].groups.exists(g, g.id == "6c1c95a0-5fcb-4b9c-9c39-6a4f0c4d0b3e")'
+```
+
+Reading a key that an actor's metadata doesn't have still needs a `has()` check:
+
+```yaml
+access:
+  acls:
+    allow_when:
+      - 'actors != null && has(actors[0].metadata.tier) && actors[0].metadata.tier == 3'
+```
 
 {{site.konnect_short_name}} compiles and type-checks each expression when you create or update the {{include.entity}}.
 {{site.konnect_short_name}} rejects an entry that doesn't compile or doesn't evaluate to a boolean with HTTP 400.
 The error message describes the problem, for example `expression must evaluate to a boolean`. It doesn't identify which array entry caused it.
 
-At runtime, entries are evaluated in order with OR semantics.
-Failures to evaluate create the following responses:
+At runtime, entries are evaluated in order.
+A match allows the request, and the two fields differ in what happens when an entry fails to evaluate:
 
-* **If an entry fails to evaluate and no other entry evaluates to true:**  The request is denied with HTTP 403.
-* **If an earlier entry failed but the entry evaluates to true:** The request is allowed, unless you set `deny_when`.
-* **If an entry fails to evaluate before an entry that evaluates to true:** The request fails closed with HTTP 500.
-* **If an entry that evaluates to true comes first:** The request is denied with HTTP 403 and later entries aren't evaluated.
+* **If an entry matches:** The request is allowed and later entries aren't evaluated.
+* **If no entry matches:** The request is denied with HTTP 403, whether or not an entry failed to evaluate.
+* **If an entry fails to evaluate:** The expression counts as a non-match. For `allow_when`, {{site.ai_gateway}} still evaluates the remaining entries, so a later match allows the request. For `deny_when`, evaluation stops at the first failure and the request fails closed with HTTP 500.
 
 When you set `allow_when` or `deny_when`, {{site.ai_gateway}} ignores `include_consumer_groups`.
 It also doesn't send the `X-Consumer-Groups` and `X-Authenticated-Groups` headers upstream.

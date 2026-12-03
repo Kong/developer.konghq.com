@@ -269,10 +269,16 @@ rows:
     behavior: |
       Return `null` when the request isn't authenticated.
       For an authenticated AI Consumer that belongs to AI Consumer Groups, return the names and IDs of those groups.
-  - field: "`principal.id`, `principal.display_name`, `principal.metadata`"
+  - field: "`principal.id`, `principal.display_name`, `principal.type`, `principal.metadata`"
     behavior: |
-      When the request is authenticated through an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with {{site.identity}} [Principal](/identity/principals/) mapping (`config.principals`), `principal.id` is the Principal's ID and `principal.metadata` is its metadata map.
-      In all other cases, both fields are `null`.
+      When the request is authenticated through an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with {{site.identity}} [Principal](/identity/principals/) mapping (`config.principals`), `principal.id` is the Principal's ID, `principal.display_name` is its display name, `principal.type` is its type, and `principal.metadata` is its metadata map.
+      In all other cases, all four fields are `null`.
+  - field: "`principal.groups`"
+    behavior: |
+      The Principal's groups, as a list of maps with `id` and `type` keys.
+      Returns `null` when the Principal has no groups, including when the request isn't authenticated.
+      Check for `null` before you call `exists()` or index the list, the same as for `actors`.
+      Unlike `actors[i].groups`, which is an empty list when an actor has no groups, this field is `null`.
 
   - field: "`access_token.claims`, `access_token.token`"
     behavior: |
@@ -344,27 +350,8 @@ actors != null && actors.exists(a, a.id == "6c1c95a0-5fcb-4b9c-9c39-6a4f0c4d0b3e
 `actors` is `null` for every request without a Principal, so an unguarded `actors.exists(...)` or `actors[0]` returns a `500` error.
 A `null` check prevents that, because the expression stops evaluating at the first `false` operand.
 
-For more complex rules about a particular actor, you can also use a CEL-based ACL on the [AI Model](/ai-gateway/entities/ai-model/) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/).
-
-<!--vale off-->
-{% comment %}
-TODO (cel-acls, AI Gateway 2.4): confirm which CEL surfaces CEL-based ACLs
-(access.acls.allow_when / deny_when) accept.
-
-Resolved for AI Policy conditions on 2.4.0-rc.1: conditions accept size(),
-exists(), all(), and list indexing, including on `actors` behind a `!= null`
-check, which is what the example here uses.
-
-CEL-based ACLs (access.acls.allow_when / deny_when) may still carry their own
-restrictions: the merged ACL schema tests in Kong/kong-ee#24739 accept both
-`actors.exists(a, a.metadata.kind == "agent")` and
-`default(actors[0].metadata.tier == 3, false)`. If ACLs do accept them, the
-worked two-party example belongs in _includes/md/ai-gateway/v2/cel-acls.md and
-should be linked from here. If they don't, say so explicitly on both pages,
-because the ERD and both PRDs lead with an exists() example that would then
-never work in AI Gateway.
-{% endcomment %}
-<!--vale on-->
+For more complex rules about a particular actor, you can also use a CEL-based ACL on the [AI Model](/ai-gateway/entities/ai-model/#cel-based-acls) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/#cel-based-acls).
+CEL-based ACLs accept the same functions as conditions, including `exists()` and list indexing.
 
 #### Fields to avoid
 
@@ -553,4 +540,3 @@ If you already use [plugin conditions](/gateway/plugins/conditions/) in {{site.b
 * `default()` is available only when it wraps the whole expression. See [Default values](#default-values).
 * `route.*` and `service.*` refer to generated resources, not your AI entities.
 * Don't use `plugins.*` fields. They reference plugins by name, and {{site.ai_gateway}} generates those plugins with names you don't control.
-
