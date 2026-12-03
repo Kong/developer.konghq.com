@@ -185,6 +185,14 @@ The following request context fields are available to plugins:
 * `principal.metadata.*`: Any metadata key on the principal
 * `principal.display_name`: The name of the principal
 
+### Delegated actors {% new_in 3.17 %}
+
+A request can carry more than one principal.
+The `principal.*` fields describe the **subject**, the user or workload that the work is being done for.
+The OpenID Connect plugin can also resolve the **actors**, like AI agents or workloads acting on the subject's behalf, as principals from the same directory, using claim properties.
+
+The OIDC identity's claim name depends on where the actor's name comes from in the token. For configuration details, see [Actors](/plugins/openid-connect/#actors) in the OpenID Connect plugin documentation.
+
 ## Controlling {{site.event_gateway_short}} policy execution based on principals
 
 {{site.event_gateway_short}} doesn't authenticate clients with Kong Identity directly. 
