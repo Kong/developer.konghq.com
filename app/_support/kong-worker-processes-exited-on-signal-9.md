@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - troubleshooting
 tldr:
   q: Why are Kong worker processes exiting on signal 9 under high load?
   a: |

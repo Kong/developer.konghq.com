@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - troubleshooting
 tldr:
   q: Why does Kong Manager login fail with an SSL handshake error like "ssl3_get_record:wrong version number"?
   a: |

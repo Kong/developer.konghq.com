@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - konnect
 tldr:
   q: Why does the KIC Control Plane show not "Fully Operational" after creating Ingress objects?
   a: |

@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - clustering
+  - data-plane
 tldr:
   q: How do I increase the number of entries returned by the `clustering/data-planes` endpoint beyond the default 100?
   a: |

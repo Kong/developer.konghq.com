@@ -8,6 +8,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - performance
+  - troubleshooting
 tldr:
   q: Why do I see `lua_max_running_timers are not enough` alerts in {{site.base_gateway}} logs, and why has the Gateway stopped accepting requests?
   a: |

@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - consumer
+  - credentials
 tldr:
   q: How can a consumer credential be created with the Admin API?
   a: |

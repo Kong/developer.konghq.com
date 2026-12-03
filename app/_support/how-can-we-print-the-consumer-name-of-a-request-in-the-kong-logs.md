@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - consumer
+  - logging
 tldr:
   q: How can we print the consumer name of a request in the Kong logs?
   a: |

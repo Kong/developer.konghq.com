@@ -8,6 +8,11 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - helm
+  - kubernetes
+  - troubleshooting
+  - upgrade
 tldr:
   q: "Why does a Helm upgrade of the Kong deployment fail with \"no matches for kind 'HorizontalPodAutoscaler' in version 'autoscaling/v2beta2'\" after upgrading Kubernetes?"
   a: |

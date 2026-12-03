@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - troubleshooting
 tldr:
   q: Why does Kong log a `<plugin> plugin is enabled but not installed` error?
   a: |

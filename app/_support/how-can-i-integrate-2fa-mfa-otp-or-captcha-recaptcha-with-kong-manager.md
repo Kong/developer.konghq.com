@@ -8,6 +8,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - kong-manager
+  - security
 tldr:
   q: How can I integrate 2FA, MFA, OTP, or captcha/recaptcha with Kong Manager?
   a: |

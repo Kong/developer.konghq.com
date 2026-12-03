@@ -10,6 +10,10 @@ works_on:
 related_resources:
   - text: Kong cluster telemetry endpoint configuration
     url: /gateway/configuration/#cluster-telemetry-endpoint
+tags:
+  - certificates
+  - hybrid-mode
+  - mtls
 tldr:
   q: How do I configure Kong hybrid mode to use self-signed intermediate certificates?
   a: |

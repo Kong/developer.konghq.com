@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - timeouts
 tldr:
   q: Why does the `x-kong-proxy-latency` header exceed the timeout configured on my service?
   a: |

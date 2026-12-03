@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - access-control
+  - authorization
+  - webhook
 tldr:
   q: "Why does creating a {{site.mesh_product_name}} resource fail with an 'admission webhook ... denied the request: access denied' error even though my user has access?"
   a: |

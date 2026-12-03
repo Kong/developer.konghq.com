@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - helm
+  - troubleshooting
 tldr:
   q: Why do I get a SemVer validation error (`Invalid Semantic Version`) when installing or upgrading {{site.base_gateway}} with Helm?
   a: |

@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - rate-limiting
 tldr:
   q: What is the expected behaviour for the Rate Limiting plugin with path identifier?
   a: |

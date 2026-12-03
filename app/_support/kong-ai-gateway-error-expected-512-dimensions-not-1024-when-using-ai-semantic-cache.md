@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - ai
+  - caching
 tldr:
   q: "Why does {{site.ai_gateway_name}} log \"ERROR: expected 512 dimensions, not 1024\" when using `ai-semantic-cache`?"
   a: |
