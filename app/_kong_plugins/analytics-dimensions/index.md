@@ -90,7 +90,7 @@ Each dimension is available in [{{site.observability}} Explorer](/observability/
 ## How it works
 
 The Analytics Dimensions plugin only holds configuration and doesn't run in the request phases.
-{{site.base_gateway}} evaluates the dimensions at the start of the log phase, while it builds the analytics event.
+{{site.base_gateway}} checks the dimensions at the start of the log phase, while it builds the analytics event.
 This means that:
 
 * Requests that another plugin ends early, for example with a `401` or `429` response, still get the dimensions.
