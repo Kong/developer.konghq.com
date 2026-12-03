@@ -18,8 +18,8 @@ info:
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@5f9045333a72c408ea7b3093c29abd76aea5dd47
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/5f9045333a72c408ea7b3093c29abd76aea5dd47'
+  x-oas-source: kong/platform-api@9bf9109017559834c35a3d4e8e35a1fc22477067
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/9bf9109017559834c35a3d4e8e35a1fc22477067'
 servers:
   - url: 'https://us.api.konghq.com/v1'
     description: United-States Production region
@@ -1225,6 +1225,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       tags:
@@ -1338,6 +1340,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       tags:
@@ -1897,6 +1901,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       tags:
@@ -4339,7 +4345,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayModelRouteConfig'
+          description: The route of the model.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayModelRouteConfig'
         logging:
           $ref: '#/components/schemas/AIGatewayLoggingConfig'
         response_streaming:
@@ -4380,7 +4388,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayModelRouteConfig'
+          description: The route of the model.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayModelRouteConfig'
         logging:
           $ref: '#/components/schemas/AIGatewayLoggingConfig'
         response_streaming:
@@ -10800,7 +10810,9 @@ components:
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
-              $ref: '#/components/schemas/AIGatewayRouteConfig'
+              description: The route of the agent.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayRouteConfig'
             proxy:
               $ref: '#/components/schemas/AIGatewayProxyConfig'
             max_request_body_size:
@@ -10910,7 +10922,9 @@ components:
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
-              $ref: '#/components/schemas/AIGatewayRouteConfig'
+              description: The route of the agent.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayRouteConfig'
             proxy:
               $ref: '#/components/schemas/AIGatewayProxyConfig'
             max_request_body_size:
@@ -11020,7 +11034,9 @@ components:
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
-              $ref: '#/components/schemas/AIGatewayRouteConfig'
+              description: The route of the agent.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayRouteConfig'
             proxy:
               $ref: '#/components/schemas/AIGatewayProxyConfig'
             max_request_body_size:
@@ -11484,7 +11500,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -11634,7 +11652,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -12739,7 +12759,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+          description: The route of the MCP server.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
         logging:
           description: Configuration for AI Gateway logging.
           type: object
@@ -12797,7 +12819,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+          description: The route of the MCP server.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
         logging:
           description: Configuration for AI Gateway logging.
           type: object
@@ -12949,7 +12973,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+          description: The route of the MCP server.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
         logging:
           description: Configuration for AI Gateway logging.
           type: object
@@ -13389,7 +13415,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -13549,7 +13577,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
