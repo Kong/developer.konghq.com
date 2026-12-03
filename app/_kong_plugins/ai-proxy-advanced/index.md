@@ -88,7 +88,7 @@ faqs:
   - q: Can I override authentication values from the request?
     a: |
       Yes, but only if [`config.targets.auth.allow_override`](./reference/#schema--config-targets-auth-allow-override) is set to `true` in the plugin configuration.
-      When enabled, this allows request-level auth parameters (such as API keys or bearer tokens) to override the static values defined in the plugin.
+      When enabled, this allows request-level auth parameters (like API keys or bearer tokens) to override the static values defined in the plugin.
 
   - q: What algorithm does `ai-proxy-advanced` use for selecting the lowest latency target?
     a: |
