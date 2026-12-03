@@ -2266,6 +2266,15 @@ releases:
     ee-version: "3.17.0.0"
     eol: 2027-12-31
     distributions:
+      - almalinux10:
+          package: false
+          docker: true
+          docker_support:
+            arm: false
+            fips2: true
+            fips3: true
+            graviton: false
+          default: true
       - amazonlinux2023:
           package: true
           package_support:
