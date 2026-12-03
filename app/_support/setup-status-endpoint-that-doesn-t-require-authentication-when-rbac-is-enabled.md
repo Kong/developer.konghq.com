@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - status
 tldr:
   q: Is there a status endpoint that can be used for healthchecks without requiring authentication when RBAC is enabled?
   a: |

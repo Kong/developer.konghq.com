@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - nginx
 tldr:
   q: How do I set the same NGINX directive multiple times with different values in Kong?
   a: |

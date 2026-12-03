@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - database
 tldr:
   q: How do I delete a workspace that has Dev Portal enabled when the Admin API reports `Workspace is not empty`?
   a: |

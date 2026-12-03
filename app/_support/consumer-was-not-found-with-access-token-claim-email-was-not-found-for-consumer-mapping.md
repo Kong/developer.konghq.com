@@ -11,6 +11,8 @@ works_on:
 related_resources:
   - text: OpenID Connect plugin documentation
     url: /plugins/openid-connect/
+tags:
+  - openid-connect
 tldr:
   q: Why does Kong show "Consumer was not found with access token" for OIDC consumer mapping?
   a: |

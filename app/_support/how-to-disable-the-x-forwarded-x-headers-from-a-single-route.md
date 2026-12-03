@@ -8,6 +8,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - headers
 tldr:
   q: How do I disable specific X-Forwarded-* headers on a single route?
   a: |

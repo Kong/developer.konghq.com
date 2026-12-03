@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - headers
+  - nginx
 tldr:
   q: Why does {{site.base_gateway}} log "upstream sent too big header while reading response header from upstream"?
   a: |

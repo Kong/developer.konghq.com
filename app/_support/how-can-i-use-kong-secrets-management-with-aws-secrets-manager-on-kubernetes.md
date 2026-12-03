@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - aws
+  - secrets-management
+  - vault
 tldr:
   q: How can I use Kong Secrets Management with AWS Secrets Manager on Kubernetes?
   a: |

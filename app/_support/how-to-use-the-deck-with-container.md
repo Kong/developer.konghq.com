@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - declarative-config
+  - docker
 tldr:
   q: How do I use the `decK` Docker container to manage Kong configuration?
   a: |

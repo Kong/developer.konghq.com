@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: aws-lambda plugin configuration
     url: /plugins/aws-lambda/
+tags:
+  - aws
 tldr:
   q: Why does the aws-lambda plugin fail to invoke a Lambda function in another AWS account?
   a: |

@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - openid-connect
+  - session
+  - troubleshooting
 tldr:
   q: Why does Redis memory usage keep growing when the OIDC plugin has auth code, bearer, and session auth methods enabled together?
   a: |

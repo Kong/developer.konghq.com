@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: Configuring ingress cluster traffic - Using HTTP/2 (Red Hat OpenShift documentation)
     url: https://access.redhat.com/documentation/zh-cn/openshift_container_platform/4.5/html/networking/nw-http2-haproxy_configuring-ingress
+tags:
+  - kong-manager
+  - openshift
 tldr:
   q: Why does Kong Manager login fail with OIDC when running {{site.base_gateway}} in OpenShift?
   a: |

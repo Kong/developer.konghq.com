@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - azure
+  - openid-connect
 tldr:
   q: Why does the Open ID Connect plugin fail with an "invalid issuer" error when authenticating with Azure AD?
   a: |

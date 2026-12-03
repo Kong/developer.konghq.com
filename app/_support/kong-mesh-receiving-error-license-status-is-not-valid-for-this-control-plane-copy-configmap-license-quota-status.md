@@ -11,6 +11,10 @@ works_on:
 related_resources:
   - text: Reference
     url: /mesh/control-plane-configuration/#memory
+tags:
+  - control-plane
+  - license
+  - multi-zone
 tldr:
   q: "Why does deploying a Data Plane fail with \"license status is not valid for this control plane\" in a multi-zone {{site.mesh_product_name}} setup?"
   a: |

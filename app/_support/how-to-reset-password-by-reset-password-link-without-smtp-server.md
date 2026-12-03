@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - kong-manager
 tldr:
   q: How do I reset an admin or RBAC user's password using the Reset Password link when there's no SMTP server configured?
   a: |

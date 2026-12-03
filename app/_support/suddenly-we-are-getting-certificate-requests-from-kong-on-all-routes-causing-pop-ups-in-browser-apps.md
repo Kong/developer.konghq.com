@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: here
     url: /plugins/mtls-auth/#client-certificate-request
+tags:
+  - mtls
 tldr:
   q: Why is Kong suddenly sending certificate requests on all routes when we're only using the mtls-auth plugin on a few of them?
   a: |

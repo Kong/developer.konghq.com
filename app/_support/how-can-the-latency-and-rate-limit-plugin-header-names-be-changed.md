@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - headers
+  - rate-limiting
 tldr:
   q: How can the latency and rate-limit plugin header names be changed?
   a: |

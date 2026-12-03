@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: Public Suffix List
     url: https://publicsuffix.org/list/public_suffix_list.dat
+tags:
+  - session
+  - troubleshooting
 tldr:
   q: Why is Kong Manager or the Developer Portal rejecting the session cookie after a successful login?
   a: |

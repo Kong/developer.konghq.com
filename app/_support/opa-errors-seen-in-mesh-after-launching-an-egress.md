@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - data-plane
+  - opa
+  - service-mesh
 tldr:
   q: 'Why does {{site.mesh_product_name}} log "could not receive OPA Config" after launching a Zone Egress?'
   a: |

@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - dev-portal-customization
 tldr:
   q: Is it possible to change the number of columns when displaying spec files?
   a: |

@@ -13,6 +13,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - rate-limiting
 tldr:
   q: How does Rate Limiting Advanced store values in Redis?
   a: |

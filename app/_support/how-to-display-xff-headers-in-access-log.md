@@ -11,6 +11,8 @@ works_on:
 related_resources:
   - text: available NGINX variables
     url: http://nginx.org/en/docs/varindex.html
+tags:
+  - logging
 tldr:
   q: How do I display X-Forwarded-For (XFF) headers in Kong's proxy access logs?
   a: |

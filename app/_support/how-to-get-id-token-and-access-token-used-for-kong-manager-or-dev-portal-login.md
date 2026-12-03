@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - kong-manager
+  - openid-connect
 tldr:
   q: How do I find the id token and access token used for Kong Manager or Dev Portal OpenID Connect login?
   a: |

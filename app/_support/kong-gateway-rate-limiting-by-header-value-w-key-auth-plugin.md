@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - rate-limiting
 tldr:
   q: How do I rate limit requests by a header's value combined with the Key Auth plugin in {{site.base_gateway}}?
   a: |
