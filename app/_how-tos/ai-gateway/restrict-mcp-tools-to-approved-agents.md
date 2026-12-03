@@ -28,8 +28,6 @@ tags:
 tools:
   - konnect-api
 
-automated_tests: false
-
 tldr:
   q: How do I stop an approved user's unapproved agent from calling a destructive MCP tool?
   a: |
@@ -345,8 +343,7 @@ body:
   type: conversion-listener
   enabled: true
   access:
-    acl_attribute_type:
-      - consumer
+    acl_attribute_type: consumer
     auth_strategies:
       - delegated-oidc
     acls:
