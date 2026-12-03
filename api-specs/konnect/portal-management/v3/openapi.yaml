@@ -1,13 +1,13 @@
 openapi: 3.0.3
 info:
   title: Portal Management V3
-  version: 3.22.2
+  version: 3.22.3
   description: The management API for Portals
   contact:
     name: Kong
     url: 'https://konghq.com'
-  x-oas-source: kong/platform-api@c5c54717b75f4f35e7ccc14ef82ae26e03fbc65c
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/c5c54717b75f4f35e7ccc14ef82ae26e03fbc65c'
+  x-oas-source: kong/platform-api@c2d8ade8903c1acdc11f4edba6489be27872a339
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/c2d8ade8903c1acdc11f4edba6489be27872a339'
 servers:
   - url: 'https://us.api.konghq.com/v3'
     description: United-States Production region
@@ -4434,7 +4434,6 @@ components:
           description: A description of the application.
           type: string
           maxLength: 255
-          minLength: 1
         labels:
           $ref: '#/components/schemas/LabelsUpdate'
         dcr_client_id:
