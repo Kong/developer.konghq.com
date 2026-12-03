@@ -41,7 +41,7 @@ related_resources:
 ---
 
 Session capture records the prompts and responses that pass through {{site.ai_gateway}} and exports them to {{site.konnect_short_name}}, so you can read the conversation behind a metric.
-You turn it on from {{site.konnect_short_name}}.
+You turn it on with the {{site.ai_gateway}} settings API.
 It runs independently of the [OpenTelemetry policy](/ai-gateway/policies/opentelemetry/) and of [Debugger](/observability/debugger/) sessions, so you don't need to change an existing observability setup to use it.
 
 {:.info}
@@ -66,10 +66,10 @@ rows:
     shows: "How the model read the tool definitions, so you can find ambiguous descriptions."
   - scenario: "An agent behaves unexpectedly"
     shows: "Each turn the agent took, so you can trace where it went wrong."
-  - scenario: "Prompt review"
-    shows: "The prompts your applications and agents send, as the gateway received them."
-  - scenario: "Audit"
-    shows: "Each request sent to an LLM provider and its response."
+  - scenario: "You need to review the prompts that your applications and agents send"
+    shows: "The prompts as the gateway received them."
+  - scenario: "You need a record of what your applications sent to an LLM provider"
+    shows: "Each request sent to the provider and its response."
 {% endtable %}
 
 ## How session capture differs from other tracing
@@ -117,7 +117,7 @@ Session capture exports access logs from the data plane: the same access log dat
 When payload capture is on, prompts and responses are included in the access log.
 See the [spans attributes reference](/ai-gateway/llm-open-telemetry/) for the Gen AI attributes.
 
-Access logs for AI requests can also carry attributes that place the request in a conversation:
+Access logs for AI requests can also carry attributes that place the request in a session:
 
 {% table %}
 columns:
@@ -127,13 +127,13 @@ columns:
     key: value
 rows:
   - attribute: "`gen_ai.conversation.id`"
-    value: "The ID of the conversation (session) that the request belongs to."
+    value: "The ID of the session that the request belongs to."
   - attribute: "`kong.gen_ai.proxy.conversation.session.source`"
     value: "How the session was identified: `explicit` when the client names the session, `parent` when the request continues an earlier response, or `content` when {{site.ai_gateway}} derives it from the conversation history."
   - attribute: "`kong.gen_ai.proxy.conversation.turn.id`"
     value: "The ID of the user turn that the request belongs to."
   - attribute: "`kong.gen_ai.proxy.conversation.turn.index`"
-    value: "The position of that user turn in the conversation."
+    value: "The position of that user turn in the session."
   - attribute: "`kong.gen_ai.proxy.conversation.step`"
     value: "The position of the request within its user turn."
   - attribute: "`kong.gen_ai.proxy.conversation.tool_call.ids` and `kong.gen_ai.proxy.conversation.tool_call.names`"
@@ -143,11 +143,13 @@ rows:
 These attributes let you group the requests of one agent session and follow its turns and tool calls.
 
 The data plane exports this data to the {{site.konnect_short_name}} telemetry endpoint (`cluster_telemetry_endpoint`) over mutual TLS (mTLS), reusing the certificate it already uses to connect to {{site.konnect_short_name}}.
+{{site.konnect_short_name}} retains sessions for 15 days.
 
 ## Capture controls
 
 Session capture settings apply to all traffic through {{site.ai_gateway}}.
-Access log export and payload capture are off by default, so nothing is exported or captured until you turn it on.
+Access log export and payload capture are off by default in the settings, so nothing is exported or captured until you turn it on.
+{{site.konnect_short_name}} trial organizations have both turned on by default.
 
 {% table %}
 columns:
@@ -179,7 +181,7 @@ Payloads are part of the access log, so payload capture has an effect only when 
 ### Payload capture
 
 Payload capture controls whether prompts and responses are included in what's exported.
-It's off by default, because payloads can be large and can contain sensitive data.
+The setting is off by default, because payloads can be large and can contain sensitive data.
 
 Payloads only exist in the access log when the [AI Model](/ai-gateway/entities/ai-model/), [AI Agent](/ai-gateway/entities/ai-agent/), or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) that serves the request logs payloads.
 Payload capture then decides whether they are exported.
@@ -188,7 +190,6 @@ Payload capture then decides whether they are exported.
 The maximum size of each request or response body is 1 MB (1,000,000 bytes), and you can't change it.
 {{site.ai_gateway}} leaves out a larger body instead of truncating it.
 
-Unlike payload capture in Debugger sessions, session capture doesn't require a Data Processing Addendum or an organization-level entitlement.
 Because payloads can contain sensitive data, review your own data handling requirements before you turn it on.
 
 ### Sampling payloads
@@ -196,11 +197,11 @@ Because payloads can contain sensitive data, review your own data handling requi
 To limit payload capture to the requests you care about, set a sampling rule.
 A sampling rule is a [Common Expression Language (CEL)](/ai-gateway/conditions/) boolean expression of up to 1,024 characters.
 The expression is evaluated against the request context and can use the same variables as the `allow_when` and `deny_when` access rules, for example `consumer.username`.
-A variable that is missing from the request is null, and a rule that fails to evaluate counts as no match.
+A variable that is missing from the request is null, and a rule that fails to evaluate doesn't match.
 
 Only requests that match the rule have their payloads captured.
 If you enable payload capture without a sampling rule, {{site.ai_gateway}} captures every request.
-If the rule is invalid, {{site.ai_gateway}} captures no payloads.
+If the rule is invalid, {{site.ai_gateway}} doesn't capture any payloads.
 
 For example, the rule `consumer.username == "support-bot"` captures sessions only for the `support-bot` consumer.
 
@@ -210,7 +211,7 @@ For example, the rule `consumer.username == "support-bot"` captures sessions onl
 Other headers are exported as they are.
 {{site.ai_gateway}} doesn't inspect the contents of prompts and responses, so it doesn't redact card numbers, personal data, or other sensitive values inside them.
 
-You can't configure what is redacted, and custom sanitization rules aren't supported.
+You can't configure what is redacted.
 
 {:.warning}
 > Header redaction doesn't cover the sensitive data that prompts and responses can contain.
@@ -219,7 +220,7 @@ You can't configure what is redacted, and custom sanitization rules aren't suppo
 ## Enable session capture
 
 Turn on session capture by updating the {{site.ai_gateway}} settings.
-The following request turns on access logs and payload capture for the `support-bot` consumer:
+The following request uses the settings endpoint to turn on access logs and payload capture, limited to requests from the `support-bot` consumer:
 
 <!--vale off-->
 {% konnect_api_request %}
@@ -242,7 +243,8 @@ body:
 A `PATCH` request replaces each top-level property you send in full, and keeps the properties you omit.
 In this request, `observability` is the top-level property, so any other `observability` settings you stored earlier are replaced by their defaults.
 To unset a top-level property, set it to `null`.
-You can't set a nested property, such as `sampling_rule`, to `null`. To remove it, send its parent property again without it.
+A nested property, such as `sampling_rule`, doesn't accept `null`.
+To remove it, send its parent property again without it.
 
 By default, a `GET` request to the same endpoint returns only the settings you have set.
 To return every setting with its default value, add `view=effective`.
@@ -257,7 +259,7 @@ To open a session:
 
 1. In the {{site.konnect_short_name}} sidebar, click **{{site.observability}}**.
 1. In the {{site.observability}} sidebar, click **Sessions**.
-1. Optionally, use the **Status**, **Cost ($)**, **Model**, **User**, **Durations**, **Tokens**, and **AI Gateway** filters to narrow the list.
+1. Optionally, use the **Status**, **Cost ($)**, **Model**, **User**, **Durations**, **Tokens**, and **{{site.ai_gateway}}** filters to narrow the list.
 1. Click a session to open it.
 1. In the **Turns** list, click a request to open it.
 1. Click the **Input**, **Output**, **Tool calls**, **Attributes**, or **System instructions** tab to read that part of the request.
@@ -276,9 +278,15 @@ rows:
   - where: "Session list"
     shows: "One row per session with its start time, status, the number of LLM, tool, and MCP calls, the session ID, the user, the models used, the duration, the tokens, and the cost."
   - where: "Session details"
-    shows: "The duration, cost, tokens, TTFT, time per output token (TPOT), and number of turns, plus each turn with the requests in it."
-  - where: "Request details"
-    shows: "The **Input** and **Output** tabs show the prompt that the client sent and the reply that the model returned, for requests where {{site.ai_gateway}} captured the payload. The **Tool calls** tab shows the tools the model called. The **Attributes** tab shows details such as the route, service, model, token counts, cost, and trace ID."
+    shows: "The duration, cost, tokens, TTFT, time per output token (TPOT), and number of turns, and each turn with the requests in it."
+  - where: "Request details: **Input** and **Output** tabs"
+    shows: |
+      The prompt that the client sent and the reply that the model returned.
+      These tabs show content only for requests where {{site.ai_gateway}} captured the payload.
+  - where: "Request details: **Tool calls** tab"
+    shows: "The tools that the model called."
+  - where: "Request details: **Attributes** tab"
+    shows: "Details such as the route, service, model, token counts, cost, and trace ID."
 {% endtable %}
 
 The session ID is the conversation ID that the {{site.konnect_short_name}} API uses to identify the session, as shown in [Capture sessions for a consumer](/ai-gateway/capture-conversations/#validate).
@@ -286,7 +294,8 @@ The session ID is the conversation ID that the {{site.konnect_short_name}} API u
 ## Limitations
 
 - Custom sanitization rules aren't supported.
-- Payloads are exported only for requests that an AI Model, AI Agent, or AI MCP Server serves with payload logging turned on. Other requests, such as requests that authentication rejects or that don't match a route, still produce an access log, but without a payload.
+- Payloads are exported only for requests that an AI Model, AI Agent, or AI MCP Server serves with payload logging turned on.
+- Other requests, such as requests that authentication rejects or that don't match a route, still produce an access log, but without a payload.
 - The data plane drops access logs that it can't export, for example when its export queue is full.
 - Capture works with {{site.konnect_short_name}} data planes only.
 

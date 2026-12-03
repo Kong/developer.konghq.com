@@ -49,6 +49,9 @@ prereqs:
            export MISTRAL_AUTH_HEADER="Bearer $MISTRAL_API_KEY"
            ```
       icon_url: /assets/icons/mistral.svg
+    - title: jq
+      include_content: md/ai-gateway/v2/prereqs/jq
+      icon_url: /assets/icons/code.svg
 
 cleanup:
   inline:
@@ -257,11 +260,11 @@ Captured sessions can take some time to appear, so retry the search until the se
 You can also find the session in the {{site.konnect_short_name}} UI, under **{{site.observability}}** > **Sessions**.
 The API calls a session a conversation, so the following requests use `conversations` in their paths.
 
-Set a time window that covers the request you just sent:
+Set a time window that covers the request you just sent, from one hour ago to five minutes from now:
 
 ```sh
-export SEARCH_FROM=$(date -u -v-1H +%Y-%m-%dT%H:%M:%SZ)
-export SEARCH_TO=$(date -u -v+5M +%Y-%m-%dT%H:%M:%SZ)
+export SEARCH_FROM=$(jq -nr '(now - 3600) | floor | todate')
+export SEARCH_TO=$(jq -nr '(now + 300) | floor | todate')
 ```
 
 Search for the session on this {{site.ai_gateway}} and capture its ID:
