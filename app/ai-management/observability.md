@@ -321,7 +321,7 @@ For a webhook, select a saved webhook or click **New webhook**.
 When you create a webhook, you can select its provider.
 To get details about delivery problems, add a failure-notice email to the webhook. If a delivery fails, Kong sends the reason to that address.
 
-## Sessions
+## Sessions (beta) {#sessions}
 
 A session is a single AI conversation, made up of all requests that share the same session ID.
 If a client doesn't send a session ID, {{site.ai_gateway}} generates one, and the session contains only that request.
