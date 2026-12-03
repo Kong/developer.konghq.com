@@ -19,9 +19,11 @@ access:
       - 'consumer.username == "alice"'
 ```
 
-Expressions can call `exists()`, `all()`, `map()`, `filter()`, and `size()`, index a list such as `actors[0]`, and call `default()`.
+Expressions can use `exists()`, `all()`, `map()`, `filter()`, `size()`, and `default()`.
+You can also index a list, such as `actors[0]`.
 The only restriction is that `default()` must wrap the whole expression.
-{{site.ai_gateway}} saves an expression such as `default(x, false) && y`, but the data plane rejects it when it syncs the configuration, and no further configuration changes reach the data plane until you fix it.
+{{site.ai_gateway}} saves an expression such as `default(x, false) && y`, but the data plane rejects it when it syncs the configuration.
+Until you fix the expression, no further configuration changes reach the data plane.
 
 The following example allows a request only when an agent acts for an AI Consumer in one specific AI Consumer Group.
 Both `actors` and `consumer_group.names` are `null` for a request without that context, so each needs its own check:
@@ -33,7 +35,7 @@ access:
       - 'actors != null && consumer_group.names != null && "internal-teams" in consumer_group.names && actors.exists(a, has(a.metadata.kind) && a.metadata.kind == "agent")'
 ```
 
-For an actor's own groups and metadata, `exists()` and `size()` need no null guard, because {{site.ai_gateway}} sets both to an empty value when an actor has none:
+For an actor's own groups and metadata, `exists()` and `size()` don't need a null guard, because {{site.ai_gateway}} sets both to an empty value when an actor has none:
 
 ```yaml
 access:
