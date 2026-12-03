@@ -236,7 +236,7 @@ body:
   model: support-chat
   messages:
     - role: "user"
-      content: "My order hasn't arrived. Can you help?"
+      content: "My order hasn not arrived. Can you help?"
 {% endvalidation %}
 <!--vale on-->
 
