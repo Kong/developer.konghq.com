@@ -448,7 +448,7 @@ The following example sets the tier of a secret field as a string, which doesn't
 ```
 
 If you can't upgrade all data planes first, for example during a staged upgrade, set the attribute only on versions that support it.
-This approach works for streamed plugins and for plugins that you install on the data plane.
+This approach works for streamed plugins and for plugins whose schema you deploy without uploading it to {{site.konnect_short_name}}.
 It doesn't apply to schemas that you upload to {{site.konnect_short_name}} with the `/plugin-schemas` endpoint, because they can't use `require()`.
 The `typedefs` table raises an error for a name that it doesn't define, so a check like `typedefs.classification and ...` fails on earlier versions.
 The following example uses `pcall` to look up the constants, so that the schema loads on earlier versions too:
