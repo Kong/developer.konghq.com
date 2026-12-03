@@ -698,4 +698,4 @@ Use targets to spread load across regional replicas or to fail over to a standby
 For configuration and examples, see:
 
 - [Load balancing and failover for AI Agents](/ai-gateway/entities/ai-agent/#load-balancing-and-failover)
-- [Load balancing and failover for AI MCP Servers](/ai-gateway/entities/ai-mcp-server/#load-balancing-and-failover)
+- [Load balancing and failover for AI MCP Servers](/ai-gateway/mcp-servers/load-balancing-and-failover/#load-balancing-and-failover)
