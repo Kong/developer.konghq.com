@@ -25,7 +25,7 @@ rows:
             config: |
 
 
-              {% if page.output_format == 'markdown' %}LLM? [Read llms.txt](/llms.txt).{% else %}<p class="flex items-center gap-2">{% include_svg "/assets/icons/sparkles.svg" class="inline align-middle" %}<span>LLM? <a href="/llms.txt">Read llms.txt</a>.</span></p>{% endif %}
+              LLM? [Read llms.txt](/llms.txt).
 
   - header:
       type: h2
