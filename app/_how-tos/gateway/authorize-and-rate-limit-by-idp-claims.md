@@ -190,8 +190,7 @@ Send a request with the wrong client secret to verify that {{site.base_gateway}}
 url: /anything
 method: GET
 status_code: 401
-headers:
-  - 'Authorization: Basic {{ "kong:wrong-secret" | base64 }}'
+user: "kong:wrong-secret"
 display_headers: true
 {% endvalidation %}
 <!--vale on-->
@@ -206,20 +205,14 @@ Now send the same request with the Keycloak client's credentials.
 url: /anything
 method: GET
 status_code: 200
-headers:
-  - 'Authorization: Basic {{ "kong:$CLIENT_SECRET" | base64 }}'
+user: "kong:$CLIENT_SECRET"
 display_headers: true
+expected_headers:
+  - 'RateLimit-Limit: 100'
 {% endvalidation %}
 <!--vale on-->
 
 This time, the request succeeds with a 200, because the token carries `tier: gold` and the ACL plugin allows it.
-
-Check the `RateLimit-Limit` response header:
-
-```
-RateLimit-Limit: 100
-```
-{:.no-copy-code}
 
 The limit is `100` because `expressions.limit` read the `tier` claim, instead of using the static fallback of `5` in `config.limit`.
 The plugin keys the counter on the `sub` claim, so every caller gets their own counter.
