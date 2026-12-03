@@ -220,7 +220,7 @@ Test the handshake with two clients: one that offers a post-quantum group, and o
 
 1. Read the TLS fields from the {{site.base_gateway}} log:
 
-<!--vale off-->
+   <!--vale off-->
 {% validation custom-command %}
 command: |
   docker logs --tail 20 kong-quickstart-gateway 2>&1 | grep -o '"tls":{[^}]*}'
@@ -230,7 +230,7 @@ expected:
 render_output: false
 indent: 3
 {% endvalidation %}
-<!--vale on-->
+   <!--vale on-->
 
    The `curve` field shows the group that each session negotiated:
 
@@ -295,7 +295,7 @@ status_code: 200
 
 1. Connect with the client that offers only a classical group:
 
-<!--vale off-->
+   <!--vale off-->
 {% validation custom-command %}
 command: |
   openssl s_client -brief -connect localhost:8443 -tls1_3 \
@@ -307,7 +307,7 @@ expected:
 render_output: false
 indent: 3
 {% endvalidation %}
-<!--vale on-->
+   <!--vale on-->
 
    This time, {{site.base_gateway}} rejects the handshake, and the client reports a TLS alert:
 
@@ -318,7 +318,7 @@ indent: 3
 
 1. Read the reason from the {{site.base_gateway}} log:
 
-<!--vale off-->
+   <!--vale off-->
 {% validation custom-command %}
 command: |
   docker logs --tail 20 kong-quickstart-gateway 2>&1 | grep "rejecting TLS handshake"
@@ -328,7 +328,7 @@ expected:
 render_output: false
 indent: 3
 {% endvalidation %}
-<!--vale on-->
+   <!--vale on-->
 
    The `notice` entry names the cause and the client address:
 
