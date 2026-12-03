@@ -36,6 +36,7 @@ tools:
 prereqs:
   gateway:
     - name: KONG_SSL_CIPHER_SUITE
+      value: pqc
   inline:
     - title: Post-quantum cipher suite
       position: before
@@ -115,6 +116,11 @@ method: GET
 headers:
   - 'Accept: application/json'
 status_code: 200
+capture:
+  - variable: PQC_SUITE
+    jq: '.ssl_cipher_suite'
+  - variable: PQC_KEY_EXCHANGE
+    jq: '.http.client.key_exchange'
 {% endcontrol_plane_request %}
 
 If the {{site.base_gateway}} node was launched with `KONG_SSL_CIPHER_SUITE=pqc`, the response confirms that the node offers a post-quantum group to clients:
@@ -150,6 +156,20 @@ If the {{site.base_gateway}} node was launched with `KONG_SSL_CIPHER_SUITE=pqc`,
 * The `http.client.source` value `ssl_curves` shows that the `pqc` suite wrote the list.
 
 The `/pqc-status` endpoint shows only what the node offers, not what each session negotiates.
+
+The request also exports `PQC_SUITE` and `PQC_KEY_EXCHANGE`, so you can check the two fields in the shell:
+
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  [[ "$PQC_SUITE" == "pqc" && "$PQC_KEY_EXCHANGE" == "post-quantum" ]] \
+    && echo "suite=$PQC_SUITE key_exchange=$PQC_KEY_EXCHANGE"
+expected:
+  return_code: 0
+  message: 'suite=pqc key_exchange=post-quantum'
+render_output: false
+{% endvalidation %}
+<!--vale on-->
 
 ## Validate hybrid key exchange
 
@@ -200,10 +220,17 @@ Test the handshake with two clients: one that offers a post-quantum group, and o
 
 1. Read the TLS fields from the {{site.base_gateway}} log:
 
-   ```sh
-   docker logs --tail 20 kong-quickstart-gateway 2>&1 | grep -o '"tls":{[^}]*}'
-   ```
-   {:data-test-step="block"}
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  docker logs --tail 20 kong-quickstart-gateway 2>&1 | grep -o '"tls":{[^}]*}'
+expected:
+  return_code: 0
+  message: '"curve":"X25519MLKEM768"'
+render_output: false
+indent: 3
+{% endvalidation %}
+<!--vale on-->
 
    The `curve` field shows the group that each session negotiated:
 
@@ -268,12 +295,19 @@ status_code: 200
 
 1. Connect with the client that offers only a classical group:
 
-   ```sh
-   openssl s_client -brief -connect localhost:8443 -tls1_3 \
-     -groups X25519 </dev/null 2>&1 \
-     | grep -E "Negotiated TLS1.3 group|alert"
-   ```
-   {:data-test-step="block"}
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  openssl s_client -brief -connect localhost:8443 -tls1_3 \
+    -groups X25519 </dev/null 2>&1 \
+    | grep -E "Negotiated TLS1.3 group|alert"
+expected:
+  return_code: 0
+  message: 'error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal error'
+render_output: false
+indent: 3
+{% endvalidation %}
+<!--vale on-->
 
    This time, {{site.base_gateway}} rejects the handshake, and the client reports a TLS alert:
 
@@ -284,10 +318,17 @@ status_code: 200
 
 1. Read the reason from the {{site.base_gateway}} log:
 
-   ```sh
-   docker logs --tail 20 kong-quickstart-gateway 2>&1 | grep "rejecting TLS handshake"
-   ```
-   {:data-test-step="block"}
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  docker logs --tail 20 kong-quickstart-gateway 2>&1 | grep "rejecting TLS handshake"
+expected:
+  return_code: 0
+  message: 'rejecting TLS handshake'
+render_output: false
+indent: 3
+{% endvalidation %}
+<!--vale on-->
 
    The `notice` entry names the cause and the client address:
 
