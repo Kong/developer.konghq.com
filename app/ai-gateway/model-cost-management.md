@@ -29,7 +29,7 @@ related_resources:
     url: /ai-gateway/
   - text: AI Model entity
     url: /ai-gateway/entities/ai-model/
-  - text: Conversation capture in {{site.konnect_short_name}}
+  - text: Sessions in {{site.konnect_short_name}}
     url: /ai-management/conversation-capture/
   - text: AI Rate Limiting Advanced policy
     url: /ai-gateway/policies/ai-rate-limiting-advanced/
@@ -262,5 +262,5 @@ This split means changing a model's pricing (for example, updating `input_cost` 
 ## Investigate cost drivers
 
 The cost figure shows how much a model, consumer, or request cost.
-When spend rises unexpectedly, and your data planes connect to {{site.konnect_short_name}}, turn on [conversation capture](/ai-management/conversation-capture/) for the affected traffic.
+When spend rises unexpectedly, and your data planes connect to {{site.konnect_short_name}}, turn on [session capture](/ai-management/conversation-capture/) for the affected traffic.
 Captured prompts and responses show what is behind the cost, such as unusually long prompts or repeated retries.

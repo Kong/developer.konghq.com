@@ -86,12 +86,12 @@ rows:
       - blocks:
           - type: card
             config:
-              title: Conversation capture
+              title: Sessions (beta)
               description: |
                 Capture the prompts and responses behind LLM cost and behavior problems.
               icon: /assets/icons/logs.svg
               cta:
-                text: Capture conversations
+                text: Capture sessions
                 url: /ai-management/conversation-capture/
   
   - columns:

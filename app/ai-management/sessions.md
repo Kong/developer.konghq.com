@@ -1,5 +1,5 @@
 ---
-title: "Conversation capture in {{site.konnect_short_name}}"
+title: "Sessions (beta) in {{site.konnect_short_name}}"
 content_type: reference
 layout: reference
 
@@ -23,7 +23,7 @@ tags:
 min_version:
   ai-gateway: '2.4'
 
-description: "Conversation capture records the prompts and responses that pass through {{site.ai_gateway}}, so you can find out why costs rise, tool calls fail, or agents misbehave."
+description: "Session capture records the prompts and responses that pass through {{site.ai_gateway}}, so you can find out why costs rise, tool calls fail, or agents misbehave."
 
 related_resources:
   - text: "{{site.ai_gateway}}"
@@ -40,30 +40,22 @@ related_resources:
     url: /observability/debugger/
 ---
 
-<!-- TODO confirm before publishing:
-- Release: min_version is 2.4. kong-ee PRs 23705 (export) and 25210 (conversation attributes) are both in aigw-2.4.0-rc.1, and Koko sends the settings to 2.4 or later data planes.
-- Sampling rule variables (source-verified 2026-11-30, not tested live): Koko validates `sampling_rule` against the ACL expression variables (for example `consumer.username`) and passes it to the data plane unchanged. The data plane evaluates access log attribute names (for example `kong.auth.consumer.username`, `url.path`), so a rule written with ACL variables compiles but never matches, and Koko probably rejects the attribute names. Needs a fix in Koko or the data plane, then a live PATCH, before the examples can stay.
-- Maximum payload size: Koko hard-codes `max_payload_size_bytes` to 1,000,000 (koko-private commit acc7adb4de, 2026-11-27). The Koko design doc still says 2400 and the data plane default is 2,000,000. Confirm 1 MB is final.
-- The spec marks the settings endpoints `x-internal` and `x-unstable`, and they aren't in this repo's api-specs. Confirm with the PM that they are public.
-- Trace export isn't in kong-ee PR 23705 (access logs only). Koko strips `traces` for 2.4 data planes and sends them to 2.5 or later. Add traces content when a release ships it.
-- `sampling_rate` and `compression_enabled` aren't exposed by the API (Koko hard-codes them), so they aren't documented.
-- Conversation attributes: confirm with a live run that AI Model requests carry them, and which setting turns them on (AI Proxy Advanced `conversation_state.enabled`, shown as Session Affinity in Konnect).
-- Agent debugging, prompt review, and audit use cases (not in the PRD).
--->
-
-Conversation capture records the prompts and responses that pass through {{site.ai_gateway}} and exports them to {{site.konnect_short_name}}, so you can read the conversation behind a metric.
+Session capture records the prompts and responses that pass through {{site.ai_gateway}} and exports them to {{site.konnect_short_name}}, so you can read the conversation behind a metric.
 You turn it on from {{site.konnect_short_name}}.
 It runs independently of the [OpenTelemetry policy](/ai-gateway/policies/opentelemetry/) and of [Debugger](/observability/debugger/) sessions, so you don't need to change an existing observability setup to use it.
 
+{:.info}
+> Sessions is a beta feature. The settings and API endpoints that it uses might change before general availability.
+
 ## Use cases
 
-Conversation capture is most useful after another signal has pointed at a problem.
+Session capture is most useful after another signal has pointed at a problem.
 
 {% table %}
 columns:
   - title: Use case
     key: scenario
-  - title: What captured conversations show
+  - title: What captured sessions show
     key: shows
 rows:
   - scenario: "Cost management: a [cost view](/ai-cost-management/analytics-and-debugging/) shows spend rising for a model or consumer"
@@ -80,10 +72,10 @@ rows:
     shows: "Each request sent to an LLM provider and its response."
 {% endtable %}
 
-## How conversation capture differs from other tracing
+## How session capture differs from other tracing
 
 {{site.ai_gateway}} already has two ways to get request detail out of the data plane.
-Conversation capture is a third, separate mechanism with its own tracer.
+Session capture is a third, separate mechanism with its own tracer.
 
 {% table %}
 columns:
@@ -94,7 +86,7 @@ columns:
   - title: Characteristics
     key: characteristics
 rows:
-  - feature: "Conversation capture"
+  - feature: "Session capture"
     config: "{{site.konnect_short_name}}"
     characteristics: |
       Runs continuously on live traffic.
@@ -113,15 +105,15 @@ rows:
 {% endtable %}
 
 Use Debugger when you need detailed, high-verbosity data about gateway behavior for a short period, such as troubleshooting a policy.
-Use conversation capture when you need the prompts and responses behind LLM traffic over time.
+Use session capture when you need the prompts and responses behind LLM traffic over time.
 Use the OpenTelemetry policy when you need to send telemetry to your own collector.
 
-Enabling conversation capture doesn't change the output of the OpenTelemetry policy, and an active Debugger session doesn't block it.
+Enabling session capture doesn't change the output of the OpenTelemetry policy, and an active Debugger session doesn't block it.
 If you enable both capture and the OpenTelemetry policy, each exports its own access log for the same request.
 
 ## What is captured
 
-Conversation capture exports access logs from the data plane: the same access log data that the OpenTelemetry policy exports, in OTLP format.
+Session capture exports access logs from the data plane: the same access log data that the OpenTelemetry policy exports, in OTLP format.
 When payload capture is on, prompts and responses are included in the access log.
 See the [spans attributes reference](/ai-gateway/llm-open-telemetry/) for the Gen AI attributes.
 
@@ -154,21 +146,31 @@ The data plane exports this data to the {{site.konnect_short_name}} telemetry en
 
 ## Capture controls
 
-Conversation capture settings apply to all traffic through {{site.ai_gateway}}.
+Session capture settings apply to all traffic through {{site.ai_gateway}}.
 Access log export and payload capture are off by default, so nothing is exported or captured until you turn it on.
 
 {% table %}
 columns:
   - title: Setting
     key: setting
+  - title: Type
+    key: type
+  - title: Default
+    key: default
   - title: What it controls
     key: controls
 rows:
   - setting: "`observability.access_logs.enabled`"
+    type: boolean
+    default: "`false`"
     controls: "Whether access logs are exported."
   - setting: "`observability.payload_capture.enabled`"
+    type: boolean
+    default: "`false`"
     controls: "Whether exported access logs keep the request and response bodies."
   - setting: "`observability.payload_capture.sampling_rule`"
+    type: "string (1 to 1,024 characters)"
+    default: "None. Without a rule, {{site.ai_gateway}} captures every request."
     controls: "A CEL expression that limits payload capture to matching requests."
 {% endtable %}
 
@@ -182,12 +184,11 @@ It's off by default, because payloads can be large and can contain sensitive dat
 Payloads only exist in the access log when the [AI Model](/ai-gateway/entities/ai-model/), [AI Agent](/ai-gateway/entities/ai-agent/), or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) that serves the request logs payloads.
 Payload capture then decides whether they are exported.
 
-<!-- TODO confirm against an RC: the spec describes payload capture as additive ("a payload is captured when the entity that serves the request logs payloads, or when payload capture is enabled and the request matches `sampling_rule`"), but the data plane code (kong-ee PR 23705) drops payloads from the exported access log unless capture is enabled and the rule matches, and needs the entity to log payloads first. This page follows the data plane code. kong-ee PR 25066 later removes the entity requirement. -->
 {{site.ai_gateway}} exports a payload only when payload capture is enabled and the request matches the sampling rule, if you set one.
 The maximum size of each request or response body is 1 MB (1,000,000 bytes), and you can't change it.
 {{site.ai_gateway}} leaves out a larger body instead of truncating it.
 
-Unlike payload capture in Debugger sessions, conversation capture doesn't require a Data Processing Addendum or an organization-level entitlement.
+Unlike payload capture in Debugger sessions, session capture doesn't require a Data Processing Addendum or an organization-level entitlement.
 Because payloads can contain sensitive data, review your own data handling requirements before you turn it on.
 
 ### Sampling payloads
@@ -197,13 +198,11 @@ A sampling rule is a [Common Expression Language (CEL)](/ai-gateway/conditions/)
 The expression is evaluated against the request context and can use the same variables as the `allow_when` and `deny_when` access rules, for example `consumer.username`.
 A variable that is missing from the request is null, and a rule that fails to evaluate counts as no match.
 
-<!-- TODO confirm against an RC: the spec example and Koko validation use ACL variables such as `consumer.username`, but the kong-ee data plane code (PR 23705) evaluates the rule over access log attribute names such as `kong.auth.consumer.username` and `url.path`. If both are true, a rule written with ACL variables never matches on the data plane. Fix whichever side is wrong, then align this section and the examples. -->
-
 Only requests that match the rule have their payloads captured.
 If you enable payload capture without a sampling rule, {{site.ai_gateway}} captures every request.
 If the rule is invalid, {{site.ai_gateway}} captures no payloads.
 
-For example, the rule `consumer.username == 'support-bot'` captures conversations only for the `support-bot` consumer.
+For example, the rule `consumer.username == "support-bot"` captures sessions only for the `support-bot` consumer.
 
 ## PII scrubbing
 
@@ -213,15 +212,13 @@ Other headers are exported as they are.
 
 You can't configure what is redacted, and custom sanitization rules aren't supported.
 
-<!-- TODO confirm: the PM brief mentions "local and data plane regex" scrubbing and the ERD mentions Luhn card redaction, but neither is in kong-ee PR 23705 (only the three headers). Don't document either until it ships. Also confirm whether API key headers used by coding agents are redacted. -->
-
 {:.warning}
 > Header redaction doesn't cover the sensitive data that prompts and responses can contain.
 > For traffic that carries sensitive data, keep payload capture off or limit it with a sampling rule.
 
-## Enable conversation capture
+## Enable session capture
 
-Turn on conversation capture by updating the {{site.ai_gateway}} settings.
+Turn on session capture by updating the {{site.ai_gateway}} settings.
 The following request turns on access logs and payload capture for the `support-bot` consumer:
 
 <!--vale off-->
@@ -238,18 +235,53 @@ body:
       enabled: true
     payload_capture:
       enabled: true
-      sampling_rule: "consumer.username == 'support-bot'"
+      sampling_rule: 'consumer.username == "support-bot"'
 {% endkonnect_api_request %}
 <!--vale on-->
 
 A `PATCH` request replaces each top-level property you send in full, and keeps the properties you omit.
 In this request, `observability` is the top-level property, so any other `observability` settings you stored earlier are replaced by their defaults.
-To unset a property, set it to `null`.
+To unset a top-level property, set it to `null`.
+You can't set a nested property, such as `sampling_rule`, to `null`. To remove it, send its parent property again without it.
 
 By default, a `GET` request to the same endpoint returns only the settings you have set.
 To return every setting with its default value, add `view=effective`.
 
-<!-- TODO confirm: UI location (Observability > Sessions?) and toggle design, then add UI steps. -->
+## View sessions in {{site.konnect_short_name}}
+
+{{site.konnect_short_name}} lists the sessions that {{site.ai_gateway}} exported, so you can read what happened in each one.
+A session groups the requests of one conversation or agent run.
+Each session breaks down into turns, and each turn into the requests that it sent to a model or tool.
+
+To open a session:
+
+1. In the {{site.konnect_short_name}} sidebar, click **{{site.observability}}**.
+1. In the {{site.observability}} sidebar, click **Sessions**.
+1. Optionally, use the **Status**, **Cost ($)**, **Model**, **User**, **Durations**, **Tokens**, and **AI Gateway** filters to narrow the list.
+1. Click a session to open it.
+1. In the **Turns** list, click a request to open it.
+1. Click the **Input**, **Output**, **Tool calls**, **Attributes**, or **System instructions** tab to read that part of the request.
+
+{{site.konnect_short_name}} shows the following for each session:
+
+{% table %}
+columns:
+  - title: Where
+    key: where
+  - title: What it shows
+    key: shows
+rows:
+  - where: "Summary"
+    shows: "Cost, tokens, requests, unique users, and time to first token (TTFT) for the selected time range, compared with the previous period."
+  - where: "Session list"
+    shows: "One row per session with its start time, status, the number of LLM, tool, and MCP calls, the session ID, the user, the models used, the duration, the tokens, and the cost."
+  - where: "Session details"
+    shows: "The duration, cost, tokens, TTFT, time per output token (TPOT), and number of turns, plus each turn with the requests in it."
+  - where: "Request details"
+    shows: "The **Input** and **Output** tabs show the prompt that the client sent and the reply that the model returned, for requests where {{site.ai_gateway}} captured the payload. The **Tool calls** tab shows the tools the model called. The **Attributes** tab shows details such as the route, service, model, token counts, cost, and trace ID."
+{% endtable %}
+
+The session ID is the conversation ID that the {{site.konnect_short_name}} API uses to identify the session, as shown in [Capture sessions for a consumer](/ai-gateway/capture-conversations/#validate).
 
 ## Limitations
 
@@ -258,4 +290,3 @@ To return every setting with its default value, add `view=effective`.
 - The data plane drops access logs that it can't export, for example when its export queue is full.
 - Capture works with {{site.konnect_short_name}} data planes only.
 
-<!-- TODO confirm: each limitation. Add memory and performance guidance after load testing. -->

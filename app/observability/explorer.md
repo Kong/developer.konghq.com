@@ -83,7 +83,7 @@ related_resources:
     url: /observability/
   - text: Dev Portal analytics
     url: /dev-portal/analytics/
-  - text: Conversation capture in {{site.konnect_short_name}}
+  - text: Sessions in {{site.konnect_short_name}}
     url: /ai-management/conversation-capture/
 ---
 
