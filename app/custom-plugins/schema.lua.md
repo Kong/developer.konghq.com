@@ -426,10 +426,11 @@ Set `classification` to `CONFIDENTIAL` on every field that holds a credential or
 ### Data plane compatibility
 
 {:.warning}
-> Data planes that run a {{site.base_gateway}} version earlier than 3.17 cannot load a plugin schema that uses the `classification` attribute.
-> This includes plugins that you [stream](/custom-plugins/streaming-plugins/) from the control plane.
+> Data planes that run a {{site.base_gateway}} version earlier than 3.17 cannot load a plugin schema that uses the `classification` attribute, and {{site.konnect_short_name}} doesn't remove the attribute for them.
+> If you [stream](/custom-plugins/streaming-plugins/) the plugin, an earlier data plane rejects the whole configuration update that contains the schema, including changes to other entities.
+> The data plane keeps its last configuration until you upgrade it or remove the attribute from the schema.
 >
-> For custom plugins that you upload to {{site.konnect_short_name}}, `schema.lua` cannot use `require()`, so you cannot use the `typedefs.classification` constants.
+> For plugin schemas that you upload to {{site.konnect_short_name}} with the `/plugin-schemas` endpoint, `schema.lua` cannot use `require()`, so you cannot use the `typedefs.classification` constants.
 > Set the tier as a string instead: `public`, `internal`, or `confidential`. See [Custom plugins in {{site.konnect_short_name}} hybrid mode](/custom-plugins/konnect-hybrid-mode/#requirements).
 >
 > Upgrade all data planes to 3.17 or later before adding `classification` to a custom plugin.
@@ -447,7 +448,8 @@ The following example sets the tier of a secret field as a string, which doesn't
 ```
 
 If you can't upgrade all data planes first, for example during a staged upgrade, set the attribute only on versions that support it.
-This approach doesn't apply to plugins that you upload to {{site.konnect_short_name}}, because they can't use `require()`.
+This approach works for streamed plugins and for plugins whose schema you deploy without uploading it to {{site.konnect_short_name}}.
+It doesn't apply to schemas that you upload to {{site.konnect_short_name}} with the `/plugin-schemas` endpoint, because they can't use `require()`.
 The `typedefs` table raises an error for a name that it doesn't define, so a check like `typedefs.classification and ...` fails on earlier versions.
 The following example uses `pcall` to look up the constants, so that the schema loads on earlier versions too:
 
