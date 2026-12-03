@@ -23,7 +23,7 @@ works_on:
 ---
 
 This page describes how {{site.webhook_engine}} works and how its entities interact.
-The engine receives events through listeners and channels, stores accepted events in Postgres, and delivers them through subscriptions.
+The engine ingests events through listeners and channels or consumes them from Kafka, stores accepted events in Postgres, and delivers them through subscriptions.
 Each entity has a specific role in that flow, and the sections that follow explain each step of it.
 
 ## How it works
@@ -48,22 +48,24 @@ The following diagram illustrates the flow:
 flowchart LR
 
   Client["HTTP client<br/>(publisher)"]
+  Kafka["Kafka topic"]
 
   subgraph WHE ["Webhook Engine"]
     direction LR
     Listener["Listener<br/>addresses + port"]
-    Channel["Channel<br/>HTTP source (paths, auth)<br/>ingest policies"]
+    ChannelHTTP["HTTP channel<br/>HTTP source (paths, auth)<br/>ingest policies"]
+    ChannelKafka["Kafka channel<br/>Kafka source (cluster, topics)<br/>ingest policies"]
     Store[("Postgres<br/>event store")]
     SubA["Subscription A<br/>condition<br/>delivery policies"]
     SubB["Subscription B<br/>condition<br/>delivery policies"]
-    SubN["Subscription N<br/>condition<br/>delivery policies"]
   end
 
-  Client--"POST event"-->Listener-->Channel
-  Channel--"accepted events"-->Store
+  Client--"POST event"-->Listener-->ChannelHTTP
+  Kafka--"consume"-->ChannelKafka
+  ChannelHTTP--"accepted events"-->Store
+  ChannelKafka--"accepted events"-->Store
   Store--"matching events"-->SubA--"HTTP(S) delivery"-->EndpointA["Subscriber A<br/>endpoint"]
   Store--"matching events"-->SubB--"HTTP(S) delivery"-->EndpointB["Subscriber B<br/>endpoint"]
-  Store--"..."-->SubN--"HTTP(S) delivery"-->EndpointN["Subscriber N<br/>endpoint"]
 
 {% endmermaid %}
 <!--vale on-->
@@ -91,8 +93,8 @@ rows:
   - entity: "[Channel](/webhook-engine/entities/channel/)"
     description: |
       A channel receives events from exactly one source and applies an ordered ingest policy chain to each ingested event.
-      The only source type is `http`, which receives events over HTTP `POST` on a listener at one or more paths.
-      The HTTP source authenticates incoming requests with one auth method.
+      The `http` source receives events over HTTP `POST` on a listener at one or more paths, and authenticates incoming requests with one auth method.
+      The `kafka` source consumes events from one or more Kafka topics through a cluster connection with its own auth method, TLS settings, initial offset, and error behavior.
   - entity: Subscription
     description: |
       A subscription belongs to one channel and delivers matching events of that channel to an HTTP(S) endpoint.
