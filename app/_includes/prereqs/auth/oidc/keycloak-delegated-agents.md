@@ -19,7 +19,7 @@ This tutorial uses [Keycloak](http://www.keycloak.org/) and its direct access gr
      -e KC_HOSTNAME=http://localhost:8081 \
      quay.io/keycloak/keycloak:26.4 start-dev
    ```
-   {:data-test-prereq="block"}
+
 
    `KC_HOSTNAME=http://localhost:8081` makes Keycloak issue tokens with `localhost:8081` as the `iss` claim, regardless of the URL it's reached through.
    The data plane validates that `iss` value but fetches keys over the Docker network, which is why the AI Auth Strategy sets `using_pseudo_issuer` and an explicit `jwks_endpoint` later in this tutorial.
