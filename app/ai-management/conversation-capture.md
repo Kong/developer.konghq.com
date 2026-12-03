@@ -10,8 +10,9 @@ products:
 works_on:
   - konnect
 
+permalink: /ai-management/conversation-capture/
 breadcrumbs:
-  - /observability/
+  - /ai-management/
 
 tags:
   - ai

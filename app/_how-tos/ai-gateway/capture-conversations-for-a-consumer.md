@@ -49,7 +49,7 @@ cleanup:
 
 related_resources:
   - text: Conversation capture
-    url: /observability/conversation-capture/
+    url: /ai-management/conversation-capture/
   - text: AI Model entity reference
     url: /ai-gateway/entities/ai-model/
   - text: AI Auth Strategy entity reference
@@ -73,7 +73,7 @@ related_resources:
 Conversation capture exports each request's access log from the data plane to {{site.konnect_short_name}}, and can include the prompt and response.
 Capturing every conversation exports a lot of data, much of it sensitive.
 A sampling rule limits payload capture to one consumer, so you can read the prompts behind that consumer's cost spike or failing tool calls without capturing everyone else's.
-For background, see [Conversation capture](/observability/conversation-capture/).
+For background, see [Conversation capture](/ai-management/conversation-capture/).
 
 ## Create an AI Auth Strategy, AI Model Provider, and AI Model
 

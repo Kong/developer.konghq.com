@@ -92,7 +92,7 @@ rows:
               icon: /assets/icons/logs.svg
               cta:
                 text: Capture conversations
-                url: /observability/conversation-capture/
+                url: /ai-management/conversation-capture/
   
   - columns:
       - blocks:
