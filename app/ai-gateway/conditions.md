@@ -273,21 +273,12 @@ rows:
     behavior: |
       When the request is authenticated through an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with {{site.identity}} [Principal](/identity/principals/) mapping (`config.principals`), `principal.id` is the Principal's ID, `principal.display_name` is its display name, `principal.type` is its type, and `principal.metadata` is its metadata map.
       In all other cases, all four fields are `null`.
-  - field: "`principal.groups`"
-    behavior: |
-      The Principal's groups, as a list of maps with `id` and `type` keys.
-      Returns `null` when the Principal has no groups, including when the request isn't authenticated.
-      Check for `null` before you call `exists()` or index the list, the same as for `actors`.
-      Unlike `actors[i].groups`, which is an empty list when an actor has no groups, this field is `null`.
-
   - field: "`access_token.claims`, `access_token.token`"
     behavior: |
       When an [OpenID Connect AI Auth Strategy](/ai-gateway/openid-connect/) has validated the caller's token, `access_token.claims` contains that token's claims and `access_token.token` contains the raw token.
       When no token was validated, `access_token.claims` is an empty map and `access_token.token` is `null`.
 
       `access_token.claims` is a map whose inner keys aren't pre-populated, so check for a claim with `has()` before you read it. See [Token claims](#token-claims).
-      When the request is authenticated through an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with {{site.identity}} [Principal](/identity/principals/) mapping (`config.principals`), `principal.id` is the Principal's ID, `principal.display_name` is its display name, and `principal.metadata` is its metadata map.
-      In all other cases, all three fields are `null`.
   - field: "`actors`"
     behavior: |
       The entities acting on behalf of the Principal, such as an AI agent, in call order.
@@ -538,5 +529,6 @@ The matched and not matched lines appear only at `debug`.
 If you already use [plugin conditions](/gateway/plugins/conditions/) in {{site.base_gateway}}, the following differences apply to AI Policies:
 
 * `default()` is available only when it wraps the whole expression. See [Default values](#default-values).
+* String concatenation with `+` isn't available.
 * `route.*` and `service.*` refer to generated resources, not your AI entities.
 * Don't use `plugins.*` fields. They reference plugins by name, and {{site.ai_gateway}} generates those plugins with names you don't control.
