@@ -4,7 +4,7 @@ extended_description: |
   Add the department of the caller from Principal metadata, for chargeback by department.
   Each analytics event gets the `analytics.department` field.
 
-  If the request has no Principal, or the Principal has no `department` metadata key, the event has no `analytics.department` field.
+  If the request doesn't have a Principal, or the Principal doesn't have a `department` metadata key, the event doesn't get an `analytics.department` field.
 
 title: 'Add a department from Principal metadata'
 

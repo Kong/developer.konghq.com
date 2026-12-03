@@ -402,7 +402,7 @@ rows:
 {% endnavtab %}
 {% endnavtabs %}
 
-## Custom dimensions
+## Custom dimensions {% new_in 3.17 %}
 
 Custom dimensions let you filter and group API requests by your own fields, such as a department, a team, or a tenant.
 You declare custom dimensions in the [Analytics Dimensions plugin](/plugins/analytics-dimensions/), and each one appears in Explorer as `analytics.<name>`.

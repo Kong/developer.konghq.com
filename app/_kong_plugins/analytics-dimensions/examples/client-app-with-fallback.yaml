@@ -2,7 +2,7 @@ description: 'Add a client app from the X-Client-App request header, or the Cons
 
 extended_description: |
   Add a client app from the `X-Client-App` request header.
-  If the request has no `X-Client-App` header, the expression uses the Consumer username.
+  If the request doesn't have an `X-Client-App` header, the expression uses the Consumer username.
   Each analytics event gets the `analytics.client-app` field.
 
 title: 'Add a client app with a fallback value'

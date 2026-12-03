@@ -50,7 +50,7 @@ faqs:
     a: |
       No. The Analytics Dimensions plugin is global only, so one list of dimensions applies to all traffic in the control plane.
       To leave out a value on some Routes, write an expression that returns `null` for those Routes.
-      For example, `route.name == "internal" ? null : http.headers.x_tenant_id` adds no value for the `internal` Route.
+      For example, `route.name == "internal" ? null : http.headers.x_tenant_id` doesn't add a value for the `internal` Route.
   - q: Why is a dimension missing from some analytics events?
     a: |
       The plugin skips a dimension for a request in these cases:
@@ -70,12 +70,13 @@ faqs:
       Other log plugins still receive these fields.
   - q: Does the Analytics Dimensions plugin work without {{site.konnect_short_name}}?
     a: |
-      No. If {{site.konnect_short_name}} Analytics isn't enabled, {{site.base_gateway}} accepts the plugin configuration, but the plugin has no effect.
+      No. If {{site.konnect_short_name}} Analytics isn't enabled, {{site.base_gateway}} accepts the plugin configuration, but the plugin doesn't take effect.
       Each worker logs this warning once:
 
       ```
       [analytics] the analytics-dimensions plugin has no effect: Konnect analytics is not enabled
       ```
+      {:.no-copy-code}
 ---
 
 The Analytics Dimensions plugin adds your own fields to each {{site.konnect_short_name}} Analytics event.
@@ -111,16 +112,16 @@ For the list of variables, see [Available fields](/gateway/plugins/expressions/#
 Use the following rules to write an expression:
 
 * Read a header with dot notation, in lowercase, with `_` in place of `-`. For example, `http.headers.x_tenant_id` reads the `X-Tenant-Id` header. Bracket notation, such as `http.headers["x-tenant-id"]`, isn't supported.
-* Read a single value from a list. For example, use `consumer_group.names[0]`, not `consumer_group.names`. A list or map result adds no field.
+* Read a single value from a list. For example, use `consumer_group.names[0]`, not `consumer_group.names`. A list or map result doesn't add a field.
 * Read only a top-level value of `kong.ctx.shared` with dot notation, for example `kong.ctx.shared.team`. The expression sees only string, number, and boolean values in `kong.ctx.shared`.
 * Read a token claim from `access_token.claims.<name>` or `tokens.<source>.<type>.claims.<name>`.
-* Don't wrap the expression in `default()`. A missing value already adds no field, so the schema rejects `default()`.
+* Don't wrap the expression in `default()`. A missing value already doesn't add a field, so the schema rejects `default()`.
 
 {{site.base_gateway}} converts the result of the expression to a string:
 
 * A string stays the same. If it's longer than 256 bytes, {{site.base_gateway}} cuts it to 256 bytes on a UTF-8 character boundary.
 * A number becomes its decimal string, and a boolean becomes `true` or `false`.
-* `null`, an empty string, a list, or a map adds no field.
+* `null`, an empty string, a list, or a map doesn't add a field.
 
 ## Limits
 
@@ -171,11 +172,12 @@ rows:
 For example, `http.headers.Proxy_Authorization` is rejected.
 
 When you use a denied source, the Admin API or {{site.konnect_short_name}} API returns a `400` response that names the source.
-For example:
+The response for the `Authorization` header is:
 
 ```
 the 'authorization' request header is a denied source
 ```
+{:.no-copy-code}
 
 {:.warning}
 > The schema only knows the default credential names.
