@@ -1,8 +1,8 @@
 ---
-title: Capture sessions (beta) for a consumer in {{site.ai_gateway}}
+title: Capture sessions (beta) in {{site.ai_gateway}}
 content_type: how_to
 permalink: /ai-gateway/capture-conversations/
-description: Turn on session capture and sample payloads for a single consumer, so you can read the prompts and responses behind a cost or behavior problem
+description: Request access to Sessions, send a request through an AI Model, and read the captured prompt and response, so you can find the cause of a cost or behavior problem
 automated_tests: false
 products:
   - ai-gateway
@@ -30,10 +30,10 @@ tags:
   - cost-management
 
 tldr:
-  q: How do I capture the prompts and responses for a specific consumer in {{site.ai_gateway}}?
+  q: How do I capture the prompts and responses of requests in {{site.ai_gateway}}?
   a: |
-    Turn on payload logging on the [AI Model](/ai-gateway/entities/ai-model/), then enable access log export and payload capture in the {{site.ai_gateway}} settings.
-    Add a sampling rule such as `consumer.username == "support-bot"` to capture sessions only for that consumer.
+    Turn on payload logging on the [AI Model](/ai-gateway/entities/ai-model/).
+    Kong enables Sessions for your organization: in {{site.konnect_short_name}}, go to **{{site.observability}}** > **Sessions** and click **Request access**.
 
 prereqs:
   inline:
@@ -73,11 +73,11 @@ related_resources:
 
 Session capture exports each request's access log from the data plane to {{site.konnect_short_name}}, and can include the prompt and response.
 Capturing every session exports a lot of data, much of it sensitive.
-A sampling rule limits payload capture to one consumer, so you can read the prompts behind that consumer's cost spike or failing tool calls without capturing everyone else's.
+Kong must enable Sessions for your organization before {{site.ai_gateway}} captures anything.
 For background, see [Sessions](/ai-management/conversation-capture/).
 
 {:.info}
-> Sessions is a beta feature. The settings and API endpoints that this guide uses might change before general availability.
+> Sessions is a beta feature. The API endpoints that this guide uses might change before general availability.
 
 ## Create an AI Auth Strategy, AI Model Provider, and AI Model
 
@@ -149,7 +149,7 @@ ai_gateway_models:
 ## Create the support-bot AI Consumer
 
 Create an [AI Consumer](/ai-gateway/entities/ai-consumer/) named `support-bot`.
-The sampling rule matches on this name, so the consumer name must be exactly `support-bot`.
+{{site.konnect_short_name}} records which consumer sent each request, so you can tell this consumer's sessions apart.
 
 {% entity_examples %}
 ai_gateway_consumers:
@@ -204,36 +204,23 @@ capture:
 {:.info}
 > The response returns the generated `api_key` once, so the command stores it in `$SUPPORT_BOT_API_KEY` for the rest of this guide.
 
-## Turn on session capture
+## Request access to Sessions
 
-Turn on access log export and payload capture, and limit payload capture to the `support-bot` consumer.
-Payloads are part of the access log, so payload capture has an effect only when access log export is on.
+Kong must enable Sessions for your organization.
+You can't turn it on yourself.
 
-<!--vale off-->
-{% konnect_api_request %}
-url: /v1/ai-gateways/$AI_GATEWAY_ID/settings
-status_code: 200
-method: PATCH
-headers:
-  - 'Content-Type: application/json'
-  - 'Accept: application/json, application/problem+json'
-body:
-  observability:
-    access_logs:
-      enabled: true
-    payload_capture:
-      enabled: true
-      sampling_rule: 'consumer.username == "support-bot"'
-{% endkonnect_api_request %}
-<!--vale on-->
+To request access:
 
-The data plane picks up the new settings the next time it syncs configuration from the control plane.
+1. In the {{site.konnect_short_name}} sidebar, click **{{site.observability}}**.
+1. In the {{site.observability}} sidebar, click **Sessions**.
+1. Click **Request access**.
+
+Kong enables Sessions for your organization after you request access.
 
 ## Validate
 
 Send a chat request as `support-bot`.
-The sampling rule matches, so {{site.ai_gateway}} exports this session with its payload.
-Requests from other consumers still produce an access log, but {{site.ai_gateway}} leaves out their prompts and responses.
+When Sessions is enabled for your organization, {{site.ai_gateway}} exports this session with its prompt and response.
 
 <!--vale off-->
 {% validation request-check %}
