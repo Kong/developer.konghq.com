@@ -875,6 +875,10 @@ For modes that support server-level ACL configuration (`conversion-listener`, `l
 
 `conversion-only` AI MCP Servers have no `access` field of their own, since they never accept incoming MCP traffic directly. They only support per-tool ACLs (via [`tools[].access.acls`](#schema-aigateway-mcpserver-tools-access)), which travel with the tool definition when a `listener` aggregates it.
 
+{{site.konnect_short_name}} doesn't validate a `conversion-only` server's per-tool CEL expressions when you save the server.
+The other MCP Server types reject a per-tool `allow_when` or `deny_when` entry that doesn't compile or doesn't evaluate to a boolean, with HTTP 400.
+A `conversion-only` server accepts the same entry, so check your expressions yourself before a `listener` aggregates the tool.
+
 ### Using AI Consumers and Groups in ACLs
 
 When `access.acl_attribute_type` is `consumer`, you can gate access by individual [AI Consumers](/ai-gateway/entities/ai-consumer/) (using username, UUID, or custom ID) or by [AI Consumer Group](/ai-gateway/entities/ai-consumer-group/) membership. This flexibility lets you define rules at the right level: deny a specific user or allow a tier-based group. Each ACL takes either an `allow` list or a `deny` list, not both. The runtime checks the authenticated AI Consumer's identity and group memberships against that list.
