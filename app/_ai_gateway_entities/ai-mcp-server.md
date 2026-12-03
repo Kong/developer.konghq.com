@@ -550,6 +550,7 @@ If you omit `access.metadata`, `access.auth_strategies` still authenticates requ
 
 This applies to the AI MCP Server modes that make requests to an upstream service.
 The `aws` upstream authentication type is supported on `passthrough-listener`, `upstream-server`, `conversion-listener`, and `conversion-only`.
+`upstream-server`, `conversion-listener`, and `conversion-only` require {{site.ai_gateway}} 2.4 or later. On earlier versions, the API rejects `aws` on these modes with a `400` error.
 A `listener` AI MCP Server has no upstream of its own, since it only aggregates tools from other AI MCP Servers.
 `config.upstream.auth` is also distinct from [`config.server.tools_list_auth`](#tool-list-authentication), which only authenticates the one-time fetch of an `upstream-server`'s tool list, not the tool-call requests themselves.
 
@@ -573,8 +574,26 @@ Per-tool `upstream.auth` overrides aren't supported.
 
 ### Signing service and region
 
-Set `service` explicitly when the upstream is reached through a custom domain name, such as an Amazon API Gateway custom domain, because the host doesn't identify the AWS service. For example, set `service` to `lambda` for a Lambda function URL.
-Set `region` explicitly if the Data Plane environment doesn't provide the region you want to sign for. Otherwise, {{site.ai_gateway}} infers it from the environment.
+{{site.ai_gateway}} reads the SigV4 signing service from the upstream host:
+
+{% table %}
+columns:
+  - title: Upstream host
+    key: host
+  - title: Signing service
+    key: service
+rows:
+  - host: "`[<id>.]<service>.<region>.amazonaws.com`, for example `abc123.execute-api.us-east-1.amazonaws.com`"
+    service: "`<service>`, for example `execute-api`"
+  - host: "`<id>.<service>.<region>.vpce.amazonaws.com` (VPC interface endpoint)"
+    service: "`<service>`"
+  - host: "`<id>.lambda-url.<region>.on.aws` (Lambda function URL)"
+    service: "`lambda`"
+{% endtable %}
+
+For any other host, such as a custom domain name or an `amazonaws.com.cn` host, {{site.ai_gateway}} signs requests for `bedrock-agentcore`. Other AWS services reject these signatures, so set `config.url` to the service's default endpoint instead of a custom domain.
+
+Set `region` explicitly if the Data Plane environment doesn't provide the region you want to sign for. Otherwise, {{site.ai_gateway}} infers it from the environment. The region isn't read from the host. If neither `region` nor the environment provides a region, the request fails.
 
 ### Credential sources
 
@@ -597,9 +616,8 @@ config:
       role_session_name: kong-ai-gateway
 ```
 
-The following `conversion-listener` example calls an IAM-protected Amazon API Gateway custom domain.
-Clients authenticate to {{site.ai_gateway}} with OpenID Connect through an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/), and {{site.ai_gateway}} signs the converted upstream requests with SigV4.
-Because a custom domain name doesn't identify the AWS service, the example sets `service` explicitly, along with `region`:
+The following `conversion-listener` example calls an IAM-protected Amazon API Gateway endpoint.
+Clients authenticate to {{site.ai_gateway}} with OpenID Connect through an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/), and {{site.ai_gateway}} signs the converted upstream requests with SigV4 for `execute-api`, which it reads from the host:
 
 ```yaml
 type: conversion-listener
@@ -607,11 +625,10 @@ access:
   auth_strategies:
     - oidc-strategy
 config:
-  url: https://api.example.com/prod
+  url: https://abc123.execute-api.us-east-1.amazonaws.com/prod
   upstream:
     auth:
       type: aws
-      service: execute-api
       region: us-east-1
       assume_role_arn: arn:aws:iam::123456789012:role/mcp-tool-access
 ```
