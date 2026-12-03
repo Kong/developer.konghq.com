@@ -2271,7 +2271,7 @@ releases:
           docker: true
           docker_support:
             arm: false
-            fips2: true
+            fips2: false
             fips3: true
             graviton: false
           default: true
