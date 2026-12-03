@@ -196,7 +196,7 @@ rows:
     description: |
       The path split on `/`, with empty segments excluded.
       For example, `/a/b/c` yields `["a", "b", "c"]`.
-      Test membership with `in`, or index the list such as `http.path_segments[0]`.
+      Test membership with `in`, or index the list, for example `http.path_segments[0]`.
     example: '`"admin" in http.path_segments`'
   - field: "`http.headers.<header_name>`"
     type: "`string`"
@@ -395,11 +395,13 @@ condition: 'default(kong.ctx.shared.foo == "x", false)'
 
 Keep the following in mind:
 
-* `default()` must wrap the whole expression, and `fallback` must be a literal value.
+* `default()` must wrap the whole expression.
+* `fallback` must be a literal value.
 * To catch errors in one part of a compound expression, use `has()` within that part instead.
 
 {:.warning}
-> Don't use `default()` inside a larger expression, for example `default(x, false) && y` or `!default(x, false)`.
+> Wrap the whole expression in `default()`, never only part of it.
+> For example, `default(x, false) && y` and `!default(x, false)` are both invalid.
 > {{site.ai_gateway}} saves such a condition, but the data plane rejects it when it syncs the configuration.
 > Other configuration changes to {{site.ai_gateway}} then stop reaching the data plane until you change or remove the condition.
 
@@ -438,7 +440,9 @@ rows:
       For example, `size(http.path_segments) > 0`.
   - type: "`exists()`, `all()`"
     description: |
-      Macro functions over a list. `exists(x, predicate)` returns `true` if the predicate matches at least one entry, and `all(x, predicate)` returns `true` if it matches every entry.
+      `exists()` and `all()` are macro functions over a list.
+      `exists(x, predicate)` returns `true` if the predicate matches at least one entry.
+      `all(x, predicate)` returns `true` if the predicate matches every entry.
       Calling either one on a `null` list is a runtime error, so check for `null` first.
   - type: "`list[index]`"
     description: |
