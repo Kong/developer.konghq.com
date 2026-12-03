@@ -1,0 +1,28 @@
+description: 'Add a team from the first Consumer Group of the Consumer.'
+
+extended_description: |
+  Add a team from the first Consumer Group of the Consumer.
+  Each analytics event gets the `analytics.team` field.
+
+  The expression reads the first item of `consumer_group.names`, because a list result doesn't add a field.
+
+title: 'Add a team from a Consumer Group'
+
+weight: 700
+
+targets:
+  - global
+
+config:
+  dimensions:
+    - name: team
+      value: consumer_group.names[0]
+
+min_version:
+  gateway: '3.17'
+
+tools:
+  - deck
+  - konnect-api
+  - kic
+  - terraform
