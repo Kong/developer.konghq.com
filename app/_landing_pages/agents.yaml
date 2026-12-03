@@ -42,7 +42,7 @@ rows:
                     To add the MCP server yourself in {{site.claude_code}}:
 
                     ```sh
-                    claude mcp add --transport http kong-konnect https://global.mcp.konghq.com
+                    claude mcp add --transport http kong-konnect https://us.mcp.konghq.com
                     ```
 
                     For other clients, see [Install {{site.konnect_product_name}} MCP Server](/konnect-platform/konnect-mcp/installation/).
