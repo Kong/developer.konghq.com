@@ -725,3 +725,7 @@
 
 # Security advisories moved under /support/security/
 /support/kong-ingress-controller-is-not-affected-by-ingressnightmare/  /support/security/security-advisory-ingressnightmare/
+
+# Common paths that agents probe
+/developers /   301
+/pricing    https://konghq.com/pricing   302
