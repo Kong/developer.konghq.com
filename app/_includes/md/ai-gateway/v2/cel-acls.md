@@ -23,15 +23,14 @@ Expressions can call `exists()`, `all()`, `map()`, `filter()`, and `size()`, ind
 The only restriction is that `default()` must wrap the whole expression.
 {{site.ai_gateway}} saves an expression such as `default(x, false) && y`, but the data plane rejects it when it syncs the configuration, and no further configuration changes reach the data plane until you fix it.
 
-The following example allows a request only when an agent acts for a Principal in one specific group.
-The `actors != null` check is required: `actors` is `null` for every request without a Principal, and an unguarded `exists()` fails to evaluate.
-`principal.groups` is also `null` when the Principal has no groups, so it needs its own check:
+The following example allows a request only when an agent acts for an AI Consumer in one specific AI Consumer Group.
+Both `actors` and `consumer_group.names` are `null` for a request without that context, so each needs its own check:
 
 ```yaml
 access:
   acls:
     allow_when:
-      - 'actors != null && principal.groups != null && principal.groups.exists(g, g.id == "6c1c95a0-5fcb-4b9c-9c39-6a4f0c4d0b3e") && actors.exists(a, a.metadata.kind == "agent")'
+      - 'actors != null && consumer_group.names != null && "internal-teams" in consumer_group.names && actors.exists(a, has(a.metadata.kind) && a.metadata.kind == "agent")'
 ```
 
 For an actor's own groups and metadata, `exists()` and `size()` need no null guard, because {{site.ai_gateway}} sets both to an empty value when an actor has none:
@@ -56,11 +55,12 @@ access:
 {{site.konnect_short_name}} rejects an entry that doesn't compile or doesn't evaluate to a boolean with HTTP 400.
 The error message describes the problem, for example `expression must evaluate to a boolean`. It doesn't identify which array entry caused it.
 
-At runtime, entries are evaluated in order.
-A match allows the request, and the two fields differ in what happens when an entry fails to evaluate:
+At runtime, entries are evaluated in order with OR semantics.
+A match in `allow_when` allows the request, and a match in `deny_when` denies it with HTTP 403.
+The two fields differ in what happens when an entry fails to evaluate:
 
-* **If an entry matches:** The request is allowed and later entries aren't evaluated.
-* **If no entry matches:** The request is denied with HTTP 403, whether or not an entry failed to evaluate.
+* **If an entry matches:** For `allow_when`, the request is allowed and later entries aren't evaluated. For `deny_when`, the request is denied with HTTP 403 and later entries aren't evaluated.
+* **If no entry matches:** For `allow_when`, the request is denied with HTTP 403, whether or not an entry failed to evaluate. For `deny_when`, the request is allowed, unless an entry failed to evaluate.
 * **If an entry fails to evaluate:** The expression counts as a non-match. For `allow_when`, {{site.ai_gateway}} still evaluates the remaining entries, so a later match allows the request. For `deny_when`, evaluation stops at the first failure and the request fails closed with HTTP 500.
 
 When you set `allow_when` or `deny_when`, {{site.ai_gateway}} ignores `include_consumer_groups`.
