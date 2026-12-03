@@ -181,7 +181,7 @@ rows:
   - setting: "[`failover_criteria`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-failover-criteria)"
     description: |
       Specifies which types of failures (e.g., `http_429`, `http_500`) should trigger a failover to a different target.
-      A request with a non-idempotent method, such as `POST`, is retried only if `non_idempotent` is in this list.
+      A request with a non-idempotent method like `POST` is retried only if `non_idempotent` is in this list.
       Customize based on your tolerance for specific errors and desired failover behavior.
   - setting: "[`connect_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-connect-timeout)"
     description: |
