@@ -421,7 +421,7 @@ The value for `enabled` should be `true`.
 Attach or update the OIDC plugin on every Service:
 
 ```sh
-curl -s $KONG_ADMIN_API/services | jq -r '.data[].id' | \
+curl -s "$KONG_ADMIN_API/services?size=1000" | jq -r '.data[].id' | \
 while read -r service_id; do
   oidc_plugin_id=$(curl -s "$KONG_ADMIN_API/services/$service_id/plugins" | jq -r '.data[] | select(.name=="openid-connect") | .id')
 
@@ -564,8 +564,35 @@ To avoid downtime in production, recreate your environment with the minimum requ
 
 ### Delete the OAuth 2.0 plugin
 
-When traffic and auth workflows work as expected with the plugin deactivated, delete it:
+When traffic and auth workflows work as expected with the plugin deactivated, delete it.
+
+{% navtabs "Delete OAuth 2.0" %}
+{% navtab "Single Service" %}
 
 ```sh
-curl -s -X DELETE $KONG_ADMIN_API/plugins/$OAUTH2_PLUGIN_ID
+OAUTH2_PLUGIN_ID=$(curl -s "$KONG_ADMIN_API/services/$SERVICE/plugins" | jq -r '.data[] | select(.name=="oauth2") | .id')
+
+curl -s -X DELETE "$KONG_ADMIN_API/plugins/$OAUTH2_PLUGIN_ID"
 ```
+{% endnavtab %}
+{% navtab "All migrated Services" %}
+
+Delete the OAuth 2.0 plugin from every Service that has an active OIDC plugin:
+
+```sh
+curl -s "$KONG_ADMIN_API/services?size=1000" | jq -r '.data[].id' | \
+while read -r service_id; do
+  plugins=$(curl -s "$KONG_ADMIN_API/services/$service_id/plugins")
+  oidc_plugin_id=$(echo "$plugins" | jq -r '.data[] | select(.name=="openid-connect" and .enabled) | .id')
+  oauth2_plugin_id=$(echo "$plugins" | jq -r '.data[] | select(.name=="oauth2") | .id')
+
+  if [ -n "$oidc_plugin_id" ] && [ -n "$oauth2_plugin_id" ]; then
+    curl -s -o /dev/null -w "$service_id: %{http_code}\n" \
+      -X DELETE "$KONG_ADMIN_API/plugins/$oauth2_plugin_id"
+  fi
+done
+```
+
+Each deleted plugin prints `204`. Services without an active OIDC plugin are skipped, so you don't remove authentication from a Service you haven't migrated.
+{% endnavtab %}
+{% endnavtabs %}
