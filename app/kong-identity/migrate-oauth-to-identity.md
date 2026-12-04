@@ -116,7 +116,7 @@ You also need to export the proxy URL to verify the migration at the end of this
 export KONG_PROXY_URL='https://localhost:8443'
 ```
 
-### List the existing Consumers
+## List the existing Consumers
 
 List your existing [Consumers](/gateway/entities/consumer/):
 
