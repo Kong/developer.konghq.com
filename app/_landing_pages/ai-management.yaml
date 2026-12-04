@@ -179,6 +179,15 @@ rows:
       - blocks:
           - type: card
             config:
+              title: Sessions (beta)
+              description: Capture the prompts and responses behind LLM cost and behavior problems.
+              icon: /assets/icons/logs.svg
+              cta:
+                text: Sessions in {{site.konnect_short_name}}
+                url: /ai-management/conversation-capture/
+      - blocks:
+          - type: card
+            config:
               title: "{{site.ai_cost_management}}"
               description: "Track your organization's AI model spend, budgets, and alerts across users, groups, models, and teams."
               icon: /assets/icons/money.svg
