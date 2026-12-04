@@ -316,7 +316,7 @@ The script does the following:
 {:.warning}
 > This script only migrates Consumers that have more than one credential. Consumers with a single credential are handled by the **Single Consumer** tab.
 
-Your current setup with the OAuth 2.0 plugin still maps the old Consumer. To finish the migration, configure the OIDC or [OAuth 2.0 Introspection plugin](/how-to/configure-kong-identity-oauth-introspection/) to start using tokens issued by the {{site.identity}} authorization server.
+Your current setup with the OAuth 2.0 plugin still maps the old Consumer. To finish the migration, configure the OIDC or [OAuth 2.0 Introspection plugin](/plugins/oauth2-introspection/) to start using tokens issued by the {{site.identity}} authorization server.
 
 {% endnavtab %}
 {% endnavtabs %}
