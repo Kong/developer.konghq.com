@@ -59,7 +59,11 @@ This guide shows you how to migrate from the [OAuth 2.0 plugin](/plugins/oauth2/
 - The OAuth 2.0 plugin configured for authentication
 - Admin access to the PostgreSQL database connected to the plugin
 - A {{site.konnect_short_name}} account
-- A [{{site.konnect_short_name}} Personal Access Token (PAT)](/konnect-api/#personal-access-tokens) that you've exported:
+- A [{{site.konnect_short_name}} Personal Access Token (PAT)](/konnect-api/#personal-access-tokens) that you've export as follows:
+
+```bash
+export KONNECT_TOKEN='YOUR_KONNECT_PAT'
+```
    
 
 ## Migration overview
@@ -109,6 +113,9 @@ rows:
 
 Export your {{site.base_gateway}} Admin API URL: 
 
+```bash
+export KONG_ADMIN_API='http://localhost:8001'
+```
 
 You also need to export the proxy URL to verify the migration at the end of this guide:
 
