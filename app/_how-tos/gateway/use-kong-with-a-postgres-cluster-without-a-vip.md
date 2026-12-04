@@ -51,6 +51,7 @@ cleanup:
         docker rm -f kong-gateway pg-primary pg-standby1 pg-standby2
         docker network rm kong-pg-net
         ```
+        {: data-test-cleanup="block" }
       icon_url: /assets/icons/gateway.svg
 
 related_resources:
@@ -63,7 +64,8 @@ related_resources:
   - text: Hybrid mode
     url: /gateway/hybrid-mode/
 
-automated_tests: false
+automated_tests:
+  standalone_gateway: true
 ---
 
 If your PostgreSQL nodes run in different data centers without a virtual IP (VIP) or load balancer in front of them, a single `pg_host` value can't follow the primary when it moves to a different node.
@@ -84,6 +86,7 @@ This example creates one primary and two standbys that use streaming replication
    ```sh
    docker network create kong-pg-net
    ```
+   {: data-test-step="block" }
 
 1. Start the primary PostgreSQL node:
 
@@ -94,6 +97,7 @@ This example creates one primary and two standbys that use streaming replication
      -e POSTGRES_DB=kong \
      postgres:16
    ```
+   {: data-test-step="block" }
 
    It can take a few seconds for the container to create the `kong` database.
    Wait for the database before you continue.
@@ -104,6 +108,7 @@ This example creates one primary and two standbys that use streaming replication
    docker exec pg-primary bash -c 'echo "host replication kong all scram-sha-256" >> "$PGDATA/pg_hba.conf"'
    docker exec pg-primary psql -U kong -c "SELECT pg_reload_conf();"
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Start two standby PostgreSQL nodes, which copy the primary and then follow it:
 
@@ -116,15 +121,24 @@ This example creates one primary and two standbys that use streaming replication
        -c 'rm -rf "$PGDATA"/* && pg_basebackup -h pg-primary -U kong -D "$PGDATA" -R -X stream -C -S "$SLOT" && chmod 700 "$PGDATA" && exec docker-entrypoint.sh postgres'
    done
    ```
+   {: data-test-step="block" }
 
    Each standby creates a replication slot on the primary.
    The slot keeps the primary from removing write-ahead log (WAL) files that the standby hasn't copied yet.
 
 1. After a few seconds, check that both standbys are streaming from the primary:
 
-   ```sh
-   docker exec pg-primary psql -U kong -c "SELECT client_addr, state FROM pg_stat_replication;"
-   ```
+   <!--vale off-->
+{% validation custom-command %}
+command: |
+  docker exec pg-primary psql -U kong -c "SELECT client_addr, state FROM pg_stat_replication;"
+expected:
+  return_code: 0
+  message: streaming
+render_output: false
+indent: 3
+{% endvalidation %}
+   <!--vale on-->
 
    The output lists two rows with the state `streaming`.
 
@@ -143,16 +157,23 @@ To use a different port for a node, write the entry as `host:port`.
 Run `kong migrations bootstrap` to bootstrap the database.
 {{site.base_gateway}} finds the primary in the list and runs the migrations on it:
 
-```sh
-docker run --rm --network kong-pg-net \
-  -e KONG_DATABASE=postgres \
-  -e KONG_PG_HOST=pg-primary,pg-standby1,pg-standby2 \
-  -e KONG_PG_USER=kong \
-  -e KONG_PG_PASSWORD=kong \
-  -e KONG_PG_DATABASE=kong \
-  -e KONG_LICENSE_DATA \
-  kong/kong-gateway:{{ site.data.gateway_latest.ee-version }} kong migrations bootstrap
-```
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  docker run --rm --network kong-pg-net \
+    -e KONG_DATABASE=postgres \
+    -e KONG_PG_HOST=pg-primary,pg-standby1,pg-standby2 \
+    -e KONG_PG_USER=kong \
+    -e KONG_PG_PASSWORD=kong \
+    -e KONG_PG_DATABASE=kong \
+    -e KONG_LICENSE_DATA \
+    kong/kong-gateway:{{ site.data.gateway_latest.ee-version }} kong migrations bootstrap
+expected:
+  return_code: 0
+  message: Database is up-to-date
+render_output: false
+{% endvalidation %}
+<!--vale on-->
 
 ## Start {{site.base_gateway}}
 
@@ -170,6 +191,7 @@ docker run -d --name kong-gateway --network kong-pg-net \
   -e KONG_LICENSE_DATA \
   kong/kong-gateway:{{ site.data.gateway_latest.ee-version }}
 ```
+{: data-test-step="block" }
 
 To find the primary, {{site.base_gateway}} runs `SHOW transaction_read_only` on each new connection:
 * A node that returns `off` accepts writes, so {{site.base_gateway}} keeps the connection.
@@ -206,12 +228,14 @@ status_code: 201
    ```sh
    docker stop pg-primary
    ```
+   {: data-test-step="block" }
 
 1. Promote the first standby:
 
    ```sh
    docker exec pg-standby1 pg_ctl promote -D /var/lib/postgresql/data
    ```
+   {: data-test-step="block" }
 
    The second standby stays a standby, so {{site.base_gateway}} skips it.
 
@@ -251,9 +275,16 @@ If you get an error right after the promotion, send the request again.
 
 Check that {{site.base_gateway}} is connected to the new primary:
 
-```sh
-docker logs kong-gateway 2>&1 | grep "connected to PostgreSQL host"
-```
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  docker logs kong-gateway 2>&1 | grep "connected to PostgreSQL host"
+expected:
+  return_code: 0
+  message: "previous host: pg-primary:5432"
+render_output: false
+{% endvalidation %}
+<!--vale on-->
 
 The output includes a notice for each worker that connected to the new primary, with the node that it used before:
 
