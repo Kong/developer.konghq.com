@@ -28,11 +28,30 @@ RSpec.describe Jekyll::SkillPages::Discovery do
     site.data['skills'] = original_skills
   end
 
-  let(:index_page) { site.pages.find { |page| page.url == '/.well-known/agent-skills/index.json' } }
+  def find_index_page
+    site.pages.find { |page| page.url == '/.well-known/agent-skills/index.json' }
+  end
+
+  let(:index_page) { find_index_page }
   let(:index) { JSON.parse(index_page.content) }
   let(:entries) { index['skills'].to_h { |entry| [entry['name'], entry] } }
 
   before { Jekyll::SkillPages::Generator.run(site) }
+
+  def written_bytes(url)
+    file = site.static_files.find { |static| "/#{static.relative_path}" == url }
+    Dir.mktmpdir do |dest|
+      file.write(dest)
+      File.binread(file.destination(dest))
+    end
+  end
+
+  def tar_entries(bytes)
+    tar = Zlib::GzipReader.new(StringIO.new(bytes)).read
+    Gem::Package::TarReader.new(StringIO.new(tar)).map do |entry|
+      { path: entry.full_name, type: entry.header.typeflag, mode: entry.header.mode }
+    end
+  end
 
   describe 'the index' do
     it 'is published at /.well-known/agent-skills/index.json' do
@@ -101,21 +120,6 @@ RSpec.describe Jekyll::SkillPages::Discovery do
   end
 
   describe 'archives and digests' do
-    def written_bytes(url)
-      file = site.static_files.find { |static| "/#{static.relative_path}" == url }
-      Dir.mktmpdir do |dest|
-        file.write(dest)
-        File.binread(file.destination(dest))
-      end
-    end
-
-    def tar_entries(bytes)
-      tar = Zlib::GzipReader.new(StringIO.new(bytes)).read
-      Gem::Package::TarReader.new(StringIO.new(tar)).map do |entry|
-        { path: entry.full_name, type: entry.header.typeflag, mode: entry.header.mode }
-      end
-    end
-
     let(:ref_archive) { written_bytes(entries['ref-skill']['url']) }
     let(:script_archive) { written_bytes(entries['script-skill']['url']) }
 
@@ -158,6 +162,54 @@ RSpec.describe Jekyll::SkillPages::Discovery do
     it 'sets the archive digest to the SHA-256 of the written bytes' do
       expect(entries['ref-skill']['digest']).to eq("sha256:#{Digest::SHA256.hexdigest(ref_archive)}")
       expect(entries['script-skill']['digest']).to eq("sha256:#{Digest::SHA256.hexdigest(script_archive)}")
+    end
+  end
+
+  describe 'reproducibility' do
+    let(:repo_copy) { Dir.mktmpdir }
+
+    after { FileUtils.remove_entry(repo_copy) }
+
+    def build_ref_archive(repo)
+      allow(ENV).to receive(:[]).with('SKILLS_REPO_PATH').and_return(repo)
+      site.static_files.reject! { |file| file.relative_path.start_with?('.well-known/agent-skills/') }
+      site.pages.reject! { |page| page.url == '/.well-known/agent-skills/index.json' }
+      Jekyll::SkillPages::Generator.run(site)
+      entry = JSON.parse(find_index_page.content)['skills'].find { |skill| skill['name'] == 'ref-skill' }
+      [entry, written_bytes(entry['url'])]
+    end
+
+    before { FileUtils.cp_r("#{skills_repo}/.", repo_copy, preserve: true) }
+
+    let(:guide) { File.join(repo_copy, 'plugins/alpha/skills/ref-skill/references/guide.md') }
+
+    it 'gives byte-identical archives for two builds one second apart' do
+      _, first = build_ref_archive(repo_copy)
+      sleep 1.1
+      _, second = build_ref_archive(repo_copy)
+      expect(second).to eq(first)
+    end
+
+    it 'keeps the bytes when only a source file mtime changes' do
+      _, before_touch = build_ref_archive(repo_copy)
+      FileUtils.touch(guide, mtime: Time.at(1_500_000_000))
+      _, after_touch = build_ref_archive(repo_copy)
+      expect(after_touch).to eq(before_touch)
+    end
+
+    it 'keeps the bytes when SOURCE_DATE_EPOCH is set' do
+      _, without_epoch = build_ref_archive(repo_copy)
+      allow(ENV).to receive(:[]).with('SOURCE_DATE_EPOCH').and_return('1700000000')
+      _, with_epoch = build_ref_archive(repo_copy)
+      expect(with_epoch).to eq(without_epoch)
+    end
+
+    it 'changes the bytes and the digest when file content changes' do
+      first_entry, first = build_ref_archive(repo_copy)
+      File.write(guide, "# Guide\n\nChanged content.\n")
+      second_entry, second = build_ref_archive(repo_copy)
+      expect(second).not_to eq(first)
+      expect(second_entry['digest']).not_to eq(first_entry['digest'])
     end
   end
 end
