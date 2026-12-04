@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - openid-connect
+  - troubleshooting
 tldr:
   q: Why does openid-connect plugin authentication fail with a timeout error when loading discovery information?
   a: |

@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - oauth2
+  - rate-limiting
 tldr:
   q: How do I rate limit the OAuth2 token endpoint in {{site.base_gateway}}?
   a: |

@@ -10,6 +10,11 @@ works_on:
 related_resources:
   - text: Hashicorp Vault documentation on token hierarchies and orphan tokens
     url: https://developer.hashicorp.com/vault/docs/concepts/tokens#token-hierarchies-and-orphan-tokens
+tags:
+  - hashicorp-vault
+  - service-mesh
+  - troubleshooting
+  - vault
 tldr:
   q: "Why does {{site.mesh_product_name}} fail to generate a certificate through Vault Policy with a \"permission denied - use token that allows to generate cert\" error?"
   a: |

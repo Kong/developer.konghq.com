@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kubernetes
 tldr:
   q: How do I configure upstream circuit breakers and active healthchecks with the {{site.kic_product_name}}?
   a: |

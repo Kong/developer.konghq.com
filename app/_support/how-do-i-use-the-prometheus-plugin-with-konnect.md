@@ -8,6 +8,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - metrics
+  - monitoring
+  - prometheus
 tldr:
   q: How do I use the Prometheus plugin with Konnect?
   a: |

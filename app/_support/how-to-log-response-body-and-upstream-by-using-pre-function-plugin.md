@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: pre-function plugin
     url: /plugins/pre-function/
+tags:
+  - logging
 tldr:
   q: How do I log the response body and upstream target using the pre-function plugin?
   a: |

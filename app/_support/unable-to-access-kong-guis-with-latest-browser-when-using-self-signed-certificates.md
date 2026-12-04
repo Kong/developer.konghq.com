@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - certificates
 tldr:
   q: Why do I have to accept a self-signed certificate warning separately for Kong Manager, the Admin API, and the Proxy?
   a: |

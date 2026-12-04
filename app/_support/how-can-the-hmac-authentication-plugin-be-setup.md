@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
 tldr:
   q: How can the HMAC Authentication plugin be setup?
   a: |

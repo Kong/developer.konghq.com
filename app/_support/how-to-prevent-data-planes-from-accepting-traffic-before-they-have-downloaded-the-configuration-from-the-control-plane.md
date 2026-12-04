@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - data-plane
 tldr:
   q: How do I prevent Kong data planes from accepting traffic before they've downloaded their configuration from the control plane?
   a: |

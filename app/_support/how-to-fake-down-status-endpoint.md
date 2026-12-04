@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - status
 tldr:
   q: How do I temporarily disable or fake down the `/status` endpoint on a standalone Kong node?
   a: |

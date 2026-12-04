@@ -2,7 +2,7 @@
 
 ## Navigating a large OpenAPI spec efficiently
 
-The AIGW 2.0 spec is typically 10k+ lines — too big for a single `Read`. Don't try to read it front-to-back.
+The AIGW 2.x spec is typically 10k+ lines — too big for a single `Read`. Don't try to read it front-to-back.
 
 - Read the first ~30-80 lines first (`info`, `servers`, start of `paths`) to confirm version and get oriented.
 - List every path with a quick search rather than scrolling:
@@ -15,7 +15,7 @@ The AIGW 2.0 spec is typically 10k+ lines — too big for a single `Read`. Don't
   rg -n "CreateAIGatewayAgentRequest:" <spec-file>
   ```
   then `Read` with `offset`/`limit` starting at that line.
-- Common AIGW 2.0 surface as of the version tested here: gateway CRUD, `nodes`, `expected-config-version`, `debug-cp-output`, `data-plane-certificates`, `models`, `model-providers`, `agents` (`type: a2a | http`), `consumers`, `consumer-groups`, `credentials`, `identity`, `vaults`, `config-stores` (+ secrets), `mcp-servers`, `policies`. Treat this list as a starting map, not gospel — re-derive it from the actual spec file each time, since AIGW 2.0 is actively evolving.
+- Common AIGW 2.x surface as of the version tested here: gateway CRUD, `nodes`, `expected-config-version`, `debug-cp-output`, `data-plane-certificates`, `models`, `model-providers`, `agents` (`type: a2a | http`), `consumers`, `consumer-groups`, `credentials`, `identity`, `vaults`, `config-stores` (+ secrets), `mcp-servers`, `policies`. Treat this list as a starting map, not gospel — re-derive it from the actual spec file each time, since AIGW 2.x is actively evolving.
 - `debug-cp-output` explicitly requires "a privileged internal service-client token" per its own spec description — a regular PAT gets a `401`. Don't spend time trying to auth into it; it's not meant for this workflow.
 
 ## Cross-checking a doc's request body against the spec
@@ -73,7 +73,7 @@ A Console UI's or doc's example request is itself just another artifact that can
 
 ### Search for prior context before reporting something as a new bug
 
-Before writing up a surprising error as a fresh finding, search Slack (or wherever the team's engineering discussion lives) for the exact error string. AIGW 2.0 moves fast enough that a lot of rough edges have already been partially root-caused by the backend team days or weeks before you hit them — treating a known, already-discussed issue as brand new wastes escalation effort and can lead you to describe it less precisely than the people who already dug into it. Concretely: an error that looks identical on the surface (e.g. the same exception message) can have a prior thread that already explains *part* of it — read that thread fully before concluding what's still open versus already resolved.
+Before writing up a surprising error as a fresh finding, search Slack (or wherever the team's engineering discussion lives) for the exact error string. Prerelease AIGW moves fast enough that a lot of rough edges have already been partially root-caused by the backend team days or weeks before you hit them — treating a known, already-discussed issue as brand new wastes escalation effort and can lead you to describe it less precisely than the people who already dug into it. Concretely: an error that looks identical on the surface (e.g. the same exception message) can have a prior thread that already explains *part* of it — read that thread fully before concluding what's still open versus already resolved.
 
 **Case in point** (`"failed the initial dns/balancer resolve for 'ai-gateway.upstream.local'"`): this looked like a standalone data-plane bug the first several times it was hit. A prior Slack thread (about a week earlier) had already established that AIGW's `ai-model-selector` plugin requires an explicit `model` field in the client's request body — without it, no target gets selected and the request falls through to a placeholder host (`ai-gateway.upstream.local`) that was never meant to actually resolve, producing this exact, confusing DNS-shaped error message. That part is a **doc/request-shape gap**, not a backend bug: add `"model": "<target-name>"` (matching the `targets[].name` configured on the AI Gateway model entity, not the model entity's own `name`/`alias`) to the request body.
 

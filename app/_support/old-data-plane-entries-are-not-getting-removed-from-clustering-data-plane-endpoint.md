@@ -11,6 +11,9 @@ published: false
 related_resources:
   - text: the `cluster_data_plane_purge_delay` configuration reference
     url: /gateway/configuration/#cluster-data-plane-purge-delay
+tags:
+  - clustering
+  - data-plane
 tldr:
   q: Why does the `/clustering/data-planes` API endpoint return more data planes than there are active pods?
   a: |

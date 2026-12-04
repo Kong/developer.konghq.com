@@ -7,6 +7,11 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - kong-manager
+  - ldap
+  - troubleshooting
 tldr:
   q: "Why does enabling LDAP for Kong Manager fail with an \"invalid primary key: expected a valid UUID\" error?"
   a: |

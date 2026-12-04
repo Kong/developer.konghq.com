@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: "`lmdb_map_size` configuration reference"
     url: /gateway/configuration/#lmdb-map-size
+tags:
+  - declarative-config
 tldr:
   q: Why do I get an HTTP 413 "Configuration does not fit in LMDB database" error when posting a declarative configuration to Kong in DB-less mode?
   a: |

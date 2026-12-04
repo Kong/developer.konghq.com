@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
 tldr:
   q: How do I enable debug logging in {{site.base_gateway}}?
   a: |
