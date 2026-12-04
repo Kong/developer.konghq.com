@@ -6,8 +6,6 @@ require_relative '../component_templates'
 module Jekyll
   class RenderGatewayConfigRisk < Liquid::Tag # rubocop:disable Style/Documentation
     def render(context)
-      @page = context.environments.first['page']
-
       context.stack do
         context['config'] = Drops::GatewayConfigRisk.new
         ComponentTemplates.fetch('gateway_config_risk', 'markdown').render(context).strip
