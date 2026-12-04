@@ -53,6 +53,15 @@ RSpec.describe Jekyll::SkillPages::Discovery do
     Jekyll::SkillPages::Generator.run(site)
   end
 
+  def write_skill_repo_raw(root, frontmatter, folder: 'my-skill')
+    plugin_dir = File.join(root, 'plugins', 'alpha')
+    FileUtils.mkdir_p(File.join(plugin_dir, '.claude-plugin'))
+    File.write(File.join(plugin_dir, '.claude-plugin', 'plugin.json'), '{"name":"alpha"}')
+    skill_dir = File.join(plugin_dir, 'skills', folder)
+    FileUtils.mkdir_p(skill_dir)
+    File.write(File.join(skill_dir, 'SKILL.md'), "---\n#{frontmatter}\n---\n\nBody.\n")
+  end
+
   def write_skill_repo(root, skills)
     skills.each do |skill|
       plugin_dir = File.join(root, 'plugins', skill.fetch(:plugin, 'alpha'))
@@ -101,6 +110,10 @@ RSpec.describe Jekyll::SkillPages::Discovery do
       expect(entries['plain-skill']['description']).to eq('A skill that has only a SKILL.md file.')
       expect(entries['ref-skill']['description']).to eq('A skill that has a references folder.')
       expect(entries['script-skill']['description']).to eq('A skill that has an executable script.')
+    end
+
+    it 'disables Liquid rendering of the index page' do
+      expect(index_page.data['render_with_liquid']).to be(false)
     end
   end
 
@@ -276,6 +289,16 @@ RSpec.describe Jekyll::SkillPages::Discovery do
       expect(find_index_page).to be_nil
       expect(site.static_files.map(&:relative_path).grep(%r{\A\.well-known/agent-skills/})).to eq([])
     end
+
+    it 'fails on a null name with an error that names the folder' do
+      write_skill_repo_raw(temp_repo, "name:\ndescription: A description.\n")
+      expect { run_generator(temp_repo) }.to raise_error(ArgumentError, /#{Regexp.escape(skill_folder)}/)
+    end
+
+    it 'fails on a non-string name with an error that names the folder' do
+      write_skill_repo_raw(temp_repo, "name: 123\ndescription: A description.\n")
+      expect { run_generator(temp_repo) }.to raise_error(ArgumentError, /#{Regexp.escape(skill_folder)}/)
+    end
   end
 
   describe 'description validation' do
@@ -296,6 +319,16 @@ RSpec.describe Jekyll::SkillPages::Discovery do
         write_skill_repo(temp_repo, [{ name: 'my-skill', description: 'a' * length }])
         expect { run_generator(temp_repo) }.to raise_error(ArgumentError, /#{Regexp.escape(skill_folder)}/)
       end
+    end
+
+    it 'fails on a null description with an error that names the folder' do
+      write_skill_repo_raw(temp_repo, "name: my-skill\ndescription:\n")
+      expect { run_generator(temp_repo) }.to raise_error(ArgumentError, /#{Regexp.escape(skill_folder)}/)
+    end
+
+    it 'fails on a non-string description with an error that names the folder' do
+      write_skill_repo_raw(temp_repo, "name: my-skill\ndescription: 123\n")
+      expect { run_generator(temp_repo) }.to raise_error(ArgumentError, /#{Regexp.escape(skill_folder)}/)
     end
   end
 

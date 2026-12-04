@@ -37,16 +37,19 @@ module Jekyll
       end
 
       def validate_name!(skill)
-        return if skill.name.match?(NAME_PATTERN)
+        name = skill.name
+        return if name.is_a?(String) && name.match?(NAME_PATTERN)
 
-        raise ArgumentError, "Invalid skill name #{skill.name.inspect} in #{skill.folder}"
+        raise ArgumentError, "Invalid skill name #{name.inspect} in #{skill.folder}"
       end
 
       def validate_description!(skill)
-        return if DESCRIPTION_LENGTH.cover?(skill.description.length)
+        description = skill.description
+        size = description.is_a?(String) ? description.length : 0
+        return if DESCRIPTION_LENGTH.cover?(size)
 
         raise ArgumentError,
-              "Invalid skill description in #{skill.folder}: #{skill.description.length} characters, " \
+              "Invalid skill description in #{skill.folder}: #{size} characters, " \
               "expected #{DESCRIPTION_LENGTH.min} to #{DESCRIPTION_LENGTH.max}"
       end
 
@@ -98,6 +101,7 @@ module Jekyll
         page = PageWithoutAFile.new(site, site.source, well_known_dir, 'index.json')
         page.data['llm'] = false
         page.data['layout'] = nil
+        page.data['render_with_liquid'] = false
         page.content = JSON.pretty_generate({ '$schema' => SCHEMA_URL, 'skills' => entries })
         site.pages << page
       end
