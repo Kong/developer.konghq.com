@@ -1,5 +1,31 @@
 {
   "properties": {
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https",
+          "tcp",
+          "tls",
+          "tls_passthrough",
+          "udp",
+          "ws",
+          "wss"
+        ],
+        "description": "A string representing a protocol, such as HTTP or HTTPS."
+      },
+      "description": "A set of strings representing protocols.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
+      ]
+    },
     "config": {
       "type": "object",
       "properties": {
@@ -19,50 +45,32 @@
           "description": "How long in milliseconds an idle connection to the ingest endpoint is kept open before being closed.",
           "default": 60000
         },
-        "subject": {
-          "type": "object",
-          "properties": {
-            "look_up_value_in": {
-              "type": "string",
-              "enum": [
-                "application",
-                "consumer",
-                "header",
-                "query"
-              ],
-              "description": "Where to find the customer identifier in the request.",
-              "default": "consumer"
-            },
-            "field": {
-              "type": "string",
-              "description": "The header name, query parameter, consumer field, or application field that contains the customer identifier, e.g. 'x-customer-id'"
-            }
-          },
-          "description": "The subject identifies who gets billed for each request. Choose where the policy should look for the customer identifier."
-        },
-        "meter_api_requests": {
-          "type": "boolean",
-          "description": "Emit a usage event for each API Gateway request.",
-          "default": true
-        },
-        "meter_ai_token_usage": {
-          "type": "boolean",
-          "description": "Emit events for LLM input and output tokens on AI Gateway requests.",
-          "default": true
-        },
-        "ingest_endpoint": {
-          "type": "string",
-          "description": "The HTTP endpoint where usage events are sent.",
-          "x-referenceable": true
-        },
-        "ssl_verify": {
-          "type": "boolean",
-          "description": "Verify the TLS certificate presented by the ingest endpoint.",
-          "default": true
-        },
         "queue": {
           "type": "object",
           "properties": {
+            "max_retry_delay": {
+              "type": "number",
+              "maximum": 1000000,
+              "minimum": 0.001,
+              "description": "Maximum time in seconds between retries, caps exponential backoff.",
+              "default": 60
+            },
+            "concurrency_limit": {
+              "type": "integer",
+              "enum": [
+                -1,
+                1
+              ],
+              "description": "The number of of queue delivery timers. -1 indicates unlimited.",
+              "default": 1
+            },
+            "max_batch_size": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 1,
+              "description": "Maximum number of entries that can be processed at a time.",
+              "default": 1
+            },
             "max_coalescing_delay": {
               "type": "number",
               "maximum": 3600,
@@ -92,29 +100,6 @@
               "minimum": 0.001,
               "description": "Time in seconds before the initial retry is made for a failing batch.",
               "default": 0.01
-            },
-            "max_retry_delay": {
-              "type": "number",
-              "maximum": 1000000,
-              "minimum": 0.001,
-              "description": "Maximum time in seconds between retries, caps exponential backoff.",
-              "default": 60
-            },
-            "concurrency_limit": {
-              "type": "integer",
-              "enum": [
-                -1,
-                1
-              ],
-              "description": "The number of of queue delivery timers. -1 indicates unlimited.",
-              "default": 1
-            },
-            "max_batch_size": {
-              "type": "integer",
-              "maximum": 1000000,
-              "minimum": 1,
-              "description": "Maximum number of entries that can be processed at a time.",
-              "default": 1
             }
           }
         },
@@ -123,14 +108,6 @@
           "items": {
             "type": "object",
             "properties": {
-              "source": {
-                "type": "string",
-                "enum": [
-                  "header",
-                  "query"
-                ],
-                "description": "Where to find this attribute in the request."
-              },
               "look_up_value_in": {
                 "type": "string",
                 "description": "The header name or query parameter that contains the value, e.g 'x-department-id'"
@@ -138,6 +115,14 @@
               "event_property_name": {
                 "type": "string",
                 "description": "The property name in the usage event data payload."
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "header",
+                  "query"
+                ],
+                "description": "Where to find this attribute in the request."
               }
             },
             "required": [
@@ -147,37 +132,52 @@
             ]
           },
           "description": "Capture custom properties to the usage event data payload for pricing dimensions or reporting. Attributes add dimensions like provider, department or project that your billing model needs for tiered or per-dimension pricing."
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "description": "The header name, query parameter, consumer field, or application field that contains the customer identifier, e.g. 'x-customer-id'"
+            },
+            "look_up_value_in": {
+              "type": "string",
+              "enum": [
+                "application",
+                "consumer",
+                "header",
+                "query"
+              ],
+              "description": "Where to find the customer identifier in the request.",
+              "default": "consumer"
+            }
+          },
+          "description": "The subject identifies who gets billed for each request. Choose where the policy should look for the customer identifier."
+        },
+        "ingest_endpoint": {
+          "type": "string",
+          "description": "The HTTP endpoint where usage events are sent.",
+          "x-referenceable": true
+        },
+        "ssl_verify": {
+          "type": "boolean",
+          "description": "Verify the TLS certificate presented by the ingest endpoint.",
+          "default": true
+        },
+        "meter_api_requests": {
+          "type": "boolean",
+          "description": "Emit a usage event for each API Gateway request.",
+          "default": true
+        },
+        "meter_ai_token_usage": {
+          "type": "boolean",
+          "description": "Emit events for LLM input and output tokens on AI Gateway requests.",
+          "default": true
         }
       },
       "required": [
         "api_token",
         "ingest_endpoint"
-      ]
-    },
-    "protocols": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "grpc",
-          "grpcs",
-          "http",
-          "https",
-          "tcp",
-          "tls",
-          "tls_passthrough",
-          "udp",
-          "ws",
-          "wss"
-        ],
-        "description": "A string representing a protocol, such as HTTP or HTTPS."
-      },
-      "description": "A set of strings representing protocols.",
-      "default": [
-        "grpc",
-        "grpcs",
-        "http",
-        "https"
       ]
     },
     "consumer": {

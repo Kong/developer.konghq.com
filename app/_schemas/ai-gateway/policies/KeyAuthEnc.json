@@ -3,16 +3,14 @@
     "config": {
       "type": "object",
       "properties": {
-        "key_names": {
+        "header_auth_schemes": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "A string representing an HTTP header name."
+            "minLength": 1
           },
-          "description": "Describes an array of parameter names where the policy will look for a key. The client must send the authentication key in one of those key names, and the policy will try to read the credential from a header, request body, or query string parameter with the same name.  Key names may only contain [a-z], [A-Z], [0-9], [_] underscore, and [-] hyphen.",
-          "default": [
-            "apikey"
-          ]
+          "description": "An optional array of authentication schemes, such as `Bearer`. When set, the policy only accepts a header value that starts with one of the schemes followed by a space, and uses the rest of the value as the key. Applies to headers only.",
+          "x-min-runtime-version": "2.4"
         },
         "hide_credentials": {
           "type": "boolean",
@@ -28,6 +26,22 @@
           "description": "If enabled (default), the policy reads the request header and tries to find the key in it.",
           "default": true
         },
+        "run_on_preflight": {
+          "type": "boolean",
+          "description": "A boolean value that indicates whether the policy should run (and try to authenticate) on `OPTIONS` preflight requests. If set to `false`, then `OPTIONS` requests are always allowed.",
+          "default": true
+        },
+        "key_names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "A string representing an HTTP header name."
+          },
+          "description": "Describes an array of parameter names where the policy will look for a key. The client must send the authentication key in one of those key names, and the policy will try to read the credential from a header, request body, or query string parameter with the same name.  Key names may only contain [a-z], [A-Z], [0-9], [_] underscore, and [-] hyphen.",
+          "default": [
+            "apikey"
+          ]
+        },
         "key_in_query": {
           "type": "boolean",
           "description": "If enabled (default), the policy reads the query parameter in the request and tries to find the key in it.",
@@ -37,11 +51,6 @@
           "type": "boolean",
           "description": "If enabled, the policy reads the request body (if said request has one and its MIME type is supported) and tries to find the key in it. Supported MIME types: `application/www-form-urlencoded`, `application/json`, and `multipart/form-data`.",
           "default": false
-        },
-        "run_on_preflight": {
-          "type": "boolean",
-          "description": "A boolean value that indicates whether the policy should run (and try to authenticate) on `OPTIONS` preflight requests. If set to `false`, then `OPTIONS` requests are always allowed.",
-          "default": true
         },
         "realm": {
           "type": "string",

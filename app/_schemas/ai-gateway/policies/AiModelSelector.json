@@ -18,14 +18,6 @@
           "items": {
             "type": "object",
             "properties": {
-              "header_name": {
-                "type": "string",
-                "description": "Header to read when source is 'header'."
-              },
-              "body_path": {
-                "type": "string",
-                "description": "The name of the field where the model is extracted from the request body when source is 'body'. Only supports extract from the top-level. Supports JSON and multipart/form-data request bodies. When set to a value other than `model`, that field is removed from the request body after extraction, since it is not a field the upstream LLM provider recognizes; the resolved model is reinserted under the standard `model` field before the request is proxied."
-              },
               "path_pattern": {
                 "type": "string",
                 "description": "Lua pattern matched against the request path when source is 'path'. The first capture is used as the extracted model identifier. Mutually exclusive with `pcre_pattern`."
@@ -47,6 +39,14 @@
                 ],
                 "description": "Where the policy reads the request model from.",
                 "default": "body"
+              },
+              "header_name": {
+                "type": "string",
+                "description": "Header to read when source is 'header'."
+              },
+              "body_path": {
+                "type": "string",
+                "description": "The name of the field where the model is extracted from the request body when source is 'body'. Only supports extract from the top-level. Supports JSON and multipart/form-data request bodies. When set to a value other than `model`, that field is removed from the request body after extraction, since it is not a field the upstream LLM provider recognizes; the resolved model is reinserted under the standard `model` field before the request is proxied."
               }
             }
           },

@@ -22,20 +22,23 @@
     "config": {
       "type": "object",
       "properties": {
+        "response_if_status_code": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "maximum": 599,
+            "minimum": 100
+          },
+          "default": [
+            200
+          ]
+        },
         "request_jq_program": {
           "type": "string"
         },
         "request_jq_program_options": {
           "type": "object",
           "properties": {
-            "compact_output": {
-              "type": "boolean",
-              "default": true
-            },
-            "raw_output": {
-              "type": "boolean",
-              "default": false
-            },
             "join_output": {
               "type": "boolean",
               "default": false
@@ -45,6 +48,14 @@
               "default": false
             },
             "sort_keys": {
+              "type": "boolean",
+              "default": false
+            },
+            "compact_output": {
+              "type": "boolean",
+              "default": true
+            },
+            "raw_output": {
               "type": "boolean",
               "default": false
             }
@@ -66,6 +77,14 @@
         "response_jq_program_options": {
           "type": "object",
           "properties": {
+            "raw_output": {
+              "type": "boolean",
+              "default": false
+            },
+            "join_output": {
+              "type": "boolean",
+              "default": false
+            },
             "ascii_output": {
               "type": "boolean",
               "default": false
@@ -77,14 +96,6 @@
             "compact_output": {
               "type": "boolean",
               "default": true
-            },
-            "raw_output": {
-              "type": "boolean",
-              "default": false
-            },
-            "join_output": {
-              "type": "boolean",
-              "default": false
             }
           },
           "default": {}
@@ -96,17 +107,6 @@
           },
           "default": [
             "application/json"
-          ]
-        },
-        "response_if_status_code": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "maximum": 599,
-            "minimum": 100
-          },
-          "default": [
-            200
           ]
         }
       }

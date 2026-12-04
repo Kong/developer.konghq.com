@@ -2,7 +2,7 @@
 title: "Load balancing with {{site.ai_gateway_name}}"
 layout: reference
 content_type: reference
-description: "This guide provides an overview of load balancing and retry and fallback strategies in {{site.ai_gateway}}."
+description: "Load balancing algorithms, session affinity, and retry and fallback strategies for distributing requests across the targets of an AI Model in {{site.ai_gateway}}."
 breadcrumbs:
   - /ai-gateway/
 
@@ -16,6 +16,7 @@ products:
 tools:
   - admin-api
   - konnect-api
+  - kongctl
 
 tags:
   - ai
@@ -29,13 +30,15 @@ related_resources:
     url: /ai-gateway/
   - text: AI Model entity
     url: /ai-gateway/entities/ai-model/
+  - text: Keep conversations on one AI Model target with session affinity
+    url: /ai-gateway/use-session-affinity/
 ---
 
 {{site.ai_gateway}} provides load balancing capabilities to distribute requests across multiple LLM models. You can use these features to improve fault tolerance, optimize resource utilization, and balance traffic across your AI systems.
 
 In {{site.ai_gateway}}, load balancing is configured on the [AI Model entity](/ai-gateway/entities/ai-model/) through `config.balancer` and `targets`.
 
-### Load balancing algorithms
+## Load balancing algorithms
 
 {{site.ai_gateway}} supports multiple load balancing strategies for distributing traffic across AI models. Each algorithm addresses different goals: balancing load, improving cache-hit ratios, reducing latency, or providing [failover reliability](#retry-and-fallback).
 
@@ -117,7 +120,433 @@ rows:
 {% endtable %}
 <!--vale on-->
 
-For examples of each algorithm, see [Algorithm examples](/ai-gateway/entities/ai-model/#algorithm-examples) in the [AI Model entity](/ai-gateway/entities/ai-model/) reference.
+For configuration examples, see [Algorithm examples](#algorithm-examples).
+
+## Choose an algorithm
+
+Choosing a load balancing algorithm depends on what you know about your traffic and what you want to optimize.
+The following table maps common goals to algorithms:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: If you want to
+    key: goal
+  - title: Use
+    key: algorithm
+rows:
+  - goal: "Split traffic by fixed percentages"
+    algorithm: "`round-robin`"
+  - goal: "Keep a user or tenant on one target by an identity you choose"
+    algorithm: "`consistent-hashing`"
+  - goal: "Send each request to the least busy or fastest target"
+    algorithm: "`least-connections` or `lowest-latency`"
+  - goal: "Spread traffic by token use or spend"
+    algorithm: "`lowest-usage`"
+  - goal: "Prefer a primary target and use others only as fallback"
+    algorithm: "`priority`"
+  - goal: "Keep each conversation on one target while using any algorithm except `consistent-hashing`"
+    algorithm: "[Session affinity](#session-affinity)"
+{% endtable %}
+<!--vale on-->
+
+### Algorithm examples
+
+The following examples show the `config.balancer` settings for common load balancing scenarios.
+They reference [AI Model Providers](/ai-gateway/entities/ai-model-provider/) named `my-openai-account` and `my-anthropic-account`.
+To create them, see [Set up an AI Model Provider](/ai-gateway/entities/ai-model-provider/#set-up-an-ai-model-provider).
+
+{% navtabs "algorithm-examples" %}
+{% navtab "Round-robin" %}
+
+If you want to try a second provider on a small share of production traffic, give it a low [`weight`](/ai-gateway/entities/ai-model/#schema-aigateway-model-targets-weight).
+The following AI Model sends about 90% of requests to the OpenAI target and 10% to the Anthropic target:
+
+{% entity_example %}
+type: model
+formats:
+  - konnect-api
+  - kongctl
+data:
+  display_name: chat-with-canary
+  name: chat-with-canary
+  type: model
+  capabilities:
+    - generate
+  formats:
+    - type: openai
+  policies: []
+  targets:
+    - name: gpt-5.1
+      weight: 90
+      provider: my-openai-account
+      config:
+        type: openai
+    - name: claude-sonnet-4-5
+      weight: 10
+      provider: my-anthropic-account
+      config:
+        type: anthropic
+  config:
+    route:
+      paths:
+        - /v1
+      model:
+        body_param: model
+        values:
+          - chat-with-canary
+    balancer:
+      algorithm: round-robin
+{% endentity_example %}
+
+To shift more traffic to the Anthropic target as you gain confidence, raise its weight and lower the other.
+
+{% endnavtab %}
+{% navtab "Consistent-hashing" %}
+
+If your clients send a stable user identifier, you can keep each user on one provider so the provider's prompt cache stays warm across that user's requests.
+The following AI Model hashes the `X-User-ID` header, so requests with the same value always go to the same target:
+
+{% entity_example %}
+type: model
+formats:
+  - konnect-api
+  - kongctl
+data:
+  display_name: chat-sticky-by-user
+  name: chat-sticky-by-user
+  type: model
+  capabilities:
+    - generate
+  formats:
+    - type: openai
+  policies: []
+  targets:
+    - name: gpt-5.1
+      provider: my-openai-account
+      config:
+        type: openai
+    - name: claude-sonnet-4-5
+      provider: my-anthropic-account
+      config:
+        type: anthropic
+  config:
+    route:
+      paths:
+        - /v1
+      model:
+        body_param: model
+        values:
+          - chat-sticky-by-user
+    balancer:
+      algorithm: consistent-hashing
+      hash_on_header: X-User-ID
+{% endentity_example %}
+
+Consistent hashing works when clients send a stable value on every request. If yours don't, use [session affinity](#session-affinity) instead.
+
+{% endnavtab %}
+{% navtab "Least-connections" %}
+
+If one target can handle more concurrent requests than the other, weight it higher so it receives a proportionally larger share of in-flight requests.
+The following AI Model gives the OpenAI target twice the capacity weight of the Anthropic target, and sends each new request to the target with the most spare capacity:
+
+{% entity_example %}
+type: model
+formats:
+  - konnect-api
+  - kongctl
+data:
+  display_name: chat-by-capacity
+  name: chat-by-capacity
+  type: model
+  capabilities:
+    - generate
+  formats:
+    - type: openai
+  policies: []
+  targets:
+    - name: gpt-5.1
+      weight: 100
+      provider: my-openai-account
+      config:
+        type: openai
+    - name: claude-sonnet-4-5
+      weight: 50
+      provider: my-anthropic-account
+      config:
+        type: anthropic
+  config:
+    route:
+      paths:
+        - /v1
+      model:
+        body_param: model
+        values:
+          - chat-by-capacity
+    balancer:
+      algorithm: least-connections
+{% endentity_example %}
+
+A target that responds slowly accumulates open connections, so it receives fewer new requests until it catches up.
+
+{% endnavtab %}
+{% navtab "Lowest-latency" %}
+
+If your application is interactive, you can route each request to the target that has been responding fastest.
+The following AI Model measures end-to-end response time with [`latency_strategy`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-latency-strategy).
+The default, `tpot`, measures time per output token instead:
+
+{% entity_example %}
+type: model
+formats:
+  - konnect-api
+  - kongctl
+data:
+  display_name: chat-fastest-response
+  name: chat-fastest-response
+  type: model
+  capabilities:
+    - generate
+  formats:
+    - type: openai
+  policies: []
+  targets:
+    - name: gpt-5.1
+      provider: my-openai-account
+      config:
+        type: openai
+    - name: claude-sonnet-4-5
+      provider: my-anthropic-account
+      config:
+        type: anthropic
+  config:
+    route:
+      paths:
+        - /v1
+      model:
+        body_param: model
+        values:
+          - chat-fastest-response
+    balancer:
+      algorithm: lowest-latency
+      latency_strategy: e2e
+{% endentity_example %}
+
+{% endnavtab %}
+{% navtab "Lowest-usage" %}
+
+If each provider enforces a token quota, you can keep consumption even across providers so one account doesn't exhaust its quota first.
+The following AI Model sends each request to the target that has consumed the fewest tokens, counting prompt and completion tokens together:
+
+{% entity_example %}
+type: model
+formats:
+  - konnect-api
+  - kongctl
+data:
+  display_name: chat-even-token-use
+  name: chat-even-token-use
+  type: model
+  capabilities:
+    - generate
+  formats:
+    - type: openai
+  policies: []
+  targets:
+    - name: gpt-5.1
+      provider: my-openai-account
+      config:
+        type: openai
+    - name: claude-sonnet-4-5
+      provider: my-anthropic-account
+      config:
+        type: anthropic
+  config:
+    route:
+      paths:
+        - /v1
+      model:
+        body_param: model
+        values:
+          - chat-even-token-use
+    balancer:
+      algorithm: lowest-usage
+      tokens_count_strategy: total-tokens
+{% endentity_example %}
+
+To balance by spend instead, set [`tokens_count_strategy`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-tokens-count-strategy) to `cost`.
+
+{% endnavtab %}
+{% endnavtabs %}
+
+## Session affinity
+
+Session affinity ensures a multi-turn conversation stays on the target that served its earlier turns.
+The configured algorithm determines the first turn of a conversation, and session affinity sends later turns to that same target as long as it can accept them.
+Session affinity requires {{site.ai_gateway}} 2.4 or later.
+
+Configure session affinity in [`config.balancer.session_affinity`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-session-affinity) on the AI Model.
+It works with every algorithm except consistent-hashing.
+For a step-by-step example, see [Keep conversations on one AI Model target with session affinity](/ai-gateway/use-session-affinity/).
+
+### Why use session affinity
+
+LLM providers cache the prompt prefix on the target that served it.
+In a long conversation, such as one with a coding agent, each turn includes the full history again.
+When a turn goes to a different target than the earlier turns, the provider reprocesses the whole history at full cost and latency instead of reusing its cached prefix.
+
+Before session affinity, the only way to keep a conversation on one target was consistent hashing.
+Consistent hashing forced a choice between prompt-cache savings and your preferred strategy (round-robin, latency, cost, or priority).
+Consistent hashing also depended on clients sending a stable header on every request, which most clients don't do.
+
+Use session affinity when you want to balance new conversations by cost, latency, or priority, but keep each running conversation on one target.
+
+Session affinity is a performance optimization.
+If a turn goes to a different target, the conversation still works and you lose only the provider's cached prefix.
+
+### How a conversation is bound to a target
+
+{{site.ai_gateway}} identifies a conversation from what the client already sends, so clients don't need to change their requests.
+{{site.ai_gateway}} uses the first identifier in the following table that the request includes:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Order
+    key: order
+  - title: Identifier
+    key: identifier
+  - title: What the client sends
+    key: sends
+  - title: Details
+    key: details
+rows:
+  - order: "1"
+    identifier: "Response ID"
+    sends: |
+      `previous_response_id` in an OpenAI Responses request.
+    details: |
+      The response ID names the previous turn directly.
+      Affinity continues to work after the client compacts the history.
+  - order: "2"
+    identifier: "Named session"
+    sends: |
+      A session header: `x-claude-code-session-id`, `x-opencode-session-id`, `session-id`, `x-session-id`, or `thread-id`.
+      Claude Code can also send the session ID in `metadata.user_id`.
+    details: |
+      {{site.ai_gateway}} scopes the session to the authenticated [Consumer](/ai-gateway/entities/ai-consumer/), or to the credential when the request has no Consumer.
+      Affinity continues to work after the client compacts the history.
+  - order: "3"
+    identifier: "History fingerprint"
+    sends: |
+      Nothing extra. {{site.ai_gateway}} uses the message history that every request already contains.
+    details: |
+      Applies to Chat Completions, Anthropic Messages, and any other request without a response ID or a named session.
+      The fingerprint covers the history up to a previous assistant message, plus the model, system prompt, and tool definitions.
+{% endtable %}
+<!--vale on-->
+
+The binding works as follows:
+
+1. The configured algorithm selects a target for the first turn.
+1. After a successful response, {{site.ai_gateway}} records which target served the conversation.
+1. For each follow-up turn, {{site.ai_gateway}} sends the request to the recorded target if that target can take it.
+
+Only a successful response updates the recorded target.
+A failed final attempt doesn't change which target a conversation is bound to.
+
+### Failover and re-binding
+
+If the recorded target can't take a follow-up request, the configured algorithm selects a new target.
+A target can't take a request when it's unhealthy, over its rate limit, or no longer part of the AI Model.
+After a successful response, {{site.ai_gateway}} binds the conversation to the new target.
+Later turns go to the new target, and the client doesn't see an error.
+
+Retries and failover follow the [retry and fallback](#retry-and-fallback) settings.
+When a retry or failover ends on a different target, that target becomes the conversation's new target after a successful response.
+
+### Relationship to consistent hashing
+
+`consistent-hashing` is an algorithm that routes by a hash of a header value you control, such as a user ID.
+Session affinity is a layer on top of an algorithm that routes by conversation, so it doesn't need a header.
+You can't combine the two.
+
+We recommend session affinity when your goal is prompt-cache reuse within a conversation, because it works with any algorithm and without client changes.
+Keep `consistent-hashing` when you need requests routed by an identity you choose, such as a user ID.
+
+### Storage and requirements
+
+{{site.ai_gateway}} stores which target served each conversation.
+Set `storage.type` based on how your data plane is deployed:
+
+{% table %}
+columns:
+  - title: Storage
+    key: storage
+  - title: Choose it when
+    key: when
+  - title: Trade-offs
+    key: tradeoffs
+rows:
+  - storage: "`local`"
+    when: |
+      You run a single data plane node, or you are evaluating the feature.
+    tradeoffs: |
+      The state is held in the memory of each node and isn't shared.
+      If a follow-up turn is sent to a different node, that node doesn't have a record of the conversation, and the configured algorithm selects a target.
+      Restarting a node clears its state.
+  - storage: "`redis`"
+    when: |
+      You run more than one data plane node.
+    tradeoffs: |
+      The state is shared through Redis, so any node can look up the conversation's target.
+      You connect to Redis with a Datastore of type `redis-ee` or with connection fields set in `storage`.
+      You need to provision and monitor Redis.
+{% endtable %}
+
+We recommend `redis` for any multi-node data plane because `local` storage only preserves affinity when consecutive turns reach the same node.
+
+Use `ttl` to control how long {{site.ai_gateway}} remembers a conversation's target.
+Memory use grows with the number of active conversations and the TTL.
+{{site.ai_gateway}} stores a small record per turn and never stores the conversation history.
+
+### Limitations
+
+* **Context compaction can break the link.** Clients such as coding agents sometimes compact or summarize the history.
+  When a request includes a response ID or a named session, affinity continues to work after compaction.
+  When {{site.ai_gateway}} relies on the history fingerprint alone, a compacted history no longer matches, and the configured algorithm selects the target.
+  Changing the model, system prompt, or tool definitions during a conversation also breaks the match.
+* **Short conversations have no fingerprint.** A conversation with less than about 1 KB of content, including the system prompt and tool definitions, has no history fingerprint, so {{site.ai_gateway}} can't match it.
+  Requests that carry a response ID or a named session aren't affected.
+* **Fallback to the configured algorithm.** If the state store is unavailable, or a conversation's entry expired or was evicted, the configured algorithm selects the target without returning an error.
+  The cost is a provider prompt-cache miss.
+* **Identical conversations.** When {{site.ai_gateway}} identifies a conversation by its content, two clients that send identical message histories can be sent to the same target.
+* **Single Datastore scope.** Affinity isn't shared across gateways.
+  State is shared only among the data plane nodes that use the same Datastore.
+
+### Configure session affinity
+
+The following AI Model fragment enables session affinity on the `lowest-latency` algorithm and shares state through a Redis Datastore named `shared-redis`.
+The `datastores` entry with the `session-affinity` purpose connects the AI Model to the Datastore:
+
+```yaml
+datastores:
+  - name: shared-redis
+    purpose: session-affinity
+config:
+  balancer:
+    algorithm: lowest-latency
+    latency_strategy: e2e
+    session_affinity:
+      enabled: true
+      ttl: 21600
+      storage:
+        type: redis
+```
+
+To connect to Redis without a Datastore, set the connection fields, such as `host` and `port`, in `storage` and omit the `datastores` entry.
+Set `storage.type` to `local`, or omit `storage`, to keep state in the memory of each node.
 
 ### Request routing rules
 
@@ -228,11 +657,15 @@ rows:
     action: "Use [`hash_on_header`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-hash-on-header)"
     description: |
       Ensure that the same user consistently routes to the same target model, enabling sticky sessions and reliable fallback behavior.
+  - scenario: "Keep a conversation on one target while using another load balancing algorithm"
+    action: "Enable [`session_affinity`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-session-affinity)"
+    description: |
+      Route follow-up turns to the target that served earlier turns to benefit from provider prompt caching, regardless of the algorithm that places new conversations. See [Session affinity](#session-affinity).
   - scenario: "Models have different costs"
     action: "Set [`tokens_count_strategy`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-tokens-count-strategy) to `cost`"
     description: |
       Route requests by considering cost, balancing model performance with budget targets.
-      Targets with no cost fields are priced from the [price catalog](/ai-cost-management/price-catalog/#how-a-request-is-priced).
+      Targets without cost fields are priced from the [price catalog](/ai-cost-management/price-catalog/#how-a-request-is-priced).
 {% endtable %}
 <!--vale on-->
 
@@ -258,3 +691,17 @@ rows:
 <!--vale on-->
 
 {% include md/ai-gateway/v2/circuit-breaker.md %}
+
+## Load balancing for AI Agents and MCP Servers
+
+The algorithms, retry and fallback, and health check settings on this page apply to the AI Model entity.
+Targets of AI Agents and AI MCP Servers use fixed health checks that you can't customize.
+AI Agents and AI MCP Servers balance traffic differently.
+You define multiple `config.targets` for replicas of the same upstream agent or MCP server.
+You then choose one of four algorithms: `round-robin`, `least-connections`, `lowest-latency`, or `consistent-hashing`.
+Use targets to spread load across regional replicas or to fail over to a standby when the regular targets are unavailable.
+
+For configuration and examples, see:
+
+- [Load balancing and failover for AI Agents](/ai-gateway/entities/ai-agent/#load-balancing-and-failover)
+- [Load balancing and failover for AI MCP Servers](/ai-gateway/mcp-servers/load-balancing-and-failover/#load-balancing-and-failover)

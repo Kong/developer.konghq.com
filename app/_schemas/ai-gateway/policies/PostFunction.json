@@ -29,27 +29,6 @@
     "config": {
       "type": "object",
       "properties": {
-        "ws_close": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "default": []
-        },
-        "rewrite": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "default": []
-        },
-        "header_filter": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "default": []
-        },
         "ws_client_frame": {
           "type": "array",
           "items": {
@@ -64,7 +43,7 @@
           },
           "default": []
         },
-        "certificate": {
+        "rewrite": {
           "type": "array",
           "items": {
             "type": "string"
@@ -78,6 +57,13 @@
           },
           "default": []
         },
+        "header_filter": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
         "body_filter": {
           "type": "array",
           "items": {
@@ -85,14 +71,28 @@
           },
           "default": []
         },
-        "log": {
+        "ws_handshake": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "default": []
         },
-        "ws_handshake": {
+        "ws_close": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "certificate": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "log": {
           "type": "array",
           "items": {
             "type": "string"

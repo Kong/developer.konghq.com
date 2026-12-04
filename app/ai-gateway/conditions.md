@@ -32,6 +32,7 @@ Common use cases for conditions include:
 * Skip a global AI Policy for specific paths or hosts without removing it or duplicating it on individual entities.
 * Enforce an AI Policy only for specific HTTP methods.
 * Make one AI Policy's execution depend on a value that a higher-priority AI Policy set.
+* Apply or skip an AI Policy based on a claim in the caller's token, such as their tier, team, or role, when that information already lives in your identity provider.
 
 ## Write a condition
 
@@ -195,7 +196,7 @@ rows:
     description: |
       The path split on `/`, with empty segments excluded.
       For example, `/a/b/c` yields `["a", "b", "c"]`.
-      Test membership with `in`. Indexing, such as `http.path_segments[0]`, isn't supported.
+      Test membership with `in`, or index the list, for example `http.path_segments[0]`.
     example: '`"admin" in http.path_segments`'
   - field: "`http.headers.<header_name>`"
     type: "`string`"
@@ -268,11 +269,24 @@ rows:
     behavior: |
       Return `null` when the request isn't authenticated.
       For an authenticated AI Consumer that belongs to AI Consumer Groups, return the names and IDs of those groups.
-  - field: "`principal.id`, `principal.metadata`"
+  - field: "`principal.id`, `principal.display_name`, `principal.type`, `principal.metadata`"
     behavior: |
-      When the request is authenticated through an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with {{site.identity}} [Principal](/identity/principals/) mapping (`config.principals`), `principal.id` is the Principal's ID and `principal.metadata` is its metadata map.
-      In all other cases, both fields are `null`.
+      When the request is authenticated through an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with {{site.identity}} [Principal](/identity/principals/) mapping (`config.principals`), `principal.id` is the Principal's ID, `principal.display_name` is its display name, `principal.type` is its type, and `principal.metadata` is its metadata map.
+      In all other cases, all four fields are `null`.
+  - field: "`access_token.claims`, `access_token.token`"
+    behavior: |
+      When an [OpenID Connect AI Auth Strategy](/ai-gateway/openid-connect/) has validated the caller's token, `access_token.claims` contains that token's claims and `access_token.token` contains the raw token.
+      When no token was validated, `access_token.claims` is an empty map and `access_token.token` is `null`.
 
+      `access_token.claims` is a map whose inner keys aren't pre-populated, so check for a claim with `has()` before you read it. See [Token claims](#token-claims).
+  - field: "`actors`"
+    behavior: |
+      The entities acting on behalf of the Principal, such as an AI agent, in call order.
+      `actors[0]` is the entity that made the request.
+      Each entry is a map with `id`, `display_name`, `type`, `metadata`, and `groups` keys, the same shape as the `principal.*` fields.
+      `actors` is `null` when nothing is acting on the Principal's behalf, including every request without a Principal.
+      This is only populated when the AI Auth Strategy sets `config.principals.actors`.
+      See [Actors](/ai-gateway/openid-connect/#actors).
   - field: "`kong.ctx.shared`"
     behavior: |
       Always a map. Accessing a missing key causes a runtime error.
@@ -281,7 +295,54 @@ rows:
 <!--vale on-->
 
 {:.info}
-> The `consumer.*`, `consumer_group.*`, and `principal.*` fields are populated only after an authentication step has identified the caller.
+> `access_token.token` is the caller's raw bearer token. Don't write it into a log, a header, or any other field that leaves {{site.ai_gateway}}.
+> The `consumer.*`, `consumer_group.*`, `principal.*`, `actors`, and `access_token.*` fields are populated only after an authentication step has identified the caller.
+
+#### Token claims
+
+If you authenticate callers through an identity provider (IdP), their token usually already carries the information a policy decision needs, such as a subject, a tier, a team, or a set of roles.
+Reading those claims with `access_token.claims` lets you act on that information directly, instead of creating an [AI Consumer](/ai-gateway/entities/ai-consumer/) or a [{{site.identity}} Principal](/identity/principals/) for every caller and keeping that in sync with the IdP.
+
+This is useful when you want to:
+
+* Apply a stricter AI Policy to one group of callers, such as contractors, while leaving everyone else on the default.
+* Skip an AI Policy for an internal service account or an administrator role.
+* Size a rate limit per caller or per tier. See [Dynamic configuration with CEL](/ai-gateway/policies/rate-limiting-advanced/#dynamic-configuration-with-cel) on the Rate Limiting Advanced AI Policy.
+
+The following condition runs an AI Policy only for callers whose token has a `tier` claim set to `free`:
+
+```yaml
+condition: 'has(access_token.claims.tier) && access_token.claims.tier == "free"'
+```
+
+Keep the following in mind when you read claims:
+
+* Nested claims stay nested, so a claim such as `realm_access.roles` is read as `access_token.claims.realm_access.roles`. `has()` only checks the last element of a path, so check each level that might be absent, for example `has(access_token.claims.realm_access) && "editor" in access_token.claims.realm_access.roles`.
+* A claim name that contains a hyphen needs the index form, for example `access_token.claims["other-claim"]`.
+* A numeric claim such as `exp` can be an integer or a double.
+* {{site.ai_gateway}} exposes a token's claims because it validated that token. If you turn off signature verification on the AI Auth Strategy, the claims are still exposed, but nothing has checked that the token is genuine.
+
+#### Write a condition that uses actors
+
+In an AI Policy condition, you can test whether the request has an actor at all:
+
+```sh
+actors != null
+```
+
+The condition runs the AI Policy only for requests where something is acting on behalf of the Principal, such as an AI agent, and skips it for a user calling directly.
+
+To write a rule about a *particular* actor, check that `actors` isn't `null` first, then index the list or call `exists()`:
+
+```sh
+actors != null && actors.exists(a, a.id == "6c1c95a0-5fcb-4b9c-9c39-6a4f0c4d0b3e")
+```
+
+`actors` is `null` for every request without a Principal, so an unguarded `actors.exists(...)` or `actors[0]` returns a `500` error.
+A `null` check prevents that, because the expression stops evaluating at the first `false` operand.
+
+For more complex rules about a particular actor, you can also use a CEL-based ACL on the [AI Model](/ai-gateway/entities/ai-model/#cel-based-acls) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/#cel-based-acls).
+CEL-based ACLs accept the same functions as conditions, including `exists()` and list indexing.
 
 #### Fields to avoid
 
@@ -302,6 +363,8 @@ The following fields return `null` when a value isn't set:
 * `http.queries_list.*`
 * `net.tls.sni`
 * `consumer.*`, `consumer_group.*`, `principal.*`
+* `access_token.token`
+* `actors`
 
 Compare these fields directly with `null`:
 
@@ -312,16 +375,35 @@ http.headers.x_tier != null && http.headers.x_tier.startsWith("prem")
 
 A comparison such as `http.headers.x_tier == "premium"` evaluates to `false`, not an error, when the header is absent.
 
-The `kong.ctx.shared` and `principal.metadata` fields are maps whose inner keys aren't pre-populated.
+The `kong.ctx.shared`, `principal.metadata`, and `access_token.claims` fields are maps whose inner keys aren't pre-populated.
 Accessing a missing key in these maps causes a runtime error.
 Before you access a key, use `has()` to check that it exists:
 
 ```sh
 has(kong.ctx.shared.my_flag) && kong.ctx.shared.my_flag == "enabled"
+has(access_token.claims.tier) && access_token.claims.tier == "free"
 ```
 
+### Default values
+
+`default(expression, fallback)` returns the value of `expression`, or `fallback` if evaluating `expression` fails at runtime.
+Use it to turn a runtime error into a boolean result:
+
+```yaml
+condition: 'default(kong.ctx.shared.foo == "x", false)'
+```
+
+Keep the following in mind:
+
+* `default()` must wrap the whole expression.
+* `fallback` must be a literal value.
+* To catch errors in one part of a compound expression, use `has()` within that part instead.
+
 {:.warning}
-> {{site.ai_gateway}} doesn't support `default()` in AI Policy conditions. The `default()` function that {{site.base_gateway}} plugin conditions use to catch runtime errors is rejected when you save the AI Policy. Use `has()` instead.
+> Wrap the whole expression in `default()`, never only part of it.
+> For example, `default(x, false) && y` and `!default(x, false)` are both invalid.
+> {{site.ai_gateway}} saves such a condition, but the data plane rejects it when it syncs the configuration.
+> Other configuration changes to {{site.ai_gateway}} then stop reaching the data plane until you change or remove the condition.
 
 ### Operators and functions
 
@@ -339,8 +421,6 @@ rows:
     description: "Group expressions to control evaluation order."
   - type: "`==`, `!=`, `<`, `<=`, `>`, `>=`"
     description: "Standard value comparison."
-  - type: "`+`"
-    description: "String concatenation."
   - type: "`in`"
     description: "Tests whether a value is a member of a list."
   - type: "`contains()`"
@@ -354,6 +434,20 @@ rows:
       Tests the string against a regular expression.
   - type: "`has()`"
     description: "Returns `true` if the key exists in the map. Required before you access inner keys of `kong.ctx.shared` or `principal.metadata`."
+  - type: "`size()`"
+    description: |
+      Returns the number of entries in a list or map, or the number of characters in a string.
+      For example, `size(http.path_segments) > 0`.
+  - type: "`exists()`, `all()`"
+    description: |
+      `exists()` and `all()` are macro functions over a list.
+      `exists(x, predicate)` returns `true` if the predicate matches at least one entry.
+      `all(x, predicate)` returns `true` if the predicate matches every entry.
+      Calling either one on a `null` list is a runtime error, so check for `null` first.
+  - type: "`list[index]`"
+    description: |
+      Returns the entry at a zero-based index, such as `http.path_segments[0]`.
+      Indexing a `null` list is a runtime error, so check for `null` first.
   - type: "`cond ? a : b`"
     description: "Conditional expression."
 {% endtable %}
@@ -403,7 +497,7 @@ rows:
 
 * **Syntax error:** The expression isn't valid CEL, for example `http.headers.x_tier ====`.
 * **Unsupported variable:** The expression uses a variable that isn't in the supported list, for example `http.request.headers.x_tier`.
-* **Unsupported function or operation:** The expression uses a function or operation that isn't available, for example `default()`, `size()`, or indexing a list with `[0]`.
+* **Unsupported function or operation:** The expression uses a function or operation that isn't available, for example string concatenation with `+`.
 * **Non-boolean result:** The expression doesn't evaluate to `true` or `false`, for example `http.path` on its own.
 
 ## Debugging
@@ -438,8 +532,7 @@ The matched and not matched lines appear only at `debug`.
 
 If you already use [plugin conditions](/gateway/plugins/conditions/) in {{site.base_gateway}}, the following differences apply to AI Policies:
 
-* `default()` and `size()` aren't available.
-* You can't index lists or call `exists()` and `all()` on fields.
+* `default()` is available only when it wraps the whole expression. See [Default values](#default-values).
+* String concatenation with `+` isn't available.
 * `route.*` and `service.*` refer to generated resources, not your AI entities.
 * Don't use `plugins.*` fields. They reference plugins by name, and {{site.ai_gateway}} generates those plugins with names you don't control.
-

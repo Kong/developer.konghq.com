@@ -131,6 +131,8 @@ When you expose an AI Model, you choose which AI capabilities it provides throug
 * **`model` type**: for synchronous request/response workloads. Available capabilities: `generate`, `agentic`, `embeddings`, `audio/speech`, `audio/transcription`, `audio/translation`, `image`, `video`, `realtime`, `rerank`, `decisions`.
 * **`api` type**: for asynchronous batch processing. Available capabilities: `batches`, `files`, `skills`.
 
+The `decisions` capability works with the default `openai` format on OpenAI and Azure OpenAI, and with the native `typesafe` format on TypeSafe AI and Fireworks AI. See [Configure an OpenAI Decisions model](/ai-gateway/ai-providers/openai/#configure-an-openai-decisions-model) for the OpenAI request shape.
+
 Not every LLM service supports every capability. The set of capabilities you can declare on an AI Model depends on what the AI Model Provider in [`targets`](#schema-aigateway-model-targets) exposes. See [{{site.ai_gateway}} providers](/ai-gateway/ai-providers/) for per-provider details.
 
 <!-- vale off -->
@@ -300,7 +302,7 @@ When an AI Model has more than one target, the [load balancer](#schema-aigateway
 
 ### Algorithms
 
-The [`algorithm`](#schema-aigateway-model-config-balancer-algorithm) field lets you choose how to distribute requests across target models based on your priorities. Select a strategy to optimize for cost, latency, even distribution, intelligent routing, or failover behavior.
+The [`algorithm`](#schema-aigateway-model-config-balancer-algorithm) field lets you choose how to distribute requests across target models based on your priorities. Select a strategy to optimize for cost, latency, even distribution, or failover behavior.
 
 
 <!-- vale off -->
@@ -327,6 +329,15 @@ rows:
     behavior: Tiered failover across model groups.
 {% endtable %}
 <!-- vale on -->
+
+### Session affinity
+
+Session affinity ([`config.balancer.session_affinity`])(#schema-aigateway-model-config-balancer-session-affinity)  ensures conversations continue to use the same model instead of switching to a new model based on load balancing settings. 
+This preserves provider prompt-cache savings while allowing the configured [algorithm](#algorithms) to determine where new conversations should be routed and handles failover. 
+You can use session affinity with every algorithm except consistent hashing. 
+It doesn't require clients to send a session header.
+
+For a multi-node data plane, store affinity state in a Redis Datastore so any node can serve the conversation. For use cases, storage guidance, and limitations, see [Session affinity](/ai-gateway/load-balancing/#session-affinity). To try it, see [Keep conversations on one AI Model target with session affinity](/ai-gateway/use-session-affinity/).
 
 ### Retry and fallback
 
@@ -401,6 +412,8 @@ When [`config.route.model`](#schema-aigateway-model-config-route-model) isn't se
 ## Access control
 
 To limit which teams or applications can call an AI Model, use the [`access.acls`](#schema-aigateway-model-access) field to set an allow list or a deny list. Reference [AI Consumers](/ai-gateway/entities/ai-consumer/) (individual applications), [AI Consumer Groups](/ai-gateway/entities/ai-consumer-group/) (teams), or Authenticated Groups (all consumers authenticated via a specific OAuth2 scope or claim) by name.
+
+If your callers are {{site.identity}} principals and you want to manage access rules in {{site.konnect_short_name}} instead of on each AI Model, use the [Access Policy Engine](/ai-gateway/access-policy-engine/). For a comparison, see [Choose between access control options](/ai-gateway/access-policy-engine/#choose-between-access-control-options).
 
 To control how consumers authenticate before their access is evaluated, configure the [`access.auth_strategies`](#schema-aigateway-model-access-identity-providers) array with one or more [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) references. Each AI Model supports one `key-auth` auth strategy and one [`openid-connect`](/ai-gateway/openid-connect/) auth strategy simultaneously.
 

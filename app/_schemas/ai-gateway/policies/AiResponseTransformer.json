@@ -30,6 +30,12 @@
         "proxy_config": {
           "type": "object",
           "properties": {
+            "http_proxy_port": {
+              "type": "integer",
+              "maximum": 65535,
+              "minimum": 0,
+              "description": "An integer representing a port number between 0 and 65535, inclusive."
+            },
             "https_proxy_host": {
               "type": "string",
               "description": "A string representing a host name, such as example.com."
@@ -66,18 +72,149 @@
             "http_proxy_host": {
               "type": "string",
               "description": "A string representing a host name, such as example.com."
-            },
-            "http_proxy_port": {
-              "type": "integer",
-              "maximum": 65535,
-              "minimum": 0,
-              "description": "An integer representing a port number between 0 and 65535, inclusive."
             }
           }
         },
         "llm": {
           "type": "object",
           "properties": {
+            "route_type": {
+              "type": "string",
+              "enum": [
+                "audio/v1/audio/speech",
+                "audio/v1/audio/transcriptions",
+                "audio/v1/audio/translations",
+                "image/v1/images/edits",
+                "image/v1/images/generations",
+                "llm/v1/assistants",
+                "llm/v1/batches",
+                "llm/v1/chat",
+                "llm/v1/completions",
+                "llm/v1/decisions",
+                "llm/v1/embeddings",
+                "llm/v1/files",
+                "llm/v1/responses",
+                "llm/v1/skills",
+                "passthrough",
+                "realtime/v1/realtime",
+                "video/v1/videos/generations"
+              ],
+              "description": "The model's operation implementation, for this provider. "
+            },
+            "auth": {
+              "type": "object",
+              "properties": {
+                "gcp_service_account_json": {
+                  "type": "string",
+                  "description": "Set this field to the full JSON of the GCP service account to authenticate, if required. If null (and gcp_use_service_account is true), Kong will attempt to read from environment variable `GCP_SERVICE_ACCOUNT`.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "gcp_oauth_token_url": {
+                  "type": "string",
+                  "description": "Custom OAuth token URL for GCP authentication. Useful for restricted network environments or custom GCP endpoints. If null, Kong will use the default Google OAuth token endpoint.",
+                  "x-referenceable": true
+                },
+                "param_location": {
+                  "type": "string",
+                  "enum": [
+                    "body",
+                    "query"
+                  ],
+                  "description": "Specify whether the 'param_name' and 'param_value' options go in a query string, or the POST form/JSON body."
+                },
+                "aws_session_token": {
+                  "type": "string",
+                  "description": "Set this if you are using an AWS provider (Bedrock) and you are authenticating using temporary IAM credentials (for example issued by AWS STS, Vault, or SSO/SAML). It is sent to AWS as the X-Amz-Security-Token header. Setting this will override the AWS_SESSION_TOKEN environment variable for this policy instance. Because temporary credentials are short-lived, reference this from a secrets backend so it is refreshed before it expires.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "gcp_use_service_account": {
+                  "type": "boolean",
+                  "description": "Use service account auth for GCP-based providers and models.",
+                  "default": false
+                },
+                "gcp_workload_identity_federation_auth_json": {
+                  "type": "string",
+                  "description": "Set this if you are using an GCP provider (Gemini) and you are authenticating using Workload Identity Federation. This is the JSON string configuration for the federation operation. If unset, Kong will attempt to read the file path from the `GOOGLE_APPLICATION_CREDENTIALS` environment variable, which should subsequently point to a Workfload Identity auth JSON file.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "gcp_metadata_url": {
+                  "type": "string",
+                  "description": "Custom metadata URL for GCP authentication. Useful for restricted network environments or custom GCP endpoints. If null, Kong will use the default Google metadata endpoint.",
+                  "x-referenceable": true
+                },
+                "aws_access_key_id": {
+                  "type": "string",
+                  "description": "Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Setting this will override the AWS_ACCESS_KEY_ID environment variable for this policy instance.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "header_name": {
+                  "type": "string",
+                  "description": "If AI model requires authentication via Authorization or API key header, specify its name here.",
+                  "x-referenceable": true
+                },
+                "header_value": {
+                  "type": "string",
+                  "description": "Specify the full auth header value for 'header_name', for example 'Bearer key' or just 'key'.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "param_name": {
+                  "type": "string",
+                  "description": "If AI model requires authentication via query parameter, specify its name here.",
+                  "x-referenceable": true
+                },
+                "param_value": {
+                  "type": "string",
+                  "description": "Specify the full parameter value for 'param_name'.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "azure_use_managed_identity": {
+                  "type": "boolean",
+                  "description": "Set true to use the Azure Cloud Managed Identity (or user-assigned identity) to authenticate with Azure-provider models.",
+                  "default": false
+                },
+                "azure_client_id": {
+                  "type": "string",
+                  "description": "If azure_use_managed_identity is set to true, and you need to use a different user-assigned identity for this LLM instance, set the client ID.",
+                  "x-referenceable": true
+                },
+                "azure_client_secret": {
+                  "type": "string",
+                  "description": "If azure_use_managed_identity is set to true, and you need to use a different user-assigned identity for this LLM instance, set the client secret.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "azure_tenant_id": {
+                  "type": "string",
+                  "description": "If azure_use_managed_identity is set to true, and you need to use a different user-assigned identity for this LLM instance, set the tenant ID.",
+                  "x-referenceable": true
+                },
+                "aws_secret_access_key": {
+                  "type": "string",
+                  "description": "Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Setting this will override the AWS_SECRET_ACCESS_KEY environment variable for this policy instance.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "allow_override": {
+                  "type": "boolean",
+                  "description": "If enabled, a request value in the configured auth header or parameter replaces the configured value. On a passthrough route, a request `Authorization` header also replaces a configured header or query value. With no configured key, this has no effect.",
+                  "default": false
+                },
+                "gcp_workload_identity_federation_source": {
+                  "type": "string",
+                  "enum": [
+                    "aws_iam",
+                    "off"
+                  ],
+                  "description": "Set this if you are using an GCP provider (Gemini) and you are authenticating using Workload Identity Federation. This is the source identity provider/system."
+                }
+              }
+            },
             "model": {
               "type": "object",
               "properties": {
@@ -88,32 +225,113 @@
                 "options": {
                   "type": "object",
                   "properties": {
-                    "upstream_url": {
+                    "context_window_factor": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "above": {
+                            "type": "string"
+                          },
+                          "input_factor": {
+                            "type": "number"
+                          },
+                          "output_factor": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "above",
+                          "input_factor",
+                          "output_factor"
+                        ]
+                      },
+                      "description": "Above an input-token threshold, scale input/output pricing with the corresponding factor."
+                    },
+                    "anthropic_version": {
                       "type": "string",
-                      "description": "Manually specify or override the full URL to the AI operation endpoints, when calling (self-)hosted models, or for running via a private endpoint. Variable substitution is supported. Warning: if variable substitution is used, please verify that the client is from a trusted source to prevent injection."
+                      "description": "Defines the schema/API version, if using Anthropic provider."
                     },
-                    "databricks": {
+                    "azure_foundry_path_prefix": {
+                      "type": "string",
+                      "enum": [
+                        "/anthropic/v1",
+                        "/openai/v1"
+                      ],
+                      "description": "Path prefix for Azure Foundry hosted models.",
+                      "default": "/openai/v1"
+                    },
+                    "bedrock": {
                       "type": "object",
                       "properties": {
-                        "workspace_instance_id": {
+                        "aws_region": {
                           "type": "string",
-                          "description": "Workspace Instance ID ('dbc-xxx-yyy') for Databricks model serving."
-                        }
-                      }
-                    },
-                    "dashscope": {
-                      "type": "object",
-                      "properties": {
-                        "international": {
+                          "description": "If using AWS providers (Bedrock) you can override the `AWS_REGION` environment variable by setting this option."
+                        },
+                        "aws_assume_role_arn": {
+                          "type": "string",
+                          "description": "If using AWS providers (Bedrock) you can assume a different role after authentication with the current IAM context is successful."
+                        },
+                        "embeddings_normalize": {
                           "type": "boolean",
-                          "description": "Two Dashscope endpoints are available, and the international endpoint will be used when this is set to `true`.\nIt is recommended to set this to `true` when using international version of dashscope.\n",
-                          "default": true
+                          "description": "If using AWS providers (Bedrock), set to true to normalize the embeddings.",
+                          "default": false
+                        },
+                        "video_output_s3_uri": {
+                          "type": "string",
+                          "description": "S3 URI (s3://bucket/prefix) where Bedrock will store generated video files. Required for video generation."
+                        },
+                        "aws_role_session_name": {
+                          "type": "string",
+                          "description": "If using AWS providers (Bedrock), set the identifier of the assumed role session."
+                        },
+                        "aws_sts_endpoint_url": {
+                          "type": "string",
+                          "description": "If using AWS providers (Bedrock), override the STS endpoint URL when assuming a different role."
+                        },
+                        "performance_config_latency": {
+                          "type": "string",
+                          "description": "Force the client's performance configuration 'latency' for all requests. Leave empty to let the consumer select the performance configuration."
+                        },
+                        "batch_bucket_prefix": {
+                          "type": "string",
+                          "description": "S3 URI prefix (s3://bucket/prefix/) where Bedrock will get input files from and store results to for native batch API."
+                        },
+                        "batch_role_arn": {
+                          "type": "string",
+                          "description": "AWS role arn used for calling batch API. Try to get the value from request if ommited."
+                        },
+                        "endpoint_type": {
+                          "type": "string",
+                          "enum": [
+                            "mantle",
+                            "runtime"
+                          ],
+                          "description": "Define the Bedrock endpoint API type. This affects the transformation pipeline, as well as the upstream URL resolution.",
+                          "default": "runtime",
+                          "x-min-runtime-version": "2.3"
+                        },
+                        "mantle_openai_path_prefix": {
+                          "type": "string",
+                          "enum": [
+                            "/openai/v1",
+                            "/v1",
+                            "auto_detect"
+                          ],
+                          "description": "Path prefix used for the OpenAI-compatible API of the 'mantle' endpoint type. Some models are served under '/openai/v1' instead of '/v1'. 'auto_detect' picks the path from the model name.",
+                          "default": "auto_detect",
+                          "x-min-runtime-version": "2.3"
+                        },
+                        "vpc_endpoint": {
+                          "type": "string",
+                          "description": "Hostname (and optional port, default 443) for a VPC endpoint to send Bedrock requests to instead of the default regional Bedrock hostname. This is still overridden by config.options.upstream_url.",
+                          "x-min-runtime-version": "2.3"
                         }
                       }
                     },
-                    "output_cost": {
+                    "cache_write_cost": {
                       "type": "number",
-                      "description": "Defines the cost per 1M tokens in the output of the AI."
+                      "description": "Defines the cost per 1M cache-write prompt tokens."
                     },
                     "output_cost_list": {
                       "type": "array",
@@ -138,12 +356,36 @@
                           "modal"
                         ]
                       },
-                      "description": "Per-modality override of `output_cost`, in cost per 1M output tokens. Set it for models that price each modality separately."
+                      "description": "Per-modality override of `output_cost`, in cost per 1M output tokens. Set it for models that price each modality separately.",
+                      "x-min-runtime-version": "2.1"
                     },
-                    "azure_api_version": {
+                    "azure_service": {
                       "type": "string",
-                      "description": "'api-version' for Azure OpenAI instances.",
-                      "default": "2023-05-15"
+                      "enum": [
+                        "azure-foundry",
+                        "azure-openai"
+                      ],
+                      "description": "Service type for Azure provider models.",
+                      "default": "azure-openai"
+                    },
+                    "llama2_format": {
+                      "type": "string",
+                      "enum": [
+                        "ollama",
+                        "openai",
+                        "raw"
+                      ],
+                      "description": "If using llama2 provider, select the upstream message format. The llama2 provider is deprecated. Migrate 'ollama' to the ollama provider, and 'openai' to the openai provider with upstream_url or to the vllm provider. 'raw' has no replacement."
+                    },
+                    "kimi": {
+                      "type": "object",
+                      "properties": {
+                        "international": {
+                          "type": "boolean",
+                          "description": "Two Kimi/Moonshot AI endpoints are available: `api.moonshot.cn` (mainland China) and\n`api.moonshot.ai` (international, default). Set this to `false` to use the mainland China endpoint.\n",
+                          "default": true
+                        }
+                      }
                     },
                     "mistral_format": {
                       "type": "string",
@@ -152,6 +394,40 @@
                         "openai"
                       ],
                       "description": "If using mistral provider, select the upstream message format."
+                    },
+                    "top_p": {
+                      "type": "number",
+                      "maximum": 1,
+                      "minimum": 0,
+                      "description": "Defines the top-p probability mass, if supported."
+                    },
+                    "top_k": {
+                      "type": "integer",
+                      "maximum": 500,
+                      "minimum": 0,
+                      "description": "Defines the top-k most likely tokens, if supported."
+                    },
+                    "max_tokens": {
+                      "type": "integer",
+                      "description": "Defines the max_tokens, if using chat or completion models."
+                    },
+                    "azure_api_version": {
+                      "type": "string",
+                      "description": "'api-version' for Azure OpenAI instances.",
+                      "default": "2023-05-15"
+                    },
+                    "huggingface": {
+                      "type": "object",
+                      "properties": {
+                        "use_cache": {
+                          "type": "boolean",
+                          "description": "Use the cache layer on the inference API"
+                        },
+                        "wait_for_model": {
+                          "type": "boolean",
+                          "description": "Wait for the model if it is not ready"
+                        }
+                      }
                     },
                     "cohere": {
                       "type": "object",
@@ -183,77 +459,52 @@
                         }
                       }
                     },
-                    "kimi": {
-                      "type": "object",
-                      "properties": {
-                        "international": {
-                          "type": "boolean",
-                          "description": "Two Kimi/Moonshot AI endpoints are available: `api.moonshot.cn` (mainland China) and\n`api.moonshot.ai` (international, default). Set this to `false` to use the mainland China endpoint.\n",
-                          "default": true
-                        }
-                      }
+                    "upstream_base_url": {
+                      "type": "string",
+                      "description": "Override the scheme, host and base path of the AI operation endpoint. The gateway appends the path of the operation it would otherwise use, so one model can serve several capabilities from the same host. Mutually exclusive with upstream_url. Variable substitution is supported. Warning: if variable substitution is used, please verify that the client is from a trusted source to prevent injection.",
+                      "x-min-runtime-version": "2.4"
                     },
-                    "sagemaker": {
-                      "type": "object",
-                      "properties": {
-                        "aws_role_session_name": {
-                          "type": "string",
-                          "description": "Identifier for the assumed role session."
-                        },
-                        "aws_sts_endpoint_url": {
-                          "type": "string",
-                          "description": "Override the STS endpoint URL when assuming a different role."
-                        },
-                        "target_model": {
-                          "type": "string",
-                          "description": "Sets the X-Amzn-SageMaker-Target-Model header for multi-model endpoints."
-                        },
-                        "target_variant": {
-                          "type": "string",
-                          "description": "Sets the X-Amzn-SageMaker-Target-Variant header for A/B variant testing."
-                        },
-                        "target_container_hostname": {
-                          "type": "string",
-                          "description": "Sets the X-Amzn-SageMaker-Target-Container-Hostname header for multi-container endpoints."
-                        },
-                        "aws_region": {
-                          "type": "string",
-                          "description": "Override the `AWS_REGION` environment variable for SageMaker requests."
-                        },
-                        "aws_assume_role_arn": {
-                          "type": "string",
-                          "description": "Assume a different IAM role after authentication."
-                        }
-                      }
-                    },
-                    "gemini": {
-                      "type": "object",
-                      "properties": {
-                        "endpoint_id": {
-                          "type": "string",
-                          "description": "If running Gemini on Vertex Model Garden, specify the endpoint ID."
-                        },
-                        "api_endpoint": {
-                          "type": "string",
-                          "description": "If running Gemini on Vertex, specify the regional API endpoint (hostname only)."
-                        },
-                        "project_id": {
-                          "type": "string",
-                          "description": "If running Gemini on Vertex, specify the project ID."
-                        },
-                        "location_id": {
-                          "type": "string",
-                          "description": "If running Gemini on Vertex, specify the location ID."
-                        }
-                      }
-                    },
-                    "max_tokens": {
-                      "type": "integer",
-                      "description": "Defines the max_tokens, if using chat or completion models."
-                    },
-                    "cache_write_cost": {
+                    "cache_read_cost": {
                       "type": "number",
-                      "description": "Defines the cost per 1M cache-write prompt tokens."
+                      "description": "Defines the cost per 1M cache-read (cached) prompt tokens."
+                    },
+                    "temperature": {
+                      "type": "number",
+                      "maximum": 5,
+                      "minimum": 0,
+                      "description": "Defines the matching temperature, if using chat or completion models."
+                    },
+                    "upstream_url": {
+                      "type": "string",
+                      "description": "Manually specify or override the full URL to the AI operation endpoints, when calling (self-)hosted models, or for running via a private endpoint. Variable substitution is supported. Warning: if variable substitution is used, please verify that the client is from a trusted source to prevent injection."
+                    },
+                    "databricks": {
+                      "type": "object",
+                      "properties": {
+                        "workspace_instance_id": {
+                          "type": "string",
+                          "description": "Workspace Instance ID ('dbc-xxx-yyy') for Databricks model serving."
+                        }
+                      }
+                    },
+                    "cache_write_cost_list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "ttl": {
+                            "type": "string"
+                          },
+                          "cost": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "cost",
+                          "ttl"
+                        ]
+                      },
+                      "description": "Per-cache-TTL cache-write pricing; overrides cache_write_cost per TTL. Configure this if the upstream provider charges differently for different cache TTLs, as Anthropic does for 5m and 1h TTLs."
                     },
                     "service_tier_factor": {
                       "type": "array",
@@ -276,81 +527,52 @@
                       },
                       "description": "Multiplier applied to the whole request for a service tier. No need to configure a standard/default tier, as the default factor is 1.0 if none of the tier is matched."
                     },
-                    "azure_instance": {
+                    "azure_foundry_domain": {
                       "type": "string",
-                      "description": "Instance name for Azure OpenAI hosted models."
+                      "description": "Domain for Azure Foundry hosted models.",
+                      "default": "services.ai.azure.com"
                     },
                     "azure_deployment_id": {
                       "type": "string",
                       "description": "Deployment ID for Azure OpenAI instances."
                     },
-                    "azure_foundry_path_prefix": {
+                    "azure_foundry_resource": {
                       "type": "string",
-                      "enum": [
-                        "/anthropic/v1",
-                        "/openai/v1"
-                      ],
-                      "description": "Path prefix for Azure Foundry hosted models.",
-                      "default": "/openai/v1"
-                    },
-                    "cache_read_cost_list": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "modal": {
-                            "type": "string",
-                            "enum": [
-                              "audio",
-                              "image",
-                              "text",
-                              "video"
-                            ]
-                          },
-                          "cost": {
-                            "type": "number"
-                          }
-                        },
-                        "required": [
-                          "cost",
-                          "modal"
-                        ]
-                      },
-                      "description": "Per-modality override of `cache_read_cost`, in cost per 1M cache-read prompt tokens. Set it for models that price each modality separately."
-                    },
-                    "top_p": {
-                      "type": "number",
-                      "maximum": 1,
-                      "minimum": 0,
-                      "description": "Defines the top-p probability mass, if supported."
-                    },
-                    "anthropic_version": {
-                      "type": "string",
-                      "description": "Defines the schema/API version, if using Anthropic provider."
-                    },
-                    "azure_service": {
-                      "type": "string",
-                      "enum": [
-                        "azure-foundry",
-                        "azure-openai"
-                      ],
-                      "description": "Service type for Azure provider models.",
-                      "default": "azure-openai"
+                      "description": "Resource name for Azure Foundry hosted models."
                     },
                     "embeddings_dimensions": {
                       "type": "integer",
                       "description": "If using embeddings models, set the number of dimensions to generate."
                     },
-                    "huggingface": {
+                    "gemini": {
                       "type": "object",
                       "properties": {
-                        "use_cache": {
-                          "type": "boolean",
-                          "description": "Use the cache layer on the inference API"
+                        "endpoint_id": {
+                          "type": "string",
+                          "description": "If running Gemini on Agent Platform Model Garden, specify the endpoint ID."
                         },
-                        "wait_for_model": {
-                          "type": "boolean",
-                          "description": "Wait for the model if it is not ready"
+                        "service": {
+                          "type": "string",
+                          "enum": [
+                            "agent-platform",
+                            "developer-api",
+                            "legacy"
+                          ],
+                          "description": "Select the Google service for the Gemini target. 'developer-api' uses the Gemini Developer API. 'agent-platform' uses Gemini Enterprise Agent Platform (formerly Vertex AI). 'legacy' uses Agent Platform when project_id and location_id are set, otherwise the Developer API.",
+                          "default": "legacy",
+                          "x-min-runtime-version": "2.4"
+                        },
+                        "api_endpoint": {
+                          "type": "string",
+                          "description": "If running Gemini on Agent Platform, specify the regional API endpoint (hostname only). If unset, it is derived from location_id."
+                        },
+                        "project_id": {
+                          "type": "string",
+                          "description": "If running Gemini on Agent Platform, specify the project ID."
+                        },
+                        "location_id": {
+                          "type": "string",
+                          "description": "If running Gemini on Agent Platform, specify the location ID."
                         }
                       }
                     },
@@ -358,131 +580,9 @@
                       "type": "number",
                       "description": "Defines the cost per 1M tokens in your prompt."
                     },
-                    "top_k": {
-                      "type": "integer",
-                      "maximum": 500,
-                      "minimum": 0,
-                      "description": "Defines the top-k most likely tokens, if supported."
-                    },
-                    "azure_foundry_domain": {
-                      "type": "string",
-                      "description": "Domain for Azure Foundry hosted models.",
-                      "default": "services.ai.azure.com"
-                    },
-                    "bedrock": {
-                      "type": "object",
-                      "properties": {
-                        "vpc_endpoint": {
-                          "type": "string",
-                          "description": "Hostname (and optional port, default 443) for a VPC endpoint to send Bedrock requests to instead of the default regional Bedrock hostname. This is still overridden by config.options.upstream_url."
-                        },
-                        "aws_region": {
-                          "type": "string",
-                          "description": "If using AWS providers (Bedrock) you can override the `AWS_REGION` environment variable by setting this option."
-                        },
-                        "embeddings_normalize": {
-                          "type": "boolean",
-                          "description": "If using AWS providers (Bedrock), set to true to normalize the embeddings.",
-                          "default": false
-                        },
-                        "performance_config_latency": {
-                          "type": "string",
-                          "description": "Force the client's performance configuration 'latency' for all requests. Leave empty to let the consumer select the performance configuration."
-                        },
-                        "mantle_openai_path_prefix": {
-                          "type": "string",
-                          "enum": [
-                            "/openai/v1",
-                            "/v1",
-                            "auto_detect"
-                          ],
-                          "description": "Path prefix used for the OpenAI-compatible API of the 'mantle' endpoint type. Some models are served under '/openai/v1' instead of '/v1'. 'auto_detect' picks the path from the model name.",
-                          "default": "auto_detect"
-                        },
-                        "aws_assume_role_arn": {
-                          "type": "string",
-                          "description": "If using AWS providers (Bedrock) you can assume a different role after authentication with the current IAM context is successful."
-                        },
-                        "aws_role_session_name": {
-                          "type": "string",
-                          "description": "If using AWS providers (Bedrock), set the identifier of the assumed role session."
-                        },
-                        "aws_sts_endpoint_url": {
-                          "type": "string",
-                          "description": "If using AWS providers (Bedrock), override the STS endpoint URL when assuming a different role."
-                        },
-                        "video_output_s3_uri": {
-                          "type": "string",
-                          "description": "S3 URI (s3://bucket/prefix) where Bedrock will store generated video files. Required for video generation."
-                        },
-                        "batch_bucket_prefix": {
-                          "type": "string",
-                          "description": "S3 URI prefix (s3://bucket/prefix/) where Bedrock will get input files from and store results to for native batch API."
-                        },
-                        "batch_role_arn": {
-                          "type": "string",
-                          "description": "AWS role arn used for calling batch API. Try to get the value from request if ommited."
-                        },
-                        "endpoint_type": {
-                          "type": "string",
-                          "enum": [
-                            "mantle",
-                            "runtime"
-                          ],
-                          "description": "Define the Bedrock endpoint API type. This affects the transformation pipeline, as well as the upstream URL resolution.",
-                          "default": "runtime"
-                        }
-                      }
-                    },
-                    "azure_foundry_resource": {
-                      "type": "string",
-                      "description": "Resource name for Azure Foundry hosted models."
-                    },
-                    "cache_read_cost": {
+                    "output_cost": {
                       "type": "number",
-                      "description": "Defines the cost per 1M cache-read (cached) prompt tokens."
-                    },
-                    "cache_write_cost_list": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "ttl": {
-                            "type": "string"
-                          },
-                          "cost": {
-                            "type": "number"
-                          }
-                        },
-                        "required": [
-                          "cost",
-                          "ttl"
-                        ]
-                      },
-                      "description": "Per-cache-TTL cache-write pricing; overrides cache_write_cost per TTL. Configure this if the upstream provider charges differently for different cache TTLs, as Anthropic does for 5m and 1h TTLs."
-                    },
-                    "context_window_factor": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "above": {
-                            "type": "string"
-                          },
-                          "input_factor": {
-                            "type": "number"
-                          },
-                          "output_factor": {
-                            "type": "number"
-                          }
-                        },
-                        "required": [
-                          "above",
-                          "input_factor",
-                          "output_factor"
-                        ]
-                      },
-                      "description": "Above an input-token threshold, scale input/output pricing with the corresponding factor."
+                      "description": "Defines the cost per 1M tokens in the output of the AI."
                     },
                     "input_cost_list": {
                       "type": "array",
@@ -507,22 +607,81 @@
                           "modal"
                         ]
                       },
-                      "description": "Per-modality override of `input_cost`, in cost per 1M prompt tokens. Set it for models that price each modality separately."
+                      "description": "Per-modality override of `input_cost`, in cost per 1M prompt tokens. Set it for models that price each modality separately.",
+                      "x-min-runtime-version": "2.1"
                     },
-                    "temperature": {
-                      "type": "number",
-                      "maximum": 5,
-                      "minimum": 0,
-                      "description": "Defines the matching temperature, if using chat or completion models."
+                    "cache_read_cost_list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "cost": {
+                            "type": "number"
+                          },
+                          "modal": {
+                            "type": "string",
+                            "enum": [
+                              "audio",
+                              "image",
+                              "text",
+                              "video"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "cost",
+                          "modal"
+                        ]
+                      },
+                      "description": "Per-modality override of `cache_read_cost`, in cost per 1M cache-read prompt tokens. Set it for models that price each modality separately.",
+                      "x-min-runtime-version": "2.1"
                     },
-                    "llama2_format": {
+                    "azure_instance": {
                       "type": "string",
-                      "enum": [
-                        "ollama",
-                        "openai",
-                        "raw"
-                      ],
-                      "description": "If using llama2 provider, select the upstream message format."
+                      "description": "Instance name for Azure OpenAI hosted models."
+                    },
+                    "dashscope": {
+                      "type": "object",
+                      "properties": {
+                        "international": {
+                          "type": "boolean",
+                          "description": "Two Dashscope endpoints are available, and the international endpoint will be used when this is set to `true`.\nIt is recommended to set this to `true` when using international version of dashscope.\n",
+                          "default": true
+                        }
+                      }
+                    },
+                    "sagemaker": {
+                      "type": "object",
+                      "properties": {
+                        "target_container_hostname": {
+                          "type": "string",
+                          "description": "Sets the X-Amzn-SageMaker-Target-Container-Hostname header for multi-container endpoints."
+                        },
+                        "aws_region": {
+                          "type": "string",
+                          "description": "Override the `AWS_REGION` environment variable for SageMaker requests."
+                        },
+                        "aws_assume_role_arn": {
+                          "type": "string",
+                          "description": "Assume a different IAM role after authentication."
+                        },
+                        "aws_role_session_name": {
+                          "type": "string",
+                          "description": "Identifier for the assumed role session."
+                        },
+                        "aws_sts_endpoint_url": {
+                          "type": "string",
+                          "description": "Override the STS endpoint URL when assuming a different role."
+                        },
+                        "target_model": {
+                          "type": "string",
+                          "description": "Sets the X-Amzn-SageMaker-Target-Model header for multi-model endpoints."
+                        },
+                        "target_variant": {
+                          "type": "string",
+                          "description": "Sets the X-Amzn-SageMaker-Target-Variant header for A/B variant testing."
+                        }
+                      }
                     }
                   },
                   "description": "Key/value settings for the model"
@@ -539,14 +698,17 @@
                     "dashscope",
                     "databricks",
                     "deepseek",
+                    "fireworks",
                     "gemini",
                     "huggingface",
                     "kimi",
                     "llama2",
+                    "meta",
                     "mistral",
                     "ollama",
                     "openai",
                     "sagemaker",
+                    "togetherai",
                     "typesafe",
                     "vercel",
                     "vllm",
@@ -583,7 +745,8 @@
                     "openllmetry"
                   ],
                   "description": "Sets the keys standard to be used for OpenTelemetry trace attributes and metrics.",
-                  "default": "openllmetry"
+                  "default": "openllmetry",
+                  "x-min-runtime-version": "2.2"
                 }
               }
             },
@@ -604,142 +767,6 @@
               "description": "For internal use only. ",
               "nullable": true,
               "x-speakeasy-type-override": "any"
-            },
-            "route_type": {
-              "type": "string",
-              "enum": [
-                "audio/v1/audio/speech",
-                "audio/v1/audio/transcriptions",
-                "audio/v1/audio/translations",
-                "image/v1/images/edits",
-                "image/v1/images/generations",
-                "llm/v1/assistants",
-                "llm/v1/batches",
-                "llm/v1/chat",
-                "llm/v1/completions",
-                "llm/v1/embeddings",
-                "llm/v1/files",
-                "llm/v1/responses",
-                "llm/v1/skills",
-                "passthrough",
-                "realtime/v1/realtime",
-                "video/v1/videos/generations"
-              ],
-              "description": "The model's operation implementation, for this provider. "
-            },
-            "auth": {
-              "type": "object",
-              "properties": {
-                "azure_client_secret": {
-                  "type": "string",
-                  "description": "If azure_use_managed_identity is set to true, and you need to use a different user-assigned identity for this LLM instance, set the client secret.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                },
-                "header_value": {
-                  "type": "string",
-                  "description": "Specify the full auth header value for 'header_name', for example 'Bearer key' or just 'key'.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                },
-                "param_value": {
-                  "type": "string",
-                  "description": "Specify the full parameter value for 'param_name'.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                },
-                "param_location": {
-                  "type": "string",
-                  "enum": [
-                    "body",
-                    "query"
-                  ],
-                  "description": "Specify whether the 'param_name' and 'param_value' options go in a query string, or the POST form/JSON body."
-                },
-                "azure_use_managed_identity": {
-                  "type": "boolean",
-                  "description": "Set true to use the Azure Cloud Managed Identity (or user-assigned identity) to authenticate with Azure-provider models.",
-                  "default": false
-                },
-                "azure_tenant_id": {
-                  "type": "string",
-                  "description": "If azure_use_managed_identity is set to true, and you need to use a different user-assigned identity for this LLM instance, set the tenant ID.",
-                  "x-referenceable": true
-                },
-                "gcp_use_service_account": {
-                  "type": "boolean",
-                  "description": "Use service account auth for GCP-based providers and models.",
-                  "default": false
-                },
-                "aws_secret_access_key": {
-                  "type": "string",
-                  "description": "Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Setting this will override the AWS_SECRET_ACCESS_KEY environment variable for this policy instance.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                },
-                "aws_session_token": {
-                  "type": "string",
-                  "description": "Set this if you are using an AWS provider (Bedrock) and you are authenticating using temporary IAM credentials (for example issued by AWS STS, Vault, or SSO/SAML). It is sent to AWS as the X-Amz-Security-Token header. Setting this will override the AWS_SESSION_TOKEN environment variable for this policy instance. Because temporary credentials are short-lived, reference this from a secrets backend so it is refreshed before it expires.",
-                  "x-encrypted": true,
-                  "x-referenceable": true
-                },
-                "header_name": {
-                  "type": "string",
-                  "description": "If AI model requires authentication via Authorization or API key header, specify its name here.",
-                  "x-referenceable": true
-                },
-                "allow_override": {
-                  "type": "boolean",
-                  "description": "If enabled, the authorization header or parameter can be overridden in the request by the value configured in the policy.",
-                  "default": false
-                },
-                "gcp_workload_identity_federation_source": {
-                  "type": "string",
-                  "enum": [
-                    "aws_iam",
-                    "off"
-                  ],
-                  "description": "Set this if you are using an GCP provider (Gemini) and you are authenticating using Workload Identity Federation. This is the source identity provider/system."
-                },
-                "param_name": {
-                  "type": "string",
-                  "description": "If AI model requires authentication via query parameter, specify its name here.",
-                  "x-referenceable": true
-                },
-                "azure_client_id": {
-                  "type": "string",
-                  "description": "If azure_use_managed_identity is set to true, and you need to use a different user-assigned identity for this LLM instance, set the client ID.",
-                  "x-referenceable": true
-                },
-                "gcp_service_account_json": {
-                  "type": "string",
-                  "description": "Set this field to the full JSON of the GCP service account to authenticate, if required. If null (and gcp_use_service_account is true), Kong will attempt to read from environment variable `GCP_SERVICE_ACCOUNT`.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                },
-                "gcp_oauth_token_url": {
-                  "type": "string",
-                  "description": "Custom OAuth token URL for GCP authentication. Useful for restricted network environments or custom GCP endpoints. If null, Kong will use the default Google OAuth token endpoint.",
-                  "x-referenceable": true
-                },
-                "gcp_metadata_url": {
-                  "type": "string",
-                  "description": "Custom metadata URL for GCP authentication. Useful for restricted network environments or custom GCP endpoints. If null, Kong will use the default Google metadata endpoint.",
-                  "x-referenceable": true
-                },
-                "aws_access_key_id": {
-                  "type": "string",
-                  "description": "Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Setting this will override the AWS_ACCESS_KEY_ID environment variable for this policy instance.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                },
-                "gcp_workload_identity_federation_auth_json": {
-                  "type": "string",
-                  "description": "Set this if you are using an GCP provider (Gemini) and you are authenticating using Workload Identity Federation. This is the JSON string configuration for the federation operation. If unset, Kong will attempt to read the file path from the `GOOGLE_APPLICATION_CREDENTIALS` environment variable, which should subsequently point to a Workfload Identity auth JSON file.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                }
-              }
             }
           },
           "required": [
