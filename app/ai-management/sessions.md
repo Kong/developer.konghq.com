@@ -170,10 +170,6 @@ rows:
     type: boolean
     default: "`false`"
     controls: "Whether exported access logs keep the request and response bodies."
-  - setting: "`observability.payload_capture.sampling_rule`"
-    type: "string (1 to 1,024 characters)"
-    default: "None. Without a rule, {{site.ai_gateway}} captures every request."
-    controls: "A CEL expression that limits payload capture to matching requests."
 {% endtable %}
 
 Payloads are part of the access log, so payload capture has an effect only when access log export is on.
@@ -186,24 +182,11 @@ The setting is off by default, because payloads can be large and can contain sen
 Payloads only exist in the access log when the [AI Model](/ai-gateway/entities/ai-model/), [AI Agent](/ai-gateway/entities/ai-agent/), or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) that serves the request logs payloads.
 Payload capture then decides whether they are exported.
 
-{{site.ai_gateway}} exports a payload only when payload capture is enabled and the request matches the sampling rule, if you set one.
+{{site.ai_gateway}} exports a payload only when payload capture is enabled.
 The maximum size of each request or response body is 1 MB (1,000,000 bytes), and you can't change it.
 {{site.ai_gateway}} leaves out a larger body instead of truncating it.
 
 Because payloads can contain sensitive data, review your own data handling requirements before you turn it on.
-
-### Sampling payloads
-
-To limit payload capture to the requests you care about, set a sampling rule.
-A sampling rule is a [Common Expression Language (CEL)](/ai-gateway/conditions/) boolean expression of up to 1,024 characters.
-The expression is evaluated against the request context and can use the same variables as the `allow_when` and `deny_when` access rules, for example `consumer.username`.
-A variable that is missing from the request is null, and a rule that fails to evaluate doesn't match.
-
-Only requests that match the rule have their payloads captured.
-If you enable payload capture without a sampling rule, {{site.ai_gateway}} captures every request.
-If the rule is invalid, {{site.ai_gateway}} doesn't capture any payloads.
-
-For example, the rule `consumer.username == "support-bot"` captures sessions only for the `support-bot` consumer.
 
 ## PII scrubbing
 
@@ -215,12 +198,19 @@ You can't configure what is redacted.
 
 {:.warning}
 > Header redaction doesn't cover the sensitive data that prompts and responses can contain.
-> For traffic that carries sensitive data, keep payload capture off or limit it with a sampling rule.
+> For traffic that carries sensitive data, keep payload capture off.
 
 ## Enable session capture
 
-Turn on session capture by updating the {{site.ai_gateway}} settings.
-The following request uses the settings endpoint to turn on access logs and payload capture, limited to requests from the `support-bot` consumer:
+Kong must enable Sessions for your organization before {{site.ai_gateway}} captures anything.
+To request access:
+
+1. In the {{site.konnect_short_name}} sidebar, click **{{site.observability}}**.
+1. In the {{site.observability}} sidebar, click **Sessions**.
+1. Click **Request access**.
+
+After Kong enables Sessions, turn on session capture by updating the {{site.ai_gateway}} settings.
+The following request uses the settings endpoint to turn on access logs and payload capture:
 
 <!--vale off-->
 {% konnect_api_request %}
@@ -236,14 +226,13 @@ body:
       enabled: true
     payload_capture:
       enabled: true
-      sampling_rule: 'consumer.username == "support-bot"'
 {% endkonnect_api_request %}
 <!--vale on-->
 
 A `PATCH` request replaces each top-level property you send in full, and keeps the properties you omit.
 In this request, `observability` is the top-level property, so any other `observability` settings you stored earlier are replaced by their defaults.
 To unset a top-level property, set it to `null`.
-A nested property, such as `sampling_rule`, doesn't accept `null`.
+A nested property doesn't accept `null`.
 To remove it, send its parent property again without it.
 
 By default, a `GET` request to the same endpoint returns only the settings you have set.
@@ -289,7 +278,7 @@ rows:
     shows: "Details such as the route, service, model, token counts, cost, and trace ID."
 {% endtable %}
 
-The session ID is the conversation ID that the {{site.konnect_short_name}} API uses to identify the session, as shown in [Capture sessions for a consumer](/ai-gateway/capture-conversations/#validate).
+The session ID is the conversation ID that the {{site.konnect_short_name}} API uses to identify the session, as shown in [Investigate rising model spend with Sessions](/ai-gateway/investigate-model-cost/#find-the-session-that-cost-the-most).
 
 ## Limitations
 
