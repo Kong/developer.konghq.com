@@ -21,12 +21,12 @@ module Jekyll
         return if @skills.empty?
 
         index_entries = @skills.map do |skill|
-          generate_skill_pages(@site, skill)
+          generate_skill_pages(@site, skill) if skill_md?(skill)
           {
             'name' => skill.name,
-            'type' => 'skill-md',
+            'type' => skill_md?(skill) ? 'skill-md' : 'archive',
             'description' => skill.description,
-            'url' => "/#{well_known_dir}/#{skill.slug}/SKILL.md",
+            'url' => url_for(skill),
             'digest' => "sha256:#{Digest::SHA256.hexdigest(File.binread(File.join(skill.folder, 'SKILL.md')))}"
           }
         end
@@ -34,16 +34,22 @@ module Jekyll
         generate_index(@site, index_entries)
       end
 
-      def generate_skill_pages(site, skill)
-        skill.all_files.each do |relative_path|
-          dir = File.join(well_known_dir, skill.slug, File.dirname(relative_path))
-          dir = File.join(well_known_dir, skill.slug) if File.dirname(relative_path) == '.'
-          filename = File.basename(relative_path)
+      def skill_md?(skill)
+        skill.all_files == ['SKILL.md']
+      end
 
-          site.static_files << Pages::StaticSkillFile.new(
-            site, skill.folder, dir, filename, relative_path
-          )
+      def url_for(skill)
+        if skill_md?(skill)
+          "/#{well_known_dir}/#{skill.name}/SKILL.md"
+        else
+          "/#{well_known_dir}/#{skill.name}.tar.gz"
         end
+      end
+
+      def generate_skill_pages(site, skill)
+        site.static_files << Pages::StaticSkillFile.new(
+          site, skill.folder, File.join(well_known_dir, skill.name), 'SKILL.md', 'SKILL.md'
+        )
       end
 
       def generate_index(site, entries)

@@ -59,4 +59,34 @@ RSpec.describe Jekyll::SkillPages::Discovery do
       expect(entries['script-skill']['description']).to eq('A skill that has an executable script.')
     end
   end
+
+  describe 'artifact type' do
+    let(:well_known_static_files) do
+      site.static_files.select { |file| file.relative_path.start_with?('.well-known/agent-skills/') }
+    end
+
+    it 'publishes a skill that has only SKILL.md as skill-md' do
+      expect(entries['plain-skill']['type']).to eq('skill-md')
+      expect(entries['plain-skill']['url']).to eq('/.well-known/agent-skills/plain-skill/SKILL.md')
+    end
+
+    it 'copies the source SKILL.md for a skill-md skill' do
+      file = well_known_static_files.find { |static| static.relative_path == '.well-known/agent-skills/plain-skill/SKILL.md' }
+      expect(file.path).to eq(File.join(skills_repo, 'plugins/alpha/skills/plain-skill/SKILL.md'))
+    end
+
+    it 'publishes a skill that has a references folder as an archive' do
+      expect(entries['ref-skill']['type']).to eq('archive')
+      expect(entries['ref-skill']['url']).to eq('/.well-known/agent-skills/ref-skill.tar.gz')
+    end
+
+    it 'publishes a skill that has a script as an archive' do
+      expect(entries['script-skill']['type']).to eq('archive')
+      expect(entries['script-skill']['url']).to eq('/.well-known/agent-skills/script-skill.tar.gz')
+    end
+
+    it 'registers static files only for skill-md skills' do
+      expect(well_known_static_files.map(&:relative_path)).to eq(['.well-known/agent-skills/plain-skill/SKILL.md'])
+    end
+  end
 end
