@@ -72,7 +72,9 @@ Sessions records each request with its model, token counts, and cost, and can in
 For background, see [Sessions](/ai-management/conversation-capture/).
 
 {:.info}
-> Sessions is a beta feature. The API endpoints that this guide uses might change before general availability.
+> Sessions is a beta feature.
+> Kong must enable it for your organization first.
+> The settings and API endpoints that it uses might change before general availability.
 
 ## Create an AI Auth Strategy, AI Model Provider, and AI Model
 
