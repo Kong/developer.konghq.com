@@ -66,12 +66,12 @@ This guide shows you how to migrate from the [OAuth 2.0 plugin](/plugins/oauth2/
 
 The migration follows this order:
 
-1. Get the Consumer credentials.
-1. Create a {{site.identity}} authorization server and a client with existing credentials.
-1. Map Consumers to the {{site.identity}} clients.
-1. Configure the OIDC plugin to use with the {{site.identity}} clients.
-1. Validate the {{site.identity}} configuration.
-1. Deactivate and delete the OAuth 2.0 plugin.
+1. [Get the Consumer credentials](#get-the-consumer-credentials).
+1. [Create a {{site.identity}} authorization server](#create-a-kong-identity-authorization-server).
+1. [Create a client for each credential and map it to its Consumer](#create-a-client-and-upload-the-existing-credentials).
+1. [Configure the OIDC plugin on the Service](#configure-the-oidc-plugin-on-the-service).
+1. [Deactivate the OAuth 2.0 plugin and validate the configuration](#validate).
+1. [Update your apps](#migrate-update-your-apps), then [delete the OAuth 2.0 plugin](#delete-the-oauth-20-plugin).
 
 Your apps keep using the credentials already set up with the Consumers. The migration only changes your auth workflows, as follows:
 
