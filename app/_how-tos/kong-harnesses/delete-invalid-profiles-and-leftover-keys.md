@@ -139,7 +139,7 @@ macOS can ask for the keychain password, normally your login password, to allow 
 
    The item is gone when the command prints that it couldn't be found in the keychain.
    Any other result means that the item is still there.
-   This counts only if the unlock step succeeded, because `security` also prints that message when the keychain is locked.
+   The check counts only if the unlock step succeeded, because `security` also prints that message when the keychain is locked.
 
 {% endnavtab %}
 {% navtab "Linux" %}

@@ -100,6 +100,9 @@ The company AI Models use the following entities:
 * An [AI Model Provider](/ai-gateway/entities/ai-model-provider/) with your Anthropic key.
 * One [AI Model](/ai-gateway/entities/ai-model/) for each Claude model.
 
+Set `scopes_claim` to `scp` for Okta, because the default `scope` claim makes {{site.ai_gateway}} reject Okta access tokens.
+Give each AI Model its own model ID in `config.route.model.values`, because AI Models that share a model ID share one entry on the data plane.
+
 {% entity_examples %}
 ai_gateway_auth_strategies:
   - ref: company-oidc
@@ -162,16 +165,6 @@ ai_gateway_models:
             - claude-opus-5-5
 {% endentity_examples %}
 
-The company entities use the following settings:
-
-* `scopes_required`: Only developers with the `ai-gateway-company` scope can use the company AI Models.
-* `scopes_claim: [scp]`: Okta puts the scopes of an access token in the `scp` claim.
-  If `scopes_claim` keeps its default, `scope`, {{site.ai_gateway}} rejects Okta access tokens that have the required scope in `scp`.
-* `upstream_access_token_header: null`: {{site.ai_gateway}} doesn't send the IdP token to Anthropic.
-  The company AI Models only need your Anthropic key.
-* `config.route.model.values`: Give each AI Model on the base path its own model ID.
-  If two AI Models use the same model ID, they share one model entry on the data plane, and the entry retains only one of their settings.
-
 Keep [`targets[].allow_auth_override`](/ai-gateway/entities/ai-model/#schema-aigateway-target-allow-auth-override) set to `false`, so that a client credential can't replace your key.
 To add more Claude models, create one company AI Model for each, with the Anthropic model ID as the model ID.
 
@@ -184,6 +177,8 @@ The individual developer's subscription AI Models use the following entities:
 * A [Request Transformer](/ai-gateway/policies/request-transformer/) AI Policy that removes `x-api-key` from the request.
 * One AI Model for each Claude model, with a `-subscription` model ID and the Anthropic model ID as the target name.
   Developers can use only the Claude models that you create subscription AI Models for.
+
+The subscription route matches only requests that have an `x-kong-id-token` header and a claude.ai token in `Authorization`, so both sets of AI Models can share one base path.
 
 {% entity_examples %}
 ai_gateway_auth_strategies:
@@ -258,28 +253,14 @@ ai_gateway_models:
             - claude-opus-5-5-subscription
 {% endentity_examples %}
 
-The subscription entities use the following settings:
-
-* `bearer_token_header_name: x-kong-id-token`: The strategy reads the IdP token from `x-kong-id-token`, so `Authorization` can keep the claude.ai token.
-* `hide_credentials: true`: {{site.ai_gateway}} removes `x-kong-id-token` before it sends the request to Anthropic.
-* `upstream_access_token_header: null`: If `upstream_access_token_header` keeps its default, `authorization:bearer`, {{site.ai_gateway}} replaces the claude.ai token in `Authorization` with the IdP token.
-* The strategy has no `scopes_required`: Any developer with a valid IdP token from your issuer for the `api://ai-gateway` audience can use the subscription AI Models, because their own subscription pays for the request.
-* `config.route.headers`: The subscription route matches a request only when it has a value in `x-kong-id-token` and an `Authorization` value that starts with `Bearer sk-ant-oat`, the prefix of a claude.ai token.
-  The route checks only this prefix, and Anthropic checks that the claude.ai token is valid.
-* `drop-client-api-key`: The AI Policy removes any `x-api-key` that the client sends.
-
-The company route also matches subscription requests.
-{{site.ai_gateway}} selects the subscription route, because it matches two request headers and the company route matches none.
-Without the header rules, both routes match the same requests, and {{site.ai_gateway}} sends all of them to one set of AI Models.
-The header rules also let the two sets use different `openid-connect` AI Auth Strategies on the same base path.
+The company route also matches subscription requests, but the subscription route matches two request headers and the company route matches none, so {{site.ai_gateway}} selects the subscription route.
+Without the header rules, both routes match the same requests, and all of them go to one set of AI Models.
 
 {{site.ai_gateway}} sends a subscription request to Anthropic with the claude.ai token unchanged, without `x-kong-id-token` and without `x-api-key`.
-{{site.ai_gateway}} doesn't send anything to Anthropic when a request has one of these problems:
+{{site.ai_gateway}} sends nothing to Anthropic when:
 
-* The request doesn't have an IdP token, or the IdP token isn't valid.
-  The request fails with `401`.
-* The request has a model ID of the other set.
-  The request fails with a `5xx` error, because its route doesn't have an AI Model for that model ID.
+* The request has no IdP token, or the token isn't valid. The request fails with `401`.
+* The request has a model ID from the other set. The request fails with a `5xx` error, because its route has no AI Model for that model ID.
   {{ site.claude_code }} can retry the request for a few minutes before it shows the error.
 
 {:.warning}
@@ -344,8 +325,7 @@ Get an access token from the Okta app with the authorization code flow and PKCE,
      -d "grant_type=authorization_code&code=$AUTH_CODE&redirect_uri=http://localhost:9876/callback&client_id=$OKTA_CLIENT_ID&code_verifier=$CODE_VERIFIER"
    ```
 
-1. Copy the `access_token` value from the response.
-   This is the IdP token.
+1. Copy the `access_token` value from the response. It's your IdP token.
 
 ### Set the developer subscription environment variables
 

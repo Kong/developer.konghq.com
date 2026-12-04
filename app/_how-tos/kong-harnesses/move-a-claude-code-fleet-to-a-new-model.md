@@ -63,7 +63,7 @@ Developers switch the next time they restart {{ site.claude_code }}, so active s
 ## Create the new AI Model
 
 Create the new model as a separate [AI Model](/ai-gateway/entities/ai-model/) that has the same settings as the earlier one.
-Change `claude-sonnet-5-5`, `anthropic`, and `okta-oidc` to the new model name, the AI Model Provider, and the AI Auth Strategy of your earlier AI Model:
+Replace `anthropic` and `okta-oidc` with the AI Model Provider and AI Auth Strategy of your earlier AI Model, and `claude-sonnet-5-5` with the new model name:
 
 <!-- TODO: Test this entity on a {{site.konnect_short_name}} AI Gateway before publishing. -->
 
@@ -101,7 +101,7 @@ Match the earlier AI Model in three more ways:
 * Copy its other `access` settings, such as `access.acls`, and attach the same [AI Policies](/ai-gateway/entities/ai-model/#attach-ai-policies), such as guardrails and rate limits.
 * Copy `config.route.paths` and the rest of `config`, such as `response_streaming`, from the earlier AI Model.
   The fleet sends requests to the path of the earlier AI Model, such as `/claude-code-sso` in the [Claude Code SSO cookbook](/cookbooks/claude-code-sso/), so a new AI Model on another path gets none of them.
-* Give the new AI Model its own value in the routing rule (`config.route.model`), so each model gets its own requests.
+* Give the new AI Model its own `config.route.model` value, so each model gets its own requests.
 
 {:.warning}
 > **Keep the earlier AI Model active:** Do not remove it until every policy group has the new build and no client sends requests to it.
@@ -109,13 +109,13 @@ Match the earlier AI Model in three more ways:
 
 ## Rebuild the managed settings
 
-Rebuild with `--model 'FAMILY=NEW_MODEL_ID'`.
-`FAMILY` is the {{ site.claude_code }} model family that you move: `opus`, `sonnet`, `haiku`, or `fable`.
-`NEW_MODEL_ID` is the value that the routing rule (`config.route.model`) of the new AI Model accepts, one of its `values`.
-In the example, the value is the same as the AI Model name, but the two can differ.
-To move more than one family, repeat the option for each family.
-If the earlier build set `--model` for a family that you don't name, `fleet build` refuses until you pass that `--model` again.
-A family that had no earlier `--model` gets the model that the profile has now, which can differ from the earlier one.
+Rebuild with `--model 'FAMILY=NEW_MODEL_ID'`, where:
+
+* `FAMILY` is the {{ site.claude_code }} model family to move: `opus`, `sonnet`, `haiku`, or `fable`. To move more than one family, repeat the option.
+* `NEW_MODEL_ID` is one of the `values` in `config.route.model` of the new AI Model. In the example it matches the AI Model name, but the two can differ.
+
+If the earlier build set `--model` for a family that you don't name, `fleet build` refuses until you pass that option again.
+A family with no earlier `--model` gets the model that the profile uses now, which can differ from the earlier one.
 
 {% include kong-harnesses/fleet-rebuild.md change="--model 'FAMILY=NEW_MODEL_ID'" %}
 
