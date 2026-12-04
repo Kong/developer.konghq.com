@@ -837,6 +837,22 @@ This defaults to `urn:ietf:params:oauth:token-type:access_token`.
 
 See the [actor token example](/plugins/openid-connect/examples/token-exchange-actor-token/) for more details.
 
+## {{site.identity}} principals
+
+The OIDC plugin can map an authenticated token to a [{{site.identity}} principal](/identity/principals/).
+When you set [`config.principals.enabled`](/plugins/openid-connect/reference/#schema--config-principals-enabled) to `true`, {{site.base_gateway}}:
+
+1. Verifies the token.
+1. Looks up the principal in the [directory](/identity/directories/) set in [`config.principals.directory`](/plugins/openid-connect/reference/#schema--config-principals-directory).
+
+By default, the lookup matches the token's `sub` claim against the principal's OIDC identity.
+To match a different claim, set [`config.principals.principal_claim`](/plugins/openid-connect/reference/#schema--config-principals-principal-claim).
+To match a custom identity instead of an OIDC identity, also set [`config.principals.principal_by`](/plugins/openid-connect/reference/#schema--config-principals-principal-by).
+
+If you mapped the principal to a [Consumer](/plugins/openid-connect/reference/#schema--config-principals-match-consumer) or [Consumer Groups](/plugins/openid-connect/reference/#schema--config-principals-match-consumer-groups) in {{site.identity}}, the plugin loads them into the request context.
+
+See the [client credentials with {{site.identity}} example](/plugins/openid-connect/examples/client-credentials-identity/) for a basic configuration.
+
 ### Resolve actors as {{site.identity}} principals {% new_in 3.17 %}
 
 Without actors, [principal mapping](#kong-identity-principals) resolves one identity per request, so an agent acting for a user is indistinguishable from the user acting alone.
@@ -844,8 +860,7 @@ Actors require principal mapping, but not token exchange: a plain token from you
 Actors are off by default, and they're additive: enabling them doesn't change how the subject is resolved.
 
 When you enable [`config.principals.actors`](/plugins/openid-connect/reference/#schema--config-principals-actors), the plugin resolves each actor as a {{site.identity}} principal too, with its own metadata and groups.
-{{site.base_gateway}} exposes the actors in call order, so the first actor is the entity that made the request.
-Custom plugins can read them with `kong.client.get_actors()`.
+Custom plugins can read the actors with `kong.client.get_actors()`.
 
 This allows for configuring gateway behavior like:
 * Allow a sensitive operation only when the user is in the `engineering` group *and* the calling agent is one your security team approved.
@@ -866,27 +881,9 @@ Actors never map to a Consumer or Consumer Group.
 
 Actor lookups use the same cache as subject lookups, including failed lookups.
 A change to a principal, or a principal you add after a failed request, takes effect only after its cached entry expires.
-Use a short TTL for any principal whose metadata is used in access rules.
+If access rules use principal metadata, set a short cache TTL on the directory. For details, see [Lookup caching](/identity/directories/#lookup-caching).
 
 See the [delegated principals example](/plugins/openid-connect/examples/delegated-principals/) for a sample configuration.
-
-## {{site.identity}} principals
-
-The OIDC plugin can map an authenticated token to a [{{site.identity}} principal](/identity/principals/).
-When you set [`config.principals.enabled`](/plugins/openid-connect/reference/#schema--config-principals-enabled) to `true`, {{site.base_gateway}}:
-
-1. Verifies the token.
-1. Looks up the principal in the [directory](/identity/directories/) set in [`config.principals.directory`](/plugins/openid-connect/reference/#schema--config-principals-directory).
-
-By default, the lookup matches the token's `sub` claim against the principal's OIDC identity.
-To match a different claim, set [`config.principals.principal_claim`](/plugins/openid-connect/reference/#schema--config-principals-principal-claim).
-To match a custom identity instead of an OIDC identity, also set [`config.principals.principal_by`](/plugins/openid-connect/reference/#schema--config-principals-principal-by).
-
-If you mapped the principal to a [Consumer](/plugins/openid-connect/reference/#schema--config-principals-match-consumer) or [Consumer Groups](/plugins/openid-connect/reference/#schema--config-principals-match-consumer-groups) in {{site.identity}}, the plugin loads them into the request context.
-
-See the [client credentials with {{site.identity}} example](/plugins/openid-connect/examples/client-credentials-identity/) for a basic configuration.
-
-To resolve the agents or workloads acting for the subject, see [Resolve actors as {{site.identity}} principals](#resolve-actors-as-kong-identity-principals).
 
 ## Multiple clients
 

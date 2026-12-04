@@ -85,6 +85,5 @@ tools:
   - deck
   - konnect-api
   - kic
-  - terraform
 
 group: identity
