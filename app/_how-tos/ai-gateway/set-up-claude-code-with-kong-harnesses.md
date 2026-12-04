@@ -1,0 +1,278 @@
+---
+title: Set up {{ site.claude_code }} with kong-harnesses
+content_type: how_to
+permalink: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+breadcrumbs:
+  - /ai-gateway/
+
+description: Protect an AI Model with Okta, create a kong-harnesses profile, and start a {{ site.claude_code }} session that sends every model request through {{site.ai_gateway}}.
+
+products:
+  - ai-gateway
+
+works_on:
+  - konnect
+
+tools:
+  - kongctl
+  - kong-harnesses
+
+automated_tests: false
+
+min_version:
+  ai-gateway: '2.3'
+
+entities:
+  - ai-auth-strategy
+  - ai-model
+  - ai-model-provider
+
+tags:
+  - ai
+  - anthropic
+  - openid-connect
+
+related_resources:
+  - text: Proxy AI CLI tools through {{site.ai_gateway}}
+    url: /ai-gateway/ai-clis/
+  - text: Route Claude CLI traffic through {{site.ai_gateway}} and Anthropic
+    url: /ai-gateway/use-claude-code-with-ai-gateway-anthropic/
+  - text: kong-harnesses setup
+    url: /kong-harnesses/setup/
+  - text: Set up {{ site.claude_code }} with a static key and kong-harnesses
+    url: /ai-gateway/set-up-claude-code-with-a-static-key/
+  - text: "{{ site.claude_code }} features behind the gateway"
+    url: /kong-harnesses/claude-code-features-behind-the-gateway/
+  - text: "{{ site.claude_code }} traffic outside {{site.ai_gateway}}"
+    url: /kong-harnesses/claude-code-outside-traffic/
+  - text: "{{ site.claude_code }} on the web and Claude in Slack"
+    url: /kong-harnesses/claude-code-web-and-slack/
+  - text: Register kong-harnesses in your identity provider
+    url: /kong-harnesses/identity-provider/
+
+prereqs:
+  inline:
+    - title: Shells on Windows
+      position: before
+      content: |
+        On Windows, run the gateway quickstart, the `export` commands and `kongctl` in Windows Subsystem for Linux (WSL).
+        Run kong-harnesses and {{ site.claude_code }} in PowerShell.
+    - title: Anthropic
+      icon_url: /assets/icons/anthropic.svg
+      include_content: md/ai-gateway/v2/prereqs/anthropic
+    - title: Okta
+      icon_url: /assets/icons/okta.svg
+      include_content: prereqs/auth/oidc/okta-kong-harnesses
+    - title: "{{ site.claude_code }}"
+      icon_url: /assets/icons/third-party/claude.svg
+      include_content: md/ai-gateway/v2/prereqs/kong-harnesses-claude-code
+
+tldr:
+  q: How do I connect {{ site.claude_code }} to {{site.ai_gateway}} with kong-harnesses?
+  a: |
+    Protect an AI Model with an `openid-connect` AI Auth Strategy, and create a kong-harnesses profile with your gateway, your identity provider and the model.
+    Run `kong-harnesses login --profile <profile>` and `kong-harnesses profile activate <profile> --client claude-code`.
+    Check the result with `kong-harnesses doctor --profile <profile> --client claude-code`, and start `claude`.
+
+cleanup:
+  inline:
+    - title: Clean up kong-harnesses
+      content: |
+        Remove the {{ site.claude_code }} settings that kong-harnesses added, sign out, and delete the profile:
+
+        ```sh
+        kong-harnesses profile cleanup --client claude-code
+        kong-harnesses logout --profile quickstart
+        kong-harnesses profile delete quickstart
+        ```
+
+        `logout` and `profile delete` each ask you to type `quickstart` to confirm.
+    - title: Clean up Okta
+      content: |
+        In the Okta Admin Console, go to **Applications > Applications**, and deactivate the `kong-harnesses` app.
+        On the **Inactive** tab, delete the app.
+        If you added the `kong-harnesses` access policy, delete it on the **Access Policies** tab of the `default` authorization server.
+    - title: Clean up {{site.ai_gateway}} resources
+      include_content: cleanup/products/ai-gateway
+---
+
+[kong-harnesses](/kong-harnesses/) signs developers in to {{site.ai_gateway}} through their browser and gives {{ site.claude_code }} a short-lived access token when needed.
+It stores the sign-in in the [secret store of the operating system](/kong-harnesses/sign-in/) rather than writing a long-lived key to {{ site.claude_code }} settings.
+
+In this guide, you configure {{site.ai_gateway}} and create the kong-harnesses profile as an administrator, then set up {{ site.claude_code }} as a developer.
+
+## Create the AI Model
+
+Create the following entities:
+
+* An `openid-connect` [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that checks the Okta access token in the `Authorization` header. It accepts any valid token from your Okta authorization server for the `api://default` audience, and {{site.ai_gateway}} doesn't pass that token on to Anthropic.
+* An [AI Model Provider](/ai-gateway/entities/ai-model-provider/) with your Anthropic key.
+* An [AI Model](/ai-gateway/entities/ai-model/) for `claude-sonnet-5-5`.
+
+{% entity_examples %}
+ai_gateway_auth_strategies:
+  - ref: okta-oidc
+    ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
+    display_name: Okta OIDC
+    name: okta-oidc
+    type: openid-connect
+    config:
+      issuer: !env ISSUER_URL
+      audience_required:
+        - api://default
+      auth_methods:
+        - bearer
+      bearer_token_param_type:
+        - header
+      hide_credentials: true
+      upstream_access_token_header: null
+      cache_tokens_salt: okta-oidc-cache-salt
+ai_gateway_model_providers:
+  - ref: anthropic
+    ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
+    display_name: Anthropic
+    name: anthropic
+    type: anthropic
+    config:
+      auth:
+        type: basic
+        headers:
+          - name: x-api-key
+            value: !secret {source: !env ANTHROPIC_API_KEY}
+ai_gateway_models:
+  - ref: claude-sonnet-5-5
+    ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
+    display_name: claude-sonnet-5-5
+    name: claude-sonnet-5-5
+    type: model
+    capabilities:
+      - generate
+    formats:
+      - type: anthropic
+    targets:
+      - name: claude-sonnet-5-5
+        provider: anthropic
+        config:
+          type: anthropic
+    access:
+      auth_strategies:
+        - !ref okta-oidc#name
+    config:
+      route:
+        paths:
+          - /
+        model:
+          body_param: model
+          values:
+            - claude-sonnet-5-5
+{% endentity_examples %}
+
+## Create the kong-harnesses profile
+
+A kong-harnesses profile names the gateway, the identity provider, and the starting model for {{ site.claude_code }}.
+It doesn't store secrets.
+The gateway origin for the quickstart data plane is `http://127.0.0.1:8000`.
+Use `127.0.0.1` instead of `localhost`, because `localhost` depends on the system resolver.
+
+{:.info}
+> kong-harnesses accepts a plain `http://` gateway origin only for `localhost` or a loopback address, such as `127.0.0.1` or `[::1]`.
+> For every other gateway host, use an `https://` origin with a certificate that the operating system trusts.
+> The issuer and its endpoints always need `https://`.
+> See [Plain HTTP gateways](/kong-harnesses/profile-file/#plain-http-gateways) for the client rules.
+
+{:.warning}
+> On a shared computer, protect a local gateway with a [static key](/ai-gateway/set-up-claude-code-with-a-static-key/) or a separate audience, not with the sign-in that production uses.
+> Any program on this computer can listen on the gateway port and get the access token that {{ site.claude_code }} sends.
+
+If `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, or their lowercase forms are set, add `127.0.0.1` and `localhost` to `NO_PROXY` before you continue.
+Without it, a proxy can read your access token and prompts on their way to an `http://` gateway, so `profile activate` and `setup` stop with an error that names `NO_PROXY`.
+Separate entries with commas, and set it in every shell where you run kong-harnesses.
+For how kong-harnesses handles proxy settings, see [Plain HTTP gateways](/kong-harnesses/profile-file/#plain-http-gateways).
+
+{% include kong-harnesses/no-proxy-tabs.md %}
+
+Create a profile named `quickstart` with [`kong-harnesses profile create`](/kong-harnesses/profile/create/):
+
+{% navtabs "profile-create" %}
+{% navtab "macOS and Linux" %}
+
+```sh
+kong-harnesses profile create \
+  --name quickstart \
+  --issuer "$ISSUER_URL" \
+  --client-id "$OKTA_CLIENT_ID" \
+  --audience api://default \
+  --gateway-origin http://127.0.0.1:8000 \
+  --model claude-sonnet-5-5
+```
+
+{% endnavtab %}
+{% navtab "Windows" %}
+
+In PowerShell, replace the placeholders with `ISSUER_URL` and `OKTA_CLIENT_ID` from the prerequisites:
+
+```powershell
+kong-harnesses profile create --name quickstart --issuer 'YOUR_ISSUER_URL' --client-id 'YOUR_CLIENT_ID' --audience api://default --gateway-origin http://127.0.0.1:8000 --model claude-sonnet-5-5
+```
+
+{% endnavtab %}
+{% endnavtabs %}
+
+This guide sets up only {{ site.claude_code }}, so you can ignore warnings about other agent CLIs.
+
+{:.info}
+> In production, the administrator creates the profile once and shares its HTTPS URL or JSON file with developers, who run [`kong-harnesses setup`](/kong-harnesses/setup/):
+>
+> ```sh
+> kong-harnesses setup <profile-url> --client claude-code
+> ```
+>
+> `setup` installs the profile, signs the developer in, and configures {{ site.claude_code }} in one run.
+> When the profile changes, developers run the same `setup` command again.
+
+## Sign in and configure {{ site.claude_code }}
+
+Sign in to the profile:
+
+```sh
+kong-harnesses login --profile quickstart
+```
+
+kong-harnesses opens your browser.
+Sign in with your Okta account.
+
+Configure {{ site.claude_code }} to use the profile:
+
+```sh
+kong-harnesses profile activate quickstart --client claude-code
+```
+
+`profile activate` also runs the `doctor` checks.
+Follow each `fix:` line that appears, and run the same command again.
+If `profile activate` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
+
+## Validate
+
+Run `kong-harnesses doctor` to check the setup:
+
+```sh
+kong-harnesses doctor --profile quickstart --client claude-code
+```
+
+Follow each `fix:` line that appears, and run `doctor` again until all checks pass.
+
+To also send one model request, which costs a few tokens, add `--inference`:
+
+```sh
+kong-harnesses doctor --profile quickstart --client claude-code --inference
+```
+
+Start a {{ site.claude_code }} session:
+
+```sh
+claude
+```
+
+Send a prompt to check that you get a reply.
+When your sign-in expires or your company revokes it, run `kong-harnesses login --profile quickstart`.
+When kong-harnesses can't read your sign-in, follow the fix in [Sign-in errors](/kong-harnesses/sign-in/errors/#when-kong-harnesses-can-t-give-an-access-token).
