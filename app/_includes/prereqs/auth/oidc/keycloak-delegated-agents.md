@@ -46,7 +46,7 @@ For each of `support-agent`, `prototype-agent`, `unregistered-agent`, and `kong`
 
 1. In the sidebar, open **Clients**, then click **Create client**.
 1. Configure the client:
-
+{% capture client_settings %}
 <!--vale off-->
 {% table %}
 columns:
@@ -67,6 +67,8 @@ rows:
     settings: "Leave the defaults"
 {% endtable %}
 <!--vale on-->
+{% endcapture %}
+{{ client_settings | indent: 3 }}
 
 1. Click the **Credentials** tab, set **Client Authenticator** to **Client ID and Secret**, and copy the **Client Secret**.
 
