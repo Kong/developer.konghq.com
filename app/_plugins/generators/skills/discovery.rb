@@ -6,6 +6,7 @@ require 'json'
 module Jekyll
   module SkillPages
     class Discovery
+      NAME_PATTERN = /\A(?!-)(?!.*--)[a-z0-9-]{1,64}(?<!-)\z/
       SCHEMA_URL = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json'
 
       def self.generate(site, skills)
@@ -20,9 +21,18 @@ module Jekyll
       def run
         return if @skills.empty?
 
+        validate_skills!
         index_entries = @skills.map { |skill| index_entry(skill) }
 
         generate_index(@site, index_entries)
+      end
+
+      def validate_skills!
+        @skills.each do |skill|
+          next if skill.name.match?(NAME_PATTERN)
+
+          raise ArgumentError, "Invalid skill name #{skill.name.inspect} in #{skill.folder}"
+        end
       end
 
       def index_entry(skill)

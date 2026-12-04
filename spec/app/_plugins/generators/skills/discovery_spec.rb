@@ -46,6 +46,27 @@ RSpec.describe Jekyll::SkillPages::Discovery do
     end
   end
 
+  def run_generator(repo)
+    allow(ENV).to receive(:[]).with('SKILLS_REPO_PATH').and_return(repo)
+    site.static_files.reject! { |file| file.relative_path.start_with?('.well-known/agent-skills/') }
+    site.pages.reject! { |page| page.url == '/.well-known/agent-skills/index.json' }
+    Jekyll::SkillPages::Generator.run(site)
+  end
+
+  def write_skill_repo(root, skills)
+    skills.each do |skill|
+      plugin_dir = File.join(root, 'plugins', skill.fetch(:plugin, 'alpha'))
+      FileUtils.mkdir_p(File.join(plugin_dir, '.claude-plugin'))
+      File.write(File.join(plugin_dir, '.claude-plugin', 'plugin.json'), '{"name":"alpha"}')
+      skill_dir = File.join(plugin_dir, 'skills', skill.fetch(:folder, 'my-skill'))
+      FileUtils.mkdir_p(skill_dir)
+      File.write(
+        File.join(skill_dir, 'SKILL.md'),
+        "---\nname: #{skill[:name].to_json}\ndescription: #{skill.fetch(:description, 'A description.').to_json}\n---\n\nBody.\n"
+      )
+    end
+  end
+
   def tar_entries(bytes)
     tar = Zlib::GzipReader.new(StringIO.new(bytes)).read
     Gem::Package::TarReader.new(StringIO.new(tar)).map do |entry|
@@ -171,10 +192,7 @@ RSpec.describe Jekyll::SkillPages::Discovery do
     after { FileUtils.remove_entry(repo_copy) }
 
     def build_ref_archive(repo)
-      allow(ENV).to receive(:[]).with('SKILLS_REPO_PATH').and_return(repo)
-      site.static_files.reject! { |file| file.relative_path.start_with?('.well-known/agent-skills/') }
-      site.pages.reject! { |page| page.url == '/.well-known/agent-skills/index.json' }
-      Jekyll::SkillPages::Generator.run(site)
+      run_generator(repo)
       entry = JSON.parse(find_index_page.content)['skills'].find { |skill| skill['name'] == 'ref-skill' }
       [entry, written_bytes(entry['url'])]
     end
@@ -210,6 +228,53 @@ RSpec.describe Jekyll::SkillPages::Discovery do
       second_entry, second = build_ref_archive(repo_copy)
       expect(second).not_to eq(first)
       expect(second_entry['digest']).not_to eq(first_entry['digest'])
+    end
+  end
+
+  describe 'name validation' do
+    let(:temp_repo) { Dir.mktmpdir }
+    let(:skill_folder) { File.join(temp_repo, 'plugins/alpha/skills/my-skill') }
+
+    after { FileUtils.remove_entry(temp_repo) }
+
+    [
+      'deck-gateway',
+      'a',
+      'k8s-2',
+      'a' * 64
+    ].each do |name|
+      it "builds a skill named #{name.inspect}" do
+        write_skill_repo(temp_repo, [{ name: name }])
+        expect { run_generator(temp_repo) }.not_to raise_error
+      end
+    end
+
+    [
+      '',
+      'a' * 65,
+      'Deck-gateway',
+      'deck_gateway',
+      'deck.gateway',
+      'deck gateway',
+      'deck,gateway',
+      '-deck',
+      'deck-',
+      'deck--gateway'
+    ].each do |name|
+      it "fails on a skill named #{name.inspect} and names the folder and the name" do
+        write_skill_repo(temp_repo, [{ name: name }])
+        expect { run_generator(temp_repo) }.to raise_error(ArgumentError) do |error|
+          expect(error.message).to include(skill_folder)
+          expect(error.message).to include(name.inspect)
+        end
+      end
+    end
+
+    it 'registers nothing when any skill name is invalid' do
+      write_skill_repo(temp_repo, [{ folder: 'good-skill', name: 'good-skill' }, { folder: 'my-skill', name: 'Bad' }])
+      expect { run_generator(temp_repo) }.to raise_error(ArgumentError)
+      expect(find_index_page).to be_nil
+      expect(site.static_files.map(&:relative_path).grep(%r{\A\.well-known/agent-skills/})).to eq([])
     end
   end
 end
