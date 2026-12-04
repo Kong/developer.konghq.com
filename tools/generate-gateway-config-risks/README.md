@@ -77,7 +77,8 @@ The workflow `.github/workflows/generate-gateway-config-risks.yml` runs this too
 by hand from the Actions tab or with `gh`:
 
 ```sh
-gh workflow run generate-gateway-config-risks --repo Kong/developer.konghq.com
+gh workflow run generate-gateway-config-risks.yml --repo Kong/developer.konghq.com \
+  -f dev_site_base_branch=main
 ```
 
 | Input | Default | Description |
@@ -95,7 +96,7 @@ no changes were detected and opens no pull request.
 succeeds. Until that export merges, pass the branch that has it:
 
 ```sh
-gh workflow run generate-gateway-config-risks --repo Kong/developer.konghq.com \
+gh workflow run generate-gateway-config-risks.yml --repo Kong/developer.konghq.com \
   -f kong_ee_branch=feat/conf_risk_docs -f dev_site_base_branch=main
 ```
 
