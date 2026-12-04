@@ -14,7 +14,7 @@ works_on:
     - on-prem
     - konnect
 
-description: This guide walks you through migrating from the OAuth 2.0 plugin to {{site.identity}} and configuring the OIDC plugin to validate issued tokens.
+description: Migrate apps from the OAuth 2.0 plugin to {{site.identity}} and configure the OIDC plugin to validate the tokens {{site.identity}} issues.
 
 related_resources:
   - text: "{{site.identity}} authorization servers"
@@ -28,13 +28,13 @@ min_version:
 
 faqs:
   - q: |
-      Why am I getting "URL rejected: Malformed input to a URL function" when trying to create the client?
+      Why am I getting "URL rejected: Malformed input to a URL function" when creating a {{site.identity}} client?
     a: |
-      This error comes from curl itself, not from the {{site.identity}} API. The request never reaches the server.
+      The `URL rejected: Malformed input to a URL function` error comes from curl, not the {{site.identity}} API. The request never reaches the server.
 
-      It happens when the legacy `client_id` you're using in the `PUT` URL contains characters that aren't valid in a URL path segment (for example `@`, `+`, or spaces). Because the client-creation step inserts `client_id` directly into the URL (`/auth-servers/{authServerId}/clients/{clientId}`), any such character breaks the request before it's sent. The `client_id` must match `[-_\w]+` and be 36 characters or fewer.
+      The error happens when the legacy `client_id` you're using in the `PUT` URL contains characters that aren't valid in a URL path segment (for example `@`, `+`, or spaces). Because the client-creation step inserts `client_id` directly into the URL (`/auth-servers/{authServerId}/clients/{clientId}`), any such character breaks the request before it's sent. The `client_id` must match `[-_\w]+` and be 36 characters or fewer.
 
-      Sanitize the value and re-export `CLIENT_ID` with the result, so the rest of the guide works unchanged:
+      Sanitize the value and re-export `CLIENT_ID` with the result, so the rest of the migration works unchanged:
 
       ```sh
       export CLIENT_ID=$(echo -n "$CLIENT_ID" | sed 's/[^-_A-Za-z0-9]/-/g' | cut -c1-36)
@@ -45,7 +45,9 @@ faqs:
 
 ---
 
-This guide shows you how to migrate from the [OAuth 2.0 plugin](/plugins/oauth2/) in an on-prem {{site.base_gateway}} Enterprise setup to [{{site.identity}}](/identity/).
+The OAuth 2.0 plugin stores credentials and issues tokens on {{site.base_gateway}}.
+[{{site.identity}}](/identity/) moves token issuance to {{site.konnect_short_name}}, so {{site.base_gateway}} only validates tokens.
+This guide shows you how to migrate from the [OAuth 2.0 plugin](/plugins/oauth2/) in an on-prem {{site.base_gateway}} Enterprise setup to {{site.identity}}.
 
 {:.info}
 > **Scope:** This guide covers apps using the `client_credentials` grant, presenting the resulting token to {{site.base_gateway}} as a Bearer token. Migrating apps using the `authorization_code` grant isn't covered, because `grant_types` on a {{site.identity}} client only accepts `implicit` or `client_credentials`.
@@ -65,7 +67,7 @@ This guide shows you how to migrate from the [OAuth 2.0 plugin](/plugins/oauth2/
 The migration follows this order:
 
 1. Get the Consumer credentials.
-1. Create an {{site.identity}} authorization server and a client with existing credentials.
+1. Create a {{site.identity}} authorization server and a client with existing credentials.
 1. Map Consumers to the {{site.identity}} clients.
 1. Configure the OIDC plugin to use with the {{site.identity}} clients.
 1. Validate the {{site.identity}} configuration.
@@ -87,7 +89,7 @@ rows:
     after: Hosted on {{site.konnect_short_name}} as a {{site.identity}} authorization server.
   - aspect: Credential storage
     before: |
-      Stored in the Gateway's PostgreSQL `oauth2_credentials` table by the OAuth 2.0 plugin, one or more per Consumer.
+      Stored in {{site.base_gateway}}'s PostgreSQL `oauth2_credentials` table by the OAuth 2.0 plugin, one or more per Consumer.
     after: |
       Stored as clients on the authorization server, one client per credential pair.
   - aspect: Token endpoint
@@ -102,8 +104,6 @@ rows:
       Consumer mapped by `custom_id` to the client's `client_id`.
 {% endtable %}
 
-
-The following sections explain how to migrate step-by-step.
 
 ## Export the Admin API URL
 
@@ -130,7 +130,7 @@ The response lists all existing Consumers. If only one Consumer appears in the l
 export CONSUMER=$(curl -s $KONG_ADMIN_API/consumers | jq -r '.data[0].username')
 ```
 
-If the list contains more than one Consumer, this guide contains scripts to help you bulk migrate them in the following sections.
+If the list contains more than one Consumer, the following sections include scripts to migrate them in bulk.
 
 ## Get the Consumer credentials
 
@@ -149,12 +149,14 @@ done)
 echo "$hashed_consumers"
 ```
 
-The response displays a list of Consumers with secrets containing the field `hash_secret: true`. If the list is empty, you can proceed to the migration. If the list contains Consumer names, you can generate a new unhashed secret for them with the following command:
+The response lists Consumers that have `hash_secret: true`.
+If the list is empty, continue to [Create a {{site.identity}} authorization server](#create-a-kong-identity-authorization-server).
+Otherwise, generate a new unhashed secret for each Consumer:
 
 {% navtabs "retrieve-credentials" %}
 {% navtab "Single Consumer" %}
 
-Run this request to add a new secret to a single Consumer:
+Create an OAuth 2.0 credential with an unhashed secret for the Consumer:
 
 ```sh
 curl -s -X POST $KONG_ADMIN_API/consumers/$CONSUMER/oauth2 \
@@ -166,7 +168,7 @@ curl -s -X POST $KONG_ADMIN_API/consumers/$CONSUMER/oauth2 \
 {% endnavtab %}
 {% navtab "Multiple Consumers/credentials" %}
 
-This command bulk creates new secrets for all existing Consumers with hashed secrets. It uses the filtered list to:
+This script creates a new unhashed secret for each Consumer credential that has a hashed secret. It uses the filtered list to:
 
 1. Loop through each hashed credential.
 1. Create a new secret for each Consumer.
@@ -190,7 +192,7 @@ done
 {% endnavtabs %}
 
 {:.warning}
-> When you create a new credential to replace a hashed one, {{site.base_gateway}} generates a new `client_secret`, and you set a new `client_id`. The app must start using these new credentials after the migration. See [Migrate: Update your apps](#migrate-update-your-apps).
+> A new credential that you create to replace a hashed one has a new `client_id` and `client_secret`. The app must start using these new credentials after the migration. See [Migrate: Update your apps](#migrate-update-your-apps).
 
 ## Create a {{site.identity}} authorization server
 
@@ -215,7 +217,7 @@ capture:
 
 ## Create a client and upload the existing credentials
 
-To use the Consumers credentials in {{site.identity}}, you create a client per pair of credentials, then upload the secrets to match `client_id` and `client_secret`.
+To use the Consumer credentials in {{site.identity}}, you create a client per pair of credentials, then upload the secrets to match `client_id` and `client_secret`.
 
 {% navtabs "create-client" %}
 {% navtab "Single Consumer" %}
@@ -261,7 +263,7 @@ curl -s -X PATCH "$KONG_ADMIN_API/consumers/$CONSUMER" \
 When you migrate Consumer credentials to {{site.identity}} clients, you must avoid the following collision risks:
 
 - **Name collision:** Each client needs a unique name. A Consumer that contains multiple credentials is the equivalent of multiple clients with the same name. Trying to migrate this configuration fails, because client names can't be duplicated. To avoid that, this section sets each client's name to the Consumer's `client_id`, which is unique even when a Consumer has multiple credentials.
-- **`custom_id` collision:** Each client contains a unique `custom_id` value that you can set, which is useful for mapping Consumers to Services and plugins. This value is extracted from the credential's `client_id` and passed to the client. Because a Consumer can contain multiple credentials, this section groups Consumers into sub-Consumers, each with its own `custom_id`, to avoid `custom_id` collisions.
+- **`custom_id` collision:** Each client contains a unique `custom_id` value that you can set, which is useful for mapping Consumers to Services and plugins. The script takes this value from the credential's `client_id` and sets it on the client. Because a Consumer can contain multiple credentials, this section groups Consumers into sub-Consumers, each with its own `custom_id`, to avoid `custom_id` collisions.
 
 Unlike the previous steps, the bulk script calls the {{site.identity}} API directly with curl, so it can't use the region host automatically. Set `KONNECT_API` to the API host for your [{{site.konnect_short_name}} region](/konnect-platform/geos/):
 
@@ -271,7 +273,7 @@ export KONNECT_API='https://us.api.konghq.com'
 
 The script reuses `$KONNECT_TOKEN` and the `$AUTH_SERVER_ID` that you captured when you [created the authorization server](#create-a-kong-identity-authorization-server).
 
-Run the migration script:
+Create one sub-Consumer and one {{site.identity}} client for each credential of each Consumer that has more than one credential:
 
 ```sh
 for consumer in $(curl -s $KONG_ADMIN_API/consumers | jq -r '.data[].username'); do
@@ -446,15 +448,17 @@ while read -r service_id; do
 done
 ```
 
-This script checks if an existing plugin already exists, and either uses it or creates it before attaching it to all your Services.
+For each Service, the script updates the existing OIDC plugin instance if there is one. Otherwise, it creates one.
 
 {% endnavtab %}
 {% endnavtabs %}
 
 ## Validate
 
+Validating the migration means requesting a token from {{site.identity}} and calling a Route with it.
+
 {:.warning}
-> **Before testing:** The `oauth2` and `openid-connect` plugins can't both be active on the same Service. If both are enabled, `oauth2` intercepts and rejects the request before `openid-connect` runs. Complete the deactivation step below before testing.
+> **Before testing:** The `oauth2` and `openid-connect` plugins can't both be active on the same Service. If both are enabled, `oauth2` intercepts and rejects the request before `openid-connect` runs. Complete [Deactivate the OAuth 2.0 plugin](#deactivate-the-oauth-20-plugin) before testing.
 
 {% navtabs "Choose a Service" %}
 
@@ -491,7 +495,7 @@ curl -s -X PATCH $KONG_ADMIN_API/plugins/$OAUTH2_PLUGIN_ID \
 
 ### Call the token endpoint
 
-Get the token endpoint path and save it as an environment variable:
+Get the token endpoint URL and save it as an environment variable:
 
 ```sh
 export TOKEN_ENDPOINT=$(curl -s "$ISSUER/.well-known/openid-configuration" | jq -r '.token_endpoint')
@@ -521,7 +525,7 @@ curl -sk $KONG_PROXY_URL${ROUTE_PATH} \
   -H "Authorization: Bearer $ACCESS_TOKEN" | jq
 ```
 
-A successful response returns `200` and echoes the mapped Consumer in the `X-Consumer-Username` and `X-Consumer-Custom-Id` headers.
+A successful response returns `200` and includes the mapped Consumer in the `X-Consumer-Username` and `X-Consumer-Custom-Id` headers.
 
 ### Optional: Reactivate the OAuth 2.0 plugin
 
@@ -536,7 +540,9 @@ curl -s -X PATCH $KONG_ADMIN_API/plugins/$OAUTH2_PLUGIN_ID \
 
 ## Migrate: Update your apps
 
-To migrate successfully, update your app's configuration to request a token. Before the migration, the server that issues tokens was hosted on your {{site.base_gateway}}, and it's now hosted on {{site.konnect_short_name}}. Update the token endpoint URL accordingly:
+To migrate successfully, update your app's configuration to request a token.
+The OAuth 2.0 plugin issues tokens from {{site.base_gateway}}. {{site.identity}} issues them from {{site.konnect_short_name}}.
+Change the token endpoint URL in each app:
 
 - **Before the migration** (using the OAuth 2.0 plugin): `/$SERVICE/oauth2/token`
 - **After the migration** (using the OIDC plugin): `$ISSUER/oauth/token`
@@ -551,7 +557,7 @@ To avoid downtime in production, recreate your environment with the minimum requ
 
 ### Delete the OAuth 2.0 plugin
 
-After you've confirmed that the traffic and the auth workflows work as expected after deactivating the OAuth 2.0 plugin, you can safely delete it:
+When traffic and auth workflows work as expected with the plugin deactivated, delete it:
 
 ```sh
 curl -s -X DELETE $KONG_ADMIN_API/plugins/$OAUTH2_PLUGIN_ID
