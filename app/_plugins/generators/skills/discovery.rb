@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
+require 'digest'
 require 'json'
 
 module Jekyll
   module SkillPages
     class Discovery
+      SCHEMA_URL = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json'
+
       def self.generate(site, skills)
         new(site, skills).run
       end
@@ -20,9 +23,11 @@ module Jekyll
         index_entries = @skills.map do |skill|
           generate_skill_pages(@site, skill)
           {
-            'name' => skill.slug,
+            'name' => skill.name,
+            'type' => 'skill-md',
             'description' => skill.description,
-            'files' => skill.all_files
+            'url' => "/#{well_known_dir}/#{skill.slug}/SKILL.md",
+            'digest' => "sha256:#{Digest::SHA256.hexdigest(File.binread(File.join(skill.folder, 'SKILL.md')))}"
           }
         end
 
@@ -45,7 +50,7 @@ module Jekyll
         page = PageWithoutAFile.new(site, site.source, well_known_dir, 'index.json')
         page.data['llm'] = false
         page.data['layout'] = nil
-        page.content = JSON.pretty_generate({ 'skills' => entries })
+        page.content = JSON.pretty_generate({ '$schema' => SCHEMA_URL, 'skills' => entries })
         site.pages << page
       end
 
