@@ -141,3 +141,29 @@ rows:
               cta:
                 text: AI SNI entity
                 url: /ai-gateway/entities/ai-sni/
+
+  - header:
+      type: h2
+      text: References
+    columns:
+      - blocks:
+        - type: reference_list
+          config:
+            pages:
+              - /ai-gateway/ai-gateway-v2-concepts/
+              - /ai-gateway/architecture/
+              - /ai-gateway/load-balancing/
+              - /ai-gateway/passthrough/
+              - /ai-gateway/forward-proxy/
+              - /ai-gateway/streaming/
+              - /ai-gateway/conditions/
+              - /ai-gateway/access-policy-engine/
+              - /ai-gateway/openid-connect/
+              - /ai-gateway/sandboxing/
+              - /ai-gateway/model-cost-management/
+              - /ai-gateway/mcp-version-support/
+              - /ai-gateway/mcp-servers/traffic-tools-and-sessions/
+              - /ai-gateway/mcp-servers/tool-aggregation/
+              - /ai-gateway/mcp-servers/access-control/
+              - /ai-gateway/mcp-servers/upstream-authentication-and-tls/
+              - /ai-gateway/mcp-servers/load-balancing-and-failover/

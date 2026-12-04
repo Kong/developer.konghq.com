@@ -32,7 +32,7 @@ tldr:
   q: How do I stop an approved user's unapproved agent from calling a destructive MCP tool?
   a: |
     Configure `config.principals.actors` on an OpenID Connect [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) so that {{site.ai_gateway}} resolves the agent making the request as a {{site.identity}} [principal](/identity/principals/), alongside the user the request is made for.
-    Then write a per-tool [CEL-based ACL](/ai-gateway/entities/ai-mcp-server/#cel-based-acls) on the [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) that requires both: the user in a group, and the agent.
+    Then write a per-tool [CEL-based ACL](/ai-gateway/mcp-servers/access-control/#cel-based-acls) on the [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) that requires both: the user in a group, and the agent.
     A request that satisfies only one of the two is rejected with a `403`.
 
 prereqs:

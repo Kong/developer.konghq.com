@@ -64,7 +64,7 @@ faqs:
       Tool discovery and tool invocation are evaluated separately. Discovery filters the list down to the tools the AI Consumer is allowed to reach, so a fully blocked AI Consumer gets an `HTTP 200` response with an empty `tools` array instead of an outright rejection. Invoking a tool directly returns `HTTP 403 Forbidden`.
   - q: Why does a per-tool ACL have to repeat groups that `access.default_tool_acls` already allows?
     a: |
-      A per-tool ACL replaces the default for that tool, it doesn't merge with it. When a tool defines its own `access.acls`, {{site.ai_gateway}} ignores `access.default_tool_acls` for that tool entirely, so the tool's `allow` list must name every subject that should reach it. See [How default and per-tool ACLs work](/ai-gateway/entities/ai-mcp-server/#how-default-and-per-tool-acls-work).
+      A per-tool ACL replaces the default for that tool, it doesn't merge with it. When a tool defines its own `access.acls`, {{site.ai_gateway}} ignores `access.default_tool_acls` for that tool entirely, so the tool's `allow` list must name every subject that should reach it. See [How default and per-tool ACLs work](/ai-gateway/mcp-servers/access-control/#how-default-and-per-tool-acls-work).
 
 prereqs:
   inline:
