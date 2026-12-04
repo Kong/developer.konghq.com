@@ -79,8 +79,10 @@ RSpec.describe Jekyll::Drops::GatewayConfigRisk do
       end
 
       it 'accepts the real rule id shape' do
-        expect(described_class.new(rule.merge('id' => 'admin-api-public-no-rbac')).id)
-          .to eq('admin-api-public-no-rbac')
+        rule_drop = described_class.new(rule.merge('id' => 'admin-api-public-no-rbac'))
+
+        expect(rule_drop.id).to eq('admin-api-public-no-rbac')
+        expect(rule_drop.title).to eq('Admin API Public No RBAC')
       end
 
       it 'raises when the id has an underscore' do
@@ -112,6 +114,20 @@ RSpec.describe Jekyll::Drops::GatewayConfigRisk do
         expect { described_class.new(rule.merge('id' => 'id-x&y')) }
           .to raise_error(/id-x&y.*id-x-y/)
       end
+    end
+  end
+end
+
+RSpec.describe 'Jekyll::Drops::GatewayConfigRisk against the shipped rules file' do
+  subject(:rules) { Jekyll::Drops::GatewayConfigRisk.new.rules }
+
+  it 'loads the rules the page renders' do
+    expect(rules).not_to be_empty
+  end
+
+  it 'anchors every shipped rule at its id' do
+    rules.each do |rule|
+      expect(Jekyll::Utils.slugify(rule.title)).to eq(rule.id)
     end
   end
 end
