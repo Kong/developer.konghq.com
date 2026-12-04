@@ -80,8 +80,6 @@ cleanup:
         ```
         {: data-test-cleanup="block" }
       icon_url: /assets/icons/opentelemetry.svg
-
-automated_tests: false
 ---
 
 ## Enable the Circuit Breaker plugin
@@ -148,10 +146,10 @@ Send requests that make the upstream fail.
 The first three requests reach the upstream, which returns a `500` response each time.
 Each response counts as a failure:
 
-{% validation request-check %}
+{% validation traffic-generator %}
 url: '/anything/status/500'
 status_code: 500
-count: 3
+iterations: 3
 display_headers: true
 {% endvalidation %}
 
@@ -231,6 +229,7 @@ For example, use the following command for the `kong.circuit_breaker.policy.fail
 ```sh
 docker logs otel-collector 2>&1 | grep -A 13 'Name: kong.circuit_breaker.policy.failure' | tail -14
 ```
+{: data-test-step="block" }
 
 The output looks like this:
 
