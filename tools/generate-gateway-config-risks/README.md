@@ -70,3 +70,33 @@ node tools/generate-gateway-config-risks/run.js --path /path/to/kong-ee --source
 # The configuration risk rules at /path/to/kong-ee/autodoc/config_risk/generate.lua are not valid JSON: ...
 # status 1
 ```
+
+## Automation
+
+The workflow `.github/workflows/generate-gateway-config-risks.yml` runs this tool in CI. Dispatch it
+by hand from the Actions tab or with `gh`:
+
+```sh
+gh workflow run generate-gateway-config-risks --repo Kong/developer.konghq.com
+```
+
+| Input | Default | Description |
+|-------|---------|-------------|
+| `kong_ee_branch` | `master` | The `Kong/kong-ee` branch to read the rules file from. |
+| `dev_site_base_branch` | none, required | The base branch of the pull request, for example `main`. |
+| `source_path` | `autodoc/config_risk/config-risks.json` | The rules file inside the `kong-ee` checkout. |
+
+The workflow checks out `Kong/kong-ee` at `kong_ee_branch`, runs the tool with `--path kong-ee`, and
+opens a pull request when the file changed. The pull request is limited to `app/_config-risks/`, so
+it cannot change anything else. When the file matches the committed copy, the workflow reports that
+no changes were detected and opens no pull request.
+
+`kong-ee` `master` must carry `autodoc/config_risk/config-risks.json` before the default run
+succeeds. Until that export merges, pass the branch that has it:
+
+```sh
+gh workflow run generate-gateway-config-risks --repo Kong/developer.konghq.com \
+  -f kong_ee_branch=feat/conf_risk_docs -f dev_site_base_branch=main
+```
+
+The workflow is manual dispatch only. It does not run on a schedule.
