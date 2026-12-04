@@ -105,7 +105,7 @@ In this guide, you configure {{site.ai_gateway}} and create the kong-harnesses p
 
 Create the following entities:
 
-* An `openid-connect` [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that checks the Okta access token in the `Authorization` header.
+* An `openid-connect` [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that checks the Okta access token in the `Authorization` header. It accepts any valid token from your Okta authorization server for the `api://default` audience, and {{site.ai_gateway}} doesn't pass that token on to Anthropic.
 * An [AI Model Provider](/ai-gateway/entities/ai-model-provider/) with your Anthropic key.
 * An [AI Model](/ai-gateway/entities/ai-model/) for `claude-sonnet-5-5`.
 
@@ -167,10 +167,6 @@ ai_gateway_models:
             - claude-sonnet-5-5
 {% endentity_examples %}
 
-When `upstream_access_token_header` is `null`, {{site.ai_gateway}} doesn't send the Okta access token to Anthropic.
-Anthropic gets only your key.
-The strategy accepts any valid access token from your Okta authorization server for the `api://default` audience, also a token that Okta issued to another app.
-
 ## Create the kong-harnesses profile
 
 A kong-harnesses profile names the gateway, the identity provider, and the starting model for {{ site.claude_code }}.
@@ -192,15 +188,9 @@ Use `127.0.0.1` instead of `localhost`, because `localhost` depends on the syste
 > Any program on this computer can listen on the gateway port and get the access token that {{ site.claude_code }} sends.
 
 If `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, or their lowercase forms are set, add `127.0.0.1` and `localhost` to `NO_PROXY` before you continue.
-A proxy that forwards a request to an `http://` gateway can read your access token and your prompts.
-The proxy can read your prompts even when the credential helper withholds the token, because {{ site.claude_code }} still sends the request.
-When a proxy applies to the gateway host in the current shell, `profile activate` and `setup` don't configure a client and stop with an error that names `NO_PROXY`.
-When `profile activate` configures {{ site.claude_code }} for an `http://` gateway, it writes `NO_PROXY` and `no_proxy` into {{ site.claude_code }} user settings.
-{{ site.claude_code }} uses those settings values instead of the shell's `NO_PROXY` for its own requests and passes them to subprocesses it starts, including the kong-harnesses credential helper.
-`kong-harnesses credential` and `kong-harnesses token` check only their own process environment, without reading settings files, and withhold the access token when a proxy applies to the gateway host there.
-`doctor` applies the settings `NO_PROXY` over the shell's and fails when a proxy still applies to the gateway host, for example before `profile activate` writes those settings.
-It also fails when project or managed settings could send the gateway through a proxy, or when `doctor` can't check project or managed proxy settings.
-Separate `NO_PROXY` entries with commas, and keep the setting in every shell where you run kong-harnesses.
+Without it, a proxy can read your access token and prompts on their way to an `http://` gateway, so `profile activate` and `setup` stop with an error that names `NO_PROXY`.
+Separate entries with commas, and set it in every shell where you run kong-harnesses.
+For how kong-harnesses handles proxy settings, see [Plain HTTP gateways](/kong-harnesses/profile-file/#plain-http-gateways).
 
 {% include kong-harnesses/no-proxy-tabs.md %}
 
@@ -231,8 +221,7 @@ kong-harnesses profile create --name quickstart --issuer 'YOUR_ISSUER_URL' --cli
 {% endnavtab %}
 {% endnavtabs %}
 
-kong-harnesses reads your Okta endpoints from the discovery document, saves and installs the profile, and sends an unauthenticated test request to each configured agent CLI route.
-Because this guide sets up only {{ site.claude_code }}, ignore warnings about other agent CLIs.
+This guide sets up only {{ site.claude_code }}, so you can ignore warnings about other agent CLIs.
 
 {:.info}
 > In production, the administrator creates the profile once and shares its HTTPS URL or JSON file with developers, who run [`kong-harnesses setup`](/kong-harnesses/setup/):
@@ -261,8 +250,8 @@ Configure {{ site.claude_code }} to use the profile:
 kong-harnesses profile activate quickstart --client claude-code
 ```
 
-`profile activate` sends a test request with your sign-in to the gateway, writes the {{ site.claude_code }} settings, and then runs the `doctor` checks.
-Follow each `fix:` line that appears, fix any remaining problems, and run the same command again.
+`profile activate` also runs the `doctor` checks.
+Follow each `fix:` line that appears, and run the same command again.
 If `profile activate` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
 
 ## Validate
@@ -273,11 +262,9 @@ Run `kong-harnesses doctor` to check the setup:
 kong-harnesses doctor --profile quickstart --client claude-code
 ```
 
-`doctor` checks the sign-in, gateway connection, {{ site.claude_code }} gateway route, and {{ site.claude_code }} settings without changing any settings.
-Follow each `fix:` line that appears, resolve any failure it reports, and run `doctor` again until all checks pass.
+Follow each `fix:` line that appears, and run `doctor` again until all checks pass.
 
-The model request of `--inference` can cost money: the prompt is "Reply with OK." and the answer is at most 16 tokens.
-To also send one model request, add `--inference`:
+To also send one model request, which costs a few tokens, add `--inference`:
 
 ```sh
 kong-harnesses doctor --profile quickstart --client claude-code --inference
@@ -290,7 +277,5 @@ claude
 ```
 
 Send a prompt to check that you get a reply.
-{{ site.claude_code }} now sends every model request to {{site.ai_gateway}}.
-kong-harnesses renews your access token by itself.
-Run `kong-harnesses login --profile quickstart` when your sign-in expires or your company revokes it.
+When your sign-in expires or your company revokes it, run `kong-harnesses login --profile quickstart`.
 When kong-harnesses can't read your sign-in, follow the fix in [Sign-in errors](/kong-harnesses/sign-in/errors/#when-kong-harnesses-can-t-give-an-access-token).

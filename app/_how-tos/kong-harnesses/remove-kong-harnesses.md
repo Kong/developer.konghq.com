@@ -52,9 +52,8 @@ prereqs:
         To list your installed profiles, run [`kong-harnesses profile list`](/kong-harnesses/profile/list/).
 ---
 
-Uninstalling kong-harnesses leaves behind your saved sign-ins, installed profiles, and agent CLI settings.
-Follow these steps in order, before you uninstall kong-harnesses.
-Run them in your own user account, in a desktop session that can reach your system password store.
+Uninstalling kong-harnesses leaves behind your saved sign-ins, installed profiles, and agent CLI settings, so remove them first.
+Run these steps in order, in your own user account, in a desktop session that can reach your system password store.
 
 ## Sign out of each profile
 
@@ -89,13 +88,13 @@ For an invalid user profile or gateway MCP server keys that stay after `logout`,
 ## Clean up agent CLI settings
 
 `kong-harnesses setup` and `kong-harnesses profile activate` change the settings of each agent CLI that they configure.
-[`kong-harnesses profile cleanup`](/kong-harnesses/profile/cleanup/) restores the values that those settings held before activation, and removes the values that kong-harnesses added.
-`profile cleanup` doesn't take a profile name, sign you out, or delete a profile.
+[`kong-harnesses profile cleanup`](/kong-harnesses/profile/cleanup/) restores the values that those settings held before activation and removes anything that kong-harnesses added.
+It doesn't take a profile name, sign you out, or delete a profile.
 
 Without `--client`, `profile cleanup` works on every supported agent CLI.
 To clean up one agent CLI, add `--client CLIENT_NAME`, for example `--client claude-code`.
 On a computer with a {{ site.claude_code }} fleet build, activating a profile at the user level also changes user-level settings.
-Run `profile cleanup` to clear them, because managed fleet settings don't.
+Managed fleet settings don't clear those changes, so run `profile cleanup`.
 
 1. Preview the changes that `profile cleanup` would make:
 
@@ -120,13 +119,11 @@ Delete each user profile after `logout` and `profile cleanup` finish, because th
 [`kong-harnesses profile delete`](/kong-harnesses/profile/delete/) removes only user profiles that you installed.
 Only an administrator can remove a machine-wide profile.
 
-1. Delete the stored profile document:
+1. Delete the stored profile document, and type the profile name when prompted to confirm:
 
    ```sh
    kong-harnesses profile delete PROFILE_NAME
    ```
-
-1. Type the profile name when prompted to confirm.
 
 If an agent CLI still uses the profile, `profile delete` names the next step, such as running `kong-harnesses profile cleanup --client CLIENT_NAME`.
 If managed settings run the profile, ask your administrator to remove the fleet build.
@@ -135,7 +132,9 @@ Then run `profile delete` again.
 
 If a user profile is invalid or `profile delete` reports leftover gateway MCP server keys, follow [Delete invalid profiles and leftover gateway MCP server keys](/kong-harnesses/delete-invalid-profiles-and-leftover-keys/).
 
-Before you uninstall kong-harnesses, confirm the cleanup, because these commands need the installed CLI:
+## Confirm the cleanup
+
+Confirm the cleanup before you uninstall kong-harnesses, because these commands need the installed CLI:
 
 1. Confirm that each deleted user profile is gone:
 
@@ -143,7 +142,7 @@ Before you uninstall kong-harnesses, confirm the cleanup, because these commands
    kong-harnesses profile list
    ```
 
-1. Confirm that cleaned agent CLIs don't show active kong-harnesses settings, with `KONG_HARNESSES_PROFILE` unset:
+1. With `KONG_HARNESSES_PROFILE` unset, confirm that cleaned agent CLIs show no active kong-harnesses settings:
 
    ```sh
    kong-harnesses status
