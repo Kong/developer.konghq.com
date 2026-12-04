@@ -827,10 +827,18 @@ We recommend enabling this for all subject token issuers to prevent tokens with 
 If not set, {{site.base_gateway}} resolves the JWKS URI from OIDC discovery using the issuer URL.
 Set this when the issuer doesn't publish a discovery document or when you want to pin to a specific key endpoint.
 
-### Actor tokens {% new_in 3.16 %}
+### Actors
 
-An actor token represents the identity of the party acting on behalf of the subject in a token exchange, as defined by [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693#name-actor-token-and-actor-toke).
-This is useful for delegation scenarios, such as an AI agent or backend service that needs to identify itself separately from the user (the subject) it's acting for.
+An actor is the party acting on behalf of the subject, as defined by [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693#name-actor-token-and-actor-toke).
+This is useful for delegation scenarios, such as an AI agent or backend service that needs to identify itself separately from the user it's acting for.
+
+The OIDC plugin handles actors in two directions:
+* [Send an actor token](#send-an-actor-token-in-the-exchange-request) to the IdP in a token exchange request.
+* [Resolve the actors](#resolve-actors-as-kong-identity-principals) that an incoming token names as {{site.identity}} principals.
+
+### Send an actor token in the exchange request {% new_in 3.16 %}
+
+An actor token represents the identity of the actor in a token exchange request.
 Some identity providers require an actor token to be present for certain token exchange grants.
 
 Configure [`config.token_exchange.request.actor_token`](/plugins/openid-connect/reference/#schema--config-token-exchange-request-actor-token) to include an actor token in the exchange request.
@@ -839,6 +847,54 @@ Use [`config.token_exchange.request.actor_token.type`](/plugins/openid-connect/r
 This defaults to `urn:ietf:params:oauth:token-type:access_token`.
 
 See the [actor token example](/plugins/openid-connect/examples/token-exchange-actor-token/) for more details.
+
+## {{site.identity}} principals
+
+The OIDC plugin can map an authenticated token to a [{{site.identity}} principal](/identity/principals/).
+When you set [`config.principals.enabled`](/plugins/openid-connect/reference/#schema--config-principals-enabled) to `true`, {{site.base_gateway}}:
+
+1. Verifies the token.
+1. Looks up the principal in the [directory](/identity/directories/) set in [`config.principals.directory`](/plugins/openid-connect/reference/#schema--config-principals-directory).
+
+By default, the lookup matches the token's `sub` claim against the principal's OIDC identity.
+To match a different claim, set [`config.principals.principal_claim`](/plugins/openid-connect/reference/#schema--config-principals-principal-claim).
+To match a custom identity instead of an OIDC identity, also set [`config.principals.principal_by`](/plugins/openid-connect/reference/#schema--config-principals-principal-by).
+
+If you mapped the principal to a [Consumer](/plugins/openid-connect/reference/#schema--config-principals-match-consumer) or [Consumer Groups](/plugins/openid-connect/reference/#schema--config-principals-match-consumer-groups) in {{site.identity}}, the plugin loads them into the request context.
+
+See the [client credentials with {{site.identity}} example](/plugins/openid-connect/examples/client-credentials-identity/) for a basic configuration.
+
+### Resolve actors as {{site.identity}} principals {% new_in 3.17 %}
+
+Without actors, [principal mapping](#kong-identity-principals) resolves one identity per request, so an agent acting for a user is indistinguishable from the user acting alone.
+Actors require principal mapping, but not token exchange: a plain token from your IdP can still produce actors through the `claim` and `client_id` sources.
+Actors are off by default, and they're additive: enabling them doesn't change how the subject is resolved.
+
+When you enable [`config.principals.actors`](/plugins/openid-connect/reference/#schema--config-principals-actors), the plugin resolves each actor as a {{site.identity}} principal too, with its own metadata and groups.
+Custom plugins can read the actors with `kong.client.get_actors()`.
+
+This allows for configuring gateway behavior like:
+* Allow a sensitive operation only when the user is in the `engineering` group *and* the calling agent is one your security team approved.
+* Raise a rate limit only when a premium user calls through the premium client.
+
+Configure one or more sources in [`config.principals.actors.sources`](/plugins/openid-connect/reference/#schema--config-principals-actors-sources).
+The order of the sources is the order of the actors.
+
+Before you enable actors, register each actor as a principal in the same {{site.identity}} directory as the subject, with an OIDC identity whose claim name depends on the [source type](/plugins/openid-connect/reference/#schema--config-principals-actors-sources-type):
+* `act_chain`: claim name `act.sub`, for every level of the chain.
+* `claim`: the configured claim name, like `azp` (authorized party) or `appid`.
+* `client_id`: claim name `client_id`, with the plugin's client ID as the value.
+
+Instead of an OIDC identity, actors can use a custom identity.
+To look up actors with a different custom identity, set [`config.principals.actors.principal_by`](/plugins/openid-connect/reference/#schema--config-principals-actors-principal-by).
+
+Actors never map to a Consumer or Consumer Group.
+
+Actor lookups use the same cache as subject lookups, including failed lookups.
+A change to a principal, or a principal you add after a failed request, takes effect only after its cached entry expires.
+If access rules use principal metadata, set a short cache TTL on the directory. For details, see [Lookup caching](/identity/directories/#lookup-caching).
+
+See the [delegated principals example](/plugins/openid-connect/examples/delegated-principals/) for a sample configuration.
 
 ## Multiple clients
 
