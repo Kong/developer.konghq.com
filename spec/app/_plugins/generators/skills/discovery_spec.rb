@@ -277,4 +277,61 @@ RSpec.describe Jekyll::SkillPages::Discovery do
       expect(site.static_files.map(&:relative_path).grep(%r{\A\.well-known/agent-skills/})).to eq([])
     end
   end
+
+  describe 'description validation' do
+    let(:temp_repo) { Dir.mktmpdir }
+    let(:skill_folder) { File.join(temp_repo, 'plugins/alpha/skills/my-skill') }
+
+    after { FileUtils.remove_entry(temp_repo) }
+
+    [1, 1024].each do |length|
+      it "builds a skill whose description has #{length} characters" do
+        write_skill_repo(temp_repo, [{ name: 'my-skill', description: 'a' * length }])
+        expect { run_generator(temp_repo) }.not_to raise_error
+      end
+    end
+
+    [0, 1025].each do |length|
+      it "fails on a description with #{length} characters and names the folder" do
+        write_skill_repo(temp_repo, [{ name: 'my-skill', description: 'a' * length }])
+        expect { run_generator(temp_repo) }.to raise_error(ArgumentError, /#{Regexp.escape(skill_folder)}/)
+      end
+    end
+  end
+
+  describe 'duplicate names' do
+    let(:temp_repo) { Dir.mktmpdir }
+
+    after { FileUtils.remove_entry(temp_repo) }
+
+    it 'fails when two plugins each contain a skill named deck-gateway' do
+      write_skill_repo(
+        temp_repo,
+        [
+          { plugin: 'alpha', folder: 'deck-gateway', name: 'deck-gateway' },
+          { plugin: 'beta', folder: 'deck-gateway', name: 'deck-gateway' }
+        ]
+      )
+      expect { run_generator(temp_repo) }.to raise_error(ArgumentError) do |error|
+        expect(error.message).to include('deck-gateway')
+        expect(error.message).to include(File.join(temp_repo, 'plugins/alpha/skills/deck-gateway'))
+        expect(error.message).to include(File.join(temp_repo, 'plugins/beta/skills/deck-gateway'))
+      end
+    end
+
+    it 'fails when one plugin contains two folders with the same skill name' do
+      write_skill_repo(
+        temp_repo,
+        [
+          { folder: 'first', name: 'deck-gateway' },
+          { folder: 'second', name: 'deck-gateway' }
+        ]
+      )
+      expect { run_generator(temp_repo) }.to raise_error(ArgumentError) do |error|
+        expect(error.message).to include('deck-gateway')
+        expect(error.message).to include(File.join(temp_repo, 'plugins/alpha/skills/first'))
+        expect(error.message).to include(File.join(temp_repo, 'plugins/alpha/skills/second'))
+      end
+    end
+  end
 end

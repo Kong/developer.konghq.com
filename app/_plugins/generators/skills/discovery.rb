@@ -6,6 +6,7 @@ require 'json'
 module Jekyll
   module SkillPages
     class Discovery
+      DESCRIPTION_LENGTH = (1..1024)
       NAME_PATTERN = /\A(?!-)(?!.*--)[a-z0-9-]{1,64}(?<!-)\z/
       SCHEMA_URL = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json'
 
@@ -29,9 +30,31 @@ module Jekyll
 
       def validate_skills!
         @skills.each do |skill|
-          next if skill.name.match?(NAME_PATTERN)
+          validate_name!(skill)
+          validate_description!(skill)
+        end
+        validate_unique_names!
+      end
 
-          raise ArgumentError, "Invalid skill name #{skill.name.inspect} in #{skill.folder}"
+      def validate_name!(skill)
+        return if skill.name.match?(NAME_PATTERN)
+
+        raise ArgumentError, "Invalid skill name #{skill.name.inspect} in #{skill.folder}"
+      end
+
+      def validate_description!(skill)
+        return if DESCRIPTION_LENGTH.cover?(skill.description.length)
+
+        raise ArgumentError,
+              "Invalid skill description in #{skill.folder}: #{skill.description.length} characters, " \
+              "expected #{DESCRIPTION_LENGTH.min} to #{DESCRIPTION_LENGTH.max}"
+      end
+
+      def validate_unique_names!
+        @skills.group_by(&:name).each do |name, skills|
+          next if skills.one?
+
+          raise ArgumentError, "Duplicate skill name #{name.inspect} in #{skills.map(&:folder).join(' and ')}"
         end
       end
 
