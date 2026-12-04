@@ -20,18 +20,20 @@ module Jekyll
       def run
         return if @skills.empty?
 
-        index_entries = @skills.map do |skill|
-          generate_skill_pages(@site, skill) if skill_md?(skill)
-          {
-            'name' => skill.name,
-            'type' => skill_md?(skill) ? 'skill-md' : 'archive',
-            'description' => skill.description,
-            'url' => url_for(skill),
-            'digest' => "sha256:#{Digest::SHA256.hexdigest(File.binread(File.join(skill.folder, 'SKILL.md')))}"
-          }
-        end
+        index_entries = @skills.map { |skill| index_entry(skill) }
 
         generate_index(@site, index_entries)
+      end
+
+      def index_entry(skill)
+        type, digest = skill_md?(skill) ? publish_skill_md(skill) : publish_archive(skill)
+        {
+          'name' => skill.name,
+          'type' => type,
+          'description' => skill.description,
+          'url' => url_for(skill),
+          'digest' => "sha256:#{digest}"
+        }
       end
 
       def skill_md?(skill)
@@ -46,10 +48,17 @@ module Jekyll
         end
       end
 
-      def generate_skill_pages(site, skill)
-        site.static_files << Pages::StaticSkillFile.new(
-          site, skill.folder, File.join(well_known_dir, skill.name), 'SKILL.md', 'SKILL.md'
+      def publish_skill_md(skill)
+        @site.static_files << Pages::StaticSkillFile.new(
+          @site, skill.folder, File.join(well_known_dir, skill.name), 'SKILL.md', 'SKILL.md'
         )
+        ['skill-md', Digest::SHA256.hexdigest(File.binread(File.join(skill.folder, 'SKILL.md')))]
+      end
+
+      def publish_archive(skill)
+        file = Pages::GeneratedFile.new(@site, well_known_dir, "#{skill.name}.tar.gz", ArchiveBuilder.build(skill))
+        @site.static_files << file
+        ['archive', file.sha256]
       end
 
       def generate_index(site, entries)

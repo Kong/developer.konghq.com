@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+require 'digest'
+require 'rubygems/package'
+require 'tmpdir'
+require 'zlib'
 require_relative '../../../../spec_helper'
 
 RSpec.describe Jekyll::SkillPages::Discovery do
@@ -85,8 +89,75 @@ RSpec.describe Jekyll::SkillPages::Discovery do
       expect(entries['script-skill']['url']).to eq('/.well-known/agent-skills/script-skill.tar.gz')
     end
 
-    it 'registers static files only for skill-md skills' do
-      expect(well_known_static_files.map(&:relative_path)).to eq(['.well-known/agent-skills/plain-skill/SKILL.md'])
+    it 'registers one file for each skill and none for supporting files' do
+      expect(well_known_static_files.map(&:relative_path)).to eq(
+        [
+          '.well-known/agent-skills/plain-skill/SKILL.md',
+          '.well-known/agent-skills/ref-skill.tar.gz',
+          '.well-known/agent-skills/script-skill.tar.gz'
+        ]
+      )
+    end
+  end
+
+  describe 'archives and digests' do
+    def written_bytes(url)
+      file = site.static_files.find { |static| "/#{static.relative_path}" == url }
+      Dir.mktmpdir do |dest|
+        file.write(dest)
+        File.binread(file.destination(dest))
+      end
+    end
+
+    def tar_entries(bytes)
+      tar = Zlib::GzipReader.new(StringIO.new(bytes)).read
+      Gem::Package::TarReader.new(StringIO.new(tar)).map do |entry|
+        { path: entry.full_name, type: entry.header.typeflag, mode: entry.header.mode }
+      end
+    end
+
+    let(:ref_archive) { written_bytes(entries['ref-skill']['url']) }
+    let(:script_archive) { written_bytes(entries['script-skill']['url']) }
+
+    it 'lists the files of ref-skill at the archive root in order' do
+      expect(tar_entries(ref_archive).map { |entry| entry[:path] }).to eq(['SKILL.md', 'references/guide.md'])
+    end
+
+    it 'adds only regular files to the archive' do
+      expect(tar_entries(ref_archive).map { |entry| entry[:type] }).to eq(%w[0 0])
+      expect(tar_entries(script_archive).map { |entry| entry[:type] }).to eq(%w[0 0])
+    end
+
+    it 'adds no absolute path and no parent segment' do
+      paths = (tar_entries(ref_archive) + tar_entries(script_archive)).map { |entry| entry[:path] }
+      expect(paths.grep(%r{\A/})).to eq([])
+      expect(paths.grep(%r{(\A|/)\.\.(/|\z)})).to eq([])
+    end
+
+    it 'gives an executable script mode 0755 and SKILL.md mode 0644' do
+      modes = tar_entries(script_archive).to_h { |entry| [entry[:path], entry[:mode]] }
+      expect(modes).to eq('SKILL.md' => 0o644, 'scripts/run.sh' => 0o755)
+    end
+
+    it 'gives a non-executable reference file mode 0644' do
+      modes = tar_entries(ref_archive).to_h { |entry| [entry[:path], entry[:mode]] }
+      expect(modes['references/guide.md']).to eq(0o644)
+    end
+
+    it 'formats every digest as sha256 and 64 lowercase hex characters' do
+      index['skills'].each do |entry|
+        expect(entry['digest']).to match(/\Asha256:[0-9a-f]{64}\z/)
+      end
+    end
+
+    it 'sets the skill-md digest to the SHA-256 of the written bytes' do
+      bytes = written_bytes(entries['plain-skill']['url'])
+      expect(entries['plain-skill']['digest']).to eq("sha256:#{Digest::SHA256.hexdigest(bytes)}")
+    end
+
+    it 'sets the archive digest to the SHA-256 of the written bytes' do
+      expect(entries['ref-skill']['digest']).to eq("sha256:#{Digest::SHA256.hexdigest(ref_archive)}")
+      expect(entries['script-skill']['digest']).to eq("sha256:#{Digest::SHA256.hexdigest(script_archive)}")
     end
   end
 end
