@@ -117,8 +117,7 @@ Request the Service with the basic authentication credentials created in the [pr
 url: /anything
 method: GET
 status_code: 401
-headers:
-  - 'Authorization: Basic {{ "kong:wrong-secret" | base64 }}'
+user: "kong:wrong-secret"
 display_headers: true
 {% endvalidation %}
 
@@ -140,8 +139,7 @@ Now, your configured Consumer Group can access the `example-route` Route by usin
 url: /anything
 method: GET
 status_code: 200
-headers:
-  - 'Authorization: Basic {{ "kong:$CLIENT_SECRET" | base64 }}'
+user: "kong:$CLIENT_SECRET"
 display_headers: true
 {% endvalidation %}
 

@@ -67,6 +67,10 @@ These files are auto-generated from external sources:
 
 When writing UI steps, follow the formats in `docs/ui-steps-standards.md`.
 
+## Liquid blocks inside numbered lists
+
+A `{% validation %}` block or any other Liquid block inside a numbered list item needs the `<!--vale off-->`/`<!--vale on-->` comments indented to the list item text column (3 spaces under `1. `), while the Liquid tag lines stay at column 0. Get this wrong and the step escapes the list or renders as literal text. See `app/contributing/index.md`, "Blocks inside numbered lists".
+
 ## Tags
 
 When adding frontmatter `tags:`, follow the schema in `docs/update-tag-schema.md`.

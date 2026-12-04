@@ -119,7 +119,7 @@ See [Rate limiting in {{site.base_gateway}}](/gateway/rate-limiting/) to choose 
 The Rate Limiting Advanced plugin supports the following window types:
 
 * **Fixed window**: Fixed windows consist of buckets that are statically assigned to a definitive time range. Each request is mapped to only one fixed window based on its timestamp and will affect only that window’s counters.
-* **Sliding window** (default): A sliding window tracks the number of hits assigned to a specific key (such as an IP address, consumer, credential) within a given time window, taking into account previous hit rates to create a dynamically calculated rate.
+* **Sliding window** (default): A sliding window tracks the number of hits assigned to a specific key (for example, an IP address, consumer, or credential) within a given time window, taking into account previous hit rates to create a dynamically calculated rate.
 The default (and recommended) sliding window type ensures a resource is not consumed at a higher rate than what is configured.
 
 Learn more about how the different [window types](/gateway/rate-limiting/window-types/) work for rate limiting plugins.
@@ -163,6 +163,34 @@ The namespace field is auto-generated for the plugin instance. It's optional whe
 If you are managing {{site.base_gateway}} with decK or running {{site.base_gateway}} in DB-less mode, set the namespace explicitly in your declarative configuration.
 Otherwise the field will be regenerated automatically with every update.
 
+## Cloning the plugin {% new_in 3.17 %}
+
+The Rate Limiting Advanced plugin supports [cloning](/gateway/entities/plugin/#cloning-plugins), which lets you run multiple instances of the plugin with different identifiers.
+
+### Counter rollback when a request is denied
+
+When a request matches more than one Rate Limiting Advanced instance, the instances run in order and each one increments its own counters.
+This also applies across other rate limiting plugin instances that share this mechanism, such as [Service Protection](/plugins/service-protection/) or [ACE](/plugins/ace/), when they run on the same request.
+
+If an instance rejects the request with a `429`, each instance that already incremented its counters decides what to do with them.
+Each instance uses only its own [`disable_penalty`](./reference/#schema--config-disable-penalty) setting:
+
+* `disable_penalty: false` (default): The denied request still counts against the limit, so the instance keeps the counter that it incremented.
+* `disable_penalty: true`: Denied requests don't count against the limit, so the instance rolls back the counter it incremented for this request.
+
+The same rule applies to every instance's counters: whether an instance rolls back or keeps its counter depends only on its own `disable_penalty` configuration, not on the configuration of the instance that rejected the request.
+
+### Merged response headers
+
+When multiple instances match a request, the client receives a single set of rate limiting headers (`RateLimit-*` and `X-RateLimit-*`).
+{{site.base_gateway}} merges the headers from all matching instances, including the base plugin, its clones, and other rate limiting
+plugins on the same request, such as [Service Protection](/plugins/service-protection/) or [ACE](/plugins/ace/).
+
+The merged headers reflect the most restrictive instance:
+
+* If the `remaining` values of the instances differ, the headers report the instance with the smallest `remaining` value.
+* If multiple instances report the same `remaining` value, the headers report the instance with the longer reset time.
+
 
 ## Strategies
 
@@ -185,6 +213,8 @@ Otherwise the field will be regenerated automatically with every update.
 ## Headers sent to the client
 
 {% include_cached /plugins/rate-limiting/headers.md name=page.name %}
+
+When multiple plugin instances (for example, a base plugin and its clones) match the same request, the client receives one merged set of headers. See [Merged response headers](#merged-response-headers) for the merge rules.
 
 ## Rate limiting for Consumer Groups
 
@@ -267,7 +297,7 @@ expressions:
 > A per-request expression-driven window size would never be picked up by that registration.
 
 See also:
-* For an example plugin configuration, see [Rate limit by Principal metadata](/plugins/rate-limiting-advanced/examples/rate-limit-by-principal-metadata/).
+* For example plugin configurations, see [Rate limit by Principal metadata](/plugins/rate-limiting-advanced/examples/rate-limit-by-principal-metadata/) and [Rate limit by token claims](/plugins/rate-limiting-advanced/examples/rate-limit-by-token-claims/).
 * For a full walkthrough, see the how-to guide [Configure dynamic plugin config with CEL](/gateway/configure-dynamic-plugin-config-with-cel/).
 * For general information on expressible config fields, including limitations, see [Dynamic plugin config with CEL](/gateway/plugins/expressible-fields/).
 
