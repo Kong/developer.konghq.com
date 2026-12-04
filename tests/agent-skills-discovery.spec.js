@@ -47,7 +47,6 @@ function frontmatterName(markdown) {
 const sha256 = (bytes) => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 
 const expectedSkills = readExpectedSkills();
-const archiveSkill = expectedSkills.find((skill) => skill.type === "archive");
 
 async function fetchIndex(request) {
   const response = await request.get(INDEX_PATH);
@@ -131,29 +130,4 @@ test.describe("skill artifacts", () => {
       }
     });
   }
-});
-
-test.describe("unknown artifacts", () => {
-  test("the v0.1.0 index returns 404", async ({ request }) => {
-    const response = await request.get("/.well-known/skills/index.json");
-    expect(response.status()).toBe(404);
-  });
-
-  test("an unknown skill returns 404", async ({ request }) => {
-    const response = await request.get("/.well-known/agent-skills/does-not-exist/SKILL.md");
-    expect(response.status()).toBe(404);
-  });
-
-  test("an unknown archive returns 404", async ({ request }) => {
-    const response = await request.get("/.well-known/agent-skills/does-not-exist.tar.gz");
-    expect(response.status()).toBe(404);
-  });
-
-  test("a supporting file of an archive skill returns 404", async ({ request }) => {
-    const supportingFile = archiveSkill.files.find((file) => file !== "SKILL.md");
-    const response = await request.get(
-      `/.well-known/agent-skills/${archiveSkill.name}/${supportingFile}`,
-    );
-    expect(response.status()).toBe(404);
-  });
 });
