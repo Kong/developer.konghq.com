@@ -40,6 +40,8 @@ related_resources:
     url: /ai-gateway/entities/
   - text: AI Consumer Group entity
     url: /ai-gateway/entities/ai-consumer-group/
+  - text: AI Management roles and permissions
+    url: /ai-management/roles-and-permissions/
 faqs:
   - q: What's the difference between an AI Model entity and an AI Policy entity?
     a: |
@@ -106,6 +108,11 @@ AI Models can be created and managed through:
 {% include md/ai-gateway/v2/view-declarative-config.md entity="AI Model" %}
 
 For configuration examples and step-by-step setup instructions, see [Set up an AI Model](#set-up-an-ai-model).
+
+What you can do with AI Models in {{site.konnect_short_name}} depends on your [AI Management role](/ai-management/roles-and-permissions/#models):
+
+* Org Admins create, edit, and delete AI Models.
+* Team Managers and Individual Users can view AI Models and request new ones with **Request a model**. On an AI Model's page, the **Connect** section has an example request. To call the AI Model with your own key, see [Use a virtual key](/ai-access-management/virtual-keys/#use-a-virtual-key).
 
 ## How it works
 

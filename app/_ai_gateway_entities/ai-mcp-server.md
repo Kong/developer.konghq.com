@@ -48,6 +48,8 @@ related_resources:
     url: /ai-gateway/aggregate-mcp-tools/
   - text: Catalog MCP servers
     url: /catalog/mcp-servers/
+  - text: AI Management roles and permissions
+    url: /ai-management/roles-and-permissions/
 faqs:
   - q: What happens if a client requests an unsupported protocol revision?
     a: |
@@ -192,6 +194,11 @@ AI MCP Servers can be created and managed through the:
 {% include md/ai-gateway/v2/view-declarative-config.md entity="AI MCP Server" %}
 
 For configuration examples and step-by-step setup instructions, see [Set up an AI MCP Server](#set-up-an-ai-mcp-server).
+
+What you can do with AI MCP Servers in {{site.konnect_short_name}} depends on your [AI Management role](/ai-management/roles-and-permissions/#mcp-servers):
+
+* Org Admins create, edit, and delete AI MCP Servers.
+* Team Managers and Individual Users can view AI MCP Servers and their tools, and request new ones with **Request an MCP server**. On an AI MCP Server's page, the **Connect** section has an example request. To call the AI MCP Server with your own key, see [Use a virtual key](/ai-access-management/virtual-keys/#use-a-virtual-key).
 
 After you've created an MCP server, you can [add it to {{site.konnect_catalog}}](/catalog/mcp-servers/).
 {{site.konnect_catalog}} gives you a single place to see every MCP server across your organization, so you don't have to track each one down in a separate tool to know what it does or how to connect to it.
