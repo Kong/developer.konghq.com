@@ -169,7 +169,7 @@ body:
 
 You can automate applications and application registrations on behalf of a developer or team using the {{site.konnect_short_name}} API.
 The [authentication strategy](/dev-portal/auth-strategies/) you want to use must be enabled on your {{site.dev_portal}} and your published API.
-Key auth credentials can't be automatically created or imported.
+{{site.konnect_short_name}} doesn't generate key auth credentials through the API, but you can [import existing API keys](#import-existing-api-keys-into-an-application) into a key auth application.
 
 1. Create a developer application by sending a `POST` request to the [`/portals/{portalId}/applications` endpoint](/api/konnect/portal-management/v3/#/operations/create-application):
 {% capture create-application %}
@@ -217,6 +217,63 @@ body:
    > If the application will be using a DCR provider with the given auth strategy, your configuration depends on your use case:
    > * You want to create a new DCR application, where the IdP client will be created in the identity provider and assigned a `client_id`. This will be set as the `client_id` of the application and can't be changed moving forward. **Do not** specify `dcr_client_id` or `client_id` in this case. `client_id` will be present in the response.
    > * You want to create an application that is linked to an existing IdP client, but treated as if it was created via the DCR app creation process. This allows you to import existing IdP clients when onboarding your applications into {{site.konnect_short_name}}. In this case, you must specify `dcr_client_id` and `client_id` will be present in the response.
+
+### Import existing API keys into an application
+
+If you're migrating to {{site.dev_portal}} from another system, such as {{site.base_gateway}} with the [Key Auth](/plugins/key-auth/) or [Key Auth Encrypted](/plugins/key-auth-enc/) plugin, you can import your existing API keys into {{site.dev_portal}} applications.
+Your API clients can keep using their current keys, and the keys authenticate at the gateway the same way as keys that developers generate in the {{site.dev_portal}}.
+
+Before you import keys, make sure that:
+* The application uses a key auth strategy. You can't import keys into an application that uses OIDC or DCR.
+* The key auth strategy allows key import. Key import is opt-in for each auth strategy and is turned off by default.
+* You have the plaintext value of each key. {{site.konnect_short_name}} doesn't accept pre-hashed keys.
+
+To import a key:
+
+1. Allow key import on the application's key auth strategy by setting `configs.key-auth.allow_key_import` to `true` with a `PATCH` request to the [`/application-auth-strategies/{authStrategyId}` endpoint](/api/konnect/application-auth-strategies/v2/#/operations/update-app-auth-strategy):
+{% capture allow-key-import %}
+<!--vale off-->
+{% konnect_api_request %}
+url: /v2/application-auth-strategies/$AUTH_STRATEGY_ID
+method: PATCH
+status_code: 200
+body:
+  configs:
+    key-auth:
+      allow_key_import: true
+{% endkonnect_api_request %}
+<!--vale on-->
+{% endcapture %}
+{{allow-key-import | indent: 3}}
+
+1. Import the key by sending a `POST` request to the [`/portals/{portalId}/applications/{applicationId}/credentials` endpoint](/api/konnect/portal-management/v3/#/operations/import-application-credential):
+{% capture import-credential %}
+<!--vale off-->
+{% konnect_api_request %}
+url: /v3/portals/$DEV_PORTAL_ID/applications/$APPLICATION_ID/credentials
+method: POST
+status_code: 201
+body:
+  key: "$EXISTING_API_KEY"
+  display_name: "Migrated key"
+{% endkonnect_api_request %}
+<!--vale on-->
+{% endcapture %}
+{{import-credential | indent: 3}}
+
+   The response contains the credential's metadata, but not the key value.
+
+Imported keys behave as follows:
+* **Key format:** Keys must be between 32 and 1024 characters long. Keys can contain interior spaces, but they can't start or end with whitespace or contain control characters. Rotate any keys that don't meet these requirements before you migrate them.
+* **Uniqueness:** Each key must be unique within your {{site.konnect_short_name}} organization, so that a key can only represent one application. If the key is already in use, the request fails with a `409` error.
+* **Expiration:** If the key auth strategy has a key expiration policy, the imported key's expiration time starts when you import it. Keys that never expired in your previous system stop working when they expire in {{site.konnect_short_name}}. Expiration reminder emails go only to the application's developers.
+* **Limits:** Imported keys count toward the maximum number of API keys for an application.
+* **Developer control:** Developers can rename and delete imported keys in the {{site.dev_portal}}.
+
+When you switch your API clients over to {{site.dev_portal}} application auth, check the following:
+* **Key location:** Application auth doesn't read keys from the request body. If your clients send the key in the request body (the `key_in_body` setting in the Key Auth plugin), update them to send it in a header or query parameter instead.
+* **Key names:** The `key_names` in your key auth strategy must match the header and query parameter names that your clients already send, such as `apikey` or `x-api-key`.
+* **Plugins on the same Route:** Don't run the Key Auth or Key Auth Encrypted plugin and the [Access Control Enforcement](/plugins/ace/) plugin on the same Route. Key Auth runs first, and ACE authenticates the request again unless anonymous access is configured. Remove the Key Auth plugin from each Route as you move it to application auth.
 
 ### Share applications with a team
 
