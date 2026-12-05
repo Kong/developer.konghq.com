@@ -5,15 +5,15 @@ __metadata:
   version: 10
   cacheKey: 10c0
 
-"@algolia/abtesting@npm:1.31.0":
-  version: 1.31.0
-  resolution: "@algolia/abtesting@npm:1.31.0"
+"@algolia/abtesting@npm:1.31.1":
+  version: 1.31.1
+  resolution: "@algolia/abtesting@npm:1.31.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/c533c067a15749adea7d9a2ac24e883e52ec66ae67e2832221becb5771e82dd0aca99f4a5d05891f31d4e169f62d735f259d66f072a8c124f52018ae949e9642
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/6b698c574aa91207c2fb89e5db66452b5a7651fe58eb17e4868391c5eb8c1c133b36350fb842b30bbcee5cc56cc88501be9ab8aeca23dea6cb66bc09da1c1289
   languageName: node
   linkType: hard
 
@@ -67,82 +67,82 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@algolia/client-abtesting@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/client-abtesting@npm:5.65.0"
+"@algolia/client-abtesting@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/client-abtesting@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/4cd2a460912e36fc829b2bdd3017745afdd37c9db089a3b3e986ac6c22f7ae15c61e02289ab031d43779bd6334117ddab5f8813a7ce67997d38a52febeda19c5
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/8886f3ad2fddf456c03d0bb2527c1feebdf4dd740a59d751353ce7644c58f4f4849147f05df38fce577fe83ef327df54bdc9af40c30622a752677f046a0bd66a
   languageName: node
   linkType: hard
 
-"@algolia/client-analytics@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/client-analytics@npm:5.65.0"
+"@algolia/client-analytics@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/client-analytics@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/59caf022fd5826edf753363754a103ccda562555e793e458aec2755826d97408985f8969de29abe6524e03f3f6bbb1fbb987ae25098768f76b05dec601353218
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/1cce2eba1c3ea6e80101201965a658b07b43785f3d91f2339da4b640ad7b04361d990c16bb04ef82b789f535603c7842e09fe0abe912d6f5afc5ed0d33964bad
   languageName: node
   linkType: hard
 
-"@algolia/client-common@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/client-common@npm:5.65.0"
-  checksum: 10c0/8647017d8019660b997486ea6af219d38d5225c4d6d446fdcab526523e2cebf463d35c9d01c05ae0c9d3efdf2162ef9d75a05aea1bce20d6d03e8ad2051b1d38
+"@algolia/client-common@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/client-common@npm:5.65.1"
+  checksum: 10c0/5bbd402034e617c2fbef28e09742000cbcdddfec7e19d949150902a5433acf2d0a2101909b37eb8160782a2305ee56c86a2e3854cff5b130e558a482b348fb3b
   languageName: node
   linkType: hard
 
-"@algolia/client-insights@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/client-insights@npm:5.65.0"
+"@algolia/client-insights@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/client-insights@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/6db1ae57fd7937400651a7634a928093d59127a6be697caaab026c67a4421f32a47cc0464547dbc3a7392f49f0241d60f30953a44e565f6a257b0224ea087825
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/447692d1c9e1e320b877bdc41e937bc40f5e267e90a7b13a4ad47890085aa6ce8d8551b8ac25caa3469c3974879411a0d2bb4f8db03b9b673298c8caaf75e895
   languageName: node
   linkType: hard
 
-"@algolia/client-personalization@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/client-personalization@npm:5.65.0"
+"@algolia/client-personalization@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/client-personalization@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/f5ae68bc1de89d43bf2d1211d8a52d4a780c2ab2fc5046582179cb7e3d40f395089b32bfe28bbcd6d38bd3ff711da116cc37e22e18ee484afa0dad4abf7b930c
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/73426b34666bd43b1a67b9f4320b7ebf82786636eb83e703241c9f07c54f6e871a56fb6665345c3531c814388813888f18962fca901780e4b2e039cdba33ed40
   languageName: node
   linkType: hard
 
-"@algolia/client-query-suggestions@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/client-query-suggestions@npm:5.65.0"
+"@algolia/client-query-suggestions@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/client-query-suggestions@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/e194df32e6e9c5b4a537f88ae2d6f8ec1760e3a67b88e46b7c25efd5e573ffe9b2b71e4824b4311b6f2666791e99036e6ca0c31c612581fdb992fc81a1ba9817
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/8d7bf924865cbb9aa8e010e823959595ef4d4fe427fe5960492f48f8a77e59967e71cd06f691a6ed021b905da3541263cab022964fb387f5dd3cb006258b3965
   languageName: node
   linkType: hard
 
-"@algolia/client-search@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/client-search@npm:5.65.0"
+"@algolia/client-search@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/client-search@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/5b67070cd33162e57becf241e236f3ce5902edf0ca99a86d5eede31fb131abb28b65cdb4bf7f1eeb28556983c74cbc687a24ed2f2d7788bbb1fcc88e16a1fbd3
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/71dfb1ff0348ccf7b1525bceaa4b694dbca371b863701c2f99c6d861893b99a80fe5cc34228a7d39ae3e62d753e07095b0546538d8f929a3f8949af8ea91431a
   languageName: node
   linkType: hard
 
@@ -153,66 +153,66 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@algolia/ingestion@npm:1.65.0":
-  version: 1.65.0
-  resolution: "@algolia/ingestion@npm:1.65.0"
+"@algolia/ingestion@npm:1.65.1":
+  version: 1.65.1
+  resolution: "@algolia/ingestion@npm:1.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/b5bf7835486190f7567e015bd524634ed444e54a4f44e87b8da87380fd639cfa41b901772ee1674660693038593533f0b725f418ab979570776150ff334f91c1
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/fe2d530b145e540b3977c05c94508e407608c0b236b17b81a6ffade122508847160af9a0b52147b90de99db5889246766570e53556f53a8605b6cfaf6e435438
   languageName: node
   linkType: hard
 
-"@algolia/monitoring@npm:1.65.0":
-  version: 1.65.0
-  resolution: "@algolia/monitoring@npm:1.65.0"
+"@algolia/monitoring@npm:1.65.1":
+  version: 1.65.1
+  resolution: "@algolia/monitoring@npm:1.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/f19acee415728d2c711b821a2154e15f6d1bc1ae38b73da09d629fe1ae260a8b56cb17495530746424faf0f7c7166c02c41e293cdc75e4d8c69dc9bc024b476d
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/05a2aecc4c9a446ad4d734ae7b94cbde75a2ebd6e6bbc4ded11e17185609e0a3514f0388fbb2e0824280d0976b87727c16d2ba95d432cc8c76b1369f92cd2e2b
   languageName: node
   linkType: hard
 
-"@algolia/recommend@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/recommend@npm:5.65.0"
+"@algolia/recommend@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/recommend@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/2aee49c3926bcf447182ea37bf7a6b32bb7fef7532f435be20ddb88601b7c340c3dae9d1aa941ac95096f377fbd938c063324884cb2b93cf0dc56f6d36270194
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/06a7cba1a8fa0edadc54f389eef27d31264e3cf9c544d98324d4ccd0a52ce31a2f6fb41e4bca3ec5cfd7a20d4ec4c91e081e277ea5687ccecc5ceaec74a37470
   languageName: node
   linkType: hard
 
-"@algolia/requester-browser-xhr@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/requester-browser-xhr@npm:5.65.0"
+"@algolia/requester-browser-xhr@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/requester-browser-xhr@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-  checksum: 10c0/defb27c307596cc4e995e2a306d5c6517fceb46dd5c90114c5f2569dada736a46e77b901f3e89b0b24ed783d2cc18d0b57f4b0e7f1707b7acc7e3fc8b5ca1d70
+    "@algolia/client-common": "npm:5.65.1"
+  checksum: 10c0/d166a88a653c686eecbf6feaa43a2f4bbaebcf2dd5087ad5ca9e566c03620989642b98033eaa7e9a196844d5eef41c0a7d51a55c11324bc50b30de6196f32ce6
   languageName: node
   linkType: hard
 
-"@algolia/requester-fetch@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/requester-fetch@npm:5.65.0"
+"@algolia/requester-fetch@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/requester-fetch@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-  checksum: 10c0/5b3e71508c467960ba6e2a90bbc7aa977852f31976c5a9a8ee6e4ca5cc6ebfffb24964852df431d7a7a64a0ccee9ba6d1ec9dbb13994fbbda4898ed416b27eaf
+    "@algolia/client-common": "npm:5.65.1"
+  checksum: 10c0/e740dee0fc0feb4c0ad22e1ce1874404d323d4c1b4adfe52ea9ff0a68cf6333c3a13075aa24864cfc26e46ac85325eb47657f66c4130974e3ac508958b5082d5
   languageName: node
   linkType: hard
 
-"@algolia/requester-node-http@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/requester-node-http@npm:5.65.0"
+"@algolia/requester-node-http@npm:5.65.1":
+  version: 5.65.1
+  resolution: "@algolia/requester-node-http@npm:5.65.1"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-  checksum: 10c0/23f4952f9763df24275377f72f7c9170dadce66063c495064d299ad19c1eecab5db87469cddd7ac78b7d80d64bb4276459460f2ded34cfaaefde4f4029bf33ac
+    "@algolia/client-common": "npm:5.65.1"
+  checksum: 10c0/31a561632461afd2f6d31bf227d83ef93786bebd3eea316d65c48531b09382340c2c1c300ecba5912e05e9f4559586f542c1239a8804acbfb62b2935a85cda4c
   languageName: node
   linkType: hard
 
@@ -1651,6 +1651,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@floating-ui/core@npm:^1.8.0":
+  version: 1.8.0
+  resolution: "@floating-ui/core@npm:1.8.0"
+  dependencies:
+    "@floating-ui/utils": "npm:^0.2.12"
+  checksum: 10c0/cece958f6fab0f8cd7740cd57988c4f8bc5356dca39dd4c093433d44c91952c3a02c7a54d93d7ed6c078b6544d531a29f66621d2839c8bfbb4467dca6aed7df0
+  languageName: node
+  linkType: hard
+
 "@floating-ui/dom@npm:^1.7.6":
   version: 1.7.6
   resolution: "@floating-ui/dom@npm:1.7.6"
@@ -1661,10 +1670,27 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@floating-ui/dom@npm:^1.8.0":
+  version: 1.8.0
+  resolution: "@floating-ui/dom@npm:1.8.0"
+  dependencies:
+    "@floating-ui/core": "npm:^1.8.0"
+    "@floating-ui/utils": "npm:^0.2.12"
+  checksum: 10c0/c32b2de7a596b69cfffa909c7028825e14f6319be1b45da529f8943c89fe16b75a49c214e800c87ded3f172353d3b99163d50072f11410488e756961b7b629cc
+  languageName: node
+  linkType: hard
+
 "@floating-ui/utils@npm:^0.2.11":
   version: 0.2.11
   resolution: "@floating-ui/utils@npm:0.2.11"
   checksum: 10c0/f4bcea1559bdbb721ecc8e8ead423ac58d6a5b6e70b602cf0810ba6ad4ed1c77211b207faa88b278a9042f0c743133de08a203ed6741c1b6443423332884d5b3
+  languageName: node
+  linkType: hard
+
+"@floating-ui/utils@npm:^0.2.12":
+  version: 0.2.12
+  resolution: "@floating-ui/utils@npm:0.2.12"
+  checksum: 10c0/bb910b90d56991a62011afaf5f8e0c4b7fb6dab69403f4dd17fbd6eb25560b28d533dff9791f270b4f459852e9006a1077b5d73cbedb5e34d9424afc6a828314
   languageName: node
   linkType: hard
 
@@ -1676,6 +1702,18 @@ __metadata:
     "@floating-ui/utils": "npm:^0.2.11"
     vue-demi: "npm:>=0.13.0"
   checksum: 10c0/5b081a243925e201e83895631f6e3cb68c4563f2f67f21e9127ed8ca97bc2b86f32c44c506132d2827e989d1beb8bf8f6715a6f2e5d80ce70e847920aa758d38
+  languageName: node
+  linkType: hard
+
+"@floating-ui/vue@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "@floating-ui/vue@npm:2.0.1"
+  dependencies:
+    "@floating-ui/dom": "npm:^1.8.0"
+    "@floating-ui/utils": "npm:^0.2.12"
+  peerDependencies:
+    vue: ">=3.3.0"
+  checksum: 10c0/9c1480782a1d51b5f4b7f959fa235cd7f7d02652a54532184a54b6b88ee61bffb6d1abc84e1081b50e7c3e4a58ca3e182d841ae07a2f3baa26776ea31b6ddbf3
   languageName: node
   linkType: hard
 
@@ -2336,8 +2374,8 @@ __metadata:
   linkType: hard
 
 "@kong/kongponents@npm:^9.14.24":
-  version: 9.66.17
-  resolution: "@kong/kongponents@npm:9.66.17"
+  version: 9.66.18
+  resolution: "@kong/kongponents@npm:9.66.18"
   dependencies:
     "@floating-ui/vue": "npm:^1.1.11"
     "@kong/icons": "npm:^1.64.0"
@@ -2359,7 +2397,7 @@ __metadata:
     vue-router: 4 || 5
   bin:
     kongponents-mcp: bin/kongponents-mcp.js
-  checksum: 10c0/a62da16d4a9b84136b57c7b6d7da6dbeac54ed998d5a27019e445ec41c51050a690ac7112cadd649c8dabf3c1e32acab37a32bb70e9017c560aa9af94660042d
+  checksum: 10c0/1770f7852c8820455666aa0f837191cd36bf0af9f1b7246911dcdb519a30f2697f6ffa41f2f27a4782294ee0fffc1e991d4ebd7c34a24a65848583800c8c193b
   languageName: node
   linkType: hard
 
@@ -2373,14 +2411,14 @@ __metadata:
   linkType: hard
 
 "@kong/spec-renderer@npm:^1.108.4":
-  version: 1.117.7
-  resolution: "@kong/spec-renderer@npm:1.117.7"
+  version: 1.117.9
+  resolution: "@kong/spec-renderer@npm:1.117.9"
   dependencies:
     "@apidevtools/json-schema-ref-parser": "npm:14.0.3"
     "@asyncapi/avro-schema-parser": "npm:^3.0.24"
     "@asyncapi/openapi-schema-parser": "npm:^3.1.0"
     "@asyncapi/parser": "npm:^3.6.3"
-    "@floating-ui/vue": "npm:^1.1.11"
+    "@floating-ui/vue": "npm:^2.0.1"
     "@kong/icons": "npm:^1.64.0"
     "@stoplight/http-spec": "npm:^7.1.0"
     "@stoplight/json": "npm:^3.21.7"
@@ -2398,13 +2436,13 @@ __metadata:
     open: "npm:^11.0.4"
     picocolors: "npm:^1.1.1"
     sanitize-html: "npm:^2.17.7"
-    shiki: "npm:^3.23.0"
+    shiki: "npm:^4.6.0"
     ws: "npm:^8.22.0"
   peerDependencies:
     vue: ">= 3.3.13 < 4"
   bin:
     kong-spec-renderer: dist/cli/index.js
-  checksum: 10c0/65f82a03bab9fbe704f7065067e0e2472def77ca95eea99541daf4c89c329bf167da9a83caab6df7768ae39bb2c26a2566f043d36cf7a8057886085f327d5e80
+  checksum: 10c0/ecc27e46a1237b2bd474d5c5cb613925dcfcc9b806431a619da557dd75161546317f7f6619a6059816e4612885de31bb9ac699313b6a415ae0f64d900e565d48
   languageName: node
   linkType: hard
 
@@ -2590,6 +2628,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@netlify/api@npm:^15.1.7":
+  version: 15.1.7
+  resolution: "@netlify/api@npm:15.1.7"
+  dependencies:
+    "@netlify/open-api": "npm:^2.65.0"
+    node-fetch: "npm:^3.0.0"
+    picoquery: "npm:^2.5.0"
+  checksum: 10c0/9c2c512dcd347abe724920036c3f71cf8edcb83d0878b99c33ebd9eb7520903820ae2c29217e502a070954b88b5c3bb9aa02489b6c5260e9acba086dd828b2dd
+  languageName: node
+  linkType: hard
+
 "@netlify/binary-info@npm:^1.0.0":
   version: 1.0.0
   resolution: "@netlify/binary-info@npm:1.0.0"
@@ -2639,21 +2688,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@netlify/build@npm:^37.7.6":
-  version: 37.7.6
-  resolution: "@netlify/build@npm:37.7.6"
+"@netlify/build@npm:^37.9.0":
+  version: 37.10.1
+  resolution: "@netlify/build@npm:37.10.1"
   dependencies:
     "@bugsnag/js": "npm:^9.0.0"
     "@netlify/blobs": "npm:^11.0.3"
     "@netlify/cache-utils": "npm:^7.1.3"
-    "@netlify/config": "npm:^25.6.2"
+    "@netlify/config": "npm:^25.8.1"
     "@netlify/edge-bundler": "npm:16.2.0"
-    "@netlify/functions-utils": "npm:^7.1.22"
+    "@netlify/functions-utils": "npm:^7.1.23"
     "@netlify/git-utils": "npm:^7.1.1"
     "@netlify/opentelemetry-utils": "npm:^4.0.1"
     "@netlify/plugins-list": "npm:^6.81.12"
     "@netlify/run-utils": "npm:^7.1.0"
-    "@netlify/zip-it-and-ship-it": "npm:16.6.0"
+    "@netlify/zip-it-and-ship-it": "npm:16.7.0"
     "@sindresorhus/slugify": "npm:^2.0.0"
     ansis: "npm:^4.1.0"
     execa: "npm:^8.0.0"
@@ -2692,7 +2741,7 @@ __metadata:
       optional: true
   bin:
     netlify-build: bin.js
-  checksum: 10c0/c8217f45b16ee8ad273f7e414cc6118f3e82d6837a0f6376920e15f5a3941d2c0dc5d62a431e1513edf35f1aca44679264fbf33dcc3f3586915da0a973c28303
+  checksum: 10c0/8bf1861b5b221f687ef54cb57b369190e0ec76e293cb80a7dc93539741bdbd21fc193790f010c8664885845535ec3e1d2f5d43ff8561262f886079f45dacea07
   languageName: node
   linkType: hard
 
@@ -2748,11 +2797,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@netlify/config@npm:^25.6.2":
-  version: 25.6.2
-  resolution: "@netlify/config@npm:25.6.2"
+"@netlify/config@npm:^25.8.0, @netlify/config@npm:^25.8.1":
+  version: 25.8.1
+  resolution: "@netlify/config@npm:25.8.1"
   dependencies:
-    "@netlify/api": "npm:^15.1.6"
+    "@netlify/api": "npm:^15.1.7"
     "@netlify/headers-parser": "npm:^10.1.1"
     "@netlify/redirect-parser": "npm:^16.1.1"
     cron-parser: "npm:^5.0.0"
@@ -2772,7 +2821,7 @@ __metadata:
     zod: "npm:^4.0.5"
   bin:
     netlify-config: bin.js
-  checksum: 10c0/031d4b7d7a9c811521a6c1306bccf68bd5ebde9d6140cada8e247491c5722eaffad3239128b73614e93d9bed8c803d33a57b64ea7bc6cd0366f5d527a8ada42b
+  checksum: 10c0/6f67e67b698d16411a5b3880a0fc5b832ad185545c28d5a7cef7a44503a5d47f2a3f02d206dd54a4accfc957face1958542d00d5c3dfc02a4fdb734fcc0c384a
   languageName: node
   linkType: hard
 
@@ -2805,7 +2854,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@netlify/dev-utils@npm:6.1.0, @netlify/dev-utils@npm:^6.1.0":
+"@netlify/dev-utils@npm:6.1.0":
   version: 6.1.0
   resolution: "@netlify/dev-utils@npm:6.1.0"
   dependencies:
@@ -2822,6 +2871,26 @@ __metadata:
     parse-gitignore: "npm:^2.0.0"
     semver: "npm:^7.7.2"
   checksum: 10c0/5ff8b7a8730ff9eb49a318bec47f802674779b3e6bfe94ea3ee8ec3d8f9e854ec0f41c6e7db0ae17e8f87707b41c71bbf3fcc3b0be7853f4cc8e0e8a25d136f1
+  languageName: node
+  linkType: hard
+
+"@netlify/dev-utils@npm:6.1.1, @netlify/dev-utils@npm:^6.1.1":
+  version: 6.1.1
+  resolution: "@netlify/dev-utils@npm:6.1.1"
+  dependencies:
+    "@napi-rs/keyring": "npm:^2.1.2"
+    "@whatwg-node/server": "npm:^0.11.0"
+    ansis: "npm:^4.1.0"
+    atomically: "npm:^2.0.3"
+    chokidar: "npm:^5.0.0"
+    decache: "npm:^4.6.2"
+    dettle: "npm:^1.0.5"
+    dot-prop: "npm:9.0.0"
+    empathic: "npm:^2.0.0"
+    env-paths: "npm:^3.0.0"
+    parse-gitignore: "npm:^2.0.0"
+    semver: "npm:^7.7.2"
+  checksum: 10c0/b927658883873c693bb5fc6c5ee89a1d9a08c077ce6c3456c26a51e8e8af488d381a614068ad0b412b970eae0c5e44046016c632e8860ea456495aecc3a083bf
   languageName: node
   linkType: hard
 
@@ -2937,13 +3006,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@netlify/functions-utils@npm:^7.1.22":
-  version: 7.1.22
-  resolution: "@netlify/functions-utils@npm:7.1.22"
+"@netlify/functions-utils@npm:^7.1.23":
+  version: 7.1.23
+  resolution: "@netlify/functions-utils@npm:7.1.23"
   dependencies:
-    "@netlify/zip-it-and-ship-it": "npm:16.6.0"
+    "@netlify/zip-it-and-ship-it": "npm:16.7.0"
     junk: "npm:^4.0.0"
-  checksum: 10c0/7efa3bd26726bddd07e5208c676269b973f1ca06d160a3288577daccf7719bcd9fa3c38727a0af5f7e99b820085183d48309813d7665d0df0962343fc19106cf
+  checksum: 10c0/c209bf021edc3af30170a87a7e4015d4c00466b79e5db2729d60c41510b05d2f8a0c6b6021d1c0b09b4c1a9ceb4936888affe19cb29092ce083c827a8c9107f6
   languageName: node
   linkType: hard
 
@@ -3165,6 +3234,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@netlify/open-api@npm:^2.65.0":
+  version: 2.65.0
+  resolution: "@netlify/open-api@npm:2.65.0"
+  checksum: 10c0/88ccc1c75f0b5ef74df1ad218be99567854afe1177491ebb79c99c44ec08d0dd41737058dec4584d1a59f2a6f024736a65faa7f2372b1e5cd106eb581c6c5dac
+  languageName: node
+  linkType: hard
+
 "@netlify/opentelemetry-utils@npm:^4.0.1":
   version: 4.0.1
   resolution: "@netlify/opentelemetry-utils@npm:4.0.1"
@@ -3290,14 +3366,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@netlify/server-dev@npm:^0.1.5":
-  version: 0.1.5
-  resolution: "@netlify/server-dev@npm:0.1.5"
+"@netlify/server-dev@npm:^0.1.10":
+  version: 0.1.10
+  resolution: "@netlify/server-dev@npm:0.1.10"
   dependencies:
-    "@netlify/dev-utils": "npm:6.0.4"
+    "@netlify/dev-utils": "npm:6.1.1"
     "@netlify/serverless-functions-api": "npm:^2.21.2"
     get-port: "npm:^7.1.0"
-  checksum: 10c0/7c70ade467e9856a5e2489bd5d49f7c9cdf843f59b7d9963830197196122c18962ae40bcfee9bc92368d1be355a0d945e7362f6bc602db1777d763d1f3b6a660
+  checksum: 10c0/0ad113438c50618313cb2799a2d35ea30c9ef89a48a4385b6f922a6b36a58e9a6b3f18f483fdca126a5ff0396859a78483c63cb4e6c8a06c6c03ab33b77d990e
   languageName: node
   linkType: hard
 
@@ -3349,7 +3425,50 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@netlify/zip-it-and-ship-it@npm:16.6.0, @netlify/zip-it-and-ship-it@npm:^16.6.0":
+"@netlify/zip-it-and-ship-it@npm:16.7.0, @netlify/zip-it-and-ship-it@npm:^16.7.0":
+  version: 16.7.0
+  resolution: "@netlify/zip-it-and-ship-it@npm:16.7.0"
+  dependencies:
+    "@babel/parser": "npm:^7.22.5"
+    "@babel/types": "npm:^7.28.5"
+    "@netlify/binary-info": "npm:^1.0.0"
+    "@netlify/serverless-functions-api": "npm:2.24.0"
+    "@opentelemetry/api": "npm:~1.9.0"
+    "@vercel/nft": "npm:1.3.1"
+    archiver: "npm:^8.0.0"
+    common-path-prefix: "npm:^3.0.0"
+    copy-file: "npm:^11.0.0"
+    es-module-lexer: "npm:^1.0.0"
+    esbuild: "npm:0.28.1"
+    execa: "npm:^8.0.0"
+    fast-glob: "npm:^3.3.3"
+    filter-obj: "npm:^6.0.0"
+    find-up: "npm:^7.0.0"
+    is-path-inside: "npm:^4.0.0"
+    junk: "npm:^4.0.0"
+    locate-path: "npm:^7.0.0"
+    merge-options: "npm:^3.0.4"
+    minimatch: "npm:^10.2.4"
+    normalize-path: "npm:^3.0.0"
+    p-map: "npm:^7.0.0"
+    path-exists: "npm:^5.0.0"
+    precinct: "npm:^12.0.0"
+    require-package-name: "npm:^2.0.1"
+    resolve: "npm:^2.0.0-next.1"
+    semver: "npm:^7.3.8"
+    tmp-promise: "npm:^3.0.2"
+    toml: "npm:^5.0.0"
+    unixify: "npm:^1.0.0"
+    urlpattern-polyfill: "npm:8.0.2"
+    yargs: "npm:^17.0.0"
+    zod: "npm:^4.0.5"
+  bin:
+    zip-it-and-ship-it: bin.js
+  checksum: 10c0/6ef2973ac2d5326028b032377def75b2448c5cd0a28e4b4f27df3f8acc2b3a71867767d5be5b171517105705452823c9911107ba9b13d081471c73497af0b17b
+  languageName: node
+  linkType: hard
+
+"@netlify/zip-it-and-ship-it@npm:^16.6.0":
   version: 16.6.0
   resolution: "@netlify/zip-it-and-ship-it@npm:16.6.0"
   dependencies:
@@ -3746,10 +3865,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rolldown/pluginutils@npm:^1.0.0, @rolldown/pluginutils@npm:^1.0.1":
+"@rolldown/pluginutils@npm:^1.0.0":
   version: 1.0.1
   resolution: "@rolldown/pluginutils@npm:1.0.1"
   checksum: 10c0/99d9b06d90196823e4d8c841f258db7a16e5dbba5824a2962b05d907b79f1ba929d56f22dd744fd530936e568c865ee56a719dc31e57e13bc0a8eb4764a8d8dd
+  languageName: node
+  linkType: hard
+
+"@rolldown/pluginutils@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "@rolldown/pluginutils@npm:1.1.1"
+  checksum: 10c0/ee35ab757a5b6cc296a13abfd3b1f998ef141a6bf302f2d25eee53ab9cb1aea265bea0d55495664f02e91c38c3995c79773ea8e14213089d9c31c1821997b606
   languageName: node
   linkType: hard
 
@@ -3769,18 +3895,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shikijs/core@npm:3.23.0":
-  version: 3.23.0
-  resolution: "@shikijs/core@npm:3.23.0"
-  dependencies:
-    "@shikijs/types": "npm:3.23.0"
-    "@shikijs/vscode-textmate": "npm:^10.0.2"
-    "@types/hast": "npm:^3.0.4"
-    hast-util-to-html: "npm:^9.0.5"
-  checksum: 10c0/c595f1f2ec09cab102d2b3e03a3c64bfaace5fe52760cfbcced961d3e16571aa646c7e6f85b3d2d0242efd2c832ce4d150b5f1b7332982c17cfbe72f32bd0850
-  languageName: node
-  linkType: hard
-
 "@shikijs/core@npm:4.6.0":
   version: 4.6.0
   resolution: "@shikijs/core@npm:4.6.0"
@@ -3791,17 +3905,6 @@ __metadata:
     "@types/hast": "npm:^3.0.5"
     hast-util-to-html: "npm:^9.0.6"
   checksum: 10c0/05ad087be9c6f8e6448352642397372939f58369465ec8befa6ea2bee382eaf181ded1e8c4b7b1bd406facdd3ad1afb858a74bbed099c9f7ff1afdeff95f7268
-  languageName: node
-  linkType: hard
-
-"@shikijs/engine-javascript@npm:3.23.0":
-  version: 3.23.0
-  resolution: "@shikijs/engine-javascript@npm:3.23.0"
-  dependencies:
-    "@shikijs/types": "npm:3.23.0"
-    "@shikijs/vscode-textmate": "npm:^10.0.2"
-    oniguruma-to-es: "npm:^4.3.4"
-  checksum: 10c0/884ebb7f66312c9f43e71fb33a3ac0e52f925fc6932de9f68f1bf171019c011c988a4bc0217212589985b1e1bc49452ed67eacbf3d74200b4a3725f11fd8ad98
   languageName: node
   linkType: hard
 
@@ -3816,16 +3919,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shikijs/engine-oniguruma@npm:3.23.0":
-  version: 3.23.0
-  resolution: "@shikijs/engine-oniguruma@npm:3.23.0"
-  dependencies:
-    "@shikijs/types": "npm:3.23.0"
-    "@shikijs/vscode-textmate": "npm:^10.0.2"
-  checksum: 10c0/40dbda7aef55d5946c45b8cfe56f484eadb611f9f7c9eb77ff21f0dfce2bcc775686a61eda9e06401ddd71195945a522293f51d6522fce49244b1a6b9c0f61f7
-  languageName: node
-  linkType: hard
-
 "@shikijs/engine-oniguruma@npm:4.6.0":
   version: 4.6.0
   resolution: "@shikijs/engine-oniguruma@npm:4.6.0"
@@ -3833,15 +3926,6 @@ __metadata:
     "@shikijs/types": "npm:4.6.0"
     "@shikijs/vscode-textmate": "npm:^10.1.0"
   checksum: 10c0/b9b007809b0a2d417076c20f27c025c5d1d090da41c35046ff5384b97b656b15b0f118b00b5cf63bd0a0ab218d516366c04ad8ff4eb181410d4bfb1df16cf00c
-  languageName: node
-  linkType: hard
-
-"@shikijs/langs@npm:3.23.0":
-  version: 3.23.0
-  resolution: "@shikijs/langs@npm:3.23.0"
-  dependencies:
-    "@shikijs/types": "npm:3.23.0"
-  checksum: 10c0/513b90cfee0fa167d2063b7fbc2318b303a604f2e1fa156aa8b4659b49792401531a74acf68de622ecfff15738e1947a46cfe92a32fcd6a4ee5e70bcf1d06c66
   languageName: node
   linkType: hard
 
@@ -3865,31 +3949,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shikijs/themes@npm:3.23.0":
-  version: 3.23.0
-  resolution: "@shikijs/themes@npm:3.23.0"
-  dependencies:
-    "@shikijs/types": "npm:3.23.0"
-  checksum: 10c0/5c99036d4a765765018f9106a354ebe5ccac204c69f00e3cda265828d493f005412659213f6574fa0e187c7d4437b3327bd6dad2e2146b2c472d2bf493d790dd
-  languageName: node
-  linkType: hard
-
 "@shikijs/themes@npm:4.6.0":
   version: 4.6.0
   resolution: "@shikijs/themes@npm:4.6.0"
   dependencies:
     "@shikijs/types": "npm:4.6.0"
   checksum: 10c0/045a0e5eddaa6fa0ac57fed0386aaaa4270e4bdbc699b534b62c201adc99382a274d7c036c7774b09cac4fc230062c99f37984a878f0f27e9b7fc8fc3c30b142
-  languageName: node
-  linkType: hard
-
-"@shikijs/types@npm:3.23.0":
-  version: 3.23.0
-  resolution: "@shikijs/types@npm:3.23.0"
-  dependencies:
-    "@shikijs/vscode-textmate": "npm:^10.0.2"
-    "@types/hast": "npm:^3.0.4"
-  checksum: 10c0/bd0d1593f830a6b4e55c77871ec1b95cc44855d6e0e26282a948a3c58827237826e4110af27eb4d3231361f1e182c4410434a1dc15ec40aea988dc92dc97e9d6
   languageName: node
   linkType: hard
 
@@ -3900,13 +3965,6 @@ __metadata:
     "@shikijs/vscode-textmate": "npm:^10.1.0"
     "@types/hast": "npm:^3.0.5"
   checksum: 10c0/617e791af9605695d219766b3c9fe50cadcd05bcf0a42204d8d50bf2d2181264be9ca422789124fe803cfa84605d7af8e49dc8c334143da99465d9d0e61ba404
-  languageName: node
-  linkType: hard
-
-"@shikijs/vscode-textmate@npm:^10.0.2":
-  version: 10.0.2
-  resolution: "@shikijs/vscode-textmate@npm:10.0.2"
-  checksum: 10c0/36b682d691088ec244de292dc8f91b808f95c89466af421cf84cbab92230f03c8348649c14b3251991b10ce632b0c715e416e992dd5f28ff3221dc2693fd9462
   languageName: node
   linkType: hard
 
@@ -4602,7 +4660,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/hast@npm:^3.0.0, @types/hast@npm:^3.0.4":
+"@types/hast@npm:^3.0.0":
   version: 3.0.4
   resolution: "@types/hast@npm:3.0.4"
   dependencies:
@@ -4846,14 +4904,14 @@ __metadata:
   linkType: hard
 
 "@vitejs/plugin-vue@npm:^6.0.0":
-  version: 6.0.11
-  resolution: "@vitejs/plugin-vue@npm:6.0.11"
+  version: 6.1.1
+  resolution: "@vitejs/plugin-vue@npm:6.1.1"
   dependencies:
-    "@rolldown/pluginutils": "npm:^1.0.1"
+    "@rolldown/pluginutils": "npm:^1.1.1"
   peerDependencies:
     vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
     vue: ^3.2.25 || ^3.6.0-rc.15
-  checksum: 10c0/4d9ff0e2c56ebd8e20916feccc1f97f2973d46d02d98fdeb2d9511c2cf48932bd0dbdcbe8914359718347e1494a524f4d04af55e004d7be360de6e768a91d25b
+  checksum: 10c0/8ddff528feb82ddbd1a219b42613495c883fa2baa11f2986246c7162b1829ec0a18c100bfa332c4e26ab8e8fa143ced92e075ad424c6d159ee92c56911f41444
   languageName: node
   linkType: hard
 
@@ -4870,16 +4928,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vue/compiler-core@npm:3.5.46":
-  version: 3.5.46
-  resolution: "@vue/compiler-core@npm:3.5.46"
+"@vue/compiler-core@npm:3.5.47":
+  version: 3.5.47
+  resolution: "@vue/compiler-core@npm:3.5.47"
   dependencies:
     "@babel/parser": "npm:^7.29.12"
-    "@vue/shared": "npm:3.5.46"
+    "@vue/shared": "npm:3.5.47"
     entities: "npm:^7.0.1"
     estree-walker: "npm:^2.0.2"
-    source-map-js: "npm:^1.2.3"
-  checksum: 10c0/8c7c0badfa44a8261f589fae49d03411777ef8d18e89c86e8356d13330c943c680b56a778d642dab7edb502f9c3fc317471430de30eeefcee5eb392a43f5f32c
+    source-map-js: "npm:^1.3.0"
+  checksum: 10c0/15f415106051eef5d566226c265230613efd6e1377a3df6fa2a452d581e8d929225c6717a4102b8f9fc5558f430f38a17d7a6f555ae5371ef8b18b1d0632e0da
   languageName: node
   linkType: hard
 
@@ -4893,30 +4951,30 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vue/compiler-dom@npm:3.5.46":
-  version: 3.5.46
-  resolution: "@vue/compiler-dom@npm:3.5.46"
+"@vue/compiler-dom@npm:3.5.47":
+  version: 3.5.47
+  resolution: "@vue/compiler-dom@npm:3.5.47"
   dependencies:
-    "@vue/compiler-core": "npm:3.5.46"
-    "@vue/shared": "npm:3.5.46"
-  checksum: 10c0/9a517d846a2151966571ee943a475e195ac3195e0f685e859ac0d753acc4bfcf30403de9bafe8f25d5813154c44fb0d6d83a7a78413713d4f68f1a4add0f0b10
+    "@vue/compiler-core": "npm:3.5.47"
+    "@vue/shared": "npm:3.5.47"
+  checksum: 10c0/2f978eeab319092d60074b147e4ef08a401baf632df43c6a38774f853522ea7e6bed0f4b951eb4aed880a4787ee27eca205826561b3ef49347dab10a4b0e035e
   languageName: node
   linkType: hard
 
-"@vue/compiler-sfc@npm:3.5.46":
-  version: 3.5.46
-  resolution: "@vue/compiler-sfc@npm:3.5.46"
+"@vue/compiler-sfc@npm:3.5.47":
+  version: 3.5.47
+  resolution: "@vue/compiler-sfc@npm:3.5.47"
   dependencies:
     "@babel/parser": "npm:^7.29.12"
-    "@vue/compiler-core": "npm:3.5.46"
-    "@vue/compiler-dom": "npm:3.5.46"
-    "@vue/compiler-ssr": "npm:3.5.46"
-    "@vue/shared": "npm:3.5.46"
+    "@vue/compiler-core": "npm:3.5.47"
+    "@vue/compiler-dom": "npm:3.5.47"
+    "@vue/compiler-ssr": "npm:3.5.47"
+    "@vue/shared": "npm:3.5.47"
     estree-walker: "npm:^2.0.2"
     magic-string: "npm:^0.30.21"
     postcss: "npm:^8.5.32"
-    source-map-js: "npm:^1.2.3"
-  checksum: 10c0/f7d937aa0fb1b5563069c8d2985bd7794500a9a1e3a3b15dcba2df1ce1e6f5e01db6f544b3f866e2d0b1bbc6c00e96ed81ba150fa49016a6865ea1652362689d
+    source-map-js: "npm:^1.3.0"
+  checksum: 10c0/7ba454127490bfb355ba737de67e7c19d19530bab4150cdfaeaa84ee4835b7364a221513296f958184bc22c6b6458ddfd30c845b175fd8ef4aa4600dae6a9d9c
   languageName: node
   linkType: hard
 
@@ -4947,55 +5005,55 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vue/compiler-ssr@npm:3.5.46":
-  version: 3.5.46
-  resolution: "@vue/compiler-ssr@npm:3.5.46"
+"@vue/compiler-ssr@npm:3.5.47":
+  version: 3.5.47
+  resolution: "@vue/compiler-ssr@npm:3.5.47"
   dependencies:
-    "@vue/compiler-dom": "npm:3.5.46"
-    "@vue/shared": "npm:3.5.46"
-  checksum: 10c0/4c60df0531be7d7518da91af4bd343c67a17aba48d2a816a5a59f34c36f2afb8ee17a02f3e6f1e542693468ce4b1d3db3ebf1feec454129656e67f4778b15dc0
+    "@vue/compiler-dom": "npm:3.5.47"
+    "@vue/shared": "npm:3.5.47"
+  checksum: 10c0/29ef046e8a900daa90c9b5f1a55ddd761381a669c5578c8a4f33a4f81803e7d32f9ef56b8b0ad9c52bf09eeed461c918ac2e1a88eff53e2c84695eacd5d6bed4
   languageName: node
   linkType: hard
 
-"@vue/reactivity@npm:3.5.46":
-  version: 3.5.46
-  resolution: "@vue/reactivity@npm:3.5.46"
+"@vue/reactivity@npm:3.5.47":
+  version: 3.5.47
+  resolution: "@vue/reactivity@npm:3.5.47"
   dependencies:
-    "@vue/shared": "npm:3.5.46"
-  checksum: 10c0/3c68d16cd2ca50521c67a8d6c8a729e933e0ce57a38b4b0798949882382eb7b4c08f7b0ba0893279d8bec960f1215d9298d50e74852298934b866c2e0e98435b
+    "@vue/shared": "npm:3.5.47"
+  checksum: 10c0/1c87db06bc21b95686594cf8129458596061b9e104e38976e5d90ca6c0820d091fe29f5f07c5212a432750634ba4d0b82c4d8431abd6c02d8bf8acdaeaacb7b3
   languageName: node
   linkType: hard
 
-"@vue/runtime-core@npm:3.5.46":
-  version: 3.5.46
-  resolution: "@vue/runtime-core@npm:3.5.46"
+"@vue/runtime-core@npm:3.5.47":
+  version: 3.5.47
+  resolution: "@vue/runtime-core@npm:3.5.47"
   dependencies:
-    "@vue/reactivity": "npm:3.5.46"
-    "@vue/shared": "npm:3.5.46"
-  checksum: 10c0/3155c2b05801267d2989c500c306c9ee2b5f0e40138726aa375ecdaf6744cf0a13171ce24035f8ee2b7b6e0be1cd636bcbb93292fa4349082ee0255036b67c61
+    "@vue/reactivity": "npm:3.5.47"
+    "@vue/shared": "npm:3.5.47"
+  checksum: 10c0/54f12d01c46e01cab77392c8805ca3d7ac643c3934007acd801c152c667d0359c4ec68f0b9f18d7e8d0e6c6add4c4eafbda94b38cf9e639dc5a60e3bfeb3bbed
   languageName: node
   linkType: hard
 
-"@vue/runtime-dom@npm:3.5.46":
-  version: 3.5.46
-  resolution: "@vue/runtime-dom@npm:3.5.46"
+"@vue/runtime-dom@npm:3.5.47":
+  version: 3.5.47
+  resolution: "@vue/runtime-dom@npm:3.5.47"
   dependencies:
-    "@vue/reactivity": "npm:3.5.46"
-    "@vue/runtime-core": "npm:3.5.46"
-    "@vue/shared": "npm:3.5.46"
+    "@vue/reactivity": "npm:3.5.47"
+    "@vue/runtime-core": "npm:3.5.47"
+    "@vue/shared": "npm:3.5.47"
     csstype: "npm:^3.2.4"
-  checksum: 10c0/76a221ca7e76837cc852b0efadea972e01d81d0739130682fcbecd4be9a3442445ad7783260eaf806417123e0ac928df8f2214359ed3a24de8a85686368c3d4b
+  checksum: 10c0/f26e5db873d409f17f968d2e14619b0668fc12b963eaa682dfb4fea27e2c24e9499d997e3516dd8e89e49e6ad32420e5c9b35bca6cab25d7ded5495f3cc72d40
   languageName: node
   linkType: hard
 
-"@vue/server-renderer@npm:3.5.46":
-  version: 3.5.46
-  resolution: "@vue/server-renderer@npm:3.5.46"
+"@vue/server-renderer@npm:3.5.47":
+  version: 3.5.47
+  resolution: "@vue/server-renderer@npm:3.5.47"
   dependencies:
-    "@vue/compiler-ssr": "npm:3.5.46"
-    "@vue/runtime-dom": "npm:3.5.46"
-    "@vue/shared": "npm:3.5.46"
-  checksum: 10c0/e9cf217abbd3e5a47b81471952926af4f1b8c0e39e0d00ac2d171c08167e9e98193dc40b437ec7467be1f73e194ca2387d0dc5f8dd64468b0c84d75d11f34349
+    "@vue/compiler-ssr": "npm:3.5.47"
+    "@vue/runtime-dom": "npm:3.5.47"
+    "@vue/shared": "npm:3.5.47"
+  checksum: 10c0/ff61429026de5ac572ff99ad162a884513b27a54f832613b225e972636bc249314720f047ed7029a54bbb7ead6339e637f8cf0094f73ac1d844e9ca89e6b9df1
   languageName: node
   linkType: hard
 
@@ -5006,10 +5064,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vue/shared@npm:3.5.46":
-  version: 3.5.46
-  resolution: "@vue/shared@npm:3.5.46"
-  checksum: 10c0/77fd40c4f7a1c30204865b4d17fa6af39ffa0da5bd2da17a187625cb8fe1c1a14cf079b491d487ddd2ee6cffa732c06e212e39d1a7ca9f8d5d5c86ce6b6b5a03
+"@vue/shared@npm:3.5.47":
+  version: 3.5.47
+  resolution: "@vue/shared@npm:3.5.47"
+  checksum: 10c0/a4046b2db083aa25f75db3243b29fbe1cc472f3d8c6b8a51a2035e22b7a7d57bc94045b547cdff403bedfcdf88265a4918438607ce5e1b1c4b7746ee4b16079e
   languageName: node
   linkType: hard
 
@@ -5266,24 +5324,24 @@ __metadata:
   linkType: hard
 
 "algoliasearch@npm:^5.20.0":
-  version: 5.65.0
-  resolution: "algoliasearch@npm:5.65.0"
+  version: 5.65.1
+  resolution: "algoliasearch@npm:5.65.1"
   dependencies:
-    "@algolia/abtesting": "npm:1.31.0"
-    "@algolia/client-abtesting": "npm:5.65.0"
-    "@algolia/client-analytics": "npm:5.65.0"
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/client-insights": "npm:5.65.0"
-    "@algolia/client-personalization": "npm:5.65.0"
-    "@algolia/client-query-suggestions": "npm:5.65.0"
-    "@algolia/client-search": "npm:5.65.0"
-    "@algolia/ingestion": "npm:1.65.0"
-    "@algolia/monitoring": "npm:1.65.0"
-    "@algolia/recommend": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/41fb10c5e7ae1733afd2cdd76d8ebc37680441148cec060517c246e02c96b61d572ed2895764a94d3c95296d8af8eb5aa1e0222f6e1f6f0b6fb964151d718e57
+    "@algolia/abtesting": "npm:1.31.1"
+    "@algolia/client-abtesting": "npm:5.65.1"
+    "@algolia/client-analytics": "npm:5.65.1"
+    "@algolia/client-common": "npm:5.65.1"
+    "@algolia/client-insights": "npm:5.65.1"
+    "@algolia/client-personalization": "npm:5.65.1"
+    "@algolia/client-query-suggestions": "npm:5.65.1"
+    "@algolia/client-search": "npm:5.65.1"
+    "@algolia/ingestion": "npm:1.65.1"
+    "@algolia/monitoring": "npm:1.65.1"
+    "@algolia/recommend": "npm:5.65.1"
+    "@algolia/requester-browser-xhr": "npm:5.65.1"
+    "@algolia/requester-fetch": "npm:5.65.1"
+    "@algolia/requester-node-http": "npm:5.65.1"
+  checksum: 10c0/125cda13dc569fc05ffee213218f6d9f8d66995f3260c554b7e67da6bf9434cfb99b0e6d8655e8276510566644e13ac58e837be2004f3b0cd4132bfc07585605
   languageName: node
   linkType: hard
 
@@ -5576,11 +5634,11 @@ __metadata:
   linkType: hard
 
 "autoprefixer@npm:^10.4.19":
-  version: 10.7.0
-  resolution: "autoprefixer@npm:10.7.0"
+  version: 10.7.1
+  resolution: "autoprefixer@npm:10.7.1"
   dependencies:
     browserslist: "npm:^4.29.6"
-    caniuse-lite: "npm:^1.0.30001826"
+    caniuse-lite: "npm:^1.0.30001828"
     fraction.js: "npm:^5.3.4"
     picocolors: "npm:^1.1.1"
     postcss-value-parser: "npm:^4.2.0"
@@ -5588,7 +5646,7 @@ __metadata:
     postcss: ^8.1.0
   bin:
     autoprefixer: bin/autoprefixer
-  checksum: 10c0/ef9f1bee2f65b9079c2175f8a7037ba29bb0696376354adf7b351ff0f608b231ab7f8c4eaead9fe82a117c9aed8d61852b4c1486eff8de5f663ab8b784abeb22
+  checksum: 10c0/0ec1671142af1d3be8f03d065889b1e75a4b75522916e91136e7fb593390807181e059e0cd7e95f47c5b3625ae3848010891421553e562cf51fe6d8c883449cf
   languageName: node
   linkType: hard
 
@@ -5619,14 +5677,13 @@ __metadata:
   linkType: hard
 
 "axios@npm:^1.16.1":
-  version: 1.21.1
-  resolution: "axios@npm:1.21.1"
+  version: 1.22.0
+  resolution: "axios@npm:1.22.0"
   dependencies:
     follow-redirects: "npm:^1.16.2"
     form-data: "npm:^4.0.6"
     https-proxy-agent: "npm:^5.0.1"
-    proxy-from-env: "npm:^2.1.0"
-  checksum: 10c0/8f0375ff53f1a8edfaadf6259559bb1d8b03daeeb2c4faf550752dac203508803f2430ff8cfe9bfcecbc22d2b8a9ae7a4021f3fc0307c571cbd3177dc5f127eb
+  checksum: 10c0/6005369fc75b99c53502c773c4576a33a4419800841060cb0e7b3e29c076cad0f1863eeab0924e507723194d539b6e1ed5879e1d2c75af7877627eea15a334db
   languageName: node
   linkType: hard
 
@@ -6059,6 +6116,13 @@ __metadata:
   version: 1.0.30001826
   resolution: "caniuse-lite@npm:1.0.30001826"
   checksum: 10c0/11e9dba4dd105d270f69da022ce6a47be67cd1cc376f74029f99524ba8141a840153aa285f22c9a643a2fe608ffc0879592bcc9b7c20ad6875ad7ede663a1a6d
+  languageName: node
+  linkType: hard
+
+"caniuse-lite@npm:^1.0.30001828":
+  version: 1.0.30001829
+  resolution: "caniuse-lite@npm:1.0.30001829"
+  checksum: 10c0/b852b9481faa8688b38eb1dbf89369a7888d2d45b331826c94dc24ed0d460a07bff0c0f6c4f6155bf4c3888ad00469471d2d8f47fb32c6072e569167fe39d1b8
   languageName: node
   linkType: hard
 
@@ -8582,25 +8646,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"hast-util-to-html@npm:^9.0.5":
-  version: 9.0.5
-  resolution: "hast-util-to-html@npm:9.0.5"
-  dependencies:
-    "@types/hast": "npm:^3.0.0"
-    "@types/unist": "npm:^3.0.0"
-    ccount: "npm:^2.0.0"
-    comma-separated-tokens: "npm:^2.0.0"
-    hast-util-whitespace: "npm:^3.0.0"
-    html-void-elements: "npm:^3.0.0"
-    mdast-util-to-hast: "npm:^13.0.0"
-    property-information: "npm:^7.0.0"
-    space-separated-tokens: "npm:^2.0.0"
-    stringify-entities: "npm:^4.0.0"
-    zwitch: "npm:^2.0.4"
-  checksum: 10c0/b7a08c30bab4371fc9b4a620965c40b270e5ae7a8e94cf885f43b21705179e28c8e43b39c72885d1647965fb3738654e6962eb8b58b0c2a84271655b4d748836
-  languageName: node
-  linkType: hard
-
 "hast-util-to-html@npm:^9.0.6":
   version: 9.0.6
   resolution: "hast-util-to-html@npm:9.0.6"
@@ -10729,20 +10774,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"netlify-cli@npm:27.20.1":
-  version: 27.20.1
-  resolution: "netlify-cli@npm:27.20.1"
+"netlify-cli@npm:27.23.0":
+  version: 27.23.0
+  resolution: "netlify-cli@npm:27.23.0"
   dependencies:
     "@fastify/static": "npm:^10.0.0"
     "@inquirer/prompts": "npm:^8.7.2"
     "@netlify/ai": "npm:^1.0.2"
     "@netlify/api": "npm:^15.1.6"
     "@netlify/blobs": "npm:^11.1.9"
-    "@netlify/build": "npm:^37.7.6"
+    "@netlify/build": "npm:^37.9.0"
     "@netlify/build-info": "npm:^11.3.1"
-    "@netlify/config": "npm:^25.6.2"
+    "@netlify/config": "npm:^25.8.0"
     "@netlify/dev": "npm:^5.1.16"
-    "@netlify/dev-utils": "npm:^6.1.0"
+    "@netlify/dev-utils": "npm:^6.1.1"
     "@netlify/edge-bundler": "npm:^16.2.0"
     "@netlify/edge-functions": "npm:^4.0.3"
     "@netlify/edge-functions-bootstrap": "npm:^3.2.0"
@@ -10751,8 +10796,8 @@ __metadata:
     "@netlify/local-functions-proxy": "npm:^2.0.3"
     "@netlify/redirect-matcher": "npm:^0.7.0"
     "@netlify/redirect-parser": "npm:^16.1.1"
-    "@netlify/server-dev": "npm:^0.1.5"
-    "@netlify/zip-it-and-ship-it": "npm:^16.6.0"
+    "@netlify/server-dev": "npm:^0.1.10"
+    "@netlify/zip-it-and-ship-it": "npm:^16.7.0"
     "@opentelemetry/api": "npm:~1.9.0"
     "@pnpm/tabtab": "npm:^0.5.4"
     ansi-escapes: "npm:^7.3.0"
@@ -10831,7 +10876,7 @@ __metadata:
   bin:
     netlify: bin/run.js
     ntl: bin/run.js
-  checksum: 10c0/9d2893631d1e0dfe615c2bda81a9a2c9d589915010146815186d40fc2a72028d78c54fb20dc2d48a8df2e7ad5d9ca9a3c02e85ea6f078b53c26770de70d04990
+  checksum: 10c0/f1a262521efdea78105d85ab1c6c7fe8e2d4100c2215664230a428ca7e1fcf5126b6e07abf2acdf30845b17dd3aceaea2fc18997a0a1463a0df58859f80d70f3
   languageName: node
   linkType: hard
 
@@ -11221,28 +11266,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"oniguruma-parser@npm:^0.12.1":
-  version: 0.12.1
-  resolution: "oniguruma-parser@npm:0.12.1"
-  checksum: 10c0/b843ea54cda833efb19f856314afcbd43e903ece3de489ab78c527ddec84859208052557daa9fad4bdba89ebdd15b0cc250de86b3daf8c7cbe37bac5a6a185d3
-  languageName: node
-  linkType: hard
-
 "oniguruma-parser@npm:^0.12.2":
   version: 0.12.2
   resolution: "oniguruma-parser@npm:0.12.2"
   checksum: 10c0/fe5255d2cd5a6b845d5a0abe1725898ef40cea5522290dba6ccc08cc388891e9e8007af4baa5059942b786ad44b2b677ef25948039c9ba3f057bd35d2c52076a
-  languageName: node
-  linkType: hard
-
-"oniguruma-to-es@npm:^4.3.4":
-  version: 4.3.5
-  resolution: "oniguruma-to-es@npm:4.3.5"
-  dependencies:
-    oniguruma-parser: "npm:^0.12.1"
-    regex: "npm:^6.1.0"
-    regex-recursion: "npm:^6.0.2"
-  checksum: 10c0/07e6134d6a7536e2c3c881d51d2047067d86b4f96296123803512b91a79017c97728922759225e31f2200ddb10964e4e399c857cb1723a5ff5b59c15481e839a
   languageName: node
   linkType: hard
 
@@ -11875,14 +11902,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:^8.4.38, postcss@npm:^8.4.47, postcss@npm:^8.5.27, postcss@npm:^8.5.32, postcss@npm:^8.5.33, postcss@npm:^8.5.8, postcss@npm:^8.5.9":
-  version: 8.5.33
-  resolution: "postcss@npm:8.5.33"
+"postcss@npm:^8.4.38, postcss@npm:^8.4.47, postcss@npm:^8.5.27, postcss@npm:^8.5.32, postcss@npm:^8.5.34, postcss@npm:^8.5.8, postcss@npm:^8.5.9":
+  version: 8.5.34
+  resolution: "postcss@npm:8.5.34"
   dependencies:
     nanoid: "npm:^3.3.20"
     picocolors: "npm:^1.1.1"
-    source-map-js: "npm:^1.2.2"
-  checksum: 10c0/8711c5ad32a798813ae52dd51024881915ecc6171030f9cc1d3766d1969da20ade4cf71a645d7e54668cb45cb9622eac938dc1ce91fe1f9a0fa5f0bc8cbaa05a
+    source-map-js: "npm:^1.2.4"
+  checksum: 10c0/8345019777ceeda8c4a9b8c3155840b591ebb63e1b659762f9ea88f897b3d29dd1d0915fca9359704a515b6d49c3a0761ec77a13d469090979c3b405699960d0
   languageName: node
   linkType: hard
 
@@ -12088,13 +12115,6 @@ __metadata:
     forwarded: "npm:0.2.0"
     ipaddr.js: "npm:1.9.1"
   checksum: 10c0/58398f36e5b1f72b1011ca21844c0c41a9a3b6f2f0d101bcdb19abb3f3dd9626b27a96e53da777ded901eb67faed0304a4bc1d435b235e436f66f8e5e1fe1f5e
-  languageName: node
-  linkType: hard
-
-"proxy-from-env@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "proxy-from-env@npm:2.1.0"
-  checksum: 10c0/ed01729fd4d094eab619cd7e17ce3698b3413b31eb102c4904f9875e677cd207392795d5b4adee9cec359dfd31c44d5ad7595a3a3ad51c40250e141512281c58
   languageName: node
   linkType: hard
 
@@ -12587,7 +12607,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rolldown@npm:~1.3.2":
+"rolldown@npm:~1.3.4":
   version: 1.3.4
   resolution: "rolldown@npm:1.3.4"
   dependencies:
@@ -12667,7 +12687,7 @@ __metadata:
     autoprefixer: "npm:^10.4.19"
     axios: "npm:^1.16.1"
     instantsearch.css: "npm:^8.5.1"
-    netlify-cli: "npm:27.20.1"
+    netlify-cli: "npm:27.23.0"
     node-fetch: "npm:^3.3.2"
     pele: "npm:1.13.0"
     postcss: "npm:^8.4.38"
@@ -13077,23 +13097,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"shiki@npm:^3.23.0":
-  version: 3.23.0
-  resolution: "shiki@npm:3.23.0"
-  dependencies:
-    "@shikijs/core": "npm:3.23.0"
-    "@shikijs/engine-javascript": "npm:3.23.0"
-    "@shikijs/engine-oniguruma": "npm:3.23.0"
-    "@shikijs/langs": "npm:3.23.0"
-    "@shikijs/themes": "npm:3.23.0"
-    "@shikijs/types": "npm:3.23.0"
-    "@shikijs/vscode-textmate": "npm:^10.0.2"
-    "@types/hast": "npm:^3.0.4"
-  checksum: 10c0/b06a3eddac4bd0a838f9bd79bea70b0a01195570cb11d70fd2ff7ab0a42c33a8c4980ee52174173aae0476cc152b4c1a68c081a82d94ee340cb3ef9d772ae4ba
-  languageName: node
-  linkType: hard
-
-"shiki@npm:^4.0.2":
+"shiki@npm:^4.0.2, shiki@npm:^4.6.0":
   version: 4.6.0
   resolution: "shiki@npm:4.6.0"
   dependencies:
@@ -13301,17 +13305,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"source-map-js@npm:^1.0.1, source-map-js@npm:^1.2.1, source-map-js@npm:^1.2.2":
+"source-map-js@npm:^1.0.1, source-map-js@npm:^1.2.1":
   version: 1.2.2
   resolution: "source-map-js@npm:1.2.2"
   checksum: 10c0/d5d6dec62266834f83dd4f8a2606a196fb1a006ca5d53b0ef80ee513b7eba2f4e2ae241f4bc129ae7e9b80dea24f6e3d92b446b7e6e96be7653cab8888168a94
   languageName: node
   linkType: hard
 
-"source-map-js@npm:^1.2.3":
-  version: 1.2.4
-  resolution: "source-map-js@npm:1.2.4"
-  checksum: 10c0/b0fb346b142e89a19fa3299a259d8c0dc66626321634c30df260b2e8a1d4c1e219a6a28e8d10617cc54e7816d94eff5c4edd96e208172e93efc2c6fd75b111c6
+"source-map-js@npm:^1.2.4, source-map-js@npm:^1.3.0":
+  version: 1.3.0
+  resolution: "source-map-js@npm:1.3.0"
+  checksum: 10c0/c74634dba914a96d6da21a7adb0a9830f5c42d23e9f63ab7d07d13c1668ea152544ae5ea84de0b111e8c7f1830beb6293587c5649c7e896cb06743b23aba4545
   languageName: node
   linkType: hard
 
@@ -14588,15 +14592,15 @@ __metadata:
   linkType: hard
 
 "vite@npm:^8.0.0":
-  version: 8.4.0
-  resolution: "vite@npm:8.4.0"
+  version: 8.4.1
+  resolution: "vite@npm:8.4.1"
   dependencies:
     fsevents: "npm:~2.3.3"
     lightningcss: "npm:^1.33.0"
     napi-windows-process-start-time: "npm:^0.1.0"
     picomatch: "npm:^4.0.7"
-    postcss: "npm:^8.5.33"
-    rolldown: "npm:~1.3.2"
+    postcss: "npm:^8.5.34"
+    rolldown: "npm:~1.3.4"
     tinyglobby: "npm:^0.2.17"
   peerDependencies:
     "@types/node": ^20.19.0 || >=22.12.0
@@ -14643,7 +14647,7 @@ __metadata:
       optional: true
   bin:
     vite: bin/vite.js
-  checksum: 10c0/83ecc5487e05d47b6aec83d5edd59e11ff476ec185a7c1093c4a1f690c4c2d82a90d0800e9c09af192430ed7b2eed9812daa4923f7210eca1eaf3b24803eb0af
+  checksum: 10c0/f145f5b14fd70e10e6b748394c399b3768de13a04cdc0a14ad570a083c3a0969156530382118a2bfc6f8b0130ca17512e54471c5b10f49f3a7c62db23519c7b1
   languageName: node
   linkType: hard
 
@@ -14716,20 +14720,20 @@ __metadata:
   linkType: hard
 
 "vue@npm:^3.4.38":
-  version: 3.5.46
-  resolution: "vue@npm:3.5.46"
+  version: 3.5.47
+  resolution: "vue@npm:3.5.47"
   dependencies:
-    "@vue/compiler-dom": "npm:3.5.46"
-    "@vue/compiler-sfc": "npm:3.5.46"
-    "@vue/runtime-dom": "npm:3.5.46"
-    "@vue/server-renderer": "npm:3.5.46"
-    "@vue/shared": "npm:3.5.46"
+    "@vue/compiler-dom": "npm:3.5.47"
+    "@vue/compiler-sfc": "npm:3.5.47"
+    "@vue/runtime-dom": "npm:3.5.47"
+    "@vue/server-renderer": "npm:3.5.47"
+    "@vue/shared": "npm:3.5.47"
   peerDependencies:
     typescript: "*"
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/35293e4097b2accf18dcaea51d123bf6738aef635c9a129c09efe4e0c2ecaa7b3aefc6f59969006ac71ff3be2d1ac93740396350d04b9490f1aac3df3fa171cc
+  checksum: 10c0/ff7500ff88f2300b0efef5f7a5d0205c959b1155a9ad69152eb67095874590a0ebd68c4b2a562922308288255c4aea302e385788990b7f81b55551eae766ac9f
   languageName: node
   linkType: hard
 
