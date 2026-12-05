@@ -8,7 +8,7 @@ cat kong.yml | deck file patch --selector="$..services[*]" --value="read_timeout
 
 Flags:
       --format string          Output format: yaml or json. (default "yaml")
-  -h, --help                   help for patch
+  -h, --help[=true|false]      help for patch
   -o, --output-file string     Output file to write. Use - to write to stdout. (default "-")
       --selector stringArray   json-pointer identifying element to patch. Repeat for multiple selectors.)
   -s, --state string           decK file to process. Use - to read from stdin. (default "-")
