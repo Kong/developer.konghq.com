@@ -35,8 +35,8 @@ tldr:
     {% comment %}For OpenCode and Hermes Agent, follow each agent CLI's own guide instead.{% endcomment %}
 
 related_resources:
-  - text: Sign-in errors in kong-harnesses
-    url: /kong-harnesses/sign-in/errors/
+  - text: kong-harnesses errors and exit codes
+    url: /kong-harnesses/errors/
   - text: kong-harnesses login
     url: /kong-harnesses/login/
   - text: kong-harnesses logout
@@ -135,6 +135,6 @@ expected:
 render_output: false
 {% endvalidation %}
 
-If a check fails, see [Sign-in errors in kong-harnesses](/kong-harnesses/sign-in/errors/).
+If a check fails, see [Sign-in errors](/kong-harnesses/errors/#sign-in-errors).
 To check the saved sign-in without contacting the network, run [`kong-harnesses status`](/kong-harnesses/status/).
 To replace a sign-in, run `login` with `--replace`, as described in [kong-harnesses login](/kong-harnesses/login/).

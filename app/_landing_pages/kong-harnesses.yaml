@@ -243,7 +243,7 @@ rows:
                 - /kong-harnesses/profile/
                 - /kong-harnesses/install/
                 - /kong-harnesses/troubleshooting/
-                - /kong-harnesses/sign-in/errors/
+                - /kong-harnesses/errors/
                 - /kong-harnesses/support/
               tools:
                 - kong-harnesses
