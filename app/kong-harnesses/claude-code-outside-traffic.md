@@ -43,7 +43,7 @@ When all model traffic must pass through the gateway, [turn off those products](
 ## Traffic that goes outside the gateway
 
 Each row is one kind of outside traffic and the setting in `clients.claude-code.settings` of the profile that turns it off.
-The provider and account conditions of the profile still apply when the setting is left out.
+The provider and account conditions of the profile still apply when the setting is omitted.
 
 {% table %}
 columns:
@@ -79,7 +79,7 @@ rows:
   - traffic: claude.ai connectors
     hosts: "`mcp-proxy.anthropic.com`"
     member: '`env.ENABLE_CLAUDEAI_MCP_SERVERS: "false"`'
-    off: "[claude.ai connectors](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai) don't load. With a gateway key, {{ site.claude_code }} has no claude.ai sign-in, so they can't load even when the setting is left out."
+    off: "[claude.ai connectors](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claude-ai) don't load. With a gateway key, {{ site.claude_code }} has no claude.ai sign-in, so they can't load even when the setting is omitted."
   - traffic: "`/feedback`, `/bug` and `/share`"
     hosts: "Anthropic, `github.com`"
     member: '`env.DISABLE_FEEDBACK_COMMAND: "1"`'
@@ -102,12 +102,12 @@ rows:
     off: "{{ site.claude_code }} doesn't update itself, its plugins or its marketplaces. Upgrade with `claude update` or your package manager."
 {% endtable %}
 
-Two settings turn off more than one kind of traffic:
+The following settings turn off more than one kind of traffic:
 
 * `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` also turns off usage metrics, feature flags, error reports, the feedback commands, the feedback survey, subscription artifacts, and the advisor tool on `anthropic-messages`.
 * `DISABLE_TELEMETRY` also turns off feature flags, error reports, and the feedback survey.
 
-To keep one of these features on, leave out the setting that turns it off.
+To keep one of these features on, omit the setting that turns it off.
 
 ### Fast mode
 
@@ -139,7 +139,7 @@ When every kind of traffic in the table is off, a session still contacts:
 
 `kong-harnesses profile create` writes a profile with every setting in the table, unless a flag or prompt turns traffic on:
 
-* `--auto-updates on` leaves out `DISABLE_AUTOUPDATER` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.
+* `--auto-updates on` omits `DISABLE_AUTOUPDATER` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.
 * `--anthropic-telemetry on` sets `DISABLE_TELEMETRY`, `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`, and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` to empty strings, which keeps the traffic on even when the shell exports these variables.
 
 To change these settings in a saved profile, run [`kong-harnesses profile edit PROFILE_NAME`](/kong-harnesses/profile/edit/) and select **Edit profile fields**.

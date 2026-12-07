@@ -13,7 +13,7 @@ breadcrumbs:
 ---
 
 The `status` command inspects one profile's local login and agent CLI setup.
-Unlike `doctor`, it opens no network connections and writes no settings.
+Unlike `doctor`, it doesn't open network connections and write settings.
 
 ## Command usage
 

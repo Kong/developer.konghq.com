@@ -48,7 +48,7 @@ To check every agent CLI that the profile configures, omit `--client`.
 ## Read the report
 
 The report lists each problem with a mark: `!` for a warning and `✗` for a failure.
-Under each problem, the report says who fixes it and how: `You:` starts a step for you, and `Administrator:` starts a step for your administrator.
+Under each problem, the report says who fixes it and how: `You:` starts a step for you, and `Administrator:` starts a step for your administrator. For example:
 
 ```text
   ✗  Claude Code settings changed what the profile sets: permissions.deny

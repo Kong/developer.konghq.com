@@ -98,7 +98,7 @@ If the earlier build used another `--executable` path, copy that argument with i
 
 For an `exclusive` MCP build, use `C:\Program Files\ClaudeCode\managed-mcp.json` from a managed computer for `MCP_CONFIG_FILE`.
 Add `--mcp-config 'MCP_CONFIG_FILE'` to the command, also when the earlier build didn't use `--mcp-config`.
-If the computers have no Claude Desktop machine policy, replace `--desktop-policy 'DESKTOP_POLICY_FILE'` with `--no-desktop-policy`.
+If the computers don't have a Claude Desktop machine policy, replace `--desktop-policy 'DESKTOP_POLICY_FILE'` with `--no-desktop-policy`.
 
 ```powershell
 kong-harnesses fleet build `

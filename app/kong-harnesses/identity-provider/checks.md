@@ -56,7 +56,7 @@ rows:
     fix: "Complete the sign-in or consent step in the browser."
   - message: "`is using the sign-in callback address`"
     fix: |
-      Do the step that the message gives.
+      Do the step that the message provides.
       If two profiles need the same port, give each profile a different port.
       See [Port conflicts](#port-conflicts).
   - message: "`the token endpoint did not return a usable refresh token`"

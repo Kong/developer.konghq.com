@@ -439,9 +439,9 @@ columns:
     key: servers
 rows:
   - profile: "`sign_in: static_key`"
-    servers: "`oauth`, `key`, and `none` servers."
+    servers: "`oauth`, `key`, and `none` servers"
   - profile: "`sign_in: environment_key`"
-    servers: "`oauth` and `none` servers."
+    servers: "`oauth` and `none` servers"
   - profile: "An `http://` gateway"
     servers: "No `oauth` servers."
 {% endtable %}
