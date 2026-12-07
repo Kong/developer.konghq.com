@@ -16,6 +16,7 @@ The `relay` command passes short-lived access tokens of a profile from your comp
 The sign-in stays on your computer, and the other side gets one access token at a time, only while `relay` runs.
 The container or SSH session must run Linux or macOS.
 The profile must sign in with a browser and list no gateway MCP server that takes a key.
+Your identity provider must give access tokens that live more than 10 minutes, because `relay` doesn't pass a token with less time left.
 
 Start `relay` only into a place that you trust with a working access token, because a token that it already passed keeps working until it expires.
 

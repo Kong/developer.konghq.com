@@ -53,7 +53,7 @@ tldr:
 A [kong-harnesses](/kong-harnesses/) fleet build sets a version range in the managed settings.
 {{ site.claude_code }} refuses to start outside the range, and it updates only to releases inside the range.
 This page is for a build without a gateway route.
-With a [gateway route](/kong-harnesses/fleet-build-options/#serve-the-policy-from-a-gateway-route), set `requiredMinimumVersion` and `requiredMaximumVersion` in the `clients.claude-code.settings` of the profile, and build again.
+With a [gateway route](/kong-harnesses/fleet-build-options/#serve-the-policy-from-a-gateway-route), set `requiredMinimumVersion` and `requiredMaximumVersion` in the `clients.claude-code.settings` of the profile, and build again with `--claude-code-minimum`.
 
 ## Choose the version range
 
