@@ -92,7 +92,7 @@ rows:
   - check: "`client`"
     what: The agent CLI is set up for this profile, and its settings still match.
     next: |
-      Do the `fix:` step, usually [`profile activate`](/kong-harnesses/profile/activate/) for your profile and agent CLI.
+      Do the `fix:` step, usually [`profile apply`](/kong-harnesses/profile/apply/) for your profile and agent CLI.
       If your organization's managed settings run another profile, run `doctor` with that profile.
   - check: "`claude-code`"
     what: The installed {{ site.claude_code }} is a release that kong-harnesses supports.
@@ -118,7 +118,7 @@ rows:
          Keep `--client opencode`, because `profile cleanup` without `--client` cleans up every agent CLI.
       1. Open the shell that starts OpenCode.
          If the `fix:` line names `OPENCODE_CONFIG_DIR` for the activation step, set the variable to a clean absolute folder or unset the variable.
-      1. Run `kong-harnesses --client opencode profile activate PROFILE_NAME`.
+      1. Run `kong-harnesses --client opencode profile apply PROFILE_NAME`.
       1. After you do all the steps on the `fix:` line, run `doctor` again.
   {% endcomment %}
   - check: "`issuer`"
@@ -144,7 +144,7 @@ rows:
       If the gateway answers `404`, it serves no model list, and {{ site.claude_code }} uses its built-in model names.
   - check: "`picker`"
     what: The `/model` menu of {{ site.claude_code }} matches the models that the gateway serves.
-    next: Run `profile activate` as the `fix:` line says, or remove the rows that the finding names.
+    next: Run `profile apply` as the `fix:` line says, or remove the rows that the finding names.
   - check: "`model`"
     what: The gateway or the profile includes the startup model and the model for each role.
     next: Run `/model` and pick a gateway model, or import the profile again, as the `fix:` line says.
@@ -162,7 +162,7 @@ rows:
   - check: "`gateway-mcp`"
     what: The gateway MCP servers that the profile lists load, and the gateway accepts your sign-in on them.
     next: |
-      Do the `fix:` step, such as `profile activate` or `kong-harnesses login`.
+      Do the `fix:` step, such as `profile apply` or `kong-harnesses login`.
       If the gateway refuses the sign-in, ask the gateway operators.
   - check: "`inference`"
     what: |

@@ -151,13 +151,13 @@ rows:
   - mode: "`allowlist`"
     behavior: >-
       Developers can add only the servers you allow (`allowManagedMcpServersOnly: true`).
-      They run `kong-harnesses profile activate PROFILE_NAME --client claude-code`.
+      They run `kong-harnesses profile apply PROFILE_NAME --client claude-code`.
     flags: >-
       Add `--mcp-url 'URL_PATTERN'` for each remote server, or `--mcp-command 'COMMAND_JSON_ARRAY'` for each stdio server.
       Don't combine with `--mcp-config`.
   - mode: "`any`"
     behavior: >-
-      Developers manage their own servers, and run `profile activate` as in `allowlist`.
+      Developers manage their own servers, and run `profile apply` as in `allowlist`.
       The build doesn't add an MCP lock and keeps existing ones.
     flags: "Don't use `--mcp-url`, `--mcp-command`, or `--mcp-config`."
 {% endtable %}
@@ -169,7 +169,7 @@ In every managed source you control:
 * Remove or narrow each `deniedMcpServers` entry that matches a gateway MCP server.
 * Remove `--mcp-config` and `--strict-mcp-config` from wrappers, aliases, and IDE settings.
 
-In the `allowlist` and `any` modes, {{ site.claude_code }} skips the plugin that `profile activate` installs when your policy sets any of these:
+In the `allowlist` and `any` modes, {{ site.claude_code }} skips the plugin that `profile apply` installs when your policy sets any of these:
 
 {% table %}
 columns:

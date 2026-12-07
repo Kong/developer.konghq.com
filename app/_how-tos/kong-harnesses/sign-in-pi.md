@@ -119,10 +119,10 @@ Open `auth.json` in pi's agent directory, which is `~/.pi/agent/auth.json` by de
 
 ## Activate the profile
 
-Configure pi to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+Configure pi to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
 ```sh
-kong-harnesses profile activate quickstart --client pi
+kong-harnesses profile apply quickstart --client pi
 ```
 
 ## Validate

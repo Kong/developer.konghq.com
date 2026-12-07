@@ -37,7 +37,7 @@ rows:
       [kong-harnesses profile default](/kong-harnesses/profile/default/)
     description: "Choose the profile that commands use when you do not give --profile."
   - command: |
-      [kong-harnesses profile activate](/kong-harnesses/profile/activate/)
+      [kong-harnesses profile apply](/kong-harnesses/profile/apply/)
     description: "Set up the installed agent CLIs to use a profile."
   - command: |
       [kong-harnesses profile cleanup](/kong-harnesses/profile/cleanup/)

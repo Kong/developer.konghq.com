@@ -60,7 +60,7 @@ rows:
       Run `kong-harnesses login --profile PROFILE_NAME`, or set the key named in the message.
   - value: "4"
     meaning: >-
-      A partial result, for example `logout` removed the local sign-in but couldn't confirm the sign-out, or `profile activate` set up some agent CLIs and not others.
+      A partial result, for example `logout` removed the local sign-in but couldn't confirm the sign-out, or `profile apply` set up some agent CLIs and not others.
       Follow the message.
   - value: "130"
     meaning: "You canceled the command, for example with Ctrl+C."

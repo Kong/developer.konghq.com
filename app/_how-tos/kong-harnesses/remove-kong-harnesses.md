@@ -77,7 +77,7 @@ For an invalid user profile or gateway MCP server keys that stay after `logout`,
 
 ## Clean up agent CLI settings
 
-`kong-harnesses setup` and `kong-harnesses profile activate` change the settings of each agent CLI that they configure.
+`kong-harnesses setup` and `kong-harnesses profile apply` change the settings of each agent CLI that they configure.
 [`kong-harnesses profile cleanup`](/kong-harnesses/profile/cleanup/) restores the values that those settings held before activation and removes anything that kong-harnesses added.
 It doesn't take a profile name, sign you out, or delete a profile.
 

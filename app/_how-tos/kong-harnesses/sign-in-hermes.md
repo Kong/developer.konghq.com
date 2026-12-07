@@ -40,8 +40,8 @@ related_resources:
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses errors and exit codes
     url: /kong-harnesses/errors/
-  - text: kong-harnesses profile activate
-    url: /kong-harnesses/profile/activate/
+  - text: kong-harnesses profile apply
+    url: /kong-harnesses/profile/apply/
   - text: kong-harnesses doctor
     url: /kong-harnesses/doctor/
 
@@ -151,10 +151,10 @@ This guide sets up only Hermes Agent, so you can ignore warnings about other age
 
 ## Activate the profile
 
-Configure Hermes Agent to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/), so kong-harnesses writes the gateway and OIDC settings to `~/.hermes/config.yaml`:
+Configure Hermes Agent to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/), so kong-harnesses writes the gateway and OIDC settings to `~/.hermes/config.yaml`:
 
 ```sh
-kong-harnesses profile activate quickstart --client hermes
+kong-harnesses profile apply quickstart --client hermes
 ```
 
 ## Sign in through Hermes Agent
@@ -167,7 +167,7 @@ Sign in to the `kong-ai-gateway` provider so the plugin saves your gateway crede
    hermes auth add kong-ai-gateway
    ```
 
-   The plugin reads the settings that `profile activate` wrote, so the command doesn't need extra flags.
+   The plugin reads the settings that `profile apply` wrote, so the command doesn't need extra flags.
 1. Complete the sign-in in your browser, then restart Hermes Agent.
 
 ## Validate

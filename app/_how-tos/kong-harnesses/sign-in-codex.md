@@ -190,10 +190,10 @@ kong-harnesses profile create \
 
 ## Activate the profile
 
-Configure Codex to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+Configure Codex to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
 ```sh
-kong-harnesses profile activate codex --client codex
+kong-harnesses profile apply codex --client codex
 ```
 
 ## Validate

@@ -82,7 +82,7 @@ tldr:
   a: |
     Create an AI Consumer with an API key, and protect an AI Model with a `key-auth` AI Auth Strategy.
     Create a kong-harnesses profile with `kong-harnesses profile create --sign-in static-key`.
-    Run `kong-harnesses login --profile <profile>` to save the key, and `kong-harnesses profile activate <profile> --client claude-code` to configure {{ site.claude_code }}.
+    Run `kong-harnesses login --profile <profile>` to save the key, and `kong-harnesses profile apply <profile> --client claude-code` to configure {{ site.claude_code }}.
 
 cleanup:
   inline:
@@ -377,16 +377,16 @@ Each time the Keychain asks whether kong-harnesses can use the saved key, click 
 
 If your computer keeps a clipboard history, delete the key from it too.
 
-Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
 ```sh
-kong-harnesses profile activate quickstart --client claude-code
+kong-harnesses profile apply quickstart --client claude-code
 ```
 
-`profile activate` sends a test request with the key to the gateway, writes the {{ site.claude_code }} settings, and then runs the `doctor` checks.
+`profile apply` sends a test request with the key to the gateway, writes the {{ site.claude_code }} settings, and then runs the `doctor` checks.
 It shows each problem that it finds with a fix.
 Fix the problems and run the same command again.
-If `profile activate` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
+If `profile apply` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
 
 ## Validate
 

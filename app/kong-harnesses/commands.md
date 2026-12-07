@@ -82,7 +82,7 @@ rows:
       [kong-harnesses profile get](/kong-harnesses/profile/get/)
     description: "Show the settings of an installed profile."
   - command: |
-      [kong-harnesses profile activate](/kong-harnesses/profile/activate/)
+      [kong-harnesses profile apply](/kong-harnesses/profile/apply/)
     description: "Configure one or every detected agent CLI to use a profile."
   - command: |
       [kong-harnesses profile default](/kong-harnesses/profile/default/)

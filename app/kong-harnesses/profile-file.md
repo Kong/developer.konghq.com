@@ -136,9 +136,9 @@ rows:
 A gateway on this computer (`localhost` or a loopback address) can use `http://`.
 A proxy could read the credential sent over `http://`, so {{site.kong_harnesses}} doesn't send these requests through proxies:
 
-* When a proxy variable applies to the gateway host, `profile activate` doesn't set up a client, and `credential` and `token` don't return a credential.
+* When a proxy variable applies to the gateway host, `profile apply` doesn't set up a client, and `credential` and `token` don't return a credential.
   Add the gateway host to `NO_PROXY` ([proxy configuration](https://code.claude.com/docs/en/network-config)).
-* `profile activate` also writes `NO_PROXY` and `no_proxy` to {{ site.claude_code }} user settings.
+* `profile apply` also writes `NO_PROXY` and `no_proxy` to {{ site.claude_code }} user settings.
   It stops when managed settings could route requests through a proxy.
 * `fleet build`, `subscription` profiles, and profiles with an `oauth` [MCP](/ai-gateway/mcp/) server require an `https://` gateway.
 
@@ -261,7 +261,7 @@ rows:
 
 ## Clients
 
-`clients` has one block for each agent CLI that `profile activate` sets up.
+`clients` has one block for each agent CLI that `profile apply` sets up.
 The only block is `claude-code`, and its `route` sets the route that it uses.
 A `subscription` profile requires an `anthropic-messages` route.
 
@@ -311,7 +311,7 @@ rows:
 
 #### Models
 
-`profile activate` writes each role as a {{ site.claude_code }} [model environment variable](https://code.claude.com/docs/en/model-config).
+`profile apply` writes each role as a {{ site.claude_code }} [model environment variable](https://code.claude.com/docs/en/model-config).
 
 {% table %}
 columns:
@@ -336,7 +336,7 @@ rows:
 
 Each choice is optional.
 `true` turns a {{ site.claude_code }} feature on and `false` turns it off, by writing its [environment variable or setting](https://code.claude.com/docs/en/env-vars).
-Run `kong-harnesses profile activate PROFILE_NAME --dry-run` to see what a profile writes.
+Run `kong-harnesses profile apply PROFILE_NAME --dry-run` to see what a profile writes.
 For the hosts that each choice contacts and what turning it off costs, see [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
 
 {% table %}
@@ -395,7 +395,7 @@ rows:
 {% endtable %}
 
 A choice that the profile leaves out writes nothing, except `false` for `tool_search`, `advisor`, and `artifact` when the route doesn't serve that feature.
-When a new profile leaves out a choice or sets `auto_updates: true`, `profile activate` restores the value that the setting had before activation, or keeps the current value if it changed since.
+When a new profile leaves out a choice or sets `auto_updates: true`, `profile apply` restores the value that the setting had before activation, or keeps the current value if it changed since.
 
 #### Choices that can't go together
 
@@ -419,7 +419,7 @@ rows:
 {% endtable %}
 
 A profile can't turn a feature on and turn off a setting that it requires.
-When a profile turns on a feature that `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` turns off, `profile activate` writes that setting blank.
+When a profile turns on a feature that `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` turns off, `profile apply` writes that setting blank.
 Then `auto_updates: false` turns off only automatic updates of {{ site.claude_code }}, its plugins, and its marketplaces (set `FORCE_AUTOUPDATE_PLUGINS=1` to keep plugin updates), and each choice set to `false` still turns its feature off.
 
 #### Telemetry

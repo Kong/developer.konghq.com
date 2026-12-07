@@ -164,7 +164,7 @@ The following part of a profile file keeps the WebFetch domain check on and the 
 }
 ```
 
-After you change the file, run [`kong-harnesses profile import`](/kong-harnesses/profile/import/) and [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/).
+After you change the file, run [`kong-harnesses profile import`](/kong-harnesses/profile/import/) and [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/).
 If a developer changes or removes one of these settings later, the `anthropic` check of [`kong-harnesses doctor`](/kong-harnesses/doctor/) fails and shows the command that restores it.
 
 ### Enforce the settings

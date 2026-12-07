@@ -49,7 +49,7 @@ rows:
   - feature: "`/cost` prices"
     why: "{{ site.claude_code }} prices each model at Anthropic's prices, not at your gateway's prices."
     recover: >-
-      If the profile or the gateway states prices, `profile activate` asks to install them.
+      If the profile or the gateway states prices, `profile apply` asks to install them.
       The install needs administrator rights, and works only on macOS and Linux.
       A model without a stated price keeps the price that {{ site.claude_code }} uses by default.
   - feature: WebSearch on some models

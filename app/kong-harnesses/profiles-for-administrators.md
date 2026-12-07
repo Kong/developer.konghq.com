@@ -70,7 +70,7 @@ rows:
 `profile create` sets every model role to the `--model` value.
 To add a model in the `anthropic` mode, add it on the gateway.
 If its ID contains `claude` or `anthropic` and `GET /v1/models` lists it, it appears in the next {{ site.claude_code }} session.
-Any other ID requires a model picker entry in that response, and developers run `kong-harnesses profile activate PROFILE_NAME` again.
+Any other ID requires a model picker entry in that response, and developers run `kong-harnesses profile apply PROFILE_NAME` again.
 In the other modes, edit `clients.claude-code.models` in the exported profile and host the new file.
 
 Every mode requires an [AI Model](/ai-gateway/entities/ai-model/) on the gateway for each model ID that the route accepts, all on one path.
@@ -109,7 +109,7 @@ When the gateway, identity provider, or profile server uses a private certificat
 When you can't change the system trust store, set the CA for each program:
 
 * {{ site.claude_code }}: Set `NODE_EXTRA_CA_CERTS` to the CA file in the `env` block of its user settings.
-  `profile activate` doesn't set it.
+  `profile apply` doesn't set it.
 * {{site.kong_harnesses}}: Export `SSL_CERT_FILE` as a bundle with the public root CAs of the system and each private CA.
   Export it in the shell that runs {{site.kong_harnesses}} and in the shell that starts {{ site.claude_code }}.
   On macOS and Windows, also export `GODEBUG=x509sslcertoverrideplatform=1`, which makes the file replace the system trust store.
@@ -130,8 +130,8 @@ If `setup` can't test a gateway route that matches only on a header that the age
 
 ## {{ site.claude_code }} settings
 
-`profile activate` writes the {{ site.claude_code }} [user settings](https://code.claude.com/docs/en/settings), in `~/.claude/settings.json` or in `settings.json` under `CLAUDE_CONFIG_DIR`.
-To see the changes first, run `kong-harnesses profile activate PROFILE_NAME --dry-run`.
+`profile apply` writes the {{ site.claude_code }} [user settings](https://code.claude.com/docs/en/settings), in `~/.claude/settings.json` or in `settings.json` under `CLAUDE_CONFIG_DIR`.
+To see the changes first, run `kong-harnesses profile apply PROFILE_NAME --dry-run`.
 
 ## Profile hosting
 

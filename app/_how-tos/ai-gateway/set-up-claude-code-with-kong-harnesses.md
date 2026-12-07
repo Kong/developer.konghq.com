@@ -71,7 +71,7 @@ tldr:
   q: How do I connect {{ site.claude_code }} to {{site.ai_gateway}} with kong-harnesses?
   a: |
     Protect an AI Model with an `openid-connect` AI Auth Strategy, and create a kong-harnesses profile with your gateway, your identity provider and the model.
-    Run `kong-harnesses login --profile <profile>` and `kong-harnesses profile activate <profile> --client claude-code`.
+    Run `kong-harnesses login --profile <profile>` and `kong-harnesses profile apply <profile> --client claude-code`.
     Check the result with `kong-harnesses doctor --profile <profile> --client claude-code`, and start `claude`.
 
 cleanup:
@@ -185,7 +185,7 @@ Use `127.0.0.1` instead of `localhost`, because `localhost` depends on the syste
 > Any program on this computer can listen on the gateway port and get the access token that {{ site.claude_code }} sends.
 
 If `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, or their lowercase forms are set, add `127.0.0.1` and `localhost` to `NO_PROXY` before you continue.
-Without it, a proxy can read your access token and prompts on their way to an `http://` gateway, so `profile activate` and `setup` stop with an error that names `NO_PROXY`.
+Without it, a proxy can read your access token and prompts on their way to an `http://` gateway, so `profile apply` and `setup` stop with an error that names `NO_PROXY`.
 Separate entries with commas, and set it in every shell where you run kong-harnesses.
 For how kong-harnesses handles proxy settings, see [Plain HTTP gateways](/kong-harnesses/profile-file/#plain-http-gateways).
 
@@ -244,12 +244,12 @@ Sign in with your Okta account.
 Configure {{ site.claude_code }} to use the profile:
 
 ```sh
-kong-harnesses profile activate quickstart --client claude-code
+kong-harnesses profile apply quickstart --client claude-code
 ```
 
-`profile activate` also runs the `doctor` checks.
+`profile apply` also runs the `doctor` checks.
 Follow each `fix:` line that appears, and run the same command again.
-If `profile activate` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
+If `profile apply` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
 
 ## Validate
 

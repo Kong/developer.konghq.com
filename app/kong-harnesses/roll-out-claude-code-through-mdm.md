@@ -319,10 +319,10 @@ If the computers already have a file build, do these steps in order:
 
 On each test computer, sign in as a standard developer without a saved kong-harnesses sign-in, and do these checks before you send a prompt:
 
-1. If you built with `--mcp-servers allowlist` or `any` and the profile has gateway MCP servers, run [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+1. If you built with `--mcp-servers allowlist` or `any` and the profile has gateway MCP servers, run [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
    ```sh
-   kong-harnesses profile activate work --client claude-code
+   kong-harnesses profile apply work --client claude-code
    ```
 
    If it fails because the user `settings.json` sets `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY`, remove them from `env` and run it again.

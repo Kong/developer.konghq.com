@@ -140,10 +140,10 @@ This guide sets up only {{ site.claude_code }}, so you can ignore warnings about
 
 ## Activate the profile
 
-Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
 ```sh
-kong-harnesses profile activate quickstart --client claude-code
+kong-harnesses profile apply quickstart --client claude-code
 ```
 
 ## Validate

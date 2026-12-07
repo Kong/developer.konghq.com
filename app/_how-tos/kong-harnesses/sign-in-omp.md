@@ -115,10 +115,10 @@ This guide sets up only omp, so you can ignore warnings about other agent CLIs.
 
 ## Activate the profile
 
-Configure omp to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+Configure omp to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
 ```sh
-kong-harnesses profile activate quickstart --client omp
+kong-harnesses profile apply quickstart --client omp
 ```
 
 ## Validate
