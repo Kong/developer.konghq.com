@@ -11,7 +11,7 @@ columns:
     key: value
 rows:
   - placeholder: "`RECORD_FILE`"
-    value: "The record file of the build that your computers have now."
+    value: "The record file of the build that your computers have now. A record from a build before kong-harnesses 0.24.0 doesn't work, so [start a new build](/kong-harnesses/fleet-build-options/#rebuild-from-a-record) instead."
   - placeholder: "`PROFILE_NAME`"
     value: "The `name` value in the record file."
   - placeholder: "`DELIVERY`"
@@ -22,6 +22,8 @@ rows:
     value: "A new or empty folder for the new build, without spaces in its name."
   - placeholder: "`MCP_CONFIG_FILE`"
     value: "For an `exclusive` MCP build, the `managed-mcp.json` that your computers have now. The tab for your platform names it."
+  - placeholder: "`DESKTOP_POLICY_FILE`"
+    value: "The Claude Desktop policy that your computers get now."
 {% endtable %}
 
 1. If the profile uses the Anthropic API provider, sign in so that `fleet build` can read the model list of your gateway:
@@ -46,6 +48,7 @@ If the earlier build used another `--executable` path, copy that argument with i
 
 For an `exclusive` MCP build, use `/Library/Application Support/ClaudeCode/managed-mcp.json` from a managed computer for `MCP_CONFIG_FILE`.
 Add `--mcp-config 'MCP_CONFIG_FILE'` to the command, also when the earlier build didn't use `--mcp-config`.
+If the earlier build kept your Desktop settings, add `--desktop-policy 'DESKTOP_POLICY_FILE'`.
 
 ```sh
 kong-harnesses fleet build \
@@ -71,6 +74,7 @@ If the earlier build used another `--executable` path, copy that argument with i
 
 For an `exclusive` MCP build, use `/etc/claude-code/managed-mcp.json` from a managed computer for `MCP_CONFIG_FILE`.
 Add `--mcp-config 'MCP_CONFIG_FILE'` to the command, also when the earlier build didn't use `--mcp-config`.
+If the earlier build kept your Desktop settings, add `--desktop-policy 'DESKTOP_POLICY_FILE'`.
 
 ```sh
 kong-harnesses fleet build \
@@ -94,6 +98,7 @@ If the earlier build used another `--executable` path, copy that argument with i
 
 For an `exclusive` MCP build, use `C:\Program Files\ClaudeCode\managed-mcp.json` from a managed computer for `MCP_CONFIG_FILE`.
 Add `--mcp-config 'MCP_CONFIG_FILE'` to the command, also when the earlier build didn't use `--mcp-config`.
+If the computers have no Claude Desktop machine policy, replace `--desktop-policy 'DESKTOP_POLICY_FILE'` with `--no-desktop-policy`.
 
 ```powershell
 kong-harnesses fleet build `
@@ -102,6 +107,7 @@ kong-harnesses fleet build `
   --delivery DELIVERY `
   --executable 'C:\Program Files\Kong\kong-harnesses\kong-harnesses.exe' `
   --policy 'POLICY_FILE' `
+  --desktop-policy 'DESKTOP_POLICY_FILE' `
   --record 'RECORD_FILE' `
   {{ include.change }} `
   --output-dir NEW_FOLDER
@@ -114,6 +120,7 @@ kong-harnesses fleet build `
 
 1. Note the build ID and the path of the new record file that `fleet build` prints.
    The command writes the build to `NEW_FOLDER`.
+1. Check the new build with [`kong-harnesses fleet check NEW_FOLDER`](/kong-harnesses/fleet/check/).
 
 If the build refuses to run, it names the flag to add.
 The earlier build can have used options that you keep, such as `--mcp-servers`, `--mcp-url`, `--host-settings`, or `--wsl`.

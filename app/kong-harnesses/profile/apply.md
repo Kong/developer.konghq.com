@@ -1,6 +1,6 @@
 ---
 title: kong-harnesses profile apply
-description: Configure one or every detected agent CLI to use one profile.
+description: Apply a profile to the installed agent CLIs and set it as the default.
 
 content_type: reference
 layout: reference
@@ -13,7 +13,11 @@ breadcrumbs:
   - /kong-harnesses/profile/
 ---
 
-The `profile apply` command configures one agent CLI, or every agent CLI detected on this machine, to use one connection profile. It ends by running the `doctor` checks for the profile and printing the findings that are not ok.
+The `profile apply` command sets up the agent CLIs on this computer to use one connection profile, and makes that profile the default.
+Run it after you import or change a profile, and run it again to restore the settings that the profile controls.
+The command remembers the {{ site.claude_code }} folder that it writes to, so later commands for the profile use the same folder.
+It ends with the [`doctor`](/kong-harnesses/doctor/) checks for each agent CLI that it set up.
+To see what changed in the {{ site.claude_code }} settings since the last apply, run [`profile diff`](/kong-harnesses/profile/diff/).
 
 ## Command usage
 

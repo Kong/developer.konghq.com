@@ -44,6 +44,28 @@ A rerun doesn't change what is already correct:
 * With a profile file or HTTPS URL, `setup` imports the profile again only when the source differs from the installed profile.
 * Without a source or `--profile`, `setup` starts profile creation again from the first question.
 
+## Approve the settings
+
+`setup` shows one review of the profile, the agent CLIs that it sets up, and the native profile settings of {{ site.claude_code }}.
+In a terminal, one yes approves all of them.
+
+`--auto-approve` doesn't approve the native profile settings, because they can run commands on this computer.
+To run `setup` without a terminal, add `--approve-native-settings`:
+
+```sh
+kong-harnesses setup PROFILE_URL --auto-approve --approve-native-settings
+```
+
+When your {{ site.claude_code }} settings already hold an API key or a credential header, `setup` asks before it removes the key, and saves a backup of the settings file first.
+`--auto-approve` doesn't answer this question.
+Without a terminal, `setup` stops with a message that says how to remove the key.
+
+## Use another {{ site.claude_code }} folder
+
+By default, `setup` configures {{ site.claude_code }} in `~/.claude`.
+To use another folder, pass `--claude-config-dir FOLDER`, or set `CLAUDE_CONFIG_DIR`.
+kong-harnesses remembers the folder for the profile, so later commands such as `profile edit` and `doctor` use it without the flag.
+
 ## Resume after a step fails
 
 `setup` stops at the first step that fails, and keeps each step that finished.
@@ -52,7 +74,16 @@ Fix the cause, then run that command.
 
 The resume command is usually the same `setup` command.
 After `profile create` saves a new profile, the resume command is `setup --profile PROFILE_NAME`, so you don't answer the profile creation questions again.
-It keeps the `--client`, `--no-browser`, `--auto-approve`, `--skip-route-check`, `--log-level`, and `--log-file` flags of your run.
+It keeps these flags of your run:
+
+* `--client`
+* `--no-browser`
+* `--auto-approve`
+* `--approve-native-settings`
+* `--skip-route-check`
+* `--claude-config-dir`
+* `--log-level`
+* `--log-file`
 
 When the gateway or this computer refuses an agent CLI, see [Setup errors](/kong-harnesses/errors/#setup-errors) for the message and its fix.
 

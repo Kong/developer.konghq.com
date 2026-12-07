@@ -33,7 +33,7 @@ tldr:
   q: How do I sign in to OpenCode with kong-harnesses?
   a: |
     Send OpenCode requests through {{site.ai_gateway}} with a short-lived Okta sign-in from the OpenCode gateway plugin instead of a long-lived API key.
-    Create an AI Model and a kong-harnesses profile, activate the profile, sign in with `opencode auth login`, and validate the setup with `kong-harnesses doctor`.
+    Create an AI Model and a kong-harnesses profile, apply the profile, sign in with `opencode auth login`, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
   - text: Sign in with kong-harnesses
@@ -149,7 +149,7 @@ kong-harnesses profile create \
 
 This guide sets up only OpenCode, so you can ignore warnings about other agent CLIs.
 
-## Activate the profile
+## Apply the profile
 
 Configure OpenCode to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/), so the OpenCode configuration names the gateway plugin:
 

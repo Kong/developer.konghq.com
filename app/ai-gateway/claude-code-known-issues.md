@@ -82,11 +82,11 @@ Add `"DISABLE_AUTOUPDATER": "1"` inside the `env` block of `~/.claude/settings.j
 You can also export `DISABLE_AUTOUPDATER=1` in your shell environment.
 
 A {{site.kong_harnesses}} profile that leaves auto-updates on keeps a `DISABLE_AUTOUPDATER` value that you set.
-Profile activation changes only a value that a previous activation wrote, and only if you haven't edited it.
+`profile apply` changes only a value that a previous apply wrote, and only if you haven't edited it.
 
-`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` also turns off auto-updates, but some profile choices make activation write that variable blank.
+`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` also turns off auto-updates, but some profile settings make `profile apply` write that variable blank.
 Set `DISABLE_AUTOUPDATER` instead.
-For the full activation rules, see [Claude Code choices](/kong-harnesses/profile-file/#claude-code-choices).
+For the full rules, see [Claude Code traffic outside the gateway](/kong-harnesses/claude-code-outside-traffic/).
 
 On a native or npm install, run `claude doctor` to confirm that auto-updates are off:
 

@@ -30,7 +30,7 @@ related_resources:
 
 A profile is a JSON document that sets where [{{site.ai_gateway}}](/ai-gateway/) is, how developers sign in, and how {{site.kong_harnesses}} sets up each agent CLI.
 It doesn't contain secrets, so you can share one file with every developer.
-[`profile create`](/kong-harnesses/profile/create/) writes the file and [`profile import`](/kong-harnesses/profile/import/) installs one, so edit a file only to set a field that `profile create` doesn't ask about.
+[`profile create`](/kong-harnesses/profile/create/) writes the file, [`profile edit`](/kong-harnesses/profile/edit/) changes it, and [`profile import`](/kong-harnesses/profile/import/) installs one, so edit a file by hand only to set a field that these commands don't ask about.
 Print an installed profile with `kong-harnesses profile get PROFILE_NAME -o json | jq '.profile'`.
 
 A profile can't have unknown fields, fields that its schema version doesn't allow, or duplicate keys.
@@ -38,7 +38,7 @@ A file is at most 65,536 bytes as saved.
 
 ```json
 {
-  "schema_version": 18,
+  "schema_version": 22,
   "name": "work",
   "display_name": "Work AI Gateway",
   "issuer": "https://login.example.com/oauth2/default",
@@ -61,20 +61,25 @@ A file is at most 65,536 bytes as saved.
   "clients": {
     "claude-code": {
       "route": "anthropic",
-      "models": {
-        "active": "claude-sonnet-5-5",
-        "default": "claude-sonnet-5-5",
-        "sonnet": "claude-sonnet-5-5",
-        "opus": "claude-opus-5-5",
-        "haiku": "claude-haiku-5-5",
-        "fable": "claude-fable-5-2",
-        "subagent": "claude-sonnet-5-5",
-        "background_classifier": "claude-haiku-5-5",
-        "auto_mode": "claude-sonnet-5-5"
-      },
-      "auto_updates": false,
-      "tool_search": true,
-      "advisor": false
+      "settings": {
+        "env": {
+          "ANTHROPIC_MODEL": "claude-sonnet-5-5",
+          "ANTHROPIC_DEFAULT_MODEL": "claude-sonnet-5-5",
+          "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
+          "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
+          "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5",
+          "ANTHROPIC_DEFAULT_FABLE_MODEL": "claude-fable-5-2",
+          "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-5",
+          "CLAUDE_CODE_BG_CLASSIFIER_MODEL": "claude-haiku-5-5",
+          "CLAUDE_CODE_AUTO_MODE_MODEL": "claude-sonnet-5-5",
+          "DISABLE_AUTOUPDATER": "1",
+          "DISABLE_TELEMETRY": "1"
+        },
+        "enableArtifact": false,
+        "permissions": {
+          "deny": ["WebFetch"]
+        }
+      }
     }
   }
 }
@@ -115,11 +120,16 @@ rows:
     description: >-
       The gateway routes, and the agent CLI blocks that use them.
       See [Routes](#routes) and [Clients](#clients).
-  - field: "`mcp_servers`"
+  - field: "`mcp_servers`, `mcp_gateway_hosts`"
     required: false
     description: >-
-      Gateway MCP servers for {{ site.claude_code }}.
+      Gateway MCP servers for {{ site.claude_code }}, and the other hosts of your gateway that serve them.
       See [MCP servers](#mcp-servers).
+  - field: "`gateway_settings`"
+    required: false
+    description: >-
+      The gateway route that serves {{ site.claude_code }} managed settings to a fleet build.
+      See [Fleet build options](/kong-harnesses/fleet-build-options/).
   - field: "`attribution`"
     required: false
     description: >-
@@ -230,7 +240,7 @@ A saved sign-in belongs to one security identity: the identity provider fields, 
 When a replacement profile changes any of them, developers sign in again, as [Sign in to a profile](/kong-harnesses/sign-in/#sign-in-to-a-profile) describes.
 An `environment_key` profile doesn't save a sign-in, and a change to other fields keeps it.
 You can't change the security identity while an agent CLI uses the profile.
-Run `profile cleanup` for that client or activate another profile there, replace the profile, then activate it again.
+Run `profile cleanup` for that client or apply another profile there, replace the profile, then apply it again.
 
 ## Routes
 
@@ -281,195 +291,63 @@ rows:
   - field: "`route`"
     required: true
     description: "The route that {{ site.claude_code }} uses."
-  - field: "`models`"
+  - field: "`settings`"
     required: true
-    description: "See [Models](#models)."
-  - field: "Choices, such as `auto_updates`"
-    required: false
-    description: "See [Claude Code choices](#claude-code-choices)."
-  - field: "`telemetry`"
-    required: false
-    description: >-
-      Where {{ site.claude_code }} sends [OpenTelemetry data](https://code.claude.com/docs/en/monitoring-usage).
-      See [Telemetry](#telemetry).
-  - field: "`request_shape`"
-    required: false
-    description: >-
-      Changes to the requests that {{ site.claude_code }} sends, for a gateway or model that doesn't support some of them.
-      See [Request shape](#request-shape).
+    description: "See [Settings](#settings)."
   - field: "`model_metadata`"
     required: false
     description: >-
       How the `/model` picker describes a gateway model.
       See [Model metadata](#model-metadata).
+  - field: "`default_behaves_as`"
+    required: false
+    description: >-
+      Version 23 and later.
+      The Claude model ID that each gateway model acts like when its ID doesn't contain `claude` or `anthropic` and `model_metadata` doesn't name one.
+      Name a model whose context window the gateway models can hold.
   - field: "`pricing`"
     required: false
     description: >-
       The prices that {{ site.claude_code }} uses to show cost.
       See [Pricing](#pricing).
-{% endtable %}
-
-#### Models
-
-`profile apply` writes each role as a {{ site.claude_code }} [model environment variable](https://code.claude.com/docs/en/model-config).
-
-{% table %}
-columns:
-  - title: Field
-    key: field
-  - title: Required
-    key: required
-  - title: Description
-    key: description
-rows:
-  - field: "`active`, `default`, `sonnet`, `opus`, `haiku`, `fable`, `subagent`, `background_classifier`, `auto_mode`"
-    required: true
-    description: "The gateway model for each role."
-  - field: "`max_context_tokens`"
+  - field: "`status_line_served_model`"
     required: false
     description: >-
-      From 8192 to 10000000.
-      Set it when the gateway models have a smaller context window than {{ site.claude_code }} expects.
+      Version 23 and later.
+      `false` makes the [status bar](/kong-harnesses/statusline/) show only the model that {{ site.claude_code }} reports, not the model that served the turn.
 {% endtable %}
 
-#### Claude Code choices
+#### Settings
 
-Each choice is optional.
-`true` turns a {{ site.claude_code }} feature on and `false` turns it off, by writing its [environment variable or setting](https://code.claude.com/docs/en/env-vars).
+`settings` holds {{ site.claude_code }} [settings](https://code.claude.com/docs/en/settings), with the same keys and values as `settings.json`, and `profile apply` writes them to the {{ site.claude_code }} user settings.
+Write each value in `env` as a string.
 Run `kong-harnesses profile apply PROFILE_NAME --dry-run` to see what a profile writes.
-For the hosts that each choice contacts and what turning it off costs, see [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
 
-{% table %}
-columns:
-  - title: Choice
-    key: choice
-  - title: Feature
-    key: feature
-rows:
-  - choice: "`auto_updates`"
-    feature: >-
-      Automatic updates, and nonessential traffic.
-      See [Choices that can't go together](#choices-that-can-t-go-together).
-  - choice: "`tool_search`"
-    feature: >-
-      Tool search.
-      `true` requires `tool_reference: true` on the route.
-  - choice: "`advisor`"
-    feature: >-
-      The advisor tool.
-      `true` requires `advisor: true` on the route.
-  - choice: "`artifact`"
-    feature: >-
-      The artifact tool.
-      `true` requires `artifact: true` on the route.
-  - choice: "`hint_headers`"
-    feature: "Headers that tell the gateway the kind of request, such as `agent-request-kind` and `agent-type`."
-  - choice: "`anthropic_telemetry`"
-    feature: "Usage metrics that {{ site.claude_code }} sends to Anthropic."
-  - choice: "`feature_flags`"
-    feature: "Feature flag lookups at Anthropic."
-  - choice: "`error_reports`"
-    feature: "Error reports to Anthropic."
-  - choice: "`official_marketplace_autoinstall`"
-    feature: "The automatic install of the official {{ site.claude_code }} plugin marketplace on first start."
-  - choice: "`connectors`"
-    feature: "MCP connectors from the claude.ai account of the developer."
-  - choice: "`fast_mode`"
-    feature: "Fast mode."
-  - choice: "`bug_command`, `feedback_command`"
-    feature: >-
-      `/bug` and `/feedback`, which upload the conversation to Anthropic.
-      They are one switch, so set both to the same value, or neither.
-  - choice: "`feedback_survey`"
-    feature: "The feedback survey, which sends session ratings to Anthropic."
-  - choice: "`cost_warnings`"
-    feature: "Warnings about Anthropic API spend."
-  - choice: "`webfetch_preflight`"
-    feature: "The check of each WebFetch domain against the blocklist of Anthropic."
-  - choice: "`auto_mode_gateway_check`"
-    feature: >-
-      Version 18 and later.
-      `true` sends the auto mode check to the `auto_mode` model through the gateway.
-      `false` sends the check to the model API.
-      A model that isn't Claude doesn't return a verdict, so auto mode prompts for or denies each checked action.
-{% endtable %}
+* Set the nine model variables in `env` that the example shows.
+  Set `CLAUDE_CODE_MAX_CONTEXT_TOKENS` too when the gateway models have a smaller context window than {{ site.claude_code }} expects.
+* Don't set the gateway connection, the sign-in, proxy and certificate variables, `availableModels`, or `modelPricing`.
+  `profile import` refuses them, because the profile fields, `model_metadata`, `pricing`, and `fleet build` set them, and each computer keeps its own proxy and certificate settings.
+* `profile import` refuses a setting that turns on tool search, the advisor tool, or artifacts when the route doesn't serve that feature.
+* For the settings that turn off traffic outside the gateway, see [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
 
-A choice that the profile leaves out writes nothing, except `false` for `tool_search`, `advisor`, and `artifact` when the route doesn't serve that feature.
-When a new profile leaves out a choice or sets `auto_updates: true`, `profile apply` restores the value that the setting had before activation, or keeps the current value if it changed since.
+Settings that can run commands, contact other hosts, or install plugins need the developer's approval.
+[`setup`](/kong-harnesses/setup/) and [`profile apply`](/kong-harnesses/profile/apply/) list them and ask at a terminal, and `--approve-native-settings` approves them in a script.
 
-#### Choices that can't go together
+To start from your own {{ site.claude_code }} settings, merge a settings file into a saved profile with [`profile import-settings`](/kong-harnesses/profile/import-settings/).
+The profile keeps its own value when both set the same key.
 
-Two settings turn off more than one feature:
+#### Legacy {{ site.claude_code }} fields
 
-{% table %}
-columns:
-  - title: Setting
-    key: setting
-  - title: Written by
-    key: writer
-  - title: Also turns off
-    key: off
-rows:
-  - setting: "`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`"
-    writer: "`auto_updates: false`"
-    off: "Telemetry, feature flags, error reports, `/bug`, `/feedback`, the feedback survey, subscription artifacts, and the advisor tool on `anthropic-messages`."
-  - setting: "`DISABLE_TELEMETRY`"
-    writer: "`anthropic_telemetry: false`"
-    off: "Feature flags, error reports, and the feedback survey."
-{% endtable %}
+Versions 12 to 21 set {{ site.claude_code }} with `models`, choices such as `auto_updates`, `telemetry`, and `request_shape` in place of `settings`.
+{{site.kong_harnesses}} still reads these profiles, but you can't add `settings` to them.
+To move a profile to the current format, write a converted copy with [`profile convert`](/kong-harnesses/profile/convert/):
 
-A profile can't turn a feature on and turn off a setting that it requires.
-When a profile turns on a feature that `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` turns off, `profile apply` writes that setting blank.
-Then `auto_updates: false` turns off only automatic updates of {{ site.claude_code }}, its plugins, and its marketplaces (set `FORCE_AUTOUPDATE_PLUGINS=1` to keep plugin updates), and each choice set to `false` still turns its feature off.
+```sh
+kong-harnesses profile convert work --output work-native.json
+```
 
-#### Telemetry
-
-`telemetry` sets where {{ site.claude_code }} sends its OpenTelemetry data:
-
-{% table %}
-columns:
-  - title: Field
-    key: field
-  - title: Required
-    key: required
-  - title: Description
-    key: description
-rows:
-  - field: "`endpoint`"
-    required: true
-    description: >-
-      The collector URL.
-      It uses `https://`, or `http://` for a collector on this computer.
-  - field: "`protocol`"
-    required: false
-    description: "`http/protobuf` (default), `http/json`, or `grpc`."
-  - field: "`resource_attributes`"
-    required: false
-    description: "Up to 8 names and values that {{ site.claude_code }} adds to each data point."
-{% endtable %}
-
-#### Request shape
-
-The block requires at least one field.
-
-{% table %}
-columns:
-  - title: Field
-    key: field
-  - title: Description
-    key: description
-rows:
-  - field: "`experimental_betas`"
-    description: "`false` turns experimental betas off, and tool search stays off with them."
-  - field: "`betas`"
-    description: "A list of beta names."
-  - field: "`thinking`, `interleaved_thinking`, `nonstreaming_fallback`"
-    description: "`false` turns the feature off."
-  - field: "`prompt_caching`"
-    description: "`off`, `5m`, or `1h`."
-  - field: "`extra_body`"
-    description: "A JSON object that {{ site.claude_code }} adds to each request."
-{% endtable %}
+Review the changes that the command lists.
+If an agent CLI uses the profile, run `kong-harnesses profile cleanup` first, then import the new file with `profile import`.
 
 #### Model metadata
 
@@ -525,14 +403,16 @@ columns:
   - title: Description
     key: description
 rows:
-  - field: "`path`"
+  - field: "`path` or `url`"
     required: true
     description: >-
-      The path on the gateway origin.
-      It starts with `/` and doesn't end with `/`.
+      A `path` on the gateway origin, which starts with `/` and doesn't end with `/`.
+      From version 19, an absolute `url` instead, on a host in `mcp_gateway_hosts` or on another server.
   - field: "`sign_in`"
     required: false
-    description: "Leave it unset to send the model sign-in, or set `oauth` for a server with its own OAuth sign-in, or `key` for a server that takes a key from you."
+    description: >-
+      Leave it unset to send the model sign-in, or the identity provider sign-in of a `subscription` profile.
+      Set `oauth` for a server with its own OAuth sign-in, `key` for a server that takes a key from you, or, from version 19, `none` for an `https://` server that gets no sign-in from {{site.kong_harnesses}}.
   - field: "`oauth_client_id`, `oauth_callback_port`"
     required: false
     description: >-
@@ -546,6 +426,9 @@ rows:
       The default is `apikey`.
 {% endtable %}
 
+`mcp_gateway_hosts` lists the other hosts of your gateway, as `host` or `host:port`, that get the model sign-in.
+A server with the model sign-in must be on the gateway origin or on one of these hosts.
+
 The `sign_in` setting of the profile limits the servers that it can list:
 
 {% table %}
@@ -556,11 +439,9 @@ columns:
     key: servers
 rows:
   - profile: "`sign_in: static_key`"
-    servers: "`oauth` and `key` servers."
+    servers: "`oauth`, `key`, and `none` servers."
   - profile: "`sign_in: environment_key`"
-    servers: "`oauth` servers."
-  - profile: "`sign_in: subscription`"
-    servers: "None."
+    servers: "`oauth` and `none` servers."
   - profile: "An `http://` gateway"
     servers: "No `oauth` servers."
 {% endtable %}
@@ -573,8 +454,9 @@ The size limit applies to the file as saved, so a UTF-16 file holds about half a
 ## Schema versions
 
 `schema_version` controls which fields a profile can use.
-`profile create` writes the latest version, and a release can't read newer versions, so older releases can't import it.
-To share one profile across releases, use the lowest version that has every field that you need:
+`profile create` writes version 22, and a release can't read newer versions than it knows, so older releases can't import it.
+To share one profile across releases, use the lowest version that has every field that you need.
+For releases before 0.24.0, create the profile with `profile create --legacy-format`, which writes version 19.
 
 {% table %}
 columns:
@@ -608,6 +490,15 @@ rows:
   - version: "18"
     adds: "`auto_mode_gateway_check`, and new rules for what `auto_updates: false` and `feature_flags` write."
     release: "0.18.0"
+  - version: "19"
+    adds: "MCP server `url`, `sign_in: none`, and `mcp_gateway_hosts`."
+    release: "0.22.0"
+  - version: "22"
+    adds: "`settings` in place of the legacy {{ site.claude_code }} fields, and `gateway_settings`."
+    release: "0.24.0"
+  - version: "23"
+    adds: "`default_behaves_as` and `status_line_served_model`."
+    release: "0.26.0"
 {% endtable %}
 
 Some values require a newer release than their version:

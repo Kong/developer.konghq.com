@@ -1,6 +1,6 @@
 ---
 title: kong-harnesses status
-description: Inspect one profile's local login and client activation state.
+description: Inspect one profile's local login and agent CLI setup.
 
 content_type: reference
 layout: reference
@@ -12,7 +12,8 @@ breadcrumbs:
   - /kong-harnesses/
 ---
 
-The `status` command inspects one profile's local login and client activation state. Unlike `doctor`, it opens no network connections and writes no settings.
+The `status` command inspects one profile's local login and agent CLI setup.
+Unlike `doctor`, it opens no network connections and writes no settings.
 
 ## Command usage
 

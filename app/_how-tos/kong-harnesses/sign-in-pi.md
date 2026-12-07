@@ -34,7 +34,7 @@ tldr:
   a: |
     Send pi requests through {{site.ai_gateway}} with a short-lived Okta sign-in instead of a long-lived API key.
     Remove any saved `kong` entry from the pi `auth.json` first, because pi sends a saved key instead of a kong-harnesses token.
-    Then create an AI Model and a kong-harnesses profile, sign in, activate the profile, and validate the setup with `kong-harnesses doctor`.
+    Then create an AI Model and a kong-harnesses profile, sign in, apply the profile, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
   - text: Sign in with kong-harnesses
@@ -117,7 +117,7 @@ Open `auth.json` in pi's agent directory, which is `~/.pi/agent/auth.json` by de
 
 {% include kong-harnesses/sign-in-login-steps.md cli_name="pi" profile="quickstart" %}
 
-## Activate the profile
+## Apply the profile
 
 Configure pi to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 

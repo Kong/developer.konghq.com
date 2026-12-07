@@ -30,7 +30,7 @@ related_resources:
 ---
 
 Some {{ site.claude_code }} features need a claude.ai or Anthropic Console account, send data to Anthropic, or behave differently with gateway models.
-To inspect the {{ site.claude_code }} choices in a profile, run `kong-harnesses profile get PROFILE_NAME`.
+To inspect the {{ site.claude_code }} settings in a profile, run `kong-harnesses profile get PROFILE_NAME`.
 
 ## Features that change
 
@@ -57,6 +57,11 @@ rows:
       Some models cannot search the web, but answer as if they did.
       When the gateway or the profile names such a model, WebSearch says that no search ran.
     recover: Switch to a Claude model with `/model` when you need a web search.
+  - feature: Context window of gateway models
+    why: "{{ site.claude_code }} assumes a 1M-token window for a model ID that it doesn't know, so it can send more than a smaller gateway model accepts."
+    recover: >-
+      `profile apply` names a Claude model with a smaller window for each such model.
+      To choose that model, set `behaves_as` in [`model_metadata`](/kong-harnesses/profile-file/#model-metadata), or `default_behaves_as`.
 {% endtable %}
 
 ## Features that depend on the profile and route

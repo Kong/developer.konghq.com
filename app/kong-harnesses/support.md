@@ -174,7 +174,7 @@ The support report allowlist includes the following environment variables, subje
 * Proxy variables (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`, `http_proxy`, `https_proxy`, and `no_proxy`)
 * `CLAUDE_CONFIG_DIR`
 * `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`
-* Internal kong-harnesses metadata variables (`KONG_HARNESSES_FLEET_BUILD`, `KONG_HARNESSES_FLEET_PRICING`, `AGENT_AUTH_CLI_FLEET_BUILD`, and `AGENT_AUTH_CLI_FLEET_PRICING`)
+* Internal kong-harnesses metadata variables (`KONG_HARNESSES_FLEET_BUILD`, `KONG_HARNESSES_FLEET_POLICY_KEY`, and `KONG_HARNESSES_FLEET_PRICING`)
 
 #### Unredacted metadata
 

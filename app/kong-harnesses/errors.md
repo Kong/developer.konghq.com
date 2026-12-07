@@ -115,10 +115,10 @@ rows:
     fix: >-
       A key-authenticated SSH session can't use DPAPI.
       Use your desktop session or a password-authenticated SSH session.
-  - message: "`... is using the sign-in callback address, or Windows reserved that port` (Windows)"
+  - message: "`is using the sign-in callback address`"
     fix: >-
-      Find the port in `Redirect URI` in the output of `kong-harnesses profile get PROFILE_NAME`, and compare it with `netsh interface ipv4 show excludedportrange protocol=tcp`.
-      If Windows reserved the port, ask your administrator for a profile with a free registered port.
+      Do the step that the message gives, then sign in again.
+      On Windows, if the `netsh` commands in the message list the port, ask your administrator for a profile with a free registered port.
 {% endtable %}
 
 ## Profile errors
@@ -130,7 +130,7 @@ columns:
   - title: What to do
     key: fix
 rows:
-  - message: "`profile import rejected; check the profile document`"
+  - message: "`profile import rejected`"
     fix: >-
       The profile isn't valid for this release.
       See the [profile file reference](/kong-harnesses/profile-file/).
@@ -177,7 +177,7 @@ columns:
   - title: What to do
     key: fix
 rows:
-  - message: "`setup stopped at step`"
+  - message: "`Setup stopped at`"
     fix: >-
       Fix the cause, then run the command from the message.
       It resumes after the finished steps.

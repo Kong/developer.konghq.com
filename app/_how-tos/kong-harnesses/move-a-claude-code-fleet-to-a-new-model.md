@@ -59,6 +59,8 @@ tldr:
 When Anthropic releases a new Claude model, your managed {{ site.claude_code }} computers keep using the earlier model until you move them.
 You add the new model to {{ site.ai_gateway }}, and then rebuild the fleet with the new model name.
 Developers switch the next time they restart {{ site.claude_code }}, so active sessions keep working.
+This page is for a build without a gateway route.
+With a [gateway route](/kong-harnesses/fleet-build-options/#serve-the-policy-from-a-gateway-route), set the new model in the profile, and build again.
 
 ## Create the new AI Model
 

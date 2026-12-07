@@ -33,7 +33,7 @@ tldr:
   q: How do I sign in to Codex with kong-harnesses?
   a: |
     Send Codex requests through {{site.ai_gateway}} to an OpenAI Responses model with a short-lived Okta sign-in instead of a long-lived API key.
-    Create the AI Model and a kong-harnesses profile for an HTTPS gateway, sign in, activate the profile, and validate the setup with `kong-harnesses doctor`.
+    Create the AI Model and a kong-harnesses profile for an HTTPS gateway, sign in, apply the profile, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
   - text: Sign in with kong-harnesses
@@ -188,7 +188,7 @@ kong-harnesses profile create \
 
 {% include kong-harnesses/sign-in-login-steps.md cli_name="Codex" profile="codex" %}
 
-## Activate the profile
+## Apply the profile
 
 Configure Codex to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 

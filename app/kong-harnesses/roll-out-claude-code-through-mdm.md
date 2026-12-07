@@ -41,7 +41,7 @@ related_resources:
 ---
 
 `kong-harnesses fleet build` locks managed macOS, Linux, and Windows computers to {{ site.ai_gateway }}.
-It writes a machine-wide kong-harnesses profile and [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings), which developers can't override.
+It writes a machine-wide kong-harnesses profile, [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings), which developers can't override, and a Claude Desktop policy.
 Developers don't import a profile.
 They sign in through the browser on first use, and kong-harnesses renews the token.
 
@@ -92,6 +92,7 @@ Make these choices first, as described in [Plan a {{ site.claude_code }} fleet b
 * [Delivery method](/kong-harnesses/fleet-build-options/#choose-the-delivery-method) and [existing policy](/kong-harnesses/fleet-build-options/#check-your-existing-policy)
 * [MCP server mode](/kong-harnesses/fleet-build-options/#choose-an-mcp-server-mode)
 * [Host settings and WSL](/kong-harnesses/fleet-build-options/#choose-host-settings-and-wsl)
+* [Claude Desktop policy](/kong-harnesses/fleet-build-options/#include-the-claude-desktop-policy) and an optional [gateway route](/kong-harnesses/fleet-build-options/#serve-the-policy-from-a-gateway-route)
 * [Version bounds](/kong-harnesses/fleet-build-options/#set-version-bounds) and [model overrides](/kong-harnesses/fleet-build-options/#override-models)
 
 Remove all secrets from the `--policy` and `--mcp-config` files, because every account on a computer can read them.
@@ -139,7 +140,7 @@ Replace `DELIVERY` with `file` or `mdm`.
 To make {{ site.claude_code }} in WSL read the Windows managed settings, add `--wsl inherit`.
 
 ```powershell
-kong-harnesses fleet build --profile work --platform windows --delivery DELIVERY --executable 'C:\Program Files\Kong\kong-harnesses\kong-harnesses.exe' --policy 'POLICY_FILE' --mcp-servers MCP_MODE --output-dir fleet-windows-GROUP
+kong-harnesses fleet build --profile work --platform windows --delivery DELIVERY --executable 'C:\Program Files\Kong\kong-harnesses\kong-harnesses.exe' --policy 'POLICY_FILE' --desktop-policy 'DESKTOP_POLICY_FILE' --mcp-servers MCP_MODE --output-dir fleet-windows-GROUP
 ```
 
 {% endnavtab %}
@@ -149,6 +150,9 @@ Replace the placeholders:
 
 * `POLICY_FILE`: The file that holds the current policy.
   Without a policy, replace `--policy 'POLICY_FILE'` with `--no-policy`.
+* `DESKTOP_POLICY_FILE`: On Windows, the current Claude Desktop machine policy.
+  Without one, replace `--desktop-policy 'DESKTOP_POLICY_FILE'` with `--no-desktop-policy`.
+  On macOS and Linux, add the flag only to keep your Desktop settings, as in [Include the Claude Desktop policy](/kong-harnesses/fleet-build-options/#include-the-claude-desktop-policy).
 * `MCP_MODE`: `exclusive`, `allowlist`, or `any`, and the flags that the mode needs.
 * `GROUP`: A group name without spaces.
 
@@ -177,7 +181,7 @@ rows:
   - item: "MCP servers (`exclusive` only)"
     path: "`/Library/Application Support/ClaudeCode/managed-mcp.json`"
   - item: "Outside `root/`"
-    path: "`scripts/preinstall`, and `mdm/com.anthropic.claudecode.plist` for an MDM build"
+    path: "`scripts/preinstall`, `mdm/com.anthropic.claudefordesktop.mobileconfig` for Claude Desktop, and `mdm/com.anthropic.claudecode.plist` for an MDM build"
 {% endtable %}
 
 {% endnavtab %}
@@ -196,6 +200,8 @@ rows:
     path: "`/etc/kong-harnesses/profiles/work.json`"
   - item: "MCP servers (`exclusive` only)"
     path: "`/etc/claude-code/managed-mcp.json`"
+  - item: "Claude Desktop policy"
+    path: "`/etc/claude-desktop/managed-settings.json`"
 {% endtable %}
 
 {% endnavtab %}
@@ -215,7 +221,7 @@ rows:
   - item: "MCP servers (`exclusive` only)"
     path: "`C:\\Program Files\\ClaudeCode\\managed-mcp.json`"
   - item: "Outside `root/`"
-    path: "`mdm/Settings.json` for an MDM build"
+    path: "`claude-desktop.reg` for Claude Desktop, and `mdm/Settings.json` for an MDM build, which puts `claude-desktop.reg` under `mdm/`"
 {% endtable %}
 
 {% endnavtab %}
@@ -223,6 +229,8 @@ rows:
 
 `--output-dir` also holds the build record, `kong-harnesses-fleet-BUILD_ID.json`.
 Keep it with your policy, because you need it for `--record` and `fleet remove`.
+
+Check the build folder with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/), for example `kong-harnesses fleet check fleet-macos-GROUP`.
 
 {:.info}
 > **Before you deploy, check that:**
@@ -276,6 +284,7 @@ Don't install kong-harnesses with Homebrew on managed Macs, because Homebrew sha
    In Microsoft Intune, add it as a [macOS app (PKG)](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos), not as a line-of-business app, which Intune may not detect without an `.app` bundle in `/Applications`.
 1. For an MDM build, upload `mdm/com.anthropic.claudecode.plist` as Custom Settings for `com.anthropic.claudecode`.
    It replaces the existing policy.
+1. Deploy `mdm/com.anthropic.claudefordesktop.mobileconfig` through MDM at system scope.
 
 {% endnavtab %}
 {% navtab "Linux" %}
@@ -295,6 +304,7 @@ Don't install kong-harnesses with Homebrew on managed Macs, because Homebrew sha
    It also runs `icacls /reset` on each path that it writes, so existing folders such as `C:\Program Files\ClaudeCode` lose their explicit ACLs.
 1. For an MDM build, set the `REG_SZ` value `Settings` under `HKLM\SOFTWARE\Policies\ClaudeCode` to the single-line JSON in `mdm/Settings.json`.
    It replaces the existing value.
+1. Deploy the values in `claude-desktop.reg` under `HKLM\SOFTWARE\Policies\Claude` through your MDM tool or Group Policy, or import the file as an administrator.
 
 Only `Administrators`, `SYSTEM`, or `TrustedInstaller` may own and write the machine-wide profile and its folders, up to `C:\Program Files`, and the path can't have symlinks or junctions.
 
@@ -405,7 +415,7 @@ rows:
       Server-managed settings outrank the build, and cached remote settings can stay for up to 24 hours.
       Remove the conflicting credentials, as in [Check your existing policy](/kong-harnesses/fleet-build-options/#check-your-existing-policy).
   - label: "`(helper)`"
-    fix: "A `policyHelper` or `policyHelpers` key in the MDM policy, `managed-settings.json`, or `managed-settings.d/` overrides the managed settings. Remove it from all managed sources."
+    fix: "On a build without a [gateway route](/kong-harnesses/fleet-build-options/#serve-the-policy-from-a-gateway-route), a `policyHelper` or `policyHelpers` key in the MDM policy, `managed-settings.json`, or `managed-settings.d/` overrides the managed settings. Remove it from all managed sources."
   - label: "`(parent process)`"
     fix: "Only the settings of a host app loaded. Start `claude` from a terminal to confirm, then deploy again."
 {% endtable %}
@@ -450,7 +460,7 @@ rows:
 When you build with `--host-settings merge`, or a managed source sets `parentSettingsBehavior` to `merge`, start a session from each supported host app, such as the {{ site.claude_code }} extension for VS Code.
 Run `/status`, `/mcp`, and a test prompt.
 Terminal sessions and `doctor` don't read the settings that a host app passes.
-Claude Desktop isn't a supported host app.
+For the Code tab in Claude Desktop, deploy the Desktop policy of the build, start a Code session, and sign in when the browser opens.
 For details, see [Host settings](/kong-harnesses/fleet-build-options/#host-settings).
 
 ### WSL on Windows

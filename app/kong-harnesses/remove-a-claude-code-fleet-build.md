@@ -40,7 +40,7 @@ related_resources:
     url: /kong-harnesses/move-a-claude-code-fleet-to-a-new-model/
 ---
 
-Removing a {{ site.claude_code }} fleet build takes the managed settings, the machine-wide profile, and the `managed-mcp.json` file that you deployed with [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/) off your managed computers.
+Removing a {{ site.claude_code }} fleet build takes the managed settings, the Claude Desktop policy, the machine-wide profile, and the `managed-mcp.json` file that you deployed with [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/) off your managed computers.
 Do the steps in this order, so that your deployment tool doesn't install the files again and developers can still sign out.
 
 ## Before you start
@@ -52,6 +52,7 @@ You need:
 * **The current MDM policy, for an MDM build.** Export the policy that the managed computers get now.
   For where each platform stores it, see [MDM policy location](/kong-harnesses/fleet-build-options/#mdm-policy-location).
 * **The current `managed-mcp.json`, for an `exclusive` MCP build.** Copy the file that the managed computers have now.
+* **The current Claude Desktop policy, if you deployed the Desktop policy of the build.** Export the policy that the managed computers get now.
 * **Access to the tool that deployed the build.** This is your MDM tool, such as Jamf Pro or Microsoft Intune, on macOS and Windows, and your configuration management on Linux.
   You use it to unassign the deployment and, for an MDM build, to update or remove the MDM policy.
 * **Administrator rights on the managed computers.** You use them to delete the build files and to validate the removal on a test computer.
@@ -63,7 +64,7 @@ Before you unassign the deployment, have every developer on a managed computer d
 1. Sign out of the machine-wide profile with [`kong-harnesses logout --profile PROFILE_NAME`](/kong-harnesses/logout/).
    Replace `PROFILE_NAME` with your profile name.
    After you remove the build, `logout` can't read the profile to revoke the sign-in.
-1. If the developer activated the profile for {{ site.claude_code }} in their user settings, run [`kong-harnesses profile cleanup --client claude-code`](/kong-harnesses/profile/cleanup/).
+1. If the developer applied the profile to {{ site.claude_code }} in their user settings, run [`kong-harnesses profile cleanup --client claude-code`](/kong-harnesses/profile/cleanup/).
    The [`profile apply`](/kong-harnesses/profile/apply/) command sets up an agent CLI, such as {{ site.claude_code }}, to use a profile, and `profile cleanup` removes the settings that kong-harnesses added.
 
 ## Unassign the deployment
@@ -90,11 +91,9 @@ rows:
 
 ## Generate the removal plan
 
-`kong-harnesses fleet remove` shows you how to remove a fleet build.
+[`kong-harnesses fleet remove`](/kong-harnesses/fleet/remove/) shows you how to remove a fleet build.
 It reads the build record and prints a plan.
 It doesn't change any computer, so you apply the plan yourself, as described in [Apply the removal output](#apply-the-removal-output).
-
-<!-- TODO: link the generated `kong-harnesses fleet remove` flag reference here when it is published. -->
 
 Run the command on your administration computer.
 The flags to pass depend on how you built your fleet:
@@ -123,10 +122,19 @@ rows:
       The `managed-mcp.json` file that the computers have now.
       `fleet remove` refuses a file that holds none of the gateway servers of the build.
       If you took those servers out of the file, put each one back as the build wrote it.
+  - flag: "`--desktop-policy 'DESKTOP_POLICY_FILE'`"
+    when: Builds whose Claude Desktop policy you deployed
+    value: |
+      The Claude Desktop policy that the computers get now.
+      If `fleet remove` writes a replacement policy, deploy it in place of the existing Desktop policy.
+      Remove the Desktop policy only when the output tells you to.
+  - flag: "`--desktop-delivery registry`"
+    when: Windows Desktop policies that you imported as a registry file
+    value: Pass your registry export with `--desktop-policy`, and import the `.reg` file that `fleet remove` writes, as an administrator.
   - flag: "`--output-dir fleet-removed-BUILD_ID`"
     when: Policy keys or your own MCP servers remain
     value: |
-      A new or empty folder, where `fleet remove` writes the remaining policy and `managed-mcp.json`.
+      A new or empty folder, where `fleet remove` writes the remaining policies and `managed-mcp.json`.
       Replace `BUILD_ID` with the build ID.
 {% endtable %}
 
@@ -152,6 +160,8 @@ For an `exclusive` MCP build, add `--mcp-config 'MCP_CONFIG_FILE'`.
 
 {% endnavtab %}
 {% endnavtabs %}
+
+If you deployed the Claude Desktop policy of the build, add `--desktop-policy 'DESKTOP_POLICY_FILE'` and `--output-dir fleet-removed-BUILD_ID`.
 
 ## Apply the removal output
 

@@ -5,8 +5,7 @@ kong-harnesses
 {% capture details_content %}
 This tutorial uses [kong-harnesses](/kong-harnesses/) to sign in developers and configure their coding agents.
 
-Install kong-harnesses 0.17.1 or later.
-Earlier releases accept only an `https://` gateway origin.
+Install kong-harnesses 0.26.0 or later.
 
 {:.info}
 > **Supported computers:** kong-harnesses runs on macOS, on Windows 11, and on Linux desktops with Secret Service, such as Ubuntu 26.04, 24.04 and 22.04, and Red Hat Enterprise Linux 9, on amd64 and arm64.

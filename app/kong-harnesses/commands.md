@@ -1,6 +1,6 @@
 ---
 title: "{{site.kong_harnesses}} commands"
-description: "Find the {{site.kong_harnesses}} command for each task: set up and sign in, manage profiles, check your setup, get an access token, and show budget numbers."
+description: "Find the {{site.kong_harnesses}} command for each task."
 content_type: reference
 layout: reference
 
@@ -28,7 +28,7 @@ related_resources:
     url: /kong-harnesses/install/
 ---
 
-{{site.kong_harnesses}} has one command for each task: setting up a computer, signing in, managing profiles, checking the setup, and getting an access token.
+{{site.kong_harnesses}} has one command for each task.
 Use this page to find the command that fits your task, then follow the link to its page for the full list of options.
 
 Most developers run [`setup`](/kong-harnesses/setup/) once and [`doctor`](/kong-harnesses/doctor/) when something stops working.
@@ -61,6 +61,7 @@ rows:
 
 A profile names the gateway, the identity provider, and the model.
 An administrator creates a profile once with `profile create`, and developers install it with `profile import`.
+After you edit a {{site.claude_code}} setting that the profile sets, run `profile diff` to see the change and `profile pull` to save it in the profile.
 
 {% table %}
 columns:
@@ -83,10 +84,25 @@ rows:
     description: "Show the settings of an installed profile."
   - command: |
       [kong-harnesses profile apply](/kong-harnesses/profile/apply/)
-    description: "Configure one or every detected agent CLI to use a profile."
+    description: "Apply a profile to the installed agent CLIs and set it as the default."
   - command: |
       [kong-harnesses profile default](/kong-harnesses/profile/default/)
     description: "Choose the profile that commands use when you don't give `--profile`."
+  - command: |
+      [kong-harnesses profile edit](/kong-harnesses/profile/edit/)
+    description: "Change a saved profile."
+  - command: |
+      [kong-harnesses profile diff](/kong-harnesses/profile/diff/)
+    description: "Show changes to the Claude Code settings and the gateway settings."
+  - command: |
+      [kong-harnesses profile pull](/kong-harnesses/profile/pull/)
+    description: "Save changes from Claude Code or the gateway in a native profile."
+  - command: |
+      [kong-harnesses profile import-settings](/kong-harnesses/profile/import-settings/)
+    description: "Merge a Claude Code settings file into a native profile."
+  - command: |
+      [kong-harnesses profile convert](/kong-harnesses/profile/convert/)
+    description: "Convert a legacy profile to the native format."
   - command: |
       [kong-harnesses profile cleanup](/kong-harnesses/profile/cleanup/)
     description: "Remove the agent CLI settings that kong-harnesses owns."
@@ -157,6 +173,73 @@ rows:
     description: "Refresh the budget numbers of a profile."
 {% endtable %}
 
+## Build settings for managed computers
+
+Administrators run `fleet build` to build the {{site.claude_code}} and Claude Desktop policies for every managed computer of an organization.
+For the full process, see [Roll out a {{site.claude_code}} fleet build](/kong-harnesses/roll-out-claude-code-through-mdm/).
+
+{% table %}
+columns:
+  - title: Command
+    key: command
+  - title: Description
+    key: description
+rows:
+  - command: |
+      [kong-harnesses fleet build](/kong-harnesses/fleet/build/)
+    description: "Build the Claude Code and Claude Desktop policies for one fleet profile."
+  - command: |
+      [kong-harnesses fleet check](/kong-harnesses/fleet/check/)
+    description: "Check the policies in a fleet build, or a gateway settings file."
+  - command: |
+      [kong-harnesses fleet keygen](/kong-harnesses/fleet/keygen/)
+    description: "Generate the key pair that signs gateway settings."
+  - command: |
+      [kong-harnesses fleet sign](/kong-harnesses/fleet/sign/)
+    description: "Sign gateway settings with an Ed25519 private key."
+  - command: |
+      [kong-harnesses fleet migrate](/kong-harnesses/fleet/migrate/)
+    description: "Show how to move the policy options of a 0.23.x fleet build to a profile."
+  - command: |
+      [kong-harnesses fleet remove](/kong-harnesses/fleet/remove/)
+    description: "Show how to remove a fleet build from every managed computer."
+{% endtable %}
+
+## Use a profile in a container or an SSH session
+
+Run `relay` on your computer to pass access tokens into a container or an SSH session, so the sign-in stays on your computer.
+In that place, run the `relay` subcommands to install the profile and set up the agent CLIs.
+
+{% table %}
+columns:
+  - title: Command
+    key: command
+  - title: Description
+    key: description
+rows:
+  - command: |
+      [kong-harnesses relay](/kong-harnesses/relay/)
+    description: "Pass access tokens of a profile into a container or an SSH session."
+  - command: |
+      [kong-harnesses relay import](/kong-harnesses/relay/import/)
+    description: "Install a profile that a relay serves."
+  - command: |
+      [kong-harnesses relay activate](/kong-harnesses/relay/activate/)
+    description: "Set up agent CLIs to get tokens from a relay."
+  - command: |
+      [kong-harnesses relay status](/kong-harnesses/relay/status/)
+    description: "Show whether a relay serves a profile, and the agent CLI setup."
+  - command: |
+      [kong-harnesses relay doctor](/kong-harnesses/relay/doctor/)
+    description: "Check the setup of a profile that a relay serves."
+  - command: |
+      [kong-harnesses relay cleanup](/kong-harnesses/relay/cleanup/)
+    description: "Remove the settings of profiles that a relay serves."
+  - command: |
+      [kong-harnesses relay delete](/kong-harnesses/relay/delete/)
+    description: "Remove a profile that a relay serves."
+{% endtable %}
+
 ## Global flags
 
 Every command accepts the following flags.
@@ -174,4 +257,6 @@ rows:
     description: "Write the debug log to this path instead of stderr."
   - flag: "`--log-level`"
     description: "Set the log level: `trace`, `debug`, `info`, `warn`, or `error`. The default is `error`. The `debug` and `trace` levels also write the debug log."
+  - flag: "`--verbose`"
+    description: "Print every row of a report, also the rows that say nothing changed, and every field of a profile to import."
 {% endtable %}

@@ -55,6 +55,14 @@ groups:
         items:
           - path: /kong-harnesses/budget/
           - path: /kong-harnesses/budget/*/**
+      - title: Build Fleet Settings
+        items:
+          - path: /kong-harnesses/fleet/
+          - path: /kong-harnesses/fleet/*/**
+      - title: Relay Tokens
+        items:
+          - path: /kong-harnesses/relay/
+          - path: /kong-harnesses/relay/*/**
       - title: Diagnose Problems
         items:
           - path: /kong-harnesses/doctor/

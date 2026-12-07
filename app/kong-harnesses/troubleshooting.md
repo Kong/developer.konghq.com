@@ -47,24 +47,30 @@ To check every agent CLI that the profile configures, omit `--client`.
 
 ## Read the report
 
-Each finding starts with a level (`ok`, `warn`, or `fail`) and the name of the check.
-When `doctor` knows the next step for a problem, a `fix:` line under the finding names it:
+The report lists each problem with a mark: `!` for a warning and `✗` for a failure.
+Under each problem, the report says who fixes it and how: `You:` starts a step for you, and `Administrator:` starts a step for your administrator.
 
 ```text
-  fail  overrides    ANTHROPIC_AUTH_TOKEN in this shell replaces the sign-in's bearer credential, which the gateway reads
-                     fix: unset ANTHROPIC_AUTH_TOKEN in the shell that starts Claude Code
+  ✗  Claude Code settings changed what the profile sets: permissions.deny
+     You: Save your edits in the profile.
+          kong-harnesses profile pull work permissions.deny
+          Or restore the profile's values and keep list entries you added.
+          kong-harnesses --client claude-code profile cleanup
+          kong-harnesses --client claude-code profile apply work
 ```
 {:.no-copy-code}
 
-Do the steps on the `fix:` line in order, and run each command as the line shows it.
+Do the steps under `You:` in order, and run each command as the report shows it.
 Keep the `--client` flag in a command that has one, so that a command such as [`profile cleanup`](/kong-harnesses/profile/cleanup/) changes only that agent CLI.
+Send each `Administrator:` finding to your administrator.
 Then run `doctor` again.
 
 ## What each check means
 
 A report includes only the checks that apply to the profile and the agent CLI.
+To see the name of the check beside each finding, and the checks that passed, add `--verbose`.
 The following table explains each check and what to do when it fails.
-The `fix:` line takes priority over this table.
+The step in the report takes priority over this table.
 
 {% table %}
 columns:
@@ -92,34 +98,45 @@ rows:
   - check: "`client`"
     what: The agent CLI is set up for this profile, and its settings still match.
     next: |
-      Do the `fix:` step, usually [`profile apply`](/kong-harnesses/profile/apply/) for your profile and agent CLI.
+      Do the step that the report gives, usually [`profile apply`](/kong-harnesses/profile/apply/) for your profile and agent CLI.
       If your organization's managed settings run another profile, run `doctor` with that profile.
+  - check: "`settings`"
+    what: Nothing in the {{ site.claude_code }} setup stops the gateway setup, such as an interrupted `profile apply` or a claude.ai sign-in.
+    next: Do the step that the report gives, such as `profile cleanup` or `claude auth logout`.
   - check: "`claude-code`"
     what: The installed {{ site.claude_code }} is a release that kong-harnesses supports.
-    next: Update {{ site.claude_code }} to the release that the `fix:` line names, or to a newer release.
+    next: Update {{ site.claude_code }} to the release that the report names, or to a newer release.
+  - check: "`claude-desktop`"
+    what: |
+      The Claude Desktop managed settings from a fleet build name the gateway and the helper of the profile.
+      `doctor` skips the check when Claude Desktop isn't set up for a gateway.
+    next: Your administrator checks the fleet build with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/).
+  - check: "`policy`"
+    what: For a fleet build, the managed settings, their machine-wide profile, and the gateway policy route are in place, and the policy permits your {{ site.claude_code }} version.
+    next: Do the step that the report gives, such as installing the machine-wide profile from the fleet build, or ask your administrator.
   {%- comment %}
   - check: "`npm` and `plugin`"
     what: For OpenCode, npm can read the gateway plugin package from the registry, and a working plugin version is in the OpenCode cache.
     next: |
       Fix the `npm` problem first, such as an npm token that doesn't work.
-      Then do the step on the `fix:` line of `plugin`, such as removing an old cached plugin and starting OpenCode once.
+      Then do the step that the report gives for `plugin`, such as removing an old cached plugin and starting OpenCode once.
   - check: "`provider`"
     what: |
       For OpenCode, the settings files don't replace, remove, or turn off the provider that the gateway plugin registers, and don't send the provider to another URL.
       The check also makes sure that OpenCode reads the settings file where activation wrote the gateway plugin entry.
       The `provider` check appears only when it finds a problem.
     next: |
-      Do the step on the `fix:` line, such as removing a provider, base URL, or plugin entry from the settings file that the report names, then run `doctor` again.
-      When the `fix:` line says to run `profile cleanup`, use the following steps for the cleanup and the activation.
-      Do the other steps on the `fix:` line as the line names them.
+      Do the step that the report gives, such as removing a provider, base URL, or plugin entry from the settings file that the report names, then run `doctor` again.
+      When the report says to run `profile cleanup`, use the following steps for the cleanup and the activation.
+      Do the other steps as the report names them.
 
-      1. If the `fix:` line names a variable for the cleanup step, open a shell without that variable.
+      1. If the report names a variable for the cleanup step, open a shell without that variable.
       1. Run `kong-harnesses --client opencode profile cleanup`.
          Keep `--client opencode`, because `profile cleanup` without `--client` cleans up every agent CLI.
       1. Open the shell that starts OpenCode.
-         If the `fix:` line names `OPENCODE_CONFIG_DIR` for the activation step, set the variable to a clean absolute folder or unset the variable.
+         If the report names `OPENCODE_CONFIG_DIR` for the activation step, set the variable to a clean absolute folder or unset the variable.
       1. Run `kong-harnesses --client opencode profile apply PROFILE_NAME`.
-      1. After you do all the steps on the `fix:` line, run `doctor` again.
+      1. After you do all the steps in the report, run `doctor` again.
   {% endcomment %}
   - check: "`issuer`"
     what: kong-harnesses can reach the identity provider.
@@ -135,22 +152,30 @@ rows:
   - check: "`route`"
     what: The gateway has a route for the requests of the agent CLI.
     next: |
-      Do the `fix:` step.
+      Do the step that the report gives.
       If it names the gateway operators, give them the host and route from the report.
   - check: "`catalog`"
     what: The gateway answers `GET /v1/models` with its model list.
     next: |
-      Do the `fix:` step.
+      Do the step that the report gives.
       If the gateway answers `404`, it serves no model list, and {{ site.claude_code }} uses its built-in model names.
   - check: "`picker`"
     what: The `/model` menu of {{ site.claude_code }} matches the models that the gateway serves.
-    next: Run `profile apply` as the `fix:` line says, or remove the rows that the finding names.
+    next: Run `profile apply` as the report says, or remove the rows that the finding names.
   - check: "`model`"
     what: The gateway or the profile includes the startup model and the model for each role.
-    next: Run `/model` and pick a gateway model, or import the profile again, as the `fix:` line says.
+    next: Run `/model` and pick a gateway model, or import the profile again, as the report says.
+  - check: "`auto-mode`"
+    what: The auto mode of {{ site.claude_code }} can check actions on each gateway model.
+    next: Do the step that the report gives, such as turning on the gateway check with [`profile edit`](/kong-harnesses/profile/edit/). The gateway bills these checks.
   - check: "`anthropic`"
     what: The settings that keep {{ site.claude_code }} on the gateway still match what kong-harnesses wrote.
     next: Correct the settings field that the report names, or ask your administrator to deliver the managed settings again.
+  - check: "`egress`"
+    what: |
+      The report lists the settings that can send data outside the gateway.
+      It warns only about settings that your administrator chose.
+    next: Ask your administrator to check the settings. See [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
   - check: "`overrides`"
     what: The gateway setup of {{ site.claude_code }} stays in effect.
     next: Unset the variables that the report names in the shell that starts {{ site.claude_code }}, or remove the settings keys that the report names.
@@ -162,15 +187,15 @@ rows:
   - check: "`gateway-mcp`"
     what: The gateway MCP servers that the profile lists load, and the gateway accepts your sign-in on them.
     next: |
-      Do the `fix:` step, such as `profile apply` or `kong-harnesses login`.
+      Do the step that the report gives, such as `profile apply` or `kong-harnesses login`.
       If the gateway refuses the sign-in, ask the gateway operators.
   - check: "`inference`"
     what: |
       With `--inference`, a small model request through the gateway returns a complete answer.
       The request can cost money.
     next: |
-      If the `fix:` line says to send a prompt, send one from {{ site.claude_code }}.
-      Otherwise, do the `fix:` step.
+      If the report says to send a prompt, send one from {{ site.claude_code }}.
+      Otherwise, do the step that the report gives.
 {% endtable %}
 
 When managed settings of your organization set a value, ask your administrator to change the settings.

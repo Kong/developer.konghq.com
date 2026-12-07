@@ -1,6 +1,6 @@
 ---
 title: "Plan a {{ site.claude_code }} fleet build with kong-harnesses"
-description: Choose the delivery method, MCP server mode, host settings, WSL inheritance, version bounds, and model overrides for a {{ site.claude_code }} fleet build with kong-harnesses.
+description: Choose the delivery method, MCP server mode, host settings, WSL inheritance, Claude Desktop policy, gateway route, version bounds, and model overrides for a {{ site.claude_code }} fleet build with kong-harnesses.
 
 content_type: reference
 layout: reference
@@ -35,11 +35,9 @@ related_resources:
     url: https://code.claude.com/docs/en/managed-settings
 ---
 
-`kong-harnesses fleet build` writes [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings) and a machine-wide profile for one group of computers that share a platform, delivery method, and policy.
+[`kong-harnesses fleet build`](/kong-harnesses/fleet/build/) writes [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings), a Claude Desktop policy, and a machine-wide profile for one group of computers that share a platform, delivery method, and policy.
 In the `exclusive` [MCP](/ai-gateway/mcp/) mode, it also writes `managed-mcp.json`.
 To deploy the build, see [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/).
-
-<!-- TODO: link the generated `kong-harnesses fleet build` flag reference here when it is published. -->
 
 {:.warning}
 > **Keep secrets out of managed files.**
@@ -103,6 +101,10 @@ rows:
     action: "When an MDM build sets `managedSourcesBehavior: \"merge\"`, include the key in `--policy`, and make sure the other sources don't add conflicting keys."
   - check: "All sources"
     action: "Make sure `disableAllHooks` isn't `true`, and that `availableModels` and `deniedModels` allow every model in the build."
+  - check: "Deny rules"
+    action: >-
+      The build adds `permissions.deny` rules that stop {{ site.claude_code }} from running the kong-harnesses `token`, `credential`, and `relay` commands in a shell.
+      If a higher source than the build sets `permissions.deny`, copy these rules into it, or set `managedSourcesBehavior: "merge"`.
 {% endtable %}
 
 ### MDM policy location
@@ -239,7 +241,44 @@ rows:
 {% endtable %}
 
 Host apps must not pass `forceLoginOrgUUID`, an `availableModels` list that leaves out models in the build, or a plugin blocker.
-Claude Desktop doesn't call `apiKeyHelper`, so it requires its own [third-party gateway configuration](https://code.claude.com/docs/en/llm-gateway-connect#desktop-app).
+For the Code tab in Claude Desktop, see [Include the Claude Desktop policy](#include-the-claude-desktop-policy).
+
+## Include the Claude Desktop policy
+
+When the profile has a gateway, the build also writes a [Claude Desktop policy](https://claude.com/docs/third-party/claude-desktop/configuration) for Chat, Cowork, and the Code tab.
+It sets the gateway URL and runs kong-harnesses as the Desktop credential helper, so Desktop and {{ site.claude_code }} use the same sign-in.
+The gateway must serve `POST /v1/messages`.
+
+{% navtabs "desktop-policy" %}
+{% navtab "macOS" %}
+
+The build writes `mdm/com.anthropic.claudefordesktop.mobileconfig`.
+To keep your Desktop settings, pass your current policy with `--desktop-policy 'DESKTOP_POLICY_FILE'`, as a JSON settings object, an XML preferences plist, or a configuration profile.
+
+{% endnavtab %}
+{% navtab "Linux" %}
+
+The build writes `root/etc/claude-desktop/managed-settings.json`.
+To keep your Desktop settings, pass your current file with `--desktop-policy 'DESKTOP_POLICY_FILE'`.
+
+{% endnavtab %}
+{% navtab "Windows" %}
+
+The build writes `claude-desktop.reg`, under `mdm/` for an MDM build.
+Pass your current machine policy as a registry export or a JSON settings object with `--desktop-policy 'DESKTOP_POLICY_FILE'`, or pass `--no-desktop-policy` if the computers have none.
+The build requires one of these flags.
+
+{% endnavtab %}
+{% endnavtabs %}
+
+Before you pass a Desktop policy:
+
+* Remove credentials from it.
+* Turn off bootstrap, and set `deploymentMode` to `3p` or remove it.
+* Remove `forceLoginMethod`, `forceLoginOrgUUID`, and `forceLoginGatewayUrl` from the {{ site.claude_code }} policy for these computers.
+
+For a build without a gateway route, add `--host-settings merge`, so the Code tab keeps the limits from the Desktop policy.
+With a [gateway route](#serve-the-policy-from-a-gateway-route), set the Code tab limits in the route body instead.
 
 ### WSL on Windows
 
@@ -272,6 +311,8 @@ For Claude Desktop, deploy a release that bundles a version in the range, and tu
 ## Override models
 
 The build takes models from your profile.
+When the gateway doesn't serve a model list, the build uses the profile's models.
+To also check that the gateway serves a model, pass `--inference`, which sends one model request and can incur a charge.
 `--model` gives a Claude family a different model.
 Pass it once for each family, as `--model NEW_MODEL_ID` or `--model sonnet=NEW_MODEL_ID`, where the family is `opus`, `sonnet`, `haiku`, or `fable`.
 
@@ -282,6 +323,7 @@ Pass it once for each family, as `--model NEW_MODEL_ID` or `--model sonnet=NEW_M
 ## Rebuild from a record
 
 To change a deployed build, pass its `kong-harnesses-fleet-BUILD_ID.json` record with `--record`.
+If the earlier build kept your Desktop settings, pass `--desktop-policy` again.
 A rebuild fails when it drops a choice that the record holds, so pass the same flag again, or revert it:
 
 {% table %}
@@ -306,3 +348,47 @@ rows:
   - earlier: "`--mcp-url`, `--mcp-command`"
     revert: "Pass `--gateway-mcp-only` to drop the entries you don't list."
 {% endtable %}
+
+A record from a build before kong-harnesses 0.24.0 doesn't work with `--record`.
+Build into a new `--output-dir` without `--record`, and pass `--policy` and `--mcp-config` files without the entries of the earlier build, including its build ID and `permissions.deny` rules.
+Then remove the files of the earlier build from each computer before you deploy the new build, as in [Delete the build files](/kong-harnesses/remove-a-claude-code-fleet-build/#delete-the-build-files).
+
+## Serve the policy from a gateway route
+
+A build can take the {{ site.claude_code }} policy from a route on your gateway instead of the managed settings files.
+The computers then get policy changes, such as model pins, from the route without a new build.
+
+1. To require a signed policy, generate a key pair with [`kong-harnesses fleet keygen`](/kong-harnesses/fleet/keygen/):
+
+   ```sh
+   kong-harnesses fleet keygen --private-key policy.key --public-key policy.pub
+   ```
+
+1. Set the route, and the public key if you made one, in the profile:
+
+   ```sh
+   kong-harnesses profile edit work --gateway-settings-route /claude-policy --gateway-settings-public-key-file policy.pub
+   ```
+
+1. Run `fleet build` without `--policy`, `--no-policy`, `--host-settings merge`, or `--wsl inherit`.
+   The build writes the machine files and `gateway-settings.json`, the body that the route serves.
+1. Check the build folder with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/).
+   With a public key, sign it with [`kong-harnesses fleet sign`](/kong-harnesses/fleet/sign/), and check it again:
+
+   ```sh
+   kong-harnesses fleet check fleet
+   kong-harnesses fleet sign fleet --private-key policy.key
+   kong-harnesses fleet check fleet
+   ```
+
+1. Serve `gateway-settings.json` at the route over HTTPS, with the same authentication as the model routes, a `200` response, and `Content-Type: application/json`.
+   Then deploy the machine files.
+
+Without a public key, anyone who can change the route response can change the policy, including settings that run commands.
+
+To change the policy, edit the profile and build again.
+The build stops if the route has edits that it would replace.
+Review them with [`kong-harnesses profile diff work`](/kong-harnesses/profile/diff/), and save them in the profile with [`kong-harnesses profile pull work --from gateway`](/kong-harnesses/profile/pull/), or pass `--overwrite-gateway-edits`.
+The build report says whether to deploy the route body, the machine files, or the Desktop policy again.
+
+If an earlier build used `--policy-route`, run [`kong-harnesses fleet migrate`](/kong-harnesses/fleet/migrate/) with the earlier options after `--` to see the profile commands that replace them.

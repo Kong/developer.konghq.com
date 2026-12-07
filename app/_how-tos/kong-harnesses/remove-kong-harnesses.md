@@ -78,12 +78,12 @@ For an invalid user profile or gateway MCP server keys that stay after `logout`,
 ## Clean up agent CLI settings
 
 `kong-harnesses setup` and `kong-harnesses profile apply` change the settings of each agent CLI that they configure.
-[`kong-harnesses profile cleanup`](/kong-harnesses/profile/cleanup/) restores the values that those settings held before activation and removes anything that kong-harnesses added.
+[`kong-harnesses profile cleanup`](/kong-harnesses/profile/cleanup/) restores the values that those settings held before `profile apply` and removes anything that kong-harnesses added.
 It doesn't take a profile name, sign you out, or delete a profile.
 
 Without `--client`, `profile cleanup` works on every supported agent CLI.
 To clean up one agent CLI, add `--client CLIENT_NAME`, for example `--client claude-code`.
-On a computer with a {{ site.claude_code }} fleet build, activating a profile at the user level also changes user-level settings.
+On a computer with a {{ site.claude_code }} fleet build, applying a profile at the user level also changes user-level settings.
 Managed fleet settings don't clear those changes, so run `profile cleanup`.
 
 1. Preview the changes that `profile cleanup` would make:
@@ -98,7 +98,7 @@ Managed fleet settings don't clear those changes, so run `profile cleanup`.
    kong-harnesses profile cleanup
    ```
 
-`profile cleanup` changes only the values that kong-harnesses owns, and leaves the values that you edited after activation.
+`profile cleanup` changes only the values that kong-harnesses owns, and leaves the values that you edited after `profile apply`.
 Its output names the settings that hold your edits.
 
 If `profile cleanup` can't finish, complete the step that its message names, then run `profile cleanup` again.

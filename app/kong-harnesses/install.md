@@ -248,7 +248,7 @@ Follow these steps to remove only the files installed by the macOS package:
    The `/usr/local` and `/usr/local/bin` lines must start with `d`, and the `/usr/local/bin/kong-harnesses` line must start with `-`.
    If any line starts with another character or prints `No such file or directory`, skip verifying and deleting the executable and go to the step that checks the documentation path.
    Skipping those steps prevents `rm` from deleting a file in another folder through a symbolic link.
-   If `/usr/local/bin/kong-harnesses` links to a path containing `Cellar`, Homebrew installed it.
+   If `/usr/local/bin/kong-harnesses` links to a path containing `Caskroom`, Homebrew installed it.
    Remove that copy with Homebrew instead.
 1. Print the executable checksum stored in the package receipt:
 
@@ -436,3 +436,41 @@ kong-harnesses version
 ```
 
 The command prints the release version with its leading `v`, for example `v1.2.3`.
+
+## Upgrade from a release before 0.24.0
+
+Version 0.24.0 needs a new sign-in for each profile.
+
+If you installed a release before 0.23.4 with Homebrew, move from the Homebrew formula to the cask first.
+These commands need Homebrew 7.0.11 or later, and keep the formula until the cask works:
+
+```sh
+brew update
+brew trust --cask kong/kong-harnesses/kong-harnesses
+brew unlink --formula kong-harnesses
+brew reinstall --cask kong/kong-harnesses/kong-harnesses
+```
+
+When `$(brew --prefix)/bin/kong-harnesses` links into `Caskroom`, remove the formula with `brew uninstall --formula --force kong-harnesses`.
+
+After the upgrade, run these commands for each profile, replacing `PROFILE_NAME` with the profile name:
+
+1. Sign in again:
+
+   ```sh
+   kong-harnesses login --profile PROFILE_NAME
+   ```
+
+1. Update the agent CLI settings for the new executable:
+
+   ```sh
+   kong-harnesses setup --profile PROFILE_NAME
+   ```
+
+Version 0.24.0 also removes some options and commands, for example `doctor --json` and `profile show`.
+A command with a removed option fails with a message that names the replacement, so update your scripts to use it.
+
+If you used the `agent-auth-cli` executable, remove it, and change the `AGENT_AUTH_CLI_` prefix of each environment variable to `KONG_HARNESSES_`.
+If `kong-harnesses profile list` doesn't show a profile, import it again from the file or URL that your administrator gave you.
+
+To upgrade a {{ site.claude_code }} fleet build, build it again into a new output folder, as [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/) describes.

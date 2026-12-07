@@ -33,7 +33,7 @@ tldr:
   q: How do I sign in to {{ site.claude_code }} with kong-harnesses?
   a: |
     Send {{ site.claude_code }} requests through {{site.ai_gateway}} with a short-lived Okta sign-in instead of a long-lived API key.
-    Create an AI Model and a kong-harnesses profile, sign in, activate the profile, and validate the setup with `kong-harnesses doctor`.
+    Create an AI Model and a kong-harnesses profile, sign in, apply the profile, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
   - text: Sign in with kong-harnesses
@@ -138,7 +138,7 @@ This guide sets up only {{ site.claude_code }}, so you can ignore warnings about
 
 {% include kong-harnesses/sign-in-login-steps.md cli_name=site.claude_code profile="quickstart" %}
 
-## Activate the profile
+## Apply the profile
 
 Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
