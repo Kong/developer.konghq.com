@@ -128,10 +128,7 @@ rows:
       A header can't be a reserved one, such as `Authorization`, `Cookie`, `Host`, `User-Agent`, or `X-Api-Key`.
   - field: "`gateway_ca_bundle`"
     required: false
-    description: >-
-      Ignored.
-      {{site.kong_harnesses}} reads it so that older profiles still import.
-      Add the certificate authority to the system trust store instead.
+    description: "Ignored, and accepted only so that older profiles import. Add the certificate authority to the system trust store instead."
 {% endtable %}
 
 ### Plain HTTP gateways
@@ -229,7 +226,7 @@ rows:
 
 ### Security identity
 
-A saved sign-in belongs to one security identity: the identity provider fields, `gateway_origin`, `gateway_ca_bundle`, and `sign_in`.
+A saved sign-in belongs to one security identity: the identity provider fields, `gateway_origin`, and `sign_in`.
 When a replacement profile changes any of them, developers sign in again, as [Sign in to a profile](/kong-harnesses/sign-in/#sign-in-to-a-profile) describes.
 An `environment_key` profile doesn't save a sign-in, and a change to other fields keeps it.
 You can't change the security identity while an agent CLI uses the profile.
@@ -269,7 +266,6 @@ The only block is `claude-code`, and its `route` sets the route that it uses.
 A `subscription` profile requires an `anthropic-messages` route.
 
 ### Claude Code
-
 
 The `claude-code` block has these fields:
 
@@ -315,7 +311,6 @@ rows:
 
 #### Models
 
-
 `profile activate` writes each role as a {{ site.claude_code }} [model environment variable](https://code.claude.com/docs/en/model-config).
 
 {% table %}
@@ -339,10 +334,10 @@ rows:
 
 #### Claude Code choices
 
-
 Each choice is optional.
 `true` turns a {{ site.claude_code }} feature on and `false` turns it off, by writing its [environment variable or setting](https://code.claude.com/docs/en/env-vars).
 Run `kong-harnesses profile activate PROFILE_NAME --dry-run` to see what a profile writes.
+For the hosts that each choice contacts and what turning it off costs, see [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
 
 {% table %}
 columns:
@@ -368,17 +363,17 @@ rows:
       The artifact tool.
       `true` requires `artifact: true` on the route.
   - choice: "`hint_headers`"
-    feature: "Hint headers for the gateway."
+    feature: "Headers that tell the gateway the kind of request, such as `agent-request-kind` and `agent-type`."
   - choice: "`anthropic_telemetry`"
-    feature: "Telemetry to Anthropic."
+    feature: "Usage metrics that {{ site.claude_code }} sends to Anthropic."
   - choice: "`feature_flags`"
-    feature: "Feature flags."
+    feature: "Feature flag lookups at Anthropic."
   - choice: "`error_reports`"
-    feature: "Error reports."
+    feature: "Error reports to Anthropic."
   - choice: "`official_marketplace_autoinstall`"
-    feature: "Automatic install of the official marketplace."
+    feature: "The automatic install of the official {{ site.claude_code }} plugin marketplace on first start."
   - choice: "`connectors`"
-    feature: "Claude.ai MCP connectors."
+    feature: "MCP connectors from the claude.ai account of the developer."
   - choice: "`fast_mode`"
     feature: "Fast mode."
   - choice: "`bug_command`, `feedback_command`"
@@ -388,9 +383,9 @@ rows:
   - choice: "`feedback_survey`"
     feature: "The feedback survey, which sends session ratings to Anthropic."
   - choice: "`cost_warnings`"
-    feature: "Cost warnings."
+    feature: "Warnings about Anthropic API spend."
   - choice: "`webfetch_preflight`"
-    feature: "The WebFetch preflight check."
+    feature: "The check of each WebFetch domain against the blocklist of Anthropic."
   - choice: "`auto_mode_gateway_check`"
     feature: >-
       Version 18 and later.
@@ -403,7 +398,6 @@ A choice that the profile leaves out writes nothing, except `false` for `tool_se
 When a new profile leaves out a choice or sets `auto_updates: true`, `profile activate` restores the value that the setting had before activation, or keeps the current value if it changed since.
 
 #### Choices that can't go together
-
 
 Two settings turn off more than one feature:
 
@@ -429,7 +423,6 @@ When a profile turns on a feature that `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC
 Then `auto_updates: false` turns off only automatic updates of {{ site.claude_code }}, its plugins, and its marketplaces (set `FORCE_AUTOUPDATE_PLUGINS=1` to keep plugin updates), and each choice set to `false` still turns its feature off.
 
 #### Telemetry
-
 
 `telemetry` sets where {{ site.claude_code }} sends its OpenTelemetry data:
 
@@ -457,7 +450,6 @@ rows:
 
 #### Request shape
 
-
 The block requires at least one field.
 
 {% table %}
@@ -481,7 +473,6 @@ rows:
 
 #### Model metadata
 
-
 Maps a gateway model ID to how the `/model` picker describes it.
 Each entry sets at least one field.
 
@@ -501,7 +492,6 @@ rows:
 {% endtable %}
 
 #### Pricing
-
 
 The block sets `multiplier`, `models`, or both.
 
@@ -606,7 +596,7 @@ rows:
     release: "0.5.0"
   - version: "12"
     adds: >-
-      `routes`, `clients`, `gateway_ca_bundle`, `sign_in`, and `mcp_servers`.
+      `routes`, `clients`, `sign_in`, and `mcp_servers`.
       {{ site.claude_code }} fields move into `clients.claude-code`, and every `models` role except `max_context_tokens` is required.
     release: "0.6.0"
   - version: "14"
@@ -620,7 +610,6 @@ rows:
     release: "0.18.0"
 {% endtable %}
 
-Versions 13, 15, and 16 add nothing for {{ site.claude_code }}.
 Some values require a newer release than their version:
 
 {% table %}
