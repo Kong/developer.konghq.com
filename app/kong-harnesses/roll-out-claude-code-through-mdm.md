@@ -138,9 +138,11 @@ kong-harnesses fleet build \
 
 Replace `DELIVERY` with `file` or `mdm`.
 To make {{ site.claude_code }} in WSL read the Windows managed settings, add `--wsl inherit`.
+A Windows build requires a {{ site.claude_code }} minimum version.
+If your policy sets `requiredMinimumVersion`, pass that version to `--claude-code-minimum`.
 
 ```powershell
-kong-harnesses fleet build --profile work --platform windows --delivery DELIVERY --executable 'C:\Program Files\Kong\kong-harnesses\kong-harnesses.exe' --policy 'POLICY_FILE' --desktop-policy 'DESKTOP_POLICY_FILE' --mcp-servers MCP_MODE --output-dir fleet-windows-GROUP
+kong-harnesses fleet build --profile work --platform windows --delivery DELIVERY --executable 'C:\Program Files\Kong\kong-harnesses\kong-harnesses.exe' --policy 'POLICY_FILE' --desktop-policy 'DESKTOP_POLICY_FILE' --claude-code-minimum 2.1.285 --mcp-servers MCP_MODE --output-dir fleet-windows-GROUP
 ```
 
 {% endnavtab %}

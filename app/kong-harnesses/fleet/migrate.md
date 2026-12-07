@@ -1,6 +1,6 @@
 ---
 title: kong-harnesses fleet migrate
-description: Show how to move the policy options of an earlier fleet build to a profile.
+description: Show how to move the policy options of a 0.23.x fleet build to a profile.
 
 content_type: reference
 layout: reference

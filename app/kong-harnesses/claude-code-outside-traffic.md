@@ -118,7 +118,7 @@ Let the check reach `api.anthropic.com` through the proxy, or set `env.CLAUDE_CO
 ### Artifacts
 
 Artifacts work only with a profile that uses the developers' own Claude subscriptions, and `artifact: true` on the route in the profile.
-`enableArtifact: false` keeps other settings files from turning artifacts back on.
+To turn artifacts off, set `enableArtifact: false` in the profile settings.
 See the [artifacts availability](https://code.claude.com/docs/en/artifacts#availability) rules for plans and organization settings.
 
 ## Traffic that stays
@@ -140,7 +140,7 @@ When every kind of traffic in the table is off, a session still contacts:
 `kong-harnesses profile create` writes a profile with every setting in the table, unless a flag or prompt turns traffic on:
 
 * `--auto-updates on` leaves out `DISABLE_AUTOUPDATER` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.
-* `--anthropic-telemetry on` leaves out `DISABLE_TELEMETRY`, `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`, and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.
+* `--anthropic-telemetry on` sets `DISABLE_TELEMETRY`, `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`, and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` to empty strings, which keeps the traffic on even when the shell exports these variables.
 
 To change these settings in a saved profile, run [`kong-harnesses profile edit PROFILE_NAME`](/kong-harnesses/profile/edit/) and select **Edit profile fields**.
 The following part of a profile file keeps the WebFetch domain check on and the other traffic off:

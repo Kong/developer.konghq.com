@@ -69,7 +69,7 @@ rows:
 ### Exit codes of doctor
 
 `kong-harnesses doctor` exits with `0` when no check fails, even if it reports warnings.
-Otherwise it exits with the most severe code among its findings, ranked `2`, then `1`, then `3`:
+Otherwise it exits with the most severe code among its findings, ranked `2`, then `3`, then `1`:
 
 * `1` for the network, the identity provider, the gateway or its [MCP](/ai-gateway/mcp/) routes, the `--inference` request, or a check that couldn't complete
 * `2` for the profile, the agent CLI or its settings, the shell that starts the agent CLI, or the {{site.kong_harnesses}} install on Windows
@@ -90,7 +90,7 @@ rows:
   - message: "`the sign-in is saved, but the client setup check did not finish`"
     fix: >-
       The sign-in works, so don't sign in again.
-      Run the `status` or resume command from the message.
+      Run the `status` command from the message.
   - message: "`local sign-in disabled; server sign-out unconfirmed`"
     fix: >-
       `logout` couldn't confirm that the identity provider revoked the sign-in.

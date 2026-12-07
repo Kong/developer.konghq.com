@@ -248,7 +248,7 @@ kong-harnesses profile apply quickstart --client claude-code
 ```
 
 `profile apply` also runs the `doctor` checks.
-Follow each `fix:` line that appears, and run the same command again.
+Follow each `You:` line that appears, and run the same command again.
 If `profile apply` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
 
 ## Validate
@@ -259,7 +259,7 @@ Run `kong-harnesses doctor` to check the setup:
 kong-harnesses doctor --profile quickstart --client claude-code
 ```
 
-Follow each `fix:` line that appears, and run `doctor` again until all checks pass.
+Follow each `You:` line that appears, and run `doctor` again until all checks pass.
 
 To also send one model request, which costs a few tokens, add `--inference`:
 

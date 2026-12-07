@@ -123,18 +123,18 @@ rows:
   - check: "`provider`"
     what: |
       For OpenCode, the settings files don't replace, remove, or turn off the provider that the gateway plugin registers, and don't send the provider to another URL.
-      The check also makes sure that OpenCode reads the settings file where activation wrote the gateway plugin entry.
+      The check also makes sure that OpenCode reads the settings file where `profile apply` wrote the gateway plugin entry.
       The `provider` check appears only when it finds a problem.
     next: |
       Do the step that the report gives, such as removing a provider, base URL, or plugin entry from the settings file that the report names, then run `doctor` again.
-      When the report says to run `profile cleanup`, use the following steps for the cleanup and the activation.
+      When the report says to run `profile cleanup`, use the following steps for `profile cleanup` and `profile apply`.
       Do the other steps as the report names them.
 
       1. If the report names a variable for the cleanup step, open a shell without that variable.
       1. Run `kong-harnesses --client opencode profile cleanup`.
          Keep `--client opencode`, because `profile cleanup` without `--client` cleans up every agent CLI.
       1. Open the shell that starts OpenCode.
-         If the report names `OPENCODE_CONFIG_DIR` for the activation step, set the variable to a clean absolute folder or unset the variable.
+         If the report names `OPENCODE_CONFIG_DIR` for the `profile apply` step, set the variable to a clean absolute folder or unset the variable.
       1. Run `kong-harnesses --client opencode profile apply PROFILE_NAME`.
       1. After you do all the steps in the report, run `doctor` again.
   {% endcomment %}
@@ -167,15 +167,19 @@ rows:
     next: Run `/model` and pick a gateway model, or import the profile again, as the report says.
   - check: "`auto-mode`"
     what: The auto mode of {{ site.claude_code }} can check actions on each gateway model.
-    next: Do the step that the report gives, such as turning on the gateway check with [`profile edit`](/kong-harnesses/profile/edit/). The gateway bills these checks.
-  - check: "`anthropic`"
+    next: |
+      Do the step that the report gives, such as turning on the gateway check with [`profile edit`](/kong-harnesses/profile/edit/).
+      The gateway bills these checks.
+  - check: "`anthropic`, or the provider mode of the profile, such as `bedrock`"
     what: The settings that keep {{ site.claude_code }} on the gateway still match what kong-harnesses wrote.
     next: Correct the settings field that the report names, or ask your administrator to deliver the managed settings again.
   - check: "`egress`"
     what: |
       The report lists the settings that can send data outside the gateway.
       It warns only about settings that your administrator chose.
-    next: Ask your administrator to check the settings. See [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
+    next: |
+      Ask your administrator to check the settings.
+      See [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
   - check: "`overrides`"
     what: The gateway setup of {{ site.claude_code }} stays in effect.
     next: Unset the variables that the report names in the shell that starts {{ site.claude_code }}, or remove the settings keys that the report names.

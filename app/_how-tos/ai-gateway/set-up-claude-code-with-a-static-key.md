@@ -383,7 +383,7 @@ Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profil
 kong-harnesses profile apply quickstart --client claude-code
 ```
 
-`profile apply` sends a test request with the key to the gateway, writes the {{ site.claude_code }} settings, and then runs the `doctor` checks.
+`profile apply` reads the gateway model list with the key, writes the {{ site.claude_code }} settings, and then runs the `doctor` checks.
 It shows each problem that it finds with a fix.
 Fix the problems and run the same command again.
 If `profile apply` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.

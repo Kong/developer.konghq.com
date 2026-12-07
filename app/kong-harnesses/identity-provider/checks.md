@@ -55,7 +55,10 @@ rows:
   - message: "`the identity provider required a sign-in or consent step that was not completed`"
     fix: "Complete the sign-in or consent step in the browser."
   - message: "`is using the sign-in callback address`"
-    fix: "Do the step that the message gives. If two profiles need the same port, give each profile a different port. See [Port conflicts](#port-conflicts)."
+    fix: |
+      Do the step that the message gives.
+      If two profiles need the same port, give each profile a different port.
+      See [Port conflicts](#port-conflicts).
   - message: "`the token endpoint did not return a usable refresh token`"
     fix: "Turn on the refresh token grant for the client, and allow the `offline_access` scope."
   - message: "`the token endpoint did not return a bearer token`"

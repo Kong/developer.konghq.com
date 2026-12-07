@@ -52,7 +52,7 @@ You need:
 * **The current MDM policy, for an MDM build.** Export the policy that the managed computers get now.
   For where each platform stores it, see [MDM policy location](/kong-harnesses/fleet-build-options/#mdm-policy-location).
 * **The current `managed-mcp.json`, for an `exclusive` MCP build.** Copy the file that the managed computers have now.
-* **The current Claude Desktop policy, if you deployed the Desktop policy of the build.** Export the policy that the managed computers get now.
+* **The current Claude Desktop policy, if the build wrote one.** Export the policy that the managed computers get now.
 * **Access to the tool that deployed the build.** This is your MDM tool, such as Jamf Pro or Microsoft Intune, on macOS and Windows, and your configuration management on Linux.
   You use it to unassign the deployment and, for an MDM build, to update or remove the MDM policy.
 * **Administrator rights on the managed computers.** You use them to delete the build files and to validate the removal on a test computer.
@@ -123,14 +123,16 @@ rows:
       `fleet remove` refuses a file that holds none of the gateway servers of the build.
       If you took those servers out of the file, put each one back as the build wrote it.
   - flag: "`--desktop-policy 'DESKTOP_POLICY_FILE'`"
-    when: Builds whose Claude Desktop policy you deployed
+    when: Builds that wrote a Claude Desktop policy
     value: |
       The Claude Desktop policy that the computers get now.
       If `fleet remove` writes a replacement policy, deploy it in place of the existing Desktop policy.
       Remove the Desktop policy only when the output tells you to.
-  - flag: "`--desktop-delivery registry`"
-    when: Windows Desktop policies that you imported as a registry file
-    value: Pass your registry export with `--desktop-policy`, and import the `.reg` file that `fleet remove` writes, as an administrator.
+  - flag: "`--desktop-delivery registry` or `--desktop-delivery mdm`"
+    when: Windows builds whose Desktop policy you deployed another way than the build
+    value: |
+      Pass `registry` for an MDM build whose `.reg` file you imported, and import the `.reg` file that `fleet remove` writes, as an administrator.
+      Pass `mdm` for a file build whose Desktop policy you deployed through MDM.
   - flag: "`--output-dir fleet-removed-BUILD_ID`"
     when: Policy keys or your own MCP servers remain
     value: |
@@ -161,11 +163,12 @@ For an `exclusive` MCP build, add `--mcp-config 'MCP_CONFIG_FILE'`.
 {% endnavtab %}
 {% endnavtabs %}
 
-If you deployed the Claude Desktop policy of the build, add `--desktop-policy 'DESKTOP_POLICY_FILE'` and `--output-dir fleet-removed-BUILD_ID`.
+If the build wrote a Claude Desktop policy, add `--desktop-policy 'DESKTOP_POLICY_FILE'` and `--output-dir fleet-removed-BUILD_ID`.
+Without it, `fleet remove` stops with `Supply the current Desktop policy.`
 
 ## Apply the removal output
 
-`fleet remove` prints up to four sections.
+`fleet remove` prints these sections.
 Apply each section that appears.
 This table shows when each section appears and what to do with it:
 
@@ -194,6 +197,9 @@ rows:
     action: |
       Check each kept server definition that changed after the build, and remove each one that still points to the gateway.
       Then deploy the updated file in place of the existing `managed-mcp.json`.
+  - section: "`Claude Desktop`"
+    when: Builds that wrote a Claude Desktop policy
+    action: "Do what it says: replace, import, install, or remove the Desktop policy."
   - section: "`Remove`"
     when: Every build
     action: |

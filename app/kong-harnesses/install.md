@@ -437,9 +437,9 @@ kong-harnesses version
 
 The command prints the release version with its leading `v`, for example `v1.2.3`.
 
-## Upgrade from a release before 0.24.0
+## Upgrade from a release before 0.25.0
 
-Version 0.24.0 needs a new sign-in for each profile.
+Version 0.25.0 needs a new sign-in for each profile.
 
 If you installed a release before 0.23.4 with Homebrew, move from the Homebrew formula to the cask first.
 These commands need Homebrew 7.0.11 or later, and keep the formula until the cask works:
@@ -467,7 +467,7 @@ After the upgrade, run these commands for each profile, replacing `PROFILE_NAME`
    kong-harnesses setup --profile PROFILE_NAME
    ```
 
-Version 0.24.0 also removes some options and commands, for example `doctor --json` and `profile show`.
+Version 0.25.0 also removes some options and commands, for example `doctor --json` and `profile show`.
 A command with a removed option fails with a message that names the replacement, so update your scripts to use it.
 
 If you used the `agent-auth-cli` executable, remove it, and change the `AGENT_AUTH_CLI_` prefix of each environment variable to `KONG_HARNESSES_`.

@@ -42,7 +42,14 @@ To update, install the new release the same way you [installed kong-harnesses](/
 
 {% capture support_report_command %}
 {% navtabs "support-report" %}
-{% navtab "macOS and Linux" %}
+{% navtab "macOS" %}
+
+```sh
+kong-harnesses doctor --profile PROFILE_NAME --report > report.json
+```
+
+{% endnavtab %}
+{% navtab "Linux" %}
 
 ```sh
 kong-harnesses doctor --profile PROFILE_NAME --report > report.json
@@ -69,8 +76,6 @@ kong-harnesses doctor --profile PROFILE_NAME --report | Set-Content -Path report
    Replace `PROFILE_NAME` with your profile name, or omit `--profile PROFILE_NAME` to check your default profile.
 
    To also test the {{ site.claude_code }} route with one small model request, add `--inference`.
-   The `--inference` flag works only when the selected profile configures {{ site.claude_code }}.
-   For any other profile, `doctor` exits with an error without writing the report.
 
    {:.warning}
    > The model request that `--inference` sends through the gateway can cost money.

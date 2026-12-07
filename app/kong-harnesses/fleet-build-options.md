@@ -103,7 +103,7 @@ rows:
     action: "Make sure `disableAllHooks` isn't `true`, and that `availableModels` and `deniedModels` allow every model in the build."
   - check: "Deny rules"
     action: >-
-      The build adds `permissions.deny` rules that stop {{ site.claude_code }} from running the kong-harnesses `token`, `credential`, and `relay` commands in a shell.
+      The build adds `permissions.deny` rules that stop {{ site.claude_code }} from running the kong-harnesses `token`, `credential`, `mcp-headers`, and `relay` commands in a shell.
       If a higher source than the build sets `permissions.deny`, copy these rules into it, or set `managedSourcesBehavior: "merge"`.
 {% endtable %}
 
@@ -301,6 +301,8 @@ When you don't use `--wsl inherit`, make sure those sources leave out `wslInheri
 
 `--claude-code-minimum` and `--claude-code-maximum` limit the {{ site.claude_code }} versions that managed computers can run.
 Pass versions as three numbers separated by dots, such as `2.1.300`.
+The minimum must be `2.1.278` or later, and the maximum `2.1.285` or later.
+A Windows build requires a minimum, from `--claude-code-minimum` or from `requiredMinimumVersion` in `--policy`.
 If `--policy` also sets a bound, pass the same version in the flag.
 {{ site.claude_code }} doesn't start outside the range, and running sessions continue until they restart.
 For the earliest supported values, see [Pin a {{ site.claude_code }} fleet to a tested version range](/kong-harnesses/pin-a-claude-code-fleet/).
@@ -349,7 +351,7 @@ rows:
     revert: "Pass `--gateway-mcp-only` to drop the entries you don't list."
 {% endtable %}
 
-A record from a build before kong-harnesses 0.24.0 doesn't work with `--record`.
+A record from a build before kong-harnesses 0.25.0 doesn't work with `--record`.
 Build into a new `--output-dir` without `--record`, and pass `--policy` and `--mcp-config` files without the entries of the earlier build, including its build ID and `permissions.deny` rules.
 Then remove the files of the earlier build from each computer before you deploy the new build, as in [Delete the build files](/kong-harnesses/remove-a-claude-code-fleet-build/#delete-the-build-files).
 

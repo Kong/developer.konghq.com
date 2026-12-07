@@ -456,7 +456,7 @@ The size limit applies to the file as saved, so a UTF-16 file holds about half a
 `schema_version` controls which fields a profile can use.
 `profile create` writes version 22, and a release can't read newer versions than it knows, so older releases can't import it.
 To share one profile across releases, use the lowest version that has every field that you need.
-For releases before 0.24.0, create the profile with `profile create --legacy-format`, which writes version 19.
+For 0.22.x and 0.23.x releases, create the profile with `profile create --legacy-format`, which writes version 19.
 
 {% table %}
 columns:
@@ -495,7 +495,7 @@ rows:
     release: "0.22.0"
   - version: "22"
     adds: "`settings` in place of the legacy {{ site.claude_code }} fields, and `gateway_settings`."
-    release: "0.24.0"
+    release: "0.25.0"
   - version: "23"
     adds: "`default_behaves_as` and `status_line_served_model`."
     release: "0.26.0"

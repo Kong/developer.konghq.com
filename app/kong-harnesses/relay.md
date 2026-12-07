@@ -14,7 +14,8 @@ breadcrumbs:
 
 The `relay` command passes short-lived access tokens of a profile from your computer into a container or an SSH session, where you run an agent CLI.
 The sign-in stays on your computer, and the other side gets one access token at a time, only while `relay` runs.
-The container or SSH session must run Linux or macOS, and the profile must sign in with a browser.
+The container or SSH session must run Linux or macOS.
+The profile must sign in with a browser and list no gateway MCP server that takes a key.
 
 Start `relay` only into a place that you trust with a working access token, because a token that it already passed keeps working until it expires.
 
@@ -27,7 +28,7 @@ Start `relay` only into a place that you trust with a working access token, beca
    kong-harnesses relay activate work
    ```
 
-   In a container without a login manager, first set `XDG_RUNTIME_DIR` to a private folder that all these commands share.
+   In a Linux container that doesn't set `XDG_RUNTIME_DIR`, first set it in the container's environment to a new folder that only this user can open, so that every `relay` command and the agent CLI use the same folder.
 
 1. On your computer, start `relay` with the command that you already use to reach that place.
    For example, for an SSH session:
@@ -36,8 +37,8 @@ Start `relay` only into a place that you trust with a working access token, beca
    kong-harnesses relay --profile work -- ssh HOST kong-harnesses relay serve --profile work
    ```
 
-   For a container, use `docker exec -i CONTAINER` in place of `ssh HOST`.
-   Run `relay serve` as the user that runs the agent CLI.
+   For a container, use `docker exec -i -u USER CONTAINER` in place of `ssh HOST`.
+   Run `relay serve` as the user that runs the agent CLI, because the relay answers only token requests from that user.
 
 {% table %}
 columns:
