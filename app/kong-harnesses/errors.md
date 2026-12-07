@@ -31,8 +31,8 @@ related_resources:
     url: /kong-harnesses/profile-file/
 ---
 
-A failed {{site.kong_harnesses}} command prints a line that starts with `Error:` and says what to do next.
-This page lists the exit codes and the messages whose fix isn't obvious.
+A failed {{site.kong_harnesses}} command prints an `Error:` line that says what to do next.
+This page lists the exit codes, and the errors whose fix isn't obvious from the message.
 To check your whole setup, run `kong-harnesses doctor`.
 
 ## Exit codes
@@ -68,8 +68,8 @@ rows:
 
 ### Exit codes of doctor
 
-`kong-harnesses doctor` exits with `0` when it doesn't find a failure, even when it reports warnings.
-Otherwise it exits with the most severe code of its findings, where `2` outranks `1`, and `1` outranks `3`:
+`kong-harnesses doctor` exits with `0` when no check fails, even if it reports warnings.
+Otherwise it exits with the most severe code among its findings, ranked `2`, then `1`, then `3`:
 
 * `1` for the network, the identity provider, the gateway or its [MCP](/ai-gateway/mcp/) routes, the `--inference` request, or a check that couldn't complete
 * `2` for the profile, the agent CLI or its settings, the shell that starts the agent CLI, or the {{site.kong_harnesses}} install on Windows
