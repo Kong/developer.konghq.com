@@ -149,4 +149,32 @@ RSpec.describe 'konnect_mcp_agent_instructions tag' do
       expect(wrapper).to have_no_text('Data plane provisioning')
     end
   end
+
+  describe '.eligible?' do
+    def eligible?(data)
+      Jekyll::RenderKonnectMcpAgentInstructions.eligible?(data)
+    end
+
+    let(:data) { { 'content_type' => 'how_to', 'works_on' => %w[on-prem konnect], 'products' => %w[gateway] } }
+
+    it 'is true for a Konnect how-to whose first product is eligible' do
+      expect(eligible?(data)).to be(true)
+    end
+
+    it 'is false for other content types' do
+      expect(eligible?(data.merge('content_type' => 'reference'))).to be(false)
+    end
+
+    it 'is false when the page does not work on Konnect' do
+      expect(eligible?(data.merge('works_on' => %w[on-prem]))).to be(false)
+    end
+
+    it 'is false when the first product is not eligible' do
+      expect(eligible?(data.merge('products' => %w[mesh gateway]))).to be(false)
+    end
+
+    it 'is false when products or works_on are missing' do
+      expect(eligible?({ 'content_type' => 'how_to' })).to be(false)
+    end
+  end
 end
