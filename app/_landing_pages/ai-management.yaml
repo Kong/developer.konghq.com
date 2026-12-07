@@ -122,7 +122,7 @@ rows:
               icon: /assets/icons/money.svg
               cta:
                 text: Get started with {{site.ai_cost_management}}
-                url: /ai-cost-management/getting-started/
+                url: /ai-cost-management/set-up-a-budget-with-email-alerts/
                 align: end
       - blocks:
           - type: card
@@ -344,7 +344,7 @@ rows:
               icon: /assets/icons/key.svg
               cta:
                 text: Virtual keys in access management
-                url: /ai-access-management/concepts/#virtual-keys
+                url: /ai-access-management/virtual-keys/
       - blocks:
           - type: card
             config:
