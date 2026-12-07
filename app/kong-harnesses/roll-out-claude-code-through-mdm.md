@@ -41,94 +41,70 @@ related_resources:
 ---
 
 `kong-harnesses fleet build` locks managed macOS, Linux, and Windows computers to {{ site.ai_gateway }}.
-It writes a machine-wide kong-harnesses profile and [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings).
+It writes a machine-wide kong-harnesses profile and [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings), which developers can't override.
 Developers don't import a profile.
-Each developer signs in through the browser on first use, and kong-harnesses renews the token automatically.
-
-{{ site.claude_code }} needs the {{ site.ai_gateway }} address and the credential helper before its first request, so both must come from managed settings that are already on the computer.
-An MDM tool or configuration management puts them there, and developers can't override them.
+They sign in through the browser on first use, and kong-harnesses renews the token.
 
 {:.info}
-> The following steps are a guideline.
-> The exact execution varies with your MDM tool, your configuration management, and your existing policy.
+> These steps are a guideline.
+> The exact steps vary with your MDM tool, configuration management, and existing policy.
 
-## Before you start
+## Prerequisites
 
-Install kong-harnesses on a build computer, and check the requirements for your platforms:
+Install kong-harnesses on a build computer that meets these requirements:
 
 {% table %}
 columns:
   - title: Operating system
     key: os
-  - title: Build computer requirement
+  - title: Build computer
     key: requirement
   - title: Deployment tool
     key: tool
 rows:
   - os: macOS
-    requirement: None
+    requirement: No requirement
     tool: An MDM tool, such as Jamf Pro or Microsoft Intune
   - os: Linux
-    requirement: |
-      A Linux desktop session with Secret Service, such as GNOME Keyring or KWallet.
-      Run the build outside WSL, containers, and SSH sessions.
+    requirement: A desktop session with Secret Service, such as GNOME Keyring or KWallet. Don't build in WSL, containers, or SSH sessions.
     tool: Configuration management
   - os: Windows
     requirement: Windows 11
     tool: An MDM tool, such as Microsoft Intune
 {% endtable %}
 
-Create and install an OIDC profile with an HTTPS gateway URL, as described in [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/).
-This page uses the profile name `work`.
-Replace `work` with your profile name in each command.
-`fleet build` refuses `http://` origins, Claude subscription profiles, and a gateway on the host of a Claude provider, such as an Amazon Bedrock runtime host.
-If the profile uses the Anthropic API provider, the build computer must reach the gateway and trust any private gateway CA.
+You need:
 
-You also need:
-
+* An [OIDC](/ai-gateway/openid-connect/) profile with an HTTPS gateway URL, as in [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/).
+  This page uses the profile name `work`.
+  `fleet build` refuses `http://` origins, Claude subscription profiles, and a gateway on the host of a Claude provider, such as an Amazon Bedrock runtime host.
+* A sign-in, if the profile uses the Anthropic API provider, because `fleet build` reads the gateway's model list: `kong-harnesses login --profile work`.
+  Other Claude providers take models from the profile or `--model`.
 * Administrator access to one test computer for each platform and policy group.
 * Access to the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger), with the [required role](/ai-cost-management/analytics-and-debugging/#how-the-views-relate).
-* {{ site.claude_code }} `2.1.285` or later on the target computers.
-  Earlier versions don't enforce `allowedProviders`.
-
-## Sign in to the profile
-
-If the profile uses the Anthropic API provider, `fleet build` uses your sign-in to read the gateway's model list.
-Sign in with [`kong-harnesses login`](/kong-harnesses/login/):
-
-```sh
-kong-harnesses login --profile work
-```
-
-kong-harnesses opens your browser to sign in.
-
-Other Claude providers, such as Amazon Bedrock, take models from the profile or from `--model`, so they don't need this step.
+* {{ site.claude_code }} `2.1.285` or later on the target computers, because earlier versions don't enforce `allowedProviders`.
 
 ## Plan the build
 
-Each build is for one group of computers.
-The computers in a group share the platform, the delivery method, the policy, and, for the `exclusive` MCP mode, the `managed-mcp.json` file.
-Deploy each build only to its group.
+Each build is for one group of computers that share the platform, delivery method, policy, and, in the `exclusive` MCP mode, the `managed-mcp.json` file.
+Make these choices first, as described in [Plan a {{ site.claude_code }} fleet build](/kong-harnesses/fleet-build-options/):
 
-Make these choices before you build, as described in [Plan a {{ site.claude_code }} fleet build](/kong-harnesses/fleet-build-options/):
-
-* [The delivery method](/kong-harnesses/fleet-build-options/#choose-the-delivery-method), and the policy sources to clear first
-* [The MCP server mode](/kong-harnesses/fleet-build-options/#choose-an-mcp-server-mode)
+* [Delivery method](/kong-harnesses/fleet-build-options/#choose-the-delivery-method) and [existing policy](/kong-harnesses/fleet-build-options/#check-your-existing-policy)
+* [MCP server mode](/kong-harnesses/fleet-build-options/#choose-an-mcp-server-mode)
 * [Host settings and WSL](/kong-harnesses/fleet-build-options/#choose-host-settings-and-wsl)
 * [Version bounds](/kong-harnesses/fleet-build-options/#set-version-bounds) and [model overrides](/kong-harnesses/fleet-build-options/#override-models)
 
-Remove all secrets from the `--policy` and `--mcp-config` files before you build.
-Every account on a computer can read managed settings and `managed-mcp.json`.
+Remove all secrets from the `--policy` and `--mcp-config` files, because every account on a computer can read them.
 
 ## Build the managed settings
 
-Run `kong-harnesses fleet build` once for each group.
-With `--platform`, you can build for every operating system from one computer.
+Run `fleet build` once for each group.
+You can build for every operating system from one computer with `--platform`.
 
 {% navtabs "fleet-build" %}
 {% navtab "macOS" %}
 
-Replace `DELIVERY` with `file` or `mdm`.
+Replace `DELIVERY` with `file` or `mdm`:
 
 ```sh
 kong-harnesses fleet build \
@@ -144,7 +120,7 @@ kong-harnesses fleet build \
 {% endnavtab %}
 {% navtab "Linux" %}
 
-Linux supports only `file` delivery, which is the default.
+Linux supports only `file` delivery, which is the default:
 
 ```sh
 kong-harnesses fleet build \
@@ -160,9 +136,7 @@ kong-harnesses fleet build \
 {% navtab "Windows" %}
 
 Replace `DELIVERY` with `file` or `mdm`.
-
-By default, {{ site.claude_code }} in Windows Subsystem for Linux (WSL) reads only its own managed settings.
-To make it read the Windows managed settings of this build, add `--wsl inherit`.
+To make {{ site.claude_code }} in WSL read the Windows managed settings, add `--wsl inherit`.
 
 ```powershell
 kong-harnesses fleet build --profile work --platform windows --delivery DELIVERY --executable 'C:\Program Files\Kong\kong-harnesses\kong-harnesses.exe' --policy 'POLICY_FILE' --mcp-servers MCP_MODE --output-dir fleet-windows-GROUP
@@ -171,126 +145,125 @@ kong-harnesses fleet build --profile work --platform windows --delivery DELIVERY
 {% endnavtab %}
 {% endnavtabs %}
 
-Replace these placeholders in the command for your platform:
+Replace the placeholders:
 
 * `POLICY_FILE`: The file that holds the current policy.
-  If there isn't a policy, replace `--policy 'POLICY_FILE'` with `--no-policy`.
-* `MCP_MODE`: `exclusive`, `allowlist`, or `any`.
-  Also add the flags that the mode needs.
-* `GROUP`: A name for the group, without spaces, because the command doesn't quote `--output-dir`.
+  Without a policy, replace `--policy 'POLICY_FILE'` with `--no-policy`.
+* `MCP_MODE`: `exclusive`, `allowlist`, or `any`, and the flags that the mode needs.
+* `GROUP`: A group name without spaces.
 
-Keep the quotes in the command.
-For the quotes that each shell needs, see [Allowlist values and quoting](/kong-harnesses/fleet-build-options/#allowlist-values-and-quoting).
-
-`fleet build` writes the build files to `--output-dir`, and prints each file and its target path, the policy changes, the build ID and record path, the install command, and the helper, model, MCP, and version choices. 
+Keep the quotes, and see [Allowlist values and quoting](/kong-harnesses/fleet-build-options/#allowlist-values-and-quoting) for what each shell needs.
 The `--output-dir` folder must be new or empty.
 
 ## Check the build output
 
-`fleet build` puts the files to install under `root/`, at their target paths.
-It puts the other files outside `root/`:
+`fleet build` prints the files, their target paths, the policy changes, the build ID, the install command, and the helper, model, MCP, and version choices.
+It puts the files to install under `root/`, at these target paths:
+
+{% navtabs "fleet-build" %}
+{% navtab "macOS" %}
 
 {% table %}
 columns:
-  - title: Platform
-    key: platform
-  - title: Managed settings (file build)
-    key: settings
-  - title: Machine-wide profile
-    key: profile
-  - title: "MCP servers (`exclusive` only)"
-    key: servers
-  - title: "Outside `root/`"
-    key: other
+  - title: File
+    key: item
+  - title: Target path
+    key: path
 rows:
-  - platform: macOS
-    settings: "`/Library/Application Support/ClaudeCode/managed-settings.d/kong-harnesses.json`"
-    profile: "`/Library/Application Support/kong-harnesses/profiles/work.json`"
-    servers: "`/Library/Application Support/ClaudeCode/managed-mcp.json`"
-    other: "`scripts/preinstall`, and `mdm/com.anthropic.claudecode.plist` for an MDM build"
-  - platform: Linux
-    settings: "`/etc/claude-code/managed-settings.d/kong-harnesses.json`"
-    profile: "`/etc/kong-harnesses/profiles/work.json`"
-    servers: "`/etc/claude-code/managed-mcp.json`"
-    other: None
-  - platform: Windows
-    settings: "`C:\\Program Files\\ClaudeCode\\managed-settings.d\\kong-harnesses.json`"
-    profile: "`C:\\Program Files\\kong-harnesses\\profiles\\work.json`"
-    servers: "`C:\\Program Files\\ClaudeCode\\managed-mcp.json`"
-    other: "`mdm/Settings.json` for an MDM build"
+  - item: "Managed settings (file build)"
+    path: "`/Library/Application Support/ClaudeCode/managed-settings.d/kong-harnesses.json`"
+  - item: "Machine-wide profile"
+    path: "`/Library/Application Support/kong-harnesses/profiles/work.json`"
+  - item: "MCP servers (`exclusive` only)"
+    path: "`/Library/Application Support/ClaudeCode/managed-mcp.json`"
+  - item: "Outside `root/`"
+    path: "`scripts/preinstall`, and `mdm/com.anthropic.claudecode.plist` for an MDM build"
 {% endtable %}
 
+{% endnavtab %}
+{% navtab "Linux" %}
+
+{% table %}
+columns:
+  - title: File
+    key: item
+  - title: Target path
+    key: path
+rows:
+  - item: "Managed settings"
+    path: "`/etc/claude-code/managed-settings.d/kong-harnesses.json`"
+  - item: "Machine-wide profile"
+    path: "`/etc/kong-harnesses/profiles/work.json`"
+  - item: "MCP servers (`exclusive` only)"
+    path: "`/etc/claude-code/managed-mcp.json`"
+{% endtable %}
+
+{% endnavtab %}
+{% navtab "Windows" %}
+
+{% table %}
+columns:
+  - title: File
+    key: item
+  - title: Target path
+    key: path
+rows:
+  - item: "Managed settings (file build)"
+    path: "`C:\\Program Files\\ClaudeCode\\managed-settings.d\\kong-harnesses.json`"
+  - item: "Machine-wide profile"
+    path: "`C:\\Program Files\\kong-harnesses\\profiles\\work.json`"
+  - item: "MCP servers (`exclusive` only)"
+    path: "`C:\\Program Files\\ClaudeCode\\managed-mcp.json`"
+  - item: "Outside `root/`"
+    path: "`mdm/Settings.json` for an MDM build"
+{% endtable %}
+
+{% endnavtab %}
+{% endnavtabs %}
+
 `--output-dir` also holds the build record, `kong-harnesses-fleet-BUILD_ID.json`.
-Keep the build record with your policy.
-You need it to update the build with `--record` and to remove the build with `fleet remove`.
+Keep it with your policy, because you need it for `--record` and `fleet remove`.
 
-Before you deploy, check the output:
+{:.info}
+> **Before you deploy, check that:**
+>
+> * The policy changes are the ones you expect.
+>   When a model isn't discovered automatically, the build replaces the whole `modelPicker`, including `replaceBuiltInOptions`.
+> * The credential helper runs `kong-harnesses credential --profile work` from the `--executable` path.
+> * The hooks report blocked MCP servers and skipped web searches.
+> * You saved the build ID, the value of `env.KONG_HARNESSES_FLEET_BUILD`, to compare with the `doctor` output in [Validate](#validate).
 
-* **Policy changes:** Review the changed keys.
-  If `modelPicker` changed, inspect it.
-  When a model isn't discovered automatically, the build replaces the whole `modelPicker`, including `replaceBuiltInOptions`.
-* **Credential helper:** Confirm that the helper runs `kong-harnesses credential --profile work` from the `--executable` path.
-* **Hooks:** Confirm that the hooks report blocked MCP servers and skipped web searches.
-  Models without WebSearch skip web searches.
-* **Build ID:** Save the build ID, which is the value of `env.KONG_HARNESSES_FLEET_BUILD`.
-  You compare it with the output of `kong-harnesses doctor` in [Validate](#validate).
-
-kong-harnesses uses the machine-wide profile instead of a user profile with the same name.
+kong-harnesses prefers the machine-wide profile over a user profile with the same name.
 It refuses the machine-wide profile unless only administrators can change the file and its parent folders.
 
 ## Deploy to managed computers
 
-Deploy to one test computer for each platform and policy group first.
-Roll out to the rest of the group only after the checks in [Validate](#validate) pass.
+Deploy to one test computer for each platform and policy group first, and roll out to the group after [Validate](#validate) passes.
 
 `fleet build` doesn't install CAs, {{ site.claude_code }}, or kong-harnesses.
-On every platform, install these first, in this order:
+On every platform, install these first:
 
-1. Install {{ site.claude_code }} `2.1.285` or later.
-   For the installer, see [Set up {{ site.claude_code }}](https://code.claude.com/docs/en/setup).
-   Run the native installer as each developer, not as `root` or SYSTEM, so that it installs into the developer's home folder.
-1. Install kong-harnesses system-wide, at the `--executable` path.
-1. If you use a private gateway CA, add it to the system trust store.
-   Also add it to each WSL distribution with `--wsl inherit`.
+1. {{ site.claude_code }} `2.1.285` or later, with the [native installer](https://code.claude.com/docs/en/setup).
+   Run it as each developer, not as `root` or SYSTEM, so that it installs into the developer's home folder.
+1. kong-harnesses system-wide, at the `--executable` path.
+1. Your private gateway CA, in the system trust store and, with `--wsl inherit`, in each WSL distribution.
 
-Then install the build files with the steps for your platform.
+Then install the build files for your platform.
 Every install command checks the target paths before it writes.
-If a command prints `Not installed:` or `could not be written in full`, fix the cause that the message names, then run the command again.
-The cause is a symlink, a junction, an extra hard link, an unexpected owner, write permissions or ACLs that are too open, or a missing `getfacl` on Linux.
-Delete an unexpected file or link only at the exact path of a build file.
-Never delete a system folder, such as `/Library`, `/etc`, or `C:\Program Files`.
+If it prints `Not installed:` or `could not be written in full`, fix the cause that the message names, and run it again.
+The cause is a symlink, junction, extra hard link, unexpected owner, write permissions or ACLs that are too open, or a missing `getfacl` on Linux.
+Delete only a file or link at the exact path of a build file, and never a system folder.
 
 {% navtabs "fleet-build" %}
 {% navtab "macOS" %}
 
 Don't install kong-harnesses with Homebrew on managed Macs, because Homebrew shares `/usr/local/bin` on Intel Macs.
 
-1. Copy the `--output-dir` folder to a Mac, and keep the file permissions.
-   For example, use `ditto` or `rsync -a`.
-1. In that folder, run the `pkgbuild` command that `fleet build` printed.
-   Replace these placeholders:
-   * `PACKAGE_IDENTIFIER`: A reverse DNS name for the package, such as `com.example.kong-harnesses-fleet`.
-     Use the same identifier for every build of this group.
+1. Copy the `--output-dir` folder to a Mac with `ditto` or `rsync -a`, which keep file permissions.
+1. In that folder, run the `pkgbuild` command that `fleet build` printed, with these values:
+   * `PACKAGE_IDENTIFIER`: A reverse DNS name, such as `com.example.kong-harnesses-fleet`, the same for every build of this group.
    * `PACKAGE_VERSION`: A new version for each build, such as `1.0.0`.
-
-   The command sets `root` ownership, 755 and 644 modes, and the `scripts/preinstall` script, and builds `kong-harnesses-fleet.pkg`:
-
-   ```sh
-   find root scripts -type d -exec chmod 755 {} + \
-     && find root -type f -exec chmod 644 {} + \
-     && chmod 755 scripts/preinstall \
-     && pkgbuild \
-       --root root \
-       --scripts scripts \
-       --install-location / \
-       --identifier PACKAGE_IDENTIFIER \
-       --version PACKAGE_VERSION \
-       kong-harnesses-fleet.pkg
-   ```
-
-1. If your MDM requires a signed distribution package, sign the package with the installer certificate in your keychain.
-   For example, [Apple MDM](https://support.apple.com/guide/deployment/distribute-packages-to-mac-computers-dep873c25ac4/web) and Jamf Pro [PreStage enrollment](https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Computer_PreStage_Enrollment_Payload_Reference) require one.
-   Replace `INSTALLER_IDENTITY` with the name of your Developer ID Installer certificate, such as `Developer ID Installer: Your Company (TEAM_ID)`:
+1. If your MDM requires a signed distribution package, such as [Apple MDM](https://support.apple.com/guide/deployment/distribute-packages-to-mac-computers-dep873c25ac4/web) or Jamf Pro [PreStage enrollment](https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Computer_PreStage_Enrollment_Payload_Reference), sign the package:
 
    ```sh
    productbuild --sign 'INSTALLER_IDENTITY' \
@@ -298,63 +271,53 @@ Don't install kong-harnesses with Homebrew on managed Macs, because Homebrew sha
      kong-harnesses-fleet-signed.pkg
    ```
 
+   `INSTALLER_IDENTITY` is your Developer ID Installer certificate, such as `Developer ID Installer: Your Company (TEAM_ID)`.
 1. Deploy the package through MDM.
-   In Microsoft Intune, add it as a [macOS app (PKG)](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos), not as a line-of-business app.
-   Intune may not detect a line-of-business app that doesn't have an `.app` bundle in `/Applications`.
-
-   `root` must own the machine-wide profile and its parent folders.
-   The group and other users must not have write permission.
+   In Microsoft Intune, add it as a [macOS app (PKG)](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos), not as a line-of-business app, which Intune may not detect without an `.app` bundle in `/Applications`.
 1. For an MDM build, upload `mdm/com.anthropic.claudecode.plist` as Custom Settings for `com.anthropic.claudecode`.
    It replaces the existing policy.
 
 {% endnavtab %}
 {% navtab "Linux" %}
 
-1. Confirm that each managed computer has the `acl` package, which provides `getfacl`.
+1. Install the `acl` package, which provides `getfacl`, on each computer.
 1. Copy `root/` to the target computer.
 1. Inside `root/`, run the `sudo sh -c` command that `fleet build` printed.
-
-   The command checks ownership, permissions, links, and ACLs.
-   Then it copies the files under `/` and sets `root:root` ownership, 755 for folders, and 644 for files.
-   `root` must own the machine-wide profile and its parent folders.
-   The group and other users must not have write permission.
+   It checks ownership, permissions, links, and ACLs, then copies the files under `/` as `root:root`, with 755 for folders and 644 for files.
 
 {% endnavtab %}
 {% navtab "Windows" %}
 
 1. Confirm that only `Administrators`, `SYSTEM`, `TrustedInstaller`, or `CREATOR OWNER` can modify files in `C:\Program Files`.
-   Existing folders, such as `C:\Program Files\ClaudeCode`, can lose their explicit ACLs during the install.
 1. Copy `root/` to the target computer.
 1. Inside `root/`, run the printed command from an elevated Windows PowerShell.
-
-   The command checks the target paths for unexpected owners, writable ACLs, symlinks, junctions, and extra hard links.
-   Then it copies the files under `C:\` and sets `Administrators` as the owner.
-   It also runs `icacls /reset` on each path that it writes, including existing folders, so that they inherit the `C:\Program Files` ACLs.
-
-   Only `Administrators`, `SYSTEM`, or `TrustedInstaller` may own and write the machine-wide profile and its folders, up to `C:\Program Files`.
-   The path must not have symlinks or junctions.
+   It checks the target paths, copies the files under `C:\`, and sets `Administrators` as the owner.
+   It also runs `icacls /reset` on each path that it writes, so existing folders such as `C:\Program Files\ClaudeCode` lose their explicit ACLs.
 1. For an MDM build, set the `REG_SZ` value `Settings` under `HKLM\SOFTWARE\Policies\ClaudeCode` to the single-line JSON in `mdm/Settings.json`.
    It replaces the existing value.
 
+Only `Administrators`, `SYSTEM`, or `TrustedInstaller` may own and write the machine-wide profile and its folders, up to `C:\Program Files`, and the path can't have symlinks or junctions.
+
 {% endnavtab %}
 {% endnavtabs %}
+
+On macOS and Linux, `root` must own the machine-wide profile and its parent folders, and the group and other users must not have write permission.
 
 ### Move from a file build to an MDM build
 
 If the computers already have a file build, do these steps in order:
 
-1. Unassign the old package or script before you change the policy.
+1. Unassign the old package or script.
    For an Intune macOS app (PKG), remove its **Required** and **Available** assignments.
-1. Apply the MDM policy, as described in the steps for your platform.
-1. Wait until `/status` on the computer shows the MDM build label from [Validate](#validate).
+1. Apply the MDM policy.
+1. Wait until `/status` on the computer shows the MDM label from [Validate](#validate).
 1. Delete the old drop-in, so that {{ site.claude_code }} stops reading its `env` and MCP lock:
    * macOS: `/Library/Application Support/ClaudeCode/managed-settings.d/kong-harnesses.json`
    * Windows: `C:\Program Files\ClaudeCode\managed-settings.d\kong-harnesses.json`
 
 ## Validate
 
-Sign in to each test computer as a standard developer who doesn't have a saved kong-harnesses sign-in.
-Do these checks before you send a prompt:
+On each test computer, sign in as a standard developer without a saved kong-harnesses sign-in, and do these checks before you send a prompt:
 
 1. If you built with `--mcp-servers allowlist` or `any` and the profile has gateway MCP servers, run [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
 
@@ -362,88 +325,61 @@ Do these checks before you send a prompt:
    kong-harnesses profile activate work --client claude-code
    ```
 
-   If activation fails because the user `settings.json` sets `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY`, remove them from `env` and run the command again.
+   If it fails because the user `settings.json` sets `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY`, remove them from `env` and run it again.
 1. Run [`kong-harnesses doctor`](/kong-harnesses/doctor/):
 
    ```sh
    kong-harnesses doctor --profile work --client claude-code
    ```
 
-   Confirm that `doctor` reports that your organization's managed settings configure {{ site.claude_code }}, and that it prints the build ID.
+   Confirm that it reports your organization's managed settings and prints the build ID.
    Without a saved sign-in, a note about the browser sign-in is expected.
-   Fix any errors before you continue.
-1. Start {{ site.claude_code }} with `claude`.
-   Sign in when the browser opens.
-   It can open at startup, for example for Anthropic API model discovery, or on the first request.
-
-Check the settings source on each test computer:
-
-{% navtabs "fleet-build" %}
-{% navtab "macOS" %}
-
-Run `/status`.
-Confirm that `Setting sources` shows `Enterprise managed settings` with the label of your build:
-
-* File build: `(drop-ins)` or `(file + drop-ins)`
-* MDM build: `(plist)`, or a `, merged` list that starts with `plist`
-
-{% endnavtab %}
-{% navtab "Linux" %}
-
-Run `/status`.
-Confirm that `Setting sources` shows `Enterprise managed settings` with `(drop-ins)` or `(file + drop-ins)`.
-Linux supports only file builds.
-
-{% endnavtab %}
-{% navtab "Windows" %}
-
-1. Run `/status`.
-   Confirm that `Setting sources` shows `Enterprise managed settings` with the label of your build:
-
-   * File build: `(drop-ins)` or `(file + drop-ins)`
-   * MDM build: `(HKLM)`, or a `, merged` list that starts with `HKLM`
-1. Confirm that WSL inheritance matches your `--wsl` choice.
-   For the checks, see [WSL on Windows](#wsl-on-windows).
-
-{% endnavtab %}
-{% endnavtabs %}
-
-Then finish the checks on every platform:
-
-1. Send `Say hello` and confirm that {{ site.claude_code }} replies.
-1. Find the event under your control plane in the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger).
-   Set the **User** filter to the subject of the test user.
+1. Start `claude`, and sign in when the browser opens.
+1. Run `/status`, and confirm that `Setting sources` shows `Enterprise managed settings` with the label for your build, as in the following table.
+1. Send `Say hello`, and confirm that {{ site.claude_code }} replies.
+1. In the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger), find the event under your control plane, with the **User** filter set to the subject of the test user.
    The [AI Auth Strategy](/ai-cost-management/attribution/#set-up-subject-attribution) sets the subject:
    * A principal: `principal/UUID`
    * An AI Consumer: `consumer/UUID`
-   * An OpenID Connect claim without a principal: `oidc/CLAIM_VALUE`, where `CLAIM_VALUE` is the value of the claim that `credential_claim` names, `sub` by default
-1. Confirm that no policy sets `disableAllHooks` to `true`.
-   The test prompt doesn't check the hooks.
+   * An OpenID Connect claim without a principal: `oidc/CLAIM_VALUE`, the value of the claim that `credential_claim` names, `sub` by default
+1. Confirm that no policy sets `disableAllHooks` to `true`, because the test prompt doesn't check the hooks.
 1. If the profile has gateway MCP servers, run `/mcp` and confirm that every server connects.
-1. If `--host-settings merge` or `parentSettingsBehavior: "merge"` is active, test each supported embedding host app before the full rollout.
-   Claude Desktop isn't a supported host app.
-   For the checks, see [Host apps](#host-apps).
+1. On Windows, confirm that WSL inheritance matches your `--wsl` choice, as in [WSL on Windows](#wsl-on-windows).
+1. If `--host-settings merge` or `parentSettingsBehavior: "merge"` is active, test each supported host app, as in [Host apps](#host-apps).
+
+The `Setting sources` label for each build:
+
+{% table %}
+columns:
+  - title: Platform
+    key: platform
+  - title: File build
+    key: file
+  - title: MDM build
+    key: managed
+rows:
+  - platform: macOS
+    file: "`(drop-ins)` or `(file + drop-ins)`"
+    managed: "`(plist)`, or a `, merged` list that starts with `plist`"
+  - platform: Linux
+    file: "`(drop-ins)` or `(file + drop-ins)`"
+    managed: Not supported
+  - platform: Windows
+    file: "`(drop-ins)` or `(file + drop-ins)`"
+    managed: "`(HKLM)`, or a `, merged` list that starts with `HKLM`"
+{% endtable %}
 
 If a check fails, see [Troubleshoot a failed rollout](#troubleshoot-a-failed-rollout).
 
-After every test computer passes, roll out to the group.
-
 ## Troubleshoot a failed rollout
 
-A computer with a fleet build can fail validation for these reasons:
-
-* Another managed settings source outranks the build.
-* An MCP policy blocks the gateway servers.
-* A host app or a WSL distribution reads different settings.
-
+A fleet build fails validation when another managed settings source outranks it, an MCP policy blocks the gateway servers, or a host app or WSL distribution reads different settings.
 In each command, replace `PROFILE_NAME` with your profile name.
 
 ### Status labels
 
-When `/status` shows an unexpected `Setting sources` label, check the `Skipped sources` line.
-Then run `claude doctor` to list the [invalid managed settings fields that {{ site.claude_code }} dropped](https://code.claude.com/docs/en/managed-settings#find-entries-claude-code-dropped).
-For all source labels, see [How {{ site.claude_code }} combines managed sources](https://code.claude.com/docs/en/managed-settings#how-claude-code-combines-managed-sources).
-This table lists the fixes for fleet builds:
+When `/status` shows an unexpected `Setting sources` label, check the `Skipped sources` line, and run `claude doctor` to list the [invalid fields that {{ site.claude_code }} dropped](https://code.claude.com/docs/en/managed-settings#find-entries-claude-code-dropped).
+For all labels, see [How {{ site.claude_code }} combines managed sources](https://code.claude.com/docs/en/managed-settings#how-claude-code-combines-managed-sources).
 
 {% table %}
 columns:
@@ -453,37 +389,30 @@ columns:
     key: fix
 rows:
   - label: "No `Enterprise managed settings` label, or only `(file)` or `(HKCU)`"
-    fix: |
-      The build files or the MDM policy didn't reach the computer, or the policy sets nothing besides `managedSourcesBehavior` and `wslInheritsWindowsSettings`.
+    fix: >-
+      The build files or MDM policy didn't reach the computer, or the policy sets nothing besides `managedSourcesBehavior` and `wslInheritsWindowsSettings`.
       Check the files at their [target paths](#check-the-build-output), and deploy again.
   - label: "`(drop-ins)` or `(file + drop-ins)` on an MDM build"
-    fix: |
+    fix: >-
       The MDM policy didn't reach the computer, or it sets nothing besides `managedSourcesBehavior`, `wslInheritsWindowsSettings`, or empty objects.
-      Check `Skipped sources` and the deployed MDM policy, and deploy again.
+      Check `Skipped sources` and the deployed policy, and deploy again.
   - label: "`(plist)`, `(HKLM)`, or a merged list starting with `plist` or `HKLM` on a file build"
-    fix: |
-      An MDM policy on the computer outranks the file build.
-      Build again with `--delivery mdm`, and pass the current MDM policy with `--policy 'POLICY_FILE'`.
-      For details, see [Choose the delivery method](/kong-harnesses/fleet-build-options/#choose-the-delivery-method).
+    fix: >-
+      An MDM policy outranks the file build.
+      Build again with `--delivery mdm` and `--policy 'POLICY_FILE'`, as in [Choose the delivery method](/kong-harnesses/fleet-build-options/#choose-the-delivery-method).
   - label: "`(remote)` or a merged list starting with `remote`"
-    fix: |
-      Server-managed settings outrank the build.
-      Cached remote settings can stay for up to 24 hours.
-      Remove the conflicting credentials, and follow the remote settings rules in [Check your existing policy](/kong-harnesses/fleet-build-options/#check-your-existing-policy).
+    fix: >-
+      Server-managed settings outrank the build, and cached remote settings can stay for up to 24 hours.
+      Remove the conflicting credentials, as in [Check your existing policy](/kong-harnesses/fleet-build-options/#check-your-existing-policy).
   - label: "`(helper)`"
-    fix: |
-      A `policyHelper` or `policyHelpers` key in the MDM policy, `managed-settings.json`, or `managed-settings.d/` overrides the managed settings.
-      Remove the key from all managed sources.
+    fix: "A `policyHelper` or `policyHelpers` key in the MDM policy, `managed-settings.json`, or `managed-settings.d/` overrides the managed settings. Remove it from all managed sources."
   - label: "`(parent process)`"
-    fix: |
-      Only the settings of a host app loaded.
-      To confirm, start `claude` from a terminal.
-      Then deploy the build again.
+    fix: "Only the settings of a host app loaded. Start `claude` from a terminal to confirm, then deploy again."
 {% endtable %}
 
 ### Gateway MCP connections
 
-When a gateway MCP server doesn't connect or doesn't show in `/mcp`, use this table to find the cause and the fix:
+When a gateway MCP server doesn't connect or doesn't show in `/mcp`, find the cause:
 
 {% table %}
 columns:
@@ -493,65 +422,62 @@ columns:
     key: fix
 rows:
   - cause: Key server without a saved key
-    fix: Run `kong-harnesses login --profile PROFILE_NAME` once to save each key.
+    fix: Run `kong-harnesses login --profile PROFILE_NAME` to save each key.
   - cause: Rejected key on a key server
-    fix: |
-      Have all server keys ready.
-      Then run `kong-harnesses logout --profile PROFILE_NAME` and `kong-harnesses login --profile PROFILE_NAME`.
-      When a saved sign-in exists, `logout` asks you to type the profile name.
-      It signs out of the profile and removes the saved sign-in and every saved gateway MCP key of the profile.
+    fix: >-
+      Have all server keys ready, then run `kong-harnesses logout --profile PROFILE_NAME` and `kong-harnesses login --profile PROFILE_NAME`.
+      `logout` asks you to type the profile name, signs out, and removes the saved sign-in and every saved gateway MCP key of the profile.
   - cause: Server with its own OAuth sign-in
     fix: Sign in from `/mcp`.
   - cause: "Server turned off in {{ site.claude_code }}"
-    fix: |
-      `/mcp disable` and `disabledMcpjsonServers` can turn off a gateway MCP server.
-      `kong-harnesses doctor` then fails and names the setting that turned the server off.
-      Run `/mcp enable` with the server name in {{ site.claude_code }}, or remove the entry that `doctor` names from `disabledMcpjsonServers`.
-  - cause: Gateway-authenticated server failed at startup
-    fix: |
+    fix: >-
+      `/mcp disable` and `disabledMcpjsonServers` can turn off a server, and `doctor` then fails and names the setting.
+      Run `/mcp enable` with the server name, or remove the entry from `disabledMcpjsonServers`.
+  - cause: Server failed at startup
+    fix: >-
       A server can [fail during the first browser sign-in](https://code.claude.com/docs/en/mcp#failed-first-connections).
-      After you sign in, reconnect it from `/mcp`.
+      Reconnect it from `/mcp` after you sign in.
   - cause: Missing servers
-    fix: |
-      To find invalid entries that {{ site.claude_code }} dropped, run `kong-harnesses doctor --profile PROFILE_NAME --client claude-code` and `claude doctor`.
+    fix: >-
+      Run `kong-harnesses doctor --profile PROFILE_NAME --client claude-code` and `claude doctor`, and follow the fixes they print.
       Remove `--strict-mcp-config` from startup commands.
-      Check `allowedMcpServers` and `deniedMcpServers` in every settings scope: user, project, and local settings, `--settings`, and every administrator source, including remote server-managed settings.
-      `kong-harnesses doctor` reads the local administrator sources, but not remote server-managed settings.
-
-      For `--mcp-servers allowlist` or `any`, `profile activate` installs the gateway MCP plugin in `.claude/skills` in the developer's home folder, or in `skills` in the folder that `CLAUDE_CONFIG_DIR` names.
-      `doctor` also fails when a setting turns off that plugin:
-
-      * If `enabledPlugins` in a settings file sets the gateway plugin to `false`, remove that entry.
-      * If the `plugin.json` manifest of the plugin turns it off, follow the fix that `doctor` prints.
-        On a computer with a fleet build, the fix is to run `fleet build` again and deploy the new build.
-
-      For the settings that block the plugin, see [Before you build](/kong-harnesses/fleet-build-options/#before-you-build).
+      Check `allowedMcpServers` and `deniedMcpServers` in every scope, including remote server-managed settings, which `doctor` doesn't read.
+      For settings that block the gateway plugin, see [Before you build](/kong-harnesses/fleet-build-options/#before-you-build).
 {% endtable %}
 
 ### Host apps
 
-Run this check when you build with `--host-settings merge` or when a managed source sets `parentSettingsBehavior` to `merge`.
-Start a session from each supported host app, such as the {{ site.claude_code }} extension for VS Code.
+When you build with `--host-settings merge`, or a managed source sets `parentSettingsBehavior` to `merge`, start a session from each supported host app, such as the {{ site.claude_code }} extension for VS Code.
 Run `/status`, `/mcp`, and a test prompt.
-Terminal sessions and `kong-harnesses doctor` don't read the settings that a host app passes.
-Don't test Claude Desktop, because it isn't a supported host app.
+Terminal sessions and `doctor` don't read the settings that a host app passes.
+Claude Desktop isn't a supported host app.
 For details, see [Host settings](/kong-harnesses/fleet-build-options/#host-settings).
 
 ### WSL on Windows
 
-Check WSL on each Windows test computer:
+When you don't use `--wsl inherit`, confirm that the Windows administrator sources leave out `wslInheritsWindowsSettings` or set it to `false`, as in [WSL on Windows](/kong-harnesses/fleet-build-options/#wsl-on-windows).
 
-* **With `--wsl inherit`:** In each WSL distribution, start `claude` and run `/status` before you send a prompt.
-  Confirm that `Setting sources` shows `Enterprise managed settings` with the label for the delivery of the Windows build:
-  * File build: `(drop-ins)` or `(file + drop-ins)`
-  * MDM build: `(HKLM)`, or a merged list that starts with `HKLM`
+When you use `--wsl inherit`, check each WSL distribution:
 
-  While WSL inherits the Windows settings, it reads a WSL-local policy under `/etc/claude-code` only when [no Windows administrator document is present](https://code.claude.com/docs/en/managed-settings#present-admin-documents).
-  A WSL-local policy can show the same labels as a Windows file build, or `Enterprise managed settings` without a delivery label.
-  So for a file build, also confirm that the Windows build files are at their [target paths](#check-the-build-output).
-  Send a short test prompt, and confirm that the WSL usage event shows in the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger).
-  `doctor` and gateway MCP servers don't run in WSL.
-  If you get a TLS error, confirm that the private CA is trusted in WSL, and read the [`claude --debug`](https://code.claude.com/docs/en/network-config#verify-your-configuration) logs in `~/.claude/debug/`.
-  If the credential helper exits with status `126`, turn on Windows interop in that WSL distribution.
-* **Without `--wsl inherit`:** If WSL inherits the Windows settings, confirm that the Windows administrator sources leave out `wslInheritsWindowsSettings` or set it to a value that turns it off.
-  For the values, see [WSL on Windows](/kong-harnesses/fleet-build-options/#wsl-on-windows).
+{% table %}
+columns:
+  - title: Check
+    key: check
+  - title: How
+    key: how
+rows:
+  - check: Settings source
+    how: >-
+      Start `claude` and run `/status`.
+      Confirm the label for your Windows build, as in [Validate](#validate).
+      A WSL-local policy in `/etc/claude-code` can show the same labels as a file build when [no Windows administrator document is present](https://code.claude.com/docs/en/managed-settings#present-admin-documents), so for a file build also check the [target paths](#check-the-build-output).
+  - check: Usage
+    how: "Send a test prompt, and find the WSL usage event in the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger)."
+  - check: TLS error
+    how: "Trust the private CA in WSL, and read the [`claude --debug`](https://code.claude.com/docs/en/network-config#verify-your-configuration) logs in `~/.claude/debug/`."
+  - check: Helper exits with `126`
+    how: "Turn on Windows interoperability in the distribution."
+{% endtable %}
+
+{:.warning}
+> `doctor` and gateway MCP servers don't run in WSL.
