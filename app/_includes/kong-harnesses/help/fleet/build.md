@@ -9,7 +9,7 @@ Examples:
   # Build the managed settings for profile work for macOS computers with no managed-settings.json
   kong-harnesses fleet build --profile work --platform macos --no-policy --executable /usr/local/bin/kong-harnesses --output-dir fleet
   # Add them to your organization's MDM policy for Windows computers
-  kong-harnesses fleet build --profile work --platform windows --delivery mdm --policy Settings.json --desktop-policy claude-desktop.reg --executable "C:\Program Files\Kong\kong-harnesses\kong-harnesses.exe" --output-dir fleet
+  kong-harnesses fleet build --profile work --platform windows --delivery mdm --policy Settings.json --desktop-policy claude-desktop.reg --claude-code-minimum 2.1.285 --executable "C:\Program Files\Kong\kong-harnesses\kong-harnesses.exe" --output-dir fleet
   # Build a profile that sets gateway_settings.route
   kong-harnesses fleet build --profile work --platform macos --delivery mdm --executable /usr/local/bin/kong-harnesses --output-dir fleet
 
