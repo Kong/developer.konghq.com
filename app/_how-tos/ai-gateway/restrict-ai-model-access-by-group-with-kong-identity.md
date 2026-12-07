@@ -220,6 +220,7 @@ headers:
   - 'Content-Type: application/json'
 body:
   display_name: "employees-can-call-mistral-small-latest"
+  type: "definition"
   anchor:
     type: group
     id: $GROUP_ID
