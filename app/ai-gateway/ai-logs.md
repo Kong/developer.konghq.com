@@ -237,6 +237,10 @@ rows:
     description: |
       The service tier the provider reported for the request.
       The gateway logs this field only when the provider returns a service tier.
+  - property: "`ai.$POLICY_NAME.usage.billing_region`"
+    description: |
+      The billing region of the request that selects the [regional price](/ai-cost-management/price-catalog/#regional-pricing) of the model.
+      The gateway logs this field only when it can determine the request's region.
   - property: "`ai.$POLICY_NAME.usage.time_per_token`"
     description: |
       The average time to generate an output token, in milliseconds.
@@ -250,6 +254,13 @@ rows:
     description:  The unique identifier of the Policy.
   - property: "`ai.$POLICY_NAME.meta.model_id`"
     description:  The ID of the [AI Model](/ai-gateway/entities/ai-model/) entity that handled the request.
+  - property: "`ai.$POLICY_NAME.meta.batch_id`"
+    description: |
+      The ID of the batch for a request to an OpenAI-compatible batch API that returns a batch object.
+  - property: "`ai.$POLICY_NAME.meta.output_file_id`"
+    description: |
+      The ID of the batch's output file, when the provider returns one.
+      Downloads of a batch output file also log this field, so you can identify repeat downloads of the same file.
   - property: "`ai.$POLICY_NAME.meta.llm_latency`"
     description: |
       The time, in milliseconds, it took the LLM provider to generate the full response.

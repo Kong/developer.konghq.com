@@ -123,6 +123,10 @@ rows:
     description: |
       The service tier the provider reported for the request, for example `flex`.
       The gateway logs this field only when the provider returns a service tier.
+  - property: "`ai.proxy.usage.billing_region`"
+    description: |
+      The billing region of the request that selects the [regional price](/ai-cost-management/price-catalog/#regional-pricing) of the model.
+      The gateway logs this field only when it can determine the request's region.
   - property: "`ai.proxy.usage.time_per_token`"
     description: |
       Average time to generate an output token (ms).
