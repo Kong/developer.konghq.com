@@ -100,7 +100,7 @@ rows:
   - check: "Custom headers"
     action: "Move non-secret headers from managed settings files, and from drop-ins that sort before `kong-harnesses.json`, into `--policy`."
   - check: "Merged sources"
-    action: "When an MDM build sets `managedSourcesBehavior: \"merge\"`, include the key in `--policy`, and make sure the other sources add no conflicting keys."
+    action: "When an MDM build sets `managedSourcesBehavior: \"merge\"`, include the key in `--policy`, and make sure the other sources don't add conflicting keys."
   - check: "All sources"
     action: "Make sure `disableAllHooks` isn't `true`, and that `availableModels` and `deniedModels` allow every model in the build."
 {% endtable %}
@@ -158,7 +158,7 @@ rows:
   - mode: "`any`"
     behavior: >-
       Developers manage their own servers, and run `profile activate` as in `allowlist`.
-      The build adds no MCP lock and keeps existing ones.
+      The build doesn't add an MCP lock and keeps existing ones.
     flags: "Don't use `--mcp-url`, `--mcp-command`, or `--mcp-config`."
 {% endtable %}
 

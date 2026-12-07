@@ -78,7 +78,7 @@ You need:
 * An [OIDC](/ai-gateway/openid-connect/) profile with an HTTPS gateway URL, as in [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/).
   This page uses the profile name `work`.
   `fleet build` refuses `http://` origins, Claude subscription profiles, and a gateway on the host of a Claude provider, such as an Amazon Bedrock runtime host.
-* A sign-in, if the profile uses the Anthropic API provider, because `fleet build` reads the gateway's model list: `kong-harnesses login --profile work`.
+* A sign-in, if the profile uses the Anthropic API provider, because `fleet build` reads the gateway's model list: [`kong-harnesses login --profile work`](/kong-harnesses/login/).
   Other Claude providers take models from the profile or `--model`.
 * Administrator access to one test computer for each platform and policy group.
 * Access to the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger), with the [required role](/ai-cost-management/analytics-and-debugging/#how-the-views-relate).
@@ -229,9 +229,9 @@ Keep it with your policy, because you need it for `--record` and `fleet remove`.
 >
 > * The policy changes are the ones you expect.
 >   When a model isn't discovered automatically, the build replaces the whole `modelPicker`, including `replaceBuiltInOptions`.
-> * The credential helper runs `kong-harnesses credential --profile work` from the `--executable` path.
+> * The credential helper runs [`kong-harnesses credential --profile work`](/kong-harnesses/credential/) from the `--executable` path.
 > * The hooks report blocked MCP servers and skipped web searches.
-> * You saved the build ID, the value of `env.KONG_HARNESSES_FLEET_BUILD`, to compare with the `doctor` output in [Validate](#validate).
+> * You saved the build ID, the value of `env.KONG_HARNESSES_FLEET_BUILD`, to compare with the [`doctor`](/kong-harnesses/doctor/) output in [Validate](#validate).
 
 kong-harnesses prefers the machine-wide profile over a user profile with the same name.
 It refuses the machine-wide profile unless only administrators can change the file and its parent folders.
@@ -425,7 +425,7 @@ rows:
     fix: Run `kong-harnesses login --profile PROFILE_NAME` to save each key.
   - cause: Rejected key on a key server
     fix: >-
-      Have all server keys ready, then run `kong-harnesses logout --profile PROFILE_NAME` and `kong-harnesses login --profile PROFILE_NAME`.
+      Have all server keys ready, then run [`kong-harnesses logout --profile PROFILE_NAME`](/kong-harnesses/logout/) and `kong-harnesses login --profile PROFILE_NAME`.
       `logout` asks you to type the profile name, signs out, and removes the saved sign-in and every saved gateway MCP key of the profile.
   - cause: Server with its own OAuth sign-in
     fix: Sign in from `/mcp`.
