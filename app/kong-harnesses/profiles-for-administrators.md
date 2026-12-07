@@ -36,7 +36,7 @@ related_resources:
 ---
 
 A {{site.kong_harnesses}} profile holds the connection settings for your [{{site.ai_gateway}}](/ai-gateway/): the gateway that agent CLIs call, the identity provider that developers sign in with, and the model that {{ site.claude_code }} starts with.
-It contains no secrets.
+It doesn't contain secrets.
 You create it once, and every developer runs [`kong-harnesses setup`](/kong-harnesses/setup/) with the same file or URL, which installs the profile, signs them in, and configures their agent CLIs.
 
 Before you create the profile, choose a [provider mode](#provider-modes) and a [sign-in kind](#sign-in-kinds), and [trust any private CA](#private-certificate-authorities).

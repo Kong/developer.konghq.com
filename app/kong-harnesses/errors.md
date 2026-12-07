@@ -35,10 +35,6 @@ A failed {{site.kong_harnesses}} command prints a line that starts with `Error:`
 This page lists the exit codes and the messages whose fix isn't obvious.
 To check your whole setup, run `kong-harnesses doctor`.
 
-{:.info}
-> The text of a message can change between releases.
-> In a script, check the exit code, not the message.
-
 ## Exit codes
 
 {% table %}

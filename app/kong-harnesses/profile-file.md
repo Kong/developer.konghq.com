@@ -29,7 +29,7 @@ related_resources:
 ---
 
 A profile is a JSON document that sets where [{{site.ai_gateway}}](/ai-gateway/) is, how developers sign in, and how {{site.kong_harnesses}} sets up each agent CLI.
-It contains no secrets, so you can share one file with every developer.
+It doesn't contain secrets, so you can share one file with every developer.
 [`profile create`](/kong-harnesses/profile/create/) writes the file and [`profile import`](/kong-harnesses/profile/import/) installs one, so edit a file only to set a field that `profile create` doesn't ask about.
 Print an installed profile with `kong-harnesses profile get PROFILE_NAME -o json | jq '.profile'`.
 
@@ -139,7 +139,7 @@ rows:
 A gateway on this computer (`localhost` or a loopback address) can use `http://`.
 A proxy could read the credential sent over `http://`, so {{site.kong_harnesses}} doesn't send these requests through proxies:
 
-* When a proxy variable applies to the gateway host, `profile activate` sets up no client, and `credential` and `token` return no credential.
+* When a proxy variable applies to the gateway host, `profile activate` doesn't set up a client, and `credential` and `token` don't return a credential.
   Add the gateway host to `NO_PROXY` ([proxy configuration](https://code.claude.com/docs/en/network-config)).
 * `profile activate` also writes `NO_PROXY` and `no_proxy` to {{ site.claude_code }} user settings.
   It stops when managed settings could route requests through a proxy.
@@ -231,7 +231,7 @@ rows:
 
 A saved sign-in belongs to one security identity: the identity provider fields, `gateway_origin`, `gateway_ca_bundle`, and `sign_in`.
 When a replacement profile changes any of them, developers sign in again, as [Sign in to a profile](/kong-harnesses/sign-in/#sign-in-to-a-profile) describes.
-An `environment_key` profile saves no sign-in, and a change to other fields keeps it.
+An `environment_key` profile doesn't save a sign-in, and a change to other fields keeps it.
 You can't change the security identity while an agent CLI uses the profile.
 Run `profile cleanup` for that client or activate another profile there, replace the profile, then activate it again.
 
@@ -547,7 +547,7 @@ rows:
     required: false
     description: >-
       For `oauth` servers only.
-      A port of `0` means no callback port.
+      A port of `0` doesn't use a callback port.
   - field: "`key_header`"
     required: false
     description: >-
