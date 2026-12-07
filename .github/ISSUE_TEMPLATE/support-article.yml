@@ -1,0 +1,355 @@
+name: New support article
+description: Submit a support KB article. A pull request is created for you automatically.
+title: "[KB] "
+labels: ["support-kb"]
+body:
+  - type: dropdown
+    id: article_type
+    attributes:
+      label: Article type
+      description: Troubleshooting if something fails or errors. How-to if the reader does a task and nothing is broken.
+      options:
+        - Troubleshooting
+        - How-to
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Article title
+      description: A descriptive noun phrase, not a question. For an error, include the error text and when it occurs. For example, "Resolving the X error when Y".
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: Description
+      description: One sentence describing what the article covers. Appears in search results.
+    validations:
+      required: true
+  - type: dropdown
+    id: products
+    attributes:
+      label: Products
+      multiple: true
+      options:
+        - gateway
+        - konnect
+        - mesh
+        - insomnia
+        - kic
+        - event-gateway
+        - ai-gateway
+    validations:
+      required: true
+  - type: checkboxes
+    id: works_on
+    attributes:
+      label: Works on
+      description: Required when the product is gateway.
+      options:
+        - label: on-prem
+        - label: konnect
+  - type: input
+    id: min_version
+    attributes:
+      label: Minimum Gateway version (optional)
+      description: Only if the fix applies to a specific version and later, for example 3.8.
+  - type: dropdown
+    id: tags
+    attributes:
+      label: Tags (optional)
+      description: Pick the tags that describe the topic, such as a plugin, a feature or a platform. Type to filter the list.
+      multiple: true
+      # Copy of the enum in app/_data/schemas/frontmatter/tags.json. Update both together.
+      options:
+        - "1password"
+        - "a2a"
+        - "accessibility"
+        - "access-control"
+        - "account-management"
+        - "after-response-scripts"
+        - "ai"
+        - "ai-proxy"
+        - "ai-sdks"
+        - "allowlist"
+        - "amazon-certificate-manager"
+        - "analytics"
+        - "anthropic"
+        - "api-catalog"
+        - "api-composition"
+        - "api-products"
+        - "apiops"
+        - "application-registration"
+        - "audit-logging"
+        - "auth0"
+        - "authentication"
+        - "authorization"
+        - "automation"
+        - "avro"
+        - "aws"
+        - "aws-vault"
+        - "aws-bedrock"
+        - "azure"
+        - "backup"
+        - "bedrock"
+        - "billing"
+        - "blue-green"
+        - "caching"
+        - "cerebras"
+        - "cert-manager"
+        - "certificates"
+        - "changelog"
+        - "ci/cd"
+        - "cli"
+        - "cloud-sync"
+        - "clustering"
+        - "credits"
+        - "cohere"
+        - "collections"
+        - "compatibility"
+        - "compliance"
+        - "confluent"
+        - "consumer"
+        - "contributing"
+        - "control-plane"
+        - "cost-management"
+        - "crd"
+        - "credentials"
+        - "curity"
+        - "custom-dashboards"
+        - "custom-domain"
+        - "custom-plugins"
+        - "cyberark-conjur"
+        - "dashscope"
+        - "data-plane"
+        - "data-plane-nodes"
+        - "data-streaming"
+        - "database"
+        - "databricks"
+        - "datadog"
+        - "debugger"
+        - "declarative-config"
+        - "dedicated-cloud-gateways"
+        - "deepseek"
+        - "deployment-checklist"
+        - "deployment-topologies"
+        - "design-apis"
+        - "dev-portal-customization"
+        - "dev-portal-documentation"
+        - "dlp"
+        - "docker"
+        - "dynamic-client-registration"
+        - "dynatrace"
+        - "ecs"
+        - "encryption"
+        - "environments"
+        - "errors"
+        - "event-gateway"
+        - "event-hook"
+        - "events"
+        - "external-vaults"
+        - "file-system-vault"
+        - "failover"
+        - "federated-config"
+        - "fips"
+        - "gateway-manager"
+        - "geos"
+        - "gemini"
+        - "get-started"
+        - "git"
+        - "git-sync"
+        - "github"
+        - "gitlab"
+        - "glossary"
+        - "google-cloud"
+        - "gcp-vault"
+        - "governance"
+        - "grafana"
+        - "graphql"
+        - "grpc"
+        - "harness"
+        - "hashicorp-vault"
+        - "headers"
+        - "helm"
+        - "huggingface"
+        - "hybrid-mode"
+        - "impart-security"
+        - "import"
+        - "inigo"
+        - "insomnia-plugins"
+        - "install"
+        - "integrations"
+        - "jwt"
+        - "kafka"
+        - "kds"
+        - "key-auth"
+        - "kimi"
+        - "kong-manager"
+        - "kongair"
+        - "kong-identity"
+        - "konnect"
+        - "konnect-config-store"
+        - "konnect-crd"
+        - "kubernetes"
+        - "labels"
+        - "ldap"
+        - "license"
+        - "linting"
+        - "llama"
+        - "load-balancing"
+        - "logging"
+        - "mcp"
+        - "mesh-manager"
+        - "metering"
+        - "metrics"
+        - "migration"
+        - "mistral"
+        - "mock-servers"
+        - "monetization"
+        - "monitoring"
+        - "mtls"
+        - "multi-zone"
+        - "native-apis"
+        - "network"
+        - "nginx"
+        - "notifications"
+        - "oauth2"
+        - "observability"
+        - "okta"
+        - "ollama"
+        - "opa"
+        - "openai"
+        - "openapi"
+        - "openid-connect"
+        - "openshift"
+        - "organization"
+        - "pagerduty"
+        - "partnership"
+        - "patching"
+        - "pdk"
+        - "performance"
+        - "policy"
+        - "postman"
+        - "premium"
+        - "prometheus"
+        - "provenance"
+        - "quickstart"
+        - "rate-limiting"
+        - "rbac"
+        - "red-hat"
+        - "redirect"
+        - "reference-platform"
+        - "resilience"
+        - "restore"
+        - "reuse"
+        - "routing"
+        - "safety"
+        - "saml"
+        - "sbom"
+        - "schema-registry"
+        - "secrets-management"
+        - "security"
+        - "serverless"
+        - "serverless-gateways"
+        - "service-mesh"
+        - "session"
+        - "slack"
+        - "slsa"
+        - "solace"
+        - "sonarqube"
+        - "sso"
+        - "statsd"
+        - "status"
+        - "streaming"
+        - "supply-chain"
+        - "support-policy"
+        - "swaggerhub"
+        - "tcp"
+        - "template-tags"
+        - "terraform"
+        - "test-apis"
+        - "timeouts"
+        - "tls"
+        - "traceable"
+        - "tracing"
+        - "traditional-mode"
+        - "traffic-control"
+        - "transformations"
+        - "troubleshooting"
+        - "ubi"
+        - "udp"
+        - "universal-mode"
+        - "upgrade"
+        - "validation"
+        - "vault"
+        - "vercel"
+        - "versioning"
+        - "vertex-ai"
+        - "vllm"
+        - "vulnerabilities"
+        - "webhook"
+        - "websocket"
+        - "windows"
+        - "xai"
+        - "zipkin"
+        - "zone-tokens"
+        - "zones"
+  - type: input
+    id: question
+    attributes:
+      label: TL;DR question
+      description: What question does this article answer?
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: TL;DR answer
+      description: A concise answer. Use `backticks` for inline code. It must state the same cause and fix as the sections below.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or overview
+      description: Troubleshooting, what the user sees (the exact error message or symptoms, and when they occur). How-to, what the task achieves. Replace customer names, hostnames, public IPs, emails and tokens with placeholders such as `<your-token>`, `example.com` or `my-service`.
+    validations:
+      required: true
+  - type: textarea
+    id: cause
+    attributes:
+      label: Cause
+      description: Explain why this error or problem occurs. Leave empty if the cause is unknown, or if this is a how-to.
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution or steps
+      description: Step-by-step instructions. Give every code block a language (`bash` for commands, `yaml` or `json` for config, `text` for output). Use `###` for sub-headings. Wrap code containing `{{` or `{%` in `{% raw %}` and `{% endraw %}`. No `xxx`, `foo` or `TODO` values.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation
+      description: A command or request the reader can run to confirm it worked, and the output to expect.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Original KB, Slack links, or other context (optional)
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before you submit
+      description: These are the things reviewers check that cannot be checked automatically.
+      options:
+        - label: No customer or company names, real hostnames, public IPs, emails, case numbers, tokens, passwords or license keys.
+          required: true
+        - label: No links to the internal KB (support.konghq.com/support/s/), the private kong-ee repo, or docs.konghq.com.
+          required: true
+        - label: Every Service, Route, Consumer, plugin, certificate or file the steps use is created in the article or named as a prerequisite.
+          required: true
+        - label: Plugin field names, Admin API paths and versions are checked against the current docs, and the same names are used throughout.
+          required: true
