@@ -1,6 +1,6 @@
 ```ansi
 Install a connection profile from a file or HTTPS URL. A profile holds no
-secrets. Profile schema versions 1 to 18 are supported.
+secrets. Profile schema versions 1 to 23 are supported.
 
 Before it installs anything, import shows the gateway and identity provider of
 the profile, and asks you to type the profile name. This needs a terminal.
@@ -24,4 +24,5 @@ Global Flags:
       --client client     the one agent client to work on: claude-code
       --log-file path     write the debug log to this path instead of stderr
       --log-level level   the log level: trace, debug, info, warn, error; debug and trace also write the debug log (default error)
+      --verbose           print every row of a report on a terminal, also the rows that say nothing changed, and every field of a profile to import
 ```
