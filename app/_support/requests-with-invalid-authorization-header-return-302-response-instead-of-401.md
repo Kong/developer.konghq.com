@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
 tldr:
   q: Why does a request with an invalid Authorization header get a 302 redirect instead of a 401 when using the OpenID Connect plugin?
   a: |

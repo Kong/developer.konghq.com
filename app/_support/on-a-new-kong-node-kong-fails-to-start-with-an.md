@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - troubleshooting
 tldr:
   q: Why does a new Kong node fail to start with "<plugin-name> plugin is in use but not enabled"?
   a: |

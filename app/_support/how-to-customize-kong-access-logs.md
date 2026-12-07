@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
+  - nginx
 tldr:
   q: How do I customize Kong's access logs to skip 2xx and 3xx requests?
   a: |

@@ -4,8 +4,13 @@ content_type: support
 description: Currently the only way to do this is via the Konnect Admin API as the KIC Control Plane GUI is read-only.
 products:
   - gateway
+  - konnect
+  - kic
 works_on:
   - on-prem
+  - konnect
+tags:
+  - control-plane
   - konnect
 tldr:
   q: "{{site.konnect_product_name}}: How do I upload a custom plugin schema to a Konnect Ingress Controller Control Plane?"

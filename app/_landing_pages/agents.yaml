@@ -1,0 +1,96 @@
+metadata:
+  title: Agents and AI on Kong
+  content_type: landing_page
+  description: Give an AI agent access to {{site.konnect_short_name}}, and run your AI traffic through Kong.
+  products:
+    - konnect
+    - ai-gateway
+  works_on:
+    - konnect
+  tags:
+    - ai
+    - mcp
+  search_aliases:
+    - agents
+    - llms.txt
+
+rows:
+  - header:
+      type: h1
+      text: Agents and AI on Kong
+      sub_text: Give an AI agent access to {{site.konnect_short_name}}, and run your AI traffic through Kong.
+    columns:
+      - blocks:
+          - type: text
+            config: |
+
+
+              LLM? [Read llms.txt](/llms.txt).
+
+  - header:
+      type: h2
+      text: "Start here: Connect your agent to {{site.konnect_short_name}}"
+    columns:
+      - blocks:
+          - type: structured_text
+            config:
+              blocks:
+                - type: text
+                  text: |
+                    Copy this prompt into your agent:
+
+                    ```text
+                    Connect to the Konnect MCP server at https://us.mcp.konghq.com. If my Konnect org is in another region, use eu, au, or in instead of us. If your client supports it, sign in to Konnect in the browser when asked. Otherwise, ask me for a Konnect personal access token and send it as an Authorization: Bearer header.
+
+                    Then use the agent instructions on https://developer.konghq.com/ai-gateway/get-started/ to create an AI Gateway and start a local data plane for it. The setup is done when the data plane node shows as connected in Konnect.
+                    ```
+                    {:.wrap}
+
+                    To add the MCP server yourself in {{site.claude_code}}:
+
+                    ```sh
+                    claude mcp add --transport http kong-konnect https://us.mcp.konghq.com
+                    ```
+
+                    For other clients, see [Install {{site.konnect_product_name}} MCP Server](/konnect-platform/konnect-mcp/installation/).
+
+  - header:
+      type: h2
+      text: Build with AI tools
+    columns:
+      - blocks:
+          - type: card
+            config:
+              title: "{{site.konnect_product_name}} MCP Server"
+              description: Give Claude, Cursor, and ChatGPT scoped access to manage {{site.konnect_short_name}}.
+              icon: /assets/icons/mcp.svg
+              cta:
+                text: Build with {{site.konnect_short_name}} MCP
+                url: /konnect-platform/konnect-mcp/
+      - blocks:
+          - type: card
+            config:
+              title: "{{site.ai_gateway}}"
+              description: Connectivity and governance layer for modern AI-native applications.
+              icon: /assets/icons/ai.svg
+              cta:
+                text: View {{site.ai_gateway}} docs
+                url: /ai-gateway/
+      - blocks:
+          - type: card
+            config:
+              title: Skills Hub
+              description: Browse and search Kong skills for AI-powered development workflows.
+              icon: /assets/icons/brain.svg
+              cta:
+                text: Browse all skills
+                url: /skills/
+      - blocks:
+          - type: card
+            config:
+              title: "{{site.ai_cost_management}}"
+              description: Visibility and control over AI spend across your organization.
+              icon: /assets/icons/money.svg
+              cta:
+                text: View {{site.ai_cost_management}} docs
+                url: /ai-cost-management/

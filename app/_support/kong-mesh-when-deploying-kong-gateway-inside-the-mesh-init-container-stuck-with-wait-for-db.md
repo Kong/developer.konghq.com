@@ -11,6 +11,8 @@ works_on:
 related_resources:
   - text: "Kuma docs: DPP configuration on Kubernetes (init containers)"
     url: https://kuma.io/docs/2.5.x/production/dp-config/dpp-on-kubernetes/#init-containers
+tags:
+  - service-mesh
 tldr:
   q: Why does the {{site.base_gateway}} init container get stuck on "wait for db" when adding it to {{site.mesh_product_name}}?
   a: |

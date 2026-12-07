@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - session
 tldr:
   q: Why does the session cookie expire before the configured `cookie_lifetime`?
   a: |

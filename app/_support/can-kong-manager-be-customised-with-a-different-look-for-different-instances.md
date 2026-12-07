@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kong-manager
 tldr:
   q: Can Kong Manager be customised with a different look for different instances?
   a: |

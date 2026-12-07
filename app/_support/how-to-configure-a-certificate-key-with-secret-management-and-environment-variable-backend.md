@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - secrets-management
 tldr:
   q: How do I configure a certificate key using Kong's Secrets Management Environment Variable backend?
   a: |

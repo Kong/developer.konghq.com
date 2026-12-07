@@ -9,6 +9,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - get-started
+  - openid-connect
 tldr:
   q: What is the best way to get started with the OIDC plugin?
   a: |

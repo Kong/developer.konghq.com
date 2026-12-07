@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - validation
 tldr:
   q: How do I use the request-validator plugin to check that a custom header equals a specific integer?
   a: |
