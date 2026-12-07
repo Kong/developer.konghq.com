@@ -75,7 +75,7 @@ rows:
 `kong-harnesses doctor` exits with `0` when it doesn't find a failure, even when it reports warnings.
 Otherwise it exits with the most severe code of its findings, where `2` outranks `1`, and `1` outranks `3`:
 
-* `1` for the network, the identity provider, the gateway or its [MCP](/ai-gateway/mcp/) routes, {% comment %}the OpenCode plugin download, {% endcomment %}the `--inference` request, or a check that couldn't complete
+* `1` for the network, the identity provider, the gateway or its [MCP](/ai-gateway/mcp/) routes, the `--inference` request, or a check that couldn't complete
 * `2` for the profile, the agent CLI or its settings, the shell that starts the agent CLI, or the {{site.kong_harnesses}} install on Windows
 * `3` for the sign-in, or a missing key for a gateway MCP server
 * `130` when you cancel `doctor` before it finishes the report
@@ -201,15 +201,3 @@ kong-harnesses COMMAND --log-level debug --log-file kong-harnesses.log
 You can also set `KONG_HARNESSES_LOG_LEVEL` and `KONG_HARNESSES_LOG_FILE` in the shell.
 To report a problem with a `doctor` report, see [kong-harnesses support](/kong-harnesses/support/).
 
-{% comment %}
-Hidden drafts for clients that are not released yet:
-
-* `OpenCode owns authentication`: You ran `login`, `logout`, `credential`, or `token` with `--client opencode`. Follow [Sign in to OpenCode with kong-harnesses](/kong-harnesses/sign-in/opencode/).
-* `the Kong AI Gateway plugin owns authentication for Hermes`: You ran those commands with `--client hermes`. Follow [Sign in to Hermes Agent with kong-harnesses](/kong-harnesses/sign-in/hermes/).
-* Plain-HTTP proxy, omp and pi: set the `NO_PROXY` exclusions in the shell that starts the CLI. Codex, OpenCode, and Hermes Agent require an `https://` gateway.
-* `has a saved key for the kong provider`: pi has its own saved key for the `kong` provider, and it would send that key in place of your sign-in. Run `pi auth logout kong`, then try again.
-* `is not configured: it can choose a proxy`: The full message is `CLIENT_NAME is not configured: it can choose a proxy that would read the credential for the plain-HTTP gateway GATEWAY_URL unencrypted; use an HTTPS gateway for it`. `profile activate` doesn't set up Codex, OpenCode, or Hermes Agent for an `http://` gateway. Give these clients a profile with an `https://` gateway.
-* `uses plain http, or redirects to it`: The message names the npm registry of OpenCode. OpenCode installs the {{site.kong_harnesses}} plugin from that registry, and over plain HTTP the network could read the registry credential and change the package. Set the registry in your npm configuration to an `https://` URL, or to a registry on this computer, then run `profile activate` again.
-* `resolve the same ownership document`: pi and `omp` both read `PI_CODING_AGENT_DIR`, so a profile that sets up both points them at the same folder. Unset `PI_CODING_AGENT_DIR`, or configure one of the two clients manually.
-* `needs an identity provider` and `pass --audience-parameter audience and no other --scope` (`profile create --client`): OpenCode and Hermes Agent don't work with `--sign-in static-key` or `--sign-in environment-key`. Hermes Agent sends the audience in the `audience` parameter and requests only the scopes `openid`, `profile`, `email`, and `offline_access`.
-{% endcomment %}
