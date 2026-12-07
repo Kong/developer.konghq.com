@@ -33,19 +33,6 @@ related_resources:
   - text: "{{site.konnect_short_name}} teams and roles"
     url: /konnect-platform/teams-and-roles/#access-management
 
-faqs:
-  - q: Can I rotate a virtual key?
-    a: |
-      No. To rotate a key, create a new key for the same holder, update your callers, and then delete the old key.
-  - q: Can I see a virtual key's value after I create it?
-    a: |
-      No. {{site.konnect_short_name}} stores only a hash of the key, so the key value is shown once, when you create it. If you lose a key, create a new one and delete the old one.
-  - q: Why does a deleted or expired key still work?
-    a: |
-      The data plane caches successful key lookups. A gateway that has cached a key may keep accepting it until the cache entry expires. See [Caching](#caching).
-  - q: Can a team hold a virtual key?
-    a: |
-      No. Users, agents, and groups can hold virtual keys. Teams can't.
 ---
 
 A virtual key is an API key that lets a caller use {{site.ai_gateway}}.
