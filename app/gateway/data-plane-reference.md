@@ -289,7 +289,7 @@ If a node without a configuration rejects the configuration it's sent, {{site.ko
 That node then runs an older configuration than the one you last published, and {{site.konnect_short_name}} reports it as **Last known good config**.
 {{site.konnect_short_name}} enables this for all control planes, and you don't need to configure it.
 
-A node that doesn't have a configuration yet is the exception: if it rejects the configuration it's sent, it has nothing to serve.
+A node that doesn't have a configuration yet is the exception: if it rejects both the configuration it's sent and the stored configuration, or if no stored configuration exists for its {{site.base_gateway}} version, it has nothing to serve.
 This happens most often to nodes that are created by an autoscaling event, a rolling deploy, or a new pod.
 
 ### How the last known good configuration works
