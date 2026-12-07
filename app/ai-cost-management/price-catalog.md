@@ -118,6 +118,7 @@ You can configure dynamic pricing using the following settings, which are set in
   If an on-prem data plane can't reach Kong's public price catalog, it logs a warning.
 
      On-prem deployments can use this setting to point the data plane at a local copy of the price catalog, for example `KONG_DYNAMIC_PRICING_URI=file:///path/to/catalog.json`.
+     To create a local copy, download Kong's public price catalog from `https://us.cp0.konghq.com/v0/llmpricing/public-catalog`.
      The catalog file uses the same format as the Konnect-managed catalog, and you can configure price overrides directly in the file.
      
      {:.info}
