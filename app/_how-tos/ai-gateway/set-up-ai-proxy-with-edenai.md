@@ -72,9 +72,9 @@ cleanup:
 
 ## Configure the plugin
 
-[Eden AI](https://www.edenai.co/) exposes an OpenAI-compatible API, so you can reach it with the `openai` provider by pointing `upstream_url` at Eden AI's endpoint. Eden AI is EU-based and GDPR-compliant, and a single key gives you access to models from many providers (OpenAI, Anthropic, Mistral, Google, and more) with provider fallback.
+[Eden AI](https://www.edenai.co/) exposes an OpenAI-compatible API, so you can reach it with the `openai` provider by pointing `upstream_url` at Eden AI's endpoint. A single key gives you access to models from many vendors (OpenAI, Anthropic, Mistral, Google, and more), with provider fallback.
 
-The model name is Eden AI's own `provider/model` identifier. In this example, we'll use the `openai/gpt-4o-mini` model:
+The model name is the `id` as Eden AI's listing returns it, from `GET https://api.edenai.run/v3/models`. In this example, we'll use `gpt-5-mini`:
 
 {% entity_examples %}
 entities:
@@ -87,7 +87,7 @@ entities:
           header_value: Bearer ${api_key}
         model:
           provider: openai
-          name: openai/gpt-4o-mini
+          name: gpt-5-mini
           options:
             upstream_url: https://api.edenai.run/v3/chat/completions
             max_tokens: 512
@@ -99,7 +99,7 @@ variables:
 {% endentity_examples %}
 
 {:.info}
-> For strict EU data residency, point `upstream_url` at Eden AI's EU endpoint (`https://api.eu.edenai.run/v3/chat/completions`) and use an EU-hosted model, for example `amazon/mistral.mistral-large-2402-v1:0`. The EU endpoint only serves EU-region models, so US-only models such as `openai/gpt-4o-mini` aren't available there.
+> Eden AI documents a second endpoint that [keeps inference inside the EU](https://www.edenai.co/docs/v3/data-governance/eu-endpoint). To use it, point `upstream_url` at `https://api.eu.edenai.run/v3/chat/completions` and pick a model `id` from that endpoint's own listing, `GET https://api.eu.edenai.run/v3/models`, for example `mistral-large-latest`.
 
 ## Validate
 
