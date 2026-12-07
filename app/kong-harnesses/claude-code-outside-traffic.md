@@ -174,5 +174,5 @@ Command-line flags and project settings [take precedence](https://code.claude.co
 The `overrides` check of `doctor` warns when project settings in the current directory set a choice differently, but it doesn't look at command-line flags.
 
 Only [managed settings](https://code.claude.com/docs/en/managed-settings) enforce a value.
-Pass them with `--policy` to [`kong-harnesses fleet build`](/kong-harnesses/fleet-build-options/#delivery-method-and-existing-policy) and [deploy the build](/kong-harnesses/roll-out-claude-code-through-mdm/#deploy-to-managed-computers).
+Pass them with `--policy` to [`kong-harnesses fleet build`](/kong-harnesses/fleet-build-options/#check-your-existing-policy) and [deploy the build](/kong-harnesses/roll-out-claude-code-through-mdm/#deploy-to-managed-computers).
 To turn off outside traffic without {{site.kong_harnesses}}, use the setting names in [Claude Code choices](/kong-harnesses/profile-file/#claude-code-choices).

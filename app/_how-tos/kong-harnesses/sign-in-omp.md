@@ -38,8 +38,8 @@ tldr:
 related_resources:
   - text: Sign in with kong-harnesses
     url: /kong-harnesses/sign-in/
-  - text: Sign-in errors in kong-harnesses
-    url: /kong-harnesses/sign-in/errors/
+  - text: kong-harnesses errors and exit codes
+    url: /kong-harnesses/errors/
   - text: kong-harnesses token
     url: /kong-harnesses/token/
   - text: kong-harnesses doctor

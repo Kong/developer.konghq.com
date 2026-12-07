@@ -275,4 +275,4 @@ claude
 
 Send a prompt to check that you get a reply.
 When your sign-in expires or your company revokes it, run `kong-harnesses login --profile quickstart`.
-When kong-harnesses can't read your sign-in, follow the fix in [Sign-in errors](/kong-harnesses/sign-in/errors/#when-kong-harnesses-can-t-give-an-access-token).
+When kong-harnesses can't read your sign-in, follow the fix in [Sign-in errors](/kong-harnesses/errors/#sign-in-errors).
