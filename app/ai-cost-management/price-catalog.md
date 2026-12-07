@@ -174,7 +174,7 @@ rows:
 The catalog matches the billing region to a region factor exactly, ignoring case.
 If no region factor matches the billing region, the entry's `*` region factor applies, if it has one.
 Otherwise, the request bills at the standard rate.
-A request with no billing region always bills at the standard rate.
+A request without a billing region always bills at the standard rate.
 
 Region factors apply only to requests priced from the price catalog.
 You can't set region factors with an override.
