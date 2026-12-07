@@ -42,14 +42,7 @@ To update, install the new release the same way you [installed kong-harnesses](/
 
 {% capture support_report_command %}
 {% navtabs "support-report" %}
-{% navtab "macOS" %}
-
-```sh
-kong-harnesses doctor --profile PROFILE_NAME --report > report.json
-```
-
-{% endnavtab %}
-{% navtab "Linux" %}
+{% navtab "macOS and Linux" %}
 
 ```sh
 kong-harnesses doctor --profile PROFILE_NAME --report > report.json
