@@ -30,7 +30,7 @@ related_resources:
 
 A profile is a JSON document that sets where [{{site.ai_gateway}}](/ai-gateway/) is, how developers sign in, and how {{site.kong_harnesses}} sets up each agent CLI.
 It doesn't contain secrets, so you can share one file with every developer.
-[`profile create`](/kong-harnesses/profile/create/) writes the file, [`profile edit`](/kong-harnesses/profile/edit/) changes it, and [`profile import`](/kong-harnesses/profile/import/) installs one, so edit a file by hand only to set a field that these commands don't ask about.
+[`profile create`](/kong-harnesses/profile/create/) writes the file, [`profile edit`](/kong-harnesses/profile/edit/) changes it, and [`profile import`](/kong-harnesses/profile/import/) installs one, so edit a file manually only to set a field that these commands don't ask about.
 Print an installed profile with `kong-harnesses profile get PROFILE_NAME -o json | jq '.profile'`.
 
 A profile can't have unknown fields, fields that its schema version doesn't allow, or duplicate keys.
@@ -293,7 +293,7 @@ rows:
     description: "The route that {{ site.claude_code }} uses."
   - field: "`settings`"
     required: true
-    description: "See [Settings](#settings)."
+    description: "Required from version 22. See [Settings](#settings)."
   - field: "`model_metadata`"
     required: false
     description: >-

@@ -81,8 +81,7 @@ Add `"DISABLE_AUTOUPDATER": "1"` inside the `env` block of `~/.claude/settings.j
 
 You can also export `DISABLE_AUTOUPDATER=1` in your shell environment.
 
-A {{site.kong_harnesses}} profile that leaves auto-updates on keeps a `DISABLE_AUTOUPDATER` value that you set.
-`profile apply` changes only a value that a previous apply wrote, and only if you haven't edited it.
+A {{site.kong_harnesses}} profile that leaves auto-updates on doesn't set `DISABLE_AUTOUPDATER`, so `profile apply` keeps the value that you set.
 
 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` also turns off auto-updates, but some profile settings make `profile apply` write that variable blank.
 Set `DISABLE_AUTOUPDATER` instead.

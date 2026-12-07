@@ -169,7 +169,7 @@ The following part of a profile file keeps the WebFetch domain check on and the 
 }
 ```
 
-After you change the file by hand, run [`kong-harnesses profile import`](/kong-harnesses/profile/import/) and [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/).
+After you change the file manually, run [`kong-harnesses profile import`](/kong-harnesses/profile/import/) and [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/).
 If a developer changes one of these settings later, [`kong-harnesses doctor`](/kong-harnesses/doctor/) shows `profile apply`, which restores the profile value, or [`profile pull`](/kong-harnesses/profile/pull/), which saves the change in the profile.
 
 ### Enforce the settings

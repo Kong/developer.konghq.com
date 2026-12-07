@@ -1,6 +1,9 @@
 # Konnect Reference Platform
 /konnect-reference-platform/how-to/ /konnect-reference-platform/patterns/
 
+# kong-harnesses
+/kong-harnesses/profile/activate/ /kong-harnesses/profile/apply/
+
 # kongctl
 /kongctl/create/   /kongctl/
 /kongctl/create/*  /kongctl/

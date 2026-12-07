@@ -366,11 +366,13 @@ The computers then get policy changes, such as model pins, from the route withou
    kong-harnesses fleet keygen --private-key policy.key --public-key policy.pub
    ```
 
-1. Set the route, and the public key if you made one, in the profile:
+1. Set the route and the public key in the profile:
 
    ```sh
    kong-harnesses profile edit work --gateway-settings-route /claude-policy --gateway-settings-public-key-file policy.pub
    ```
+
+   For an unsigned policy, leave out `--gateway-settings-public-key-file policy.pub`.
 
 1. Run `fleet build` without `--policy`, `--no-policy`, `--host-settings merge`, or `--wsl inherit`.
    The build writes the machine files and `gateway-settings.json`, the body that the route serves.
