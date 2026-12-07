@@ -427,8 +427,7 @@ Set `classification` to `CONFIDENTIAL` on every field that holds a credential or
 
 {:.warning}
 > Data planes that run a {{site.base_gateway}} version earlier than 3.17 cannot load a plugin schema that uses the `classification` attribute, and {{site.konnect_short_name}} doesn't remove the attribute for them.
-> If you [stream](/custom-plugins/streaming-plugins/) the plugin, an earlier data plane rejects the whole configuration update that contains the schema, including changes to other entities.
-> The data plane keeps its last configuration until you upgrade it or remove the attribute from the schema.
+> {% include plugins/classification-dp-impact.md %}
 >
 > For plugin schemas that you upload to {{site.konnect_short_name}} with the `/plugin-schemas` endpoint, `schema.lua` cannot use `require()`, so you cannot use the `typedefs.classification` constants.
 > Set the tier as a string instead: `public`, `internal`, or `confidential`. See [Custom plugins in {{site.konnect_short_name}} hybrid mode](/custom-plugins/konnect-hybrid-mode/#requirements).

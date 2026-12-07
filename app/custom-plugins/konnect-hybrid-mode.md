@@ -113,6 +113,7 @@ To run in {{site.konnect_short_name}}, a custom plugin must meet the following r
 * {% new_in 3.17 %} To classify a field with the `classification` attribute, set the tier as a lowercase string: `public`, `internal`, or `confidential`.
   `schema.lua` can't use the `typedefs.classification` constants, because they need a `require()` statement.
   Data planes that run a {{site.base_gateway}} version earlier than 3.17 can't load a schema that uses the attribute.
+  {% include plugins/classification-dp-impact.md %}
   See [Classify sensitive fields](/custom-plugins/schema.lua/#classify-sensitive-fields).
 
 {:.warning}

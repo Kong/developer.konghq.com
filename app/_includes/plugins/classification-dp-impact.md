@@ -1,0 +1,2 @@
+{% if include.streaming_page %}An{% else %}If you [stream](/custom-plugins/streaming-plugins/) the plugin, an{% endif %} earlier data plane rejects the whole configuration update that contains the schema, including changes to other entities.
+The data plane keeps its last configuration until you upgrade it or remove the attribute from the schema.
