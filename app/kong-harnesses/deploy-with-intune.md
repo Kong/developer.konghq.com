@@ -25,7 +25,7 @@ related_resources:
   - text: Upgrade the kong-harnesses Windows installer with Intune
     url: /kong-harnesses/upgrade-with-intune/
   - text: Install kong-harnesses for every user of a computer
-    url: /kong-harnesses/install/
+    url: /kong-harnesses/install/#install-for-every-user-of-a-computer
   - text: Remove kong-harnesses
     url: /kong-harnesses/remove-kong-harnesses/
   - text: kong-harnesses doctor
@@ -41,7 +41,7 @@ related_resources:
 ---
 
 Administrators who manage Windows 11 computers with [Microsoft Intune](https://learn.microsoft.com/en-us/intune/) can install [kong-harnesses](/kong-harnesses/) for every user of each computer without visiting the computer.
-Intune installs the kong-harnesses `.msi` installer as a Windows app (Win32), the same installer that [Install kong-harnesses for every user of a computer](/kong-harnesses/install/) describes for manual installation.
+Intune installs the kong-harnesses `.msi` installer as a Windows app (Win32), the same installer that [Install kong-harnesses for every user of a computer](/kong-harnesses/install/#install-for-every-user-of-a-computer) describes for manual installation.
 
 The following sections give the packaging command, the settings to use for kong-harnesses, and the checks that confirm the result.
 The linked Microsoft documentation covers the Intune interface, including every page of the app wizard.
