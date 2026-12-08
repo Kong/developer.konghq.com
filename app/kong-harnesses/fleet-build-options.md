@@ -35,7 +35,9 @@ related_resources:
     url: https://code.claude.com/docs/en/managed-settings
 ---
 
-[`kong-harnesses fleet build`](/kong-harnesses/fleet/build/) writes [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings) and a machine-wide profile for one group of computers that share a platform, delivery method, and policy, plus a Claude Desktop policy.
+[`kong-harnesses fleet build`](/kong-harnesses/fleet/build/) writes [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings) and a machine-wide profile for one group of computers that share a platform, delivery method, and policy.
+Managed settings are the settings that an organization sets on its computers and that developers can't override.
+The build also writes a Claude Desktop policy.
 In the `exclusive` [MCP](/ai-gateway/mcp/) mode, it also writes `managed-mcp.json`.
 To deploy the build, see [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/).
 
@@ -51,7 +53,7 @@ See the [managed settings reference](https://code.claude.com/docs/en/managed-set
 
 ## Choose the delivery method
 
-`--delivery` sets how the build reaches the computers:
+`--delivery` sets how the build reaches the computers: as files, or as a policy for your mobile device management (MDM) tool.
 
 {% table %}
 columns:
@@ -355,8 +357,13 @@ rows:
 
 ## Use a gateway settings route
 
-A gateway settings route is a path on your gateway that serves the {{ site.claude_code }} policy as JSON.
-A build can take the policy from the route instead of the managed settings files, so computers get changes such as model pins without a new deployment.
+A gateway settings route is a path on your gateway that serves the {{ site.claude_code }} policy as JSON, called the gateway settings.
+A build with a route splits the settings in two.
+The machine settings connect {{ site.claude_code }} to the gateway, and you deploy them to the computers.
+The gateway settings, such as models, permissions, and MCP servers, come from the route.
+On each computer, kong-harnesses runs as the policy helper of {{ site.claude_code }}.
+It fetches the gateway settings when {{ site.claude_code }} starts, and again at each refresh.
+Computers then get changes such as model pins from the route without a new deployment.
 
 1. To require a signed policy, generate a key pair with [`kong-harnesses fleet keygen`](/kong-harnesses/fleet/keygen/):
 
@@ -373,7 +380,7 @@ A build can take the policy from the route instead of the managed settings files
    For an unsigned policy, omit `--gateway-settings-public-key-file policy.pub`.
 
 1. Run `fleet build` without `--policy`, `--no-policy`, `--host-settings merge`, or `--wsl inherit`.
-   The build writes the machine files and `gateway-settings.json`, the body that the route serves.
+   The build writes the machine settings and `gateway-settings.json`, the body that the route serves.
    The route's settings replace every other {{ site.claude_code }} managed setting on the computers.
    First move the settings of your current {{ site.claude_code }} policy into the profile, for example with [`profile import-settings`](/kong-harnesses/profile/import-settings/).
 1. Check the build folder with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/).
@@ -387,7 +394,7 @@ A build can take the policy from the route instead of the managed settings files
 
 1. Serve `gateway-settings.json` at the route over HTTPS, with the same authentication as the model routes.
    The response must be `200` with `Content-Type: application/json`.
-1. Deploy the machine files.
+1. Deploy the machine settings.
 
 Without a public key, anyone who can change the route response can change the policy, including settings that run commands.
 {{ site.claude_code }} runs a hook from the route without asking developers to approve it, so a hook added to the route body runs on every managed computer.
@@ -395,4 +402,4 @@ Without a public key, anyone who can change the route response can change the po
 To change the policy, edit the profile and build again.
 The build stops if someone edited the route since the last build.
 Review those edits with [`kong-harnesses profile diff work`](/kong-harnesses/profile/diff/), then save them with [`kong-harnesses profile pull work --from gateway`](/kong-harnesses/profile/pull/), or pass `--overwrite-gateway-edits`.
-The build report says what to deploy again: the route body, the machine files, or the Desktop policy.
+The build report says what to deploy again: the route body, the machine settings, or the Desktop policy.

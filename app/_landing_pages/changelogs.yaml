@@ -96,7 +96,7 @@ rows:
           - type: card
             config:
               title: "kong-harnesses"
-              description: "Release notes for kong-harnesses, the credential helper that signs coding agents in to {{site.ai_gateway}}."
+              description: "Release notes for kong-harnesses, which sets up and manages coding harnesses to work with {{site.ai_gateway_name}}."
               cta:
                 text: "kong-harnesses changelog"
                 url: /kong-harnesses/changelog/
