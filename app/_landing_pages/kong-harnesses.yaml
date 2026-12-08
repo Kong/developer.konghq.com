@@ -292,7 +292,7 @@ rows:
             - q: Does kong-harnesses send usage data to Kong?
               a: |
                 No. kong-harnesses doesn't send usage data to Kong, and connects only to your identity provider, your gateway, and the URL of a profile that you import.
-                The Claude Code telemetry settings in a profile are separate.
+                The {{site.claude_code}} telemetry settings in a profile are separate.
                 To check that a release came from Kong, see [Check a downloaded file](/kong-harnesses/install/#check-a-downloaded-file).
 
   - header:
