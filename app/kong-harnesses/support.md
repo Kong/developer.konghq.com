@@ -62,7 +62,7 @@ kong-harnesses doctor --profile PROFILE_NAME --report | Set-Content -Path report
 1. Update kong-harnesses to the latest release and check whether the problem still occurs.
 2. Run [`kong-harnesses doctor`](/kong-harnesses/doctor/) and apply the fixes it shows.
 3. If the problem still occurs, generate a support report.
-   Run the command from the directory where you start your agent CLI so `doctor` checks the same project settings files that your agent CLI reads:
+   Run the command from the directory where you start your coding harness so `doctor` checks the same project settings files that your coding harness reads:
 
 {{ support_report_command | indent: 3 }}
 
@@ -82,7 +82,7 @@ kong-harnesses doctor --profile PROFILE_NAME --report | Set-Content -Path report
 ### What the support report contains
 
 The support report contains the profile name and every `doctor` finding with its fix.
-The findings cover both the profile and each agent CLI that `doctor` checks.
+The findings cover both the profile and each coding harness that `doctor` checks.
 The report also includes the kong-harnesses version, operating system, and CPU architecture of the build.
 When the report covers {{ site.claude_code }}, the report includes the {{ site.claude_code }} version from `claude --version`.
 The report records each part that `doctor` can't read, such as the {{ site.claude_code }} version, under `unavailable`.
@@ -103,8 +103,8 @@ If the user settings file exists but `doctor` can't read or parse it, the report
 The report still lists the settings sources and shell variables, and records the failure under `unavailable`.
 The report doesn't include settings that {{ site.claude_code }} gets from a server, or Windows managed settings when {{ site.claude_code }} runs in Windows Subsystem for Linux (WSL).
 
-{% comment %} Hidden until the other agent CLIs ship (December fast follow).
-For other supported agent CLIs (`codex`, `opencode`, `omp`, `hermes`, and `pi`), the report records whether the configuration file exists and includes its path when `doctor` can determine the path.
+{% comment %} Hidden until the other coding harnesses ship (December fast follow).
+For other supported coding harnesses (`codex`, `opencode`, `omp`, `hermes`, and `pi`), the report records whether the configuration file exists and includes its path when `doctor` can determine the path.
 {% endcomment %}
 
 ### Redaction rules

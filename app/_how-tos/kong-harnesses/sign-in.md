@@ -67,14 +67,14 @@ cleanup:
       include_content: kong-harnesses/sign-in-cleanup
 ---
 
-[kong-harnesses](/kong-harnesses/) signs you in to {{ site.ai_gateway }}, stores the sign-in in your computer's secret store, and gives your agent CLI short-lived access tokens.
+[kong-harnesses](/kong-harnesses/) signs you in to {{ site.ai_gateway }}, stores the sign-in in your computer's secret store, and gives your coding harness short-lived access tokens.
 When an identity provider token is close to expiring, kong-harnesses renews it without opening your browser.
 
 For end-to-end setup with {{ site.claude_code }}, follow [Sign in to {{ site.claude_code }}](/kong-harnesses/sign-in/claude-code/), or follow the sign-in workflow below with an existing profile.
 
 ## Sign in to a profile
 
-{% include kong-harnesses/sign-in-login-steps.md cli_name="your agent CLI" %}
+{% include kong-harnesses/sign-in-login-steps.md cli_name="your coding harness" %}
 
 {:.info}
 > **macOS:** Run `login` once after each kong-harnesses upgrade, because Keychain doesn't trust a new kong-harnesses build until you allow it.
@@ -82,11 +82,11 @@ For end-to-end setup with {{ site.claude_code }}, follow [Sign in to {{ site.cla
 
 {:.info}
 > **CI jobs:** A CI profile reads its key from `KONG_HARNESSES_STATIC_KEY` on each request, so `login` refuses it.
-> Set `KONG_HARNESSES_STATIC_KEY` in the environment where your agent CLI starts instead.
+> Set `KONG_HARNESSES_STATIC_KEY` in the environment where your coding harness starts instead.
 
 ## Validate
 
-Confirm that your sign-in, gateway connection, and agent CLI configuration pass all checks using [`kong-harnesses doctor`](/kong-harnesses/doctor/):
+Confirm that your sign-in, gateway connection, and coding harness configuration pass all checks using [`kong-harnesses doctor`](/kong-harnesses/doctor/):
 
 {% validation custom-command %}
 command: kong-harnesses doctor --profile PROFILE_NAME

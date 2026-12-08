@@ -106,7 +106,7 @@ kong-harnesses profile create \
   --model claude-sonnet-5-5
 ```
 
-This guide sets up only pi, so you can ignore warnings about other agent CLIs.
+This guide sets up only pi, so you can ignore warnings about other coding harnesses.
 
 ## Clear any saved kong key in pi
 

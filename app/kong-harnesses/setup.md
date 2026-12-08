@@ -12,8 +12,8 @@ breadcrumbs:
   - /kong-harnesses/
 ---
 
-The `setup` command gets a profile, signs in, and configures your agent CLI in one run.
-Use it to go from a profile to a working agent CLI with one command.
+The `setup` command gets a profile, signs in, and configures your coding harness in one run.
+Use it to go from a profile to a working coding harness with one command.
 
 `setup` takes the profile from one of these sources:
 
@@ -30,7 +30,7 @@ If you pass both a profile source and `--profile`, `setup` exits with a usage er
 `setup` skips the sign-in step in two cases:
 
 * The profile uses `sign_in: environment_key`, because each command reads the key from `KONG_HARNESSES_STATIC_KEY`.
-* Every agent CLI that `setup` configures signs in through its own plugin, as OpenCode and Hermes Agent do.
+* Every coding harness that `setup` configures signs in through its own plugin, as OpenCode and Hermes Agent do.
 {% endcomment %}
 
 ## Run setup again
@@ -46,7 +46,7 @@ A rerun doesn't change what is already correct:
 
 ## Approve the settings
 
-`setup` shows one review of the profile, the agent CLIs that it sets up, and the native profile settings of {{ site.claude_code }}.
+`setup` shows one review of the profile, the coding harnesses that it sets up, and the native profile settings of {{ site.claude_code }}.
 In a terminal, one yes approves all of them.
 
 `--auto-approve` doesn't approve the native profile settings, because they can run commands on this computer.
@@ -85,12 +85,12 @@ It keeps these flags of your run:
 * `--log-level`
 * `--log-file`
 
-When the gateway or this computer refuses an agent CLI, see [Setup errors](/kong-harnesses/errors/#setup-errors) for the message and its fix.
+When the gateway or this computer refuses a coding harness, see [Setup errors](/kong-harnesses/errors/#setup-errors) for the message and its fix.
 
 ## Set up without a profile file
 
 When you don't have a profile file or HTTPS URL, run `setup` in a terminal without a source or `--profile`.
-`setup` asks the questions of `profile create`, then signs in and configures your agent CLI.
+`setup` asks the questions of `profile create`, then signs in and configures your coding harness.
 For example, to configure only {{ site.claude_code }}:
 
 ```sh

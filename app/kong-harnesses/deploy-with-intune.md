@@ -163,7 +163,7 @@ Repeat [Verify the test device](#verify-the-test-device) on a sample of the newl
 Intune's **Uninstall** assignment removes kong-harnesses only from devices where that Intune app installed it through a **Required** or **Available for enrolled devices** assignment.
 To remove it:
 
-1. Ask each developer to remove their sign-ins, agent CLI settings, and profiles with [Remove kong-harnesses](/kong-harnesses/remove-kong-harnesses/).
+1. Ask each developer to remove their sign-ins, coding harness settings, and profiles with [Remove kong-harnesses](/kong-harnesses/remove-kong-harnesses/).
    Developers need kong-harnesses installed to run those steps, so confirm that they have finished before you continue.
 1. In the app's assignments, remove each **Required** group and add the same groups under **Uninstall**.
 1. If you deployed apps for both processor types, repeat for the other app.

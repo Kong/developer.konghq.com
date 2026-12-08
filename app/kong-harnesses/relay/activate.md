@@ -1,6 +1,6 @@
 ---
 title: kong-harnesses relay activate
-description: Set up agent CLIs to get tokens from a relay.
+description: Set up coding harnesses to get tokens from a relay.
 
 content_type: reference
 layout: reference
@@ -13,8 +13,8 @@ breadcrumbs:
   - /kong-harnesses/relay/
 ---
 
-Run the `relay activate` command in the container or SSH session to set up the agent CLIs there for a profile that [`relay import`](/kong-harnesses/relay/import/) installed.
-The agent CLIs then get their access tokens from [`relay`](/kong-harnesses/relay/) on your computer.
+Run the `relay activate` command in the container or SSH session to set up the coding harnesses there for a profile that [`relay import`](/kong-harnesses/relay/import/) installed.
+The coding harnesses then get their access tokens from [`relay`](/kong-harnesses/relay/) on your computer.
 
 ## Command usage
 
