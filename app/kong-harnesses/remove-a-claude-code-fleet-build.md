@@ -34,10 +34,8 @@ related_resources:
     url: /kong-harnesses/roll-out-claude-code-through-mdm/#troubleshoot-a-failed-rollout
   - text: Remove kong-harnesses
     url: /kong-harnesses/remove-kong-harnesses/
-  - text: Pin a {{ site.claude_code }} fleet to a tested version range
-    url: /kong-harnesses/pin-a-claude-code-fleet/
-  - text: Move a {{ site.claude_code }} fleet to a new model
-    url: /kong-harnesses/move-a-claude-code-fleet-to-a-new-model/
+  - text: Change a {{ site.claude_code }} fleet
+    url: /kong-harnesses/change-a-claude-code-fleet/
 ---
 
 Removing a {{ site.claude_code }} fleet build takes the managed settings, the Claude Desktop policy, the machine-wide profile, and the `managed-mcp.json` file that you deployed with [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/) off your managed computers.

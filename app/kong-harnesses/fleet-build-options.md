@@ -27,10 +27,8 @@ related_resources:
     url: /kong-harnesses/roll-out-claude-code-through-mdm/
   - text: Serve {{ site.claude_code }} fleet settings from a gateway settings route
     url: /kong-harnesses/gateway-settings-route/
-  - text: Pin a {{ site.claude_code }} fleet to a tested version range
-    url: /kong-harnesses/pin-a-claude-code-fleet/
-  - text: Move a {{ site.claude_code }} fleet to a new model
-    url: /kong-harnesses/move-a-claude-code-fleet-to-a-new-model/
+  - text: Change a {{ site.claude_code }} fleet
+    url: /kong-harnesses/change-a-claude-code-fleet/
   - text: Remove a {{ site.claude_code }} fleet build with kong-harnesses
     url: /kong-harnesses/remove-a-claude-code-fleet-build/
   - text: "{{ site.claude_code }} managed settings"
@@ -310,7 +308,7 @@ The minimum must be `2.1.278` or later, and the maximum `2.1.285` or later.
 A Windows build needs a minimum, from `--claude-code-minimum` or from `requiredMinimumVersion` in `--policy`.
 If `--policy` also sets a bound, pass the same version in the flag.
 {{ site.claude_code }} doesn't start outside the range, and running sessions continue until they restart.
-For the earliest supported values, see [Pin a {{ site.claude_code }} fleet to a tested version range](/kong-harnesses/pin-a-claude-code-fleet/).
+For the earliest supported values, see [Limit the {{ site.claude_code }} versions](/kong-harnesses/change-a-claude-code-fleet/#limit-the-claude-code-versions).
 
 On Homebrew installs, pin the version in your install tool, because updates use `brew upgrade`.
 For Claude Desktop, deploy a release that bundles a version in the range, and turn off its automatic updates.
@@ -328,31 +326,4 @@ Pass it once for each family, as `--model NEW_MODEL_ID` or `--model sonnet=NEW_M
 * It adds `modelPricing` when the profile or {{ site.ai_gateway }} provides all the USD rates.
 * It doesn't change the profile on your build computer, so pass `--model` again on each rebuild, unless you pass `--profile-models`.
 
-## Rebuild from a record
-
-To change a deployed build, pass the `kong-harnesses-fleet-*.json` record that it wrote with `--record`.
-If the earlier build kept your Desktop settings, pass `--desktop-policy` again.
-A rebuild fails when it drops a choice that the record holds, so pass the same flag again, or revert it:
-
-{% table %}
-columns:
-  - title: Earlier flag
-    key: earlier
-  - title: To revert
-    key: revert
-rows:
-  - earlier: "`--model`"
-    revert: "Pass `--profile-models`, and leave out the family's `--model`."
-  - earlier: "`--mcp-servers`"
-    revert: >-
-      From `any`, pass `allowlist` or `exclusive`.
-      From `exclusive`, [remove the build](/kong-harnesses/remove-a-claude-code-fleet-build/) and start a new one without `--record`.
-  - earlier: "`--claude-code-minimum`, `--claude-code-maximum`"
-    revert: "Pass `--claude-code-any-version`."
-  - earlier: "`--host-settings merge`"
-    revert: "Pass `--host-settings ignore`, and make sure no policy source sets `parentSettingsBehavior` to `merge`."
-  - earlier: "`--wsl inherit`"
-    revert: "Pass `--wsl ignore`, and make sure no Windows administrator source enables `wslInheritsWindowsSettings`."
-  - earlier: "`--mcp-url`, `--mcp-command`"
-    revert: "Pass `--gateway-mcp-only` to drop the entries you don't list."
-{% endtable %}
+To change a deployed build, see [Change a {{ site.claude_code }} fleet](/kong-harnesses/change-a-claude-code-fleet/).

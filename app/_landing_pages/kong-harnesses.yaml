@@ -244,24 +244,14 @@ rows:
             url: /kong-harnesses/gateway-settings-route/
             align: end
 
-  - columns:
     - blocks:
       - type: card
         config:
-          title: Pin a version range
-          description: Limit managed computers to the {{site.claude_code}} versions that you tested through {{site.ai_gateway}}.
+          title: Change a fleet
+          description: "Change the {{site.claude_code}} versions or the model of a deployed fleet build, test it on one computer, and deploy it to the rest."
           cta:
             text: Read the guide
-            url: /kong-harnesses/pin-a-claude-code-fleet/
-            align: end
-    - blocks:
-      - type: card
-        config:
-          title: Move to a new model
-          description: Move managed computers to a new Claude model without interrupting active sessions.
-          cta:
-            text: Read the guide
-            url: /kong-harnesses/move-a-claude-code-fleet-to-a-new-model/
+            url: /kong-harnesses/change-a-claude-code-fleet/
             align: end
 
   - header:
