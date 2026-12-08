@@ -23,7 +23,7 @@ breadcrumbs:
 related_resources:
   - text: "Troubleshoot kong-harnesses"
     url: /kong-harnesses/troubleshooting/
-  - text: "Sign in with kong-harnesses"
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: "kong-harnesses support"
     url: /kong-harnesses/support/

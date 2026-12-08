@@ -21,7 +21,7 @@ related_resources:
     url: /kong-harnesses/doctor/
   - text: Remove kong-harnesses
     url: /kong-harnesses/remove-kong-harnesses/
-  - text: Sign in with kong-harnesses
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses support
     url: /kong-harnesses/support/

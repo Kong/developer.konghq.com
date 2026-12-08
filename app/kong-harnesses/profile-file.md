@@ -237,7 +237,7 @@ rows:
 ### Security identity
 
 A saved sign-in belongs to one security identity: the identity provider fields, `gateway_origin`, and `sign_in`.
-When a replacement profile changes any of them, developers sign in again, as [Sign in to a profile](/kong-harnesses/sign-in/#sign-in-to-a-profile) describes.
+When a replacement profile changes any of them, developers sign in again, as [When the profile changes](/kong-harnesses/sign-in/#when-the-profile-changes) describes.
 An `environment_key` profile doesn't save a sign-in, and a change to other fields keeps it.
 You can't change the security identity while a coding harness uses the profile.
 Run `profile cleanup` for that client or apply another profile there, replace the profile, then apply it again.
