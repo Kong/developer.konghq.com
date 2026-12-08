@@ -289,54 +289,6 @@ rows:
 {% endnavtab %}
 {% endnavtabs %}
 
-## Troubleshoot a failed rollout
-
-### Status labels
-
-When `/status` shows another label, check its `Skipped sources` line, and run `claude doctor` for the [fields that {{ site.claude_code }} dropped](https://code.claude.com/docs/en/managed-settings#find-entries-claude-code-dropped).
-
-{% table %}
-columns:
-  - title: Observed label
-    key: label
-  - title: Cause and fix
-    key: fix
-rows:
-  - label: "No `Enterprise managed settings` label, or only `(file)` or `(HKCU)`"
-    fix: "The build didn't reach the computer. Check the [target paths](#check-the-build-output), and deploy again."
-  - label: "`(drop-ins)` or `(file + drop-ins)` on an MDM build"
-    fix: "The MDM policy didn't reach the computer, or sets only `managedSourcesBehavior` or `wslInheritsWindowsSettings`. Deploy it again."
-  - label: "`(plist)` or `(HKLM)` first on a file build"
-    fix: "An MDM policy outranks the file build. Build again with `--delivery mdm`."
-  - label: "`(remote)` first"
-    fix: "Server-managed settings outrank the build, for up to 24 hours from cache. Remove the credentials in [Check your existing policy](/kong-harnesses/fleet-build-options/#check-your-existing-policy)."
-  - label: "`(helper)`"
-    fix: "On a build without a [gateway settings route](/kong-harnesses/gateway-settings-route/), remove `policyHelper` and `policyHelpers` from every managed source."
-  - label: "`(parent process)`"
-    fix: "Only a host app's settings loaded. Start `claude` from a terminal, then deploy again."
-{% endtable %}
-
-### Gateway MCP connections
-
-{% table %}
-columns:
-  - title: Cause
-    key: cause
-  - title: What to do
-    key: fix
-rows:
-  - cause: Key server without a saved key
-    fix: "Run `kong-harnesses login --profile work` to save each key."
-  - cause: Rejected key
-    fix: "Run [`kong-harnesses logout --profile work`](/kong-harnesses/logout/), which removes every saved key of the profile, then `login` with all keys at hand."
-  - cause: Server with its own OAuth sign-in, or failed at startup
-    fix: "Sign in or reconnect from `/mcp`."
-  - cause: "Server turned off in {{ site.claude_code }}"
-    fix: "Run `/mcp enable` with the server name, or remove it from `disabledMcpjsonServers`."
-  - cause: Missing servers
-    fix: "Follow the fixes of `kong-harnesses doctor` and `claude doctor`, remove `--strict-mcp-config` from startup commands, and check `allowedMcpServers` and `deniedMcpServers` in every scope. See [Before you build](/kong-harnesses/fleet-build-options/#before-you-build)."
-{% endtable %}
-
 ### WSL and host apps
 
 With `--host-settings merge` or `parentSettingsBehavior: "merge"`, start a session from each supported host app, such as the VS Code extension, and run `/status`, `/mcp`, and a prompt.
@@ -345,6 +297,7 @@ For the Code tab in Claude Desktop, deploy the Desktop policy, start a Code sess
 
 With `--wsl inherit`, run `/status` and a prompt in each WSL distribution.
 A policy in `/etc/claude-code` inside WSL shows a file build's label even when the Windows build never arrived, so for a file build also check the [target paths](#check-the-build-output).
-A TLS error means that the private CA isn't trusted there, and a helper exit code `126` means that Windows interoperability is off.
 `doctor` and gateway MCP servers don't run in WSL.
 Without `--wsl inherit`, Windows administrator sources must leave out `wslInheritsWindowsSettings` or set it to `false`.
+
+If a check fails, see [Fleet rollouts](/kong-harnesses/troubleshooting/#fleet-rollouts).

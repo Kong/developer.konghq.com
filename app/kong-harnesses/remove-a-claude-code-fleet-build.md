@@ -30,8 +30,8 @@ related_resources:
     url: /kong-harnesses/roll-out-claude-code-through-mdm/
   - text: Plan a {{ site.claude_code }} fleet build with kong-harnesses
     url: /kong-harnesses/fleet-build-options/
-  - text: Troubleshoot a failed rollout
-    url: /kong-harnesses/roll-out-claude-code-through-mdm/#troubleshoot-a-failed-rollout
+  - text: Troubleshoot fleet rollouts
+    url: /kong-harnesses/troubleshooting/#fleet-rollouts
   - text: Remove kong-harnesses
     url: /kong-harnesses/remove-kong-harnesses/
   - text: Change a {{ site.claude_code }} fleet
@@ -241,4 +241,4 @@ Confirm the removal on a test computer before you finish:
    If the profile still exists, confirm that `doctor` doesn't report the removed fleet build ID.
    If `doctor` reports that the profile doesn't exist, rely on the file path and `/status` checks.
 
-If a check fails, see [Troubleshoot a failed rollout](/kong-harnesses/roll-out-claude-code-through-mdm/#troubleshoot-a-failed-rollout).
+If a check fails, see [Fleet rollouts](/kong-harnesses/troubleshooting/#fleet-rollouts).

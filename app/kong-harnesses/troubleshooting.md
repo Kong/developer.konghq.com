@@ -179,3 +179,68 @@ rows:
 
 When managed settings of your organization set a value, ask your administrator to change the settings.
 To report a problem that `doctor` doesn't solve, see [kong-harnesses support](/kong-harnesses/support/).
+
+## Fleet rollouts
+
+When a fleet build fails [validation](/kong-harnesses/roll-out-claude-code-through-mdm/#validate) on a managed computer, find the cause in these tables.
+
+### Status labels
+
+When `/status` shows another label, check its `Skipped sources` line, and run `claude doctor` for the [fields that {{ site.claude_code }} dropped](https://code.claude.com/docs/en/managed-settings#find-entries-claude-code-dropped).
+
+{% table %}
+columns:
+  - title: Observed label
+    key: label
+  - title: Cause and fix
+    key: fix
+rows:
+  - label: "No `Enterprise managed settings` label, or only `(file)` or `(HKCU)`"
+    fix: "The build didn't reach the computer. Check the [target paths](/kong-harnesses/roll-out-claude-code-through-mdm/#check-the-build-output), and deploy again."
+  - label: "`(drop-ins)` or `(file + drop-ins)` on an MDM build"
+    fix: "The MDM policy didn't reach the computer, or sets only `managedSourcesBehavior` or `wslInheritsWindowsSettings`. Deploy it again."
+  - label: "`(plist)` or `(HKLM)` first on a file build"
+    fix: "An MDM policy outranks the file build. Build again with `--delivery mdm`."
+  - label: "`(remote)` first"
+    fix: "Server-managed settings outrank the build, for up to 24 hours from cache. Remove the credentials in [Check your existing policy](/kong-harnesses/fleet-build-options/#check-your-existing-policy)."
+  - label: "`(helper)`"
+    fix: "On a build without a [gateway settings route](/kong-harnesses/gateway-settings-route/), remove `policyHelper` and `policyHelpers` from every managed source."
+  - label: "`(parent process)`"
+    fix: "Only a host app's settings loaded. Start `claude` from a terminal, then deploy again."
+{% endtable %}
+
+### Gateway MCP connections
+
+{% table %}
+columns:
+  - title: Cause
+    key: cause
+  - title: What to do
+    key: fix
+rows:
+  - cause: Key server without a saved key
+    fix: "Run `kong-harnesses login --profile PROFILE_NAME` to save each key."
+  - cause: Rejected key
+    fix: "Run [`kong-harnesses logout --profile PROFILE_NAME`](/kong-harnesses/logout/), which removes every saved key of the profile, then `login` with all keys at hand."
+  - cause: Server with its own OAuth sign-in, or failed at startup
+    fix: "Sign in or reconnect from `/mcp`."
+  - cause: "Server turned off in {{ site.claude_code }}"
+    fix: "Run `/mcp enable` with the server name, or remove it from `disabledMcpjsonServers`."
+  - cause: Missing servers
+    fix: "Follow the fixes of `kong-harnesses doctor` and `claude doctor`, remove `--strict-mcp-config` from startup commands, and check `allowedMcpServers` and `deniedMcpServers` in every scope. See [Before you build](/kong-harnesses/fleet-build-options/#before-you-build)."
+{% endtable %}
+
+### WSL
+
+{% table %}
+columns:
+  - title: Symptom
+    key: symptom
+  - title: What to do
+    key: fix
+rows:
+  - symptom: A TLS error in WSL
+    fix: "Trust the private gateway CA in the WSL distribution."
+  - symptom: "The helper exits with code `126` in WSL"
+    fix: "Turn on Windows interoperability in the distribution."
+{% endtable %}
