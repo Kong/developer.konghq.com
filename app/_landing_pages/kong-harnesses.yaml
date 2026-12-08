@@ -1,7 +1,7 @@
 metadata:
   title: kong-harnesses
   content_type: landing_page
-  description: This page is an introduction to kong-harnesses, which sets up and manages coding harnesses to work with Kong {{site.ai_gateway}}.
+  description: This page is an introduction to kong-harnesses, which sets up and manages coding harnesses to work with {{site.ai_gateway_name}}.
   tools:
     - kong-harnesses
   breadcrumbs:
@@ -11,7 +11,7 @@ rows:
       type: h1
       text: "kong-harnesses"
       sub_text: |
-        Kong's CLI for setting up and managing coding harnesses to work with Kong {{site.ai_gateway}}
+        Kong's CLI for setting up and managing coding harnesses to work with {{site.ai_gateway_name}}
 
   - header:
     columns:
@@ -21,7 +21,7 @@ rows:
         blocks:
         - type: text
           config: |
-            kong-harnesses sets up and manages coding harnesses to work with Kong {{site.ai_gateway}}.
+            kong-harnesses sets up and manages coding harnesses to work with {{site.ai_gateway_name}}.
             A developer signs in once, and every session after that goes through the gateway.
             The organization provides access to its models and MCP servers, and governs that access with policy enforcement, spend tracking, and observability.
             For the harnesses and platforms it supports, see [Install kong-harnesses](/kong-harnesses/install/) and [compatibility testing](/ai-gateway/claude-code-compatibility/).
@@ -33,11 +33,9 @@ rows:
         - type: text
           config: |
             Use kong-harnesses if:
-            - You want every model request from your coding harnesses to go through {{site.ai_gateway}}, under each developer's own identity instead of a shared key
-            - You want each coding harness's base URL, credentials, model names, and defaults set for the gateway, because setting them manually is error-prone and they change with coding harness updates
-            - You want developers to have access to the gateway's MCP servers
-            - You set up the connection once for all developers
-            - You manage company computers with an MDM tool
+            - You want every model request from your coding harnesses to go through {{site.ai_gateway_name}}, under each developer's own identity instead of a shared key
+            - You want each coding harness's base URL, credentials, model names, and defaults set for the gateway, which is error-prone to do manually
+            - You want to set up the connection once for all developers, including company computers that you manage with an MDM tool
             - You want checks that show why a sign-in or a setup fails
 
   - header:
@@ -92,6 +90,12 @@ rows:
   - header:
       type: h2
       text: "Find your guide"
+    columns:
+      - blocks:
+        - type: text
+          config: |
+            Start with the guide that fits your role.
+            Developers connect their own computer, and administrators set up profiles and roll out to company computers.
 
   - columns:
     - blocks:
@@ -154,6 +158,12 @@ rows:
   - header:
       type: h2
       text: "Get started on your machine"
+    columns:
+      - blocks:
+        - type: text
+          config: |
+            Connect a coding harness on one computer to the gateway.
+            Each guide sets up an AI Model, signs in, and starts a session.
 
   - column_count: 3
     columns:

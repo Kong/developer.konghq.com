@@ -31,7 +31,7 @@ rows:
           config:
             title: kong-harnesses
             description: |
-              kong-harnesses sets up and manages coding harnesses to work with Kong {{site.ai_gateway}}. It manages
+              kong-harnesses sets up and manages coding harnesses to work with {{site.ai_gateway_name}}. It manages
               connection profiles, signs developers in, and builds managed settings for an organization's
               computers.
             icon: /assets/icons/code.svg
