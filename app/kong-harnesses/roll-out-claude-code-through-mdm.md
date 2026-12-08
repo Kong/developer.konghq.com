@@ -229,7 +229,7 @@ rows:
 {% endnavtab %}
 {% endnavtabs %}
 
-`--output-dir` also holds the build record, `kong-harnesses-fleet-BUILD_ID.json`.
+`--output-dir` also holds the build record, `kong-harnesses-fleet-*.json`.
 Keep it with your policy, because you need it for `--record` and `fleet remove`.
 
 Check the build folder with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/), for example `kong-harnesses fleet check fleet-macos-GROUP`.
