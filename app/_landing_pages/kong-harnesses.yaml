@@ -1,7 +1,7 @@
 metadata:
   title: kong-harnesses
   content_type: landing_page
-  description: This page is an introduction to kong-harnesses, Kong's OIDC credential helper that obtains short-lived access tokens for coding harnesses.
+  description: This page is an introduction to kong-harnesses, which sets up and manages coding harnesses to work with {{site.ai_gateway_name}}.
   tools:
     - kong-harnesses
   breadcrumbs:
@@ -11,7 +11,7 @@ rows:
       type: h1
       text: "kong-harnesses"
       sub_text: |
-        Kong's OIDC credential helper for coding harnesses
+        Kong's CLI for setting up and managing coding harnesses to work with {{site.ai_gateway_name}}
 
   - header:
     columns:
@@ -21,9 +21,10 @@ rows:
         blocks:
         - type: text
           config: |
-            kong-harnesses obtains short-lived OIDC access tokens for coding harnesses.
-            It signs developers in to your identity provider in the browser, manages connection profiles, and configures the coding harness to route its traffic through {{site.ai_gateway}}.
-            It keeps the sign-in in the secret store of the computer, and doesn't write a long-lived key to the coding harness settings.
+            kong-harnesses sets up and manages coding harnesses to work with {{site.ai_gateway_name}}.
+            A developer signs in once, and every session after that goes through the gateway.
+            The organization provides access to its models and MCP servers, and governs that access with policy enforcement, spend tracking, and observability.
+            For the harnesses and platforms it supports, see [Install kong-harnesses](/kong-harnesses/install/) and [compatibility testing](/ai-gateway/claude-code-compatibility/).
 
       - header:
           type: h2
@@ -31,13 +32,10 @@ rows:
         blocks:
         - type: text
           config: |
-            You should use kong-harnesses if one or more of the following is true:
-            - You want your coding harness to send every model request through {{site.ai_gateway}} with your company sign-in
-            - You want the gateway to know which developer sent each request, instead of seeing one shared key
-            - You're an administrator who sets up the sign-in once for all developers
-            - You want the coding harness settings written for you, instead of edited manually on each computer
-            - You manage many computers and want them to use a tested agent version and model
-            - You want checks that show why a sign-in or a setup fails
+            Use kong-harnesses if:
+            - You want every model request from your coding harnesses to go through {{site.ai_gateway_name}}, under each developer's own identity instead of a shared key
+            - You want each coding harness's base URL, credentials, model names, and defaults set for the gateway, which is error-prone to do manually
+            - You want to set up the connection once for all developers, including company computers that you manage with an MDM tool
 
   - header:
       type: h2
@@ -55,76 +53,82 @@ rows:
               include_content: tools/kong-harnesses/install/windows
 
   - header:
+      type: h2
+      text: "Find your guide"
     columns:
-      - header:
-          type: h2
-          text: "What can kong-harnesses do?"
-        blocks:
+      - blocks:
         - type: text
           config: |
-            **Browser sign-in**: Sign developers in to your OIDC identity provider, and renew their short-lived access tokens with a refresh token.
-
-            **Profiles**: A profile names the gateway, the identity provider, and the model. An administrator creates it once, and developers install it.
-
-            **Coding harness configuration**: Configure the coding harness to send its requests through {{site.ai_gateway}}.
-
-            **Diagnostics**: Check the sign-in, the gateway, and the settings, with a fix for each problem.
-
-            **Fleet management**: Limit managed computers to a tested version range, and move them to a new model. This is available for {{site.claude_code}}.
-
-      - header:
-          type: h2
-          text: Related guides
-        blocks:
-          - type: structured_text
-            config:
-              blocks:
-              - type: unordered_list
-                items:
-                    - "**[Set up {{site.claude_code}} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/)**: Protect an AI Model with Okta and start a session"
-                    - "**[Proxy AI CLI tools through {{site.ai_gateway}}](/ai-gateway/ai-clis/)**: Route AI CLI traffic through the gateway"
+            Start with the guide that fits your role.
+            Developers connect their own computer, and administrators set up profiles and roll out to company computers.
 
   - columns:
     - blocks:
       - type: card
         config:
-          title: Profiles
-          description: Create or import a profile that names the gateway, the identity provider, and the model.
+          title: Try it on your computer
+          description: "Create an AI Model, an identity provider app, and a profile, then connect a coding harness to the gateway."
           cta:
-            text: Manage profiles
-            url: /kong-harnesses/profile/
+            text: Start from scratch
+            url: /kong-harnesses/sign-in/claude-code/
             align: end
     - blocks:
       - type: card
         config:
-          title: Sign in
-          description: "Learn how kong-harnesses signs you in to {{site.ai_gateway}}, validates the result, and signs you out."
+          title: Use your company's profile
+          description: "Set up your coding harness with the profile from your administrator, in one command."
           cta:
-            text: Read the overview
+            text: Connect to the gateway
             url: /kong-harnesses/sign-in/
             align: end
     - blocks:
       - type: card
         config:
-          title: Identity provider
-          description: "Register the sign-in client in Okta, Auth0, Keycloak, Microsoft Entra ID or PingFederate."
+          title: Set up developers
+          description: Create, test, and host a profile for your developers.
           cta:
-            text: Register the client
-            url: /kong-harnesses/identity-provider/
+            text: Create a profile
+            url: /kong-harnesses/profiles-for-administrators/
+            align: end
+
+  - columns:
+    - blocks:
+      - type: card
+        config:
+          title: Roll out to a fleet
+          description: "Deploy managed settings to every company computer with an MDM tool."
+          cta:
+            text: Plan a fleet build
+            url: /kong-harnesses/fleet-build-options/
             align: end
     - blocks:
       - type: card
         config:
-          title: CLI reference
-          description: Find the kong-harnesses command for each task, from setup and sign-in to profiles and diagnostics.
+          title: Troubleshoot
+          description: Find out why a sign-in or setup fails.
           cta:
-            text: Read the CLI reference
+            text: Troubleshoot
+            url: /kong-harnesses/troubleshooting/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: Command reference
+          description: Find the kong-harnesses command for each task.
+          cta:
+            text: Read the reference
             url: /kong-harnesses/commands/
             align: end
 
   - header:
       type: h2
-      text: "Sign in to your coding harness"
+      text: "Get started on your machine"
+    columns:
+      - blocks:
+        - type: text
+          config: |
+            Connect a coding harness on one computer to the gateway.
+            Each guide sets up an AI Model, signs in, and starts a session.
 
   - column_count: 3
     columns:
@@ -133,9 +137,9 @@ rows:
         config:
           title: "{{site.claude_code}}"
           icon: /assets/icons/third-party/claude.svg
-          description: "Sign in to {{site.ai_gateway}} for {{site.claude_code}} and start a session."
+          description: "Set up an AI Model and {{site.claude_code}} on one computer, sign in, and start a session."
           cta:
-            text: "Sign in to {{site.claude_code}}"
+            text: "Get started with {{site.claude_code}}"
             url: /kong-harnesses/sign-in/claude-code/
             align: end
     # - blocks:
@@ -193,13 +197,12 @@ rows:
 
   - header:
       type: h2
-      text: "Manage {{site.claude_code}} on many computers"
+      text: "Manage company computers"
     columns:
       - blocks:
         - type: text
           config: |
-            If your organization manages its computers with an MDM tool, a _fleet build_ packages the kong-harnesses settings once and deploys them to every managed computer, so developers don't configure anything.
-            After the first rollout, use these guides to change which {{site.claude_code}} versions or which model the fleet uses.
+            If your organization manages its computers with an MDM tool, a fleet build packages the kong-harnesses settings once and deploys them to every managed computer, so developers don't configure anything.
 
   - columns:
     - blocks:
@@ -211,6 +214,26 @@ rows:
             text: Read the guide
             url: /kong-harnesses/install/
             align: end
+    - blocks:
+      - type: card
+        config:
+          title: Plan a fleet build
+          description: Choose the delivery method, MCP server mode, version bounds, and models for a fleet build.
+          cta:
+            text: Read the guide
+            url: /kong-harnesses/fleet-build-options/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: Roll out with MDM
+          description: Build, check, and deploy the managed settings to a pilot group, then to every computer.
+          cta:
+            text: Read the guide
+            url: /kong-harnesses/roll-out-claude-code-through-mdm/
+            align: end
+
+  - columns:
     - blocks:
       - type: card
         config:
@@ -232,6 +255,23 @@ rows:
 
   - header:
       type: h2
+      text: "Frequently asked questions"
+    columns:
+      - blocks:
+        - type: faqs
+          config:
+            - q: Can a developer run several coding harness sessions at once?
+              a: |
+                Yes. A developer can run several coding harness sessions at once, because sessions on one computer share the profile's sign-in and access token. When the token needs renewing, one session renews it while the others wait.
+                kong-harnesses runs only when a session asks it for a token, so nothing stays running in the background.
+            - q: Does kong-harnesses send usage data to Kong?
+              a: |
+                No. kong-harnesses doesn't send usage data to Kong, and connects only to your identity provider, your gateway, and the URL of a profile that you import.
+                The {{site.claude_code}} telemetry settings in a profile are separate.
+                To check that a release came from Kong, see [Check a downloaded file](/kong-harnesses/install/#check-a-downloaded-file).
+
+  - header:
+      type: h2
       text: References
     columns:
       - blocks:
@@ -239,6 +279,7 @@ rows:
             config:
               pages:
                 - /kong-harnesses/commands/
+                - /kong-harnesses/profile-file/
                 - /kong-harnesses/identity-provider/
                 - /kong-harnesses/profile/
                 - /kong-harnesses/install/

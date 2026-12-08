@@ -36,6 +36,7 @@ Check which version of kong-harnesses you run:
 kong-harnesses version
 ```
 
+kong-harnesses doesn't update itself.
 To update, install the new release the same way you [installed kong-harnesses](/kong-harnesses/).
 
 ## Report a problem

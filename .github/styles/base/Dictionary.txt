@@ -47,6 +47,7 @@ assumeRole
 async
 Atlassian
 auditability
+Authenticode
 authtoken
 autodetect
 autofills
