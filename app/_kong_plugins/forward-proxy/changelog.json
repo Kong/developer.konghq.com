@@ -44,6 +44,18 @@
       "scope": "Plugin"
     }
   ],
+  "3.14.0.21": [
+    {
+      "message": "Fixed an issue where streamed responses arrived in large batches. The plugin now flushes each chunk of `text/event-stream` responses, and of chunked responses when `response_buffering` is `false`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin returned an upstream connection to the pool after it could not forward the whole response.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.13.0.0": [
     {
       "message": "added support for the `tls_certificate_verify` global option. When this option is enabled, the plugin's `https_verify` setting cannot be disabled.",
