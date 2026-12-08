@@ -5,6 +5,7 @@ export class VersionsPage {
   readonly oldDocBanner: Locator;
   readonly oldDocBannerLink: Locator;
   readonly releasesDropdown: Locator;
+  readonly anyReleasesDropdown: Locator;
   readonly releasesDropdownOptions: Locator;
   readonly previousVersionsHeading: Locator;
   readonly previousVersionsLink: Locator;
@@ -14,6 +15,7 @@ export class VersionsPage {
     this.oldDocBanner = page.locator(".warning");
     this.oldDocBannerLink = this.oldDocBanner.locator("a");
     this.releasesDropdown = page.locator("#releases-dropdown");
+    this.anyReleasesDropdown = page.locator(".releases-dropdown");
     this.releasesDropdownOptions = this.releasesDropdown.locator("option");
     const infoBox = page.locator(".info-box");
     this.previousVersionsHeading = infoBox.getByText("Previous Versions of this page");
@@ -22,6 +24,12 @@ export class VersionsPage {
 
   async goto(path: string): Promise<Response | null> {
     return this.page.goto(path);
+  }
+
+  async releaseDropdownValues(): Promise<string[]> {
+    return this.releasesDropdownOptions.evaluateAll((options) =>
+      options.map((option) => (option as HTMLOptionElement).value),
+    );
   }
 
   async html(): Promise<string> {
