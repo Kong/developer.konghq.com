@@ -62,6 +62,10 @@ To create a TLS trust bundle, call the Event Gateway API's [`/tls-trust-bundles`
 {% if include.presenter.product == 'webhook-engine' -%}
 To create a channel, call the {{site.webhook_engine}} API's `/channels` endpoint.
 {% endif %}
+{% when 'subscription' %}
+{% if include.presenter.product == 'webhook-engine' -%}
+To create a subscription, call the {{site.webhook_engine}} API's `/subscriptions` endpoint.
+{% endif %}
 {% else %}
 {% endcase %}
 
