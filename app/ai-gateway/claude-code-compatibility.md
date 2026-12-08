@@ -105,6 +105,8 @@ rows:
     v2_3: "Yes"
   - feature: Mantle provider mode
     v2_3: "Yes"
+  - feature: Claude on Amazon Bedrock
+    v2_3: "Yes, set up as in [the Bedrock how-to](/how-to/use-claude-code-with-ai-gateway-bedrock/)"
   - feature: Fleet builds
     v2_3: "Yes, from a profile that signs in with an identity provider or a static key"
   - feature: Gateway settings route
