@@ -35,17 +35,25 @@ related_resources:
     url: /ai-gateway/use-claude-subscriptions-with-ai-gateway/
 ---
 
-A {{site.kong_harnesses}} profile holds the connection settings for your [{{site.ai_gateway}}](/ai-gateway/): the gateway that coding harnesses call, the identity provider that developers sign in with, and the model that {{ site.claude_code }} starts with.
-It doesn't contain secrets.
-You create it once, and every developer runs [`kong-harnesses setup`](/kong-harnesses/setup/) with the same file or URL, which installs the profile, signs them in, and configures their coding harnesses.
+Create one profile for your developers.
+It names the gateway, how developers sign in, and the {{ site.claude_code }} settings they get, and holds no secrets.
+Each developer then runs [`kong-harnesses setup`](/kong-harnesses/setup/) with the file or URL.
 
-Before you create the profile, choose a [provider mode](#provider-modes) and a [sign-in kind](#sign-in-kinds), and [trust any private CA](#private-certificate-authorities).
+## Profile creation
+
+1. For an identity provider sign-in, register a public [OIDC](/ai-gateway/openid-connect/) client without a client secret, for the authorization code flow with PKCE and refresh tokens, with the redirect URI `http://localhost:9876/callback`.
+   See [Register kong-harnesses in your identity provider](/kong-harnesses/identity-provider/).
+1. Choose a [provider mode](#provider-modes) and a [sign-in kind](#sign-in-kinds).
+1. Run [`kong-harnesses profile create`](/kong-harnesses/profile/create/) on your own computer, which must trust the identity provider's certificate.
+   It installs the profile there.
+1. Try {{ site.claude_code }} settings on your computer, then save them in the profile with [`profile diff`](/kong-harnesses/profile/diff/) and [`profile pull`](/kong-harnesses/profile/pull/), or merge an existing settings file with [`profile import-settings`](/kong-harnesses/profile/import-settings/).
+   Settings that can run commands need each developer's approval at `setup`, or `setup --approve-native-settings` in an onboarding script.
+1. [Host the profile](#profile-hosting).
 
 ## Provider modes
 
 `--provider` sets the API format that {{ site.claude_code }} uses with the gateway.
 Use `anthropic` unless the gateway serves Claude only through Microsoft Foundry or Amazon Bedrock Mantle.
-The `anthropic` mode is the default, and it's the only mode that reads the model list from the gateway, when the gateway serves one.
 
 {% table %}
 columns:
@@ -67,102 +75,50 @@ rows:
     picker: "Only the models listed in the profile."
 {% endtable %}
 
-`profile create` sets every model role to the `--model` value.
-When the gateway serves a model list, add a model in the `anthropic` mode on the gateway.
-If its ID contains `claude` or `anthropic` and `GET /v1/models` lists it, it appears in the next {{ site.claude_code }} session.
-Any other ID requires a model picker entry in that response, and developers run `kong-harnesses profile apply PROFILE_NAME` again.
-When the gateway doesn't serve a model list, and in the other modes, set the model variables in [`clients.claude-code.settings.env`](/kong-harnesses/profile-file/#settings) of the exported profile, then [host the new file](#profile-hosting).
-`profile edit --model` changes only the model that {{ site.claude_code }} starts with.
-
-Every mode requires an [AI Model](/ai-gateway/entities/ai-model/) on the gateway for each model ID that the route accepts, all on one path.
-{{ site.claude_code }} sends Anthropic Messages API requests to `/v1/messages`:
-
-* Use the Anthropic format, set `config.route.model` to `body_param: model` with that ID as the only entry of `values`, and set `targets[].name` to the upstream deployment name or model ID.
-* `foundry`: Point the AI Model at your Foundry deployment, as in [Route Claude CLI traffic through {{site.ai_gateway}} and Azure](/ai-gateway/use-claude-code-with-ai-gateway-azure/).
-* `mantle`: Use a `bedrock` [AI Model Provider](/ai-gateway/entities/ai-model-provider/), set `targets[].config.endpoint_type: mantle`, and use `formats: [type: anthropic]`, as in [Route OpenAI traffic to Amazon Bedrock Mantle](/ai-gateway/route-openai-traffic-to-bedrock-mantle/).
+When the gateway serves a model list, add a model in the `anthropic` mode on the gateway, and developers see it in the next session.
+An ID without `claude` or `anthropic` in it also needs a model picker entry in the `GET /v1/models` response, and developers run `profile apply` again.
+Otherwise, set the model variables in [`clients.claude-code.settings.env`](/kong-harnesses/profile-file/#settings) of the profile and host it again.
+`profile edit --model` changes only the starting model.
+Each model ID needs an [AI Model](/ai-gateway/entities/ai-model/) on one gateway path, in the Anthropic format: see [Azure](/ai-gateway/use-claude-code-with-ai-gateway-azure/) for `foundry` and [Bedrock Mantle](/ai-gateway/route-openai-traffic-to-bedrock-mantle/) for `mantle`.
 
 ## Sign-in kinds
 
-By default, developers sign in through your identity provider, and the gateway checks their access token.
-`--sign-in` selects another kind:
-
-* `static-key`: A key that you give each developer, without `--issuer`, `--client-id`, or `--audience`.
-* `environment-key`: A key read from `KONG_HARNESSES_STATIC_KEY` on every call, for a CI job, without the identity provider flags.
-* `subscription`: Each developer's own Claude subscription, with the default sign-in flags.
-  It requires the `anthropic` mode.
-  See [Serve Claude subscriptions and company Claude models](/ai-gateway/use-claude-subscriptions-with-ai-gateway/).
-
-A key profile requires a `key-auth` [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication) on the AI Model that accepts the key and hides it from the model provider.
-In the `anthropic` mode, {{ site.claude_code }} sends the key in `Authorization: Bearer` and `x-api-key`, and in the other modes only in `Authorization: Bearer`.
-
-On Linux, {{site.kong_harnesses}} requires `XDG_RUNTIME_DIR` for its locks, which most CI containers don't set.
-In GitHub Actions, add this step before the first step that runs {{site.kong_harnesses}}:
-
-```yaml
-- run: echo "XDG_RUNTIME_DIR=$(mktemp -d)" >> "$GITHUB_ENV"
-```
+{% table %}
+columns:
+  - title: "`--sign-in`"
+    key: kind
+  - title: Use
+    key: use
+rows:
+  - kind: "Omitted"
+    use: "Developers sign in through your identity provider."
+  - kind: "`static-key`"
+    use: "A key that you give each developer. The AI Model needs a `key-auth` [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
+  - kind: "`environment-key`"
+    use: "A CI job reads the key from `KONG_HARNESSES_STATIC_KEY`. On Linux, set `XDG_RUNTIME_DIR`, for example in GitHub Actions with `echo \"XDG_RUNTIME_DIR=$(mktemp -d)\" >> \"$GITHUB_ENV\"`."
+  - kind: "`subscription`"
+    use: "Each developer's own Claude subscription, in the `anthropic` mode. See [Serve Claude subscriptions](/ai-gateway/use-claude-subscriptions-with-ai-gateway/)."
+{% endtable %}
 
 ## Private certificate authorities
 
-When the gateway, identity provider, or profile server uses a private certificate authority (CA), add the CA to the system trust store of each developer's computer and your own, for example through MDM.
-{{site.kong_harnesses}}, {{ site.claude_code }} (see [network configuration](https://code.claude.com/docs/en/network-config)), and the sign-in browser all read it.
-
-When you can't change the system trust store, set the CA for each program:
-
-* {{ site.claude_code }}: Set `NODE_EXTRA_CA_CERTS` to the CA file in the `env` block of its user settings.
-  `profile apply` doesn't set it.
-* {{site.kong_harnesses}}: Export `SSL_CERT_FILE` as a bundle with the public root CAs of the system and each private CA.
-  Export it in the shell that runs {{site.kong_harnesses}} and in the shell that starts {{ site.claude_code }}.
-  On macOS and Windows, also export `GODEBUG=x509sslcertoverrideplatform=1`, which makes the file replace the system trust store.
-
-Then run `kong-harnesses doctor`, which checks the CA bundle for each server.
-
-## Profile creation
-
-Run [`kong-harnesses profile create`](/kong-harnesses/profile/create/) on your own computer, which saves and installs the profile there.
-Before you run it:
-
-* Register a public [OIDC](/ai-gateway/openid-connect/) client with your identity provider, without a client secret, for the authorization code flow with [PKCE](https://www.rfc-editor.org/rfc/rfc7636) (S256) and refresh tokens.
-  Register `http://localhost:9876/callback`, or another loopback URI that you pass with `--redirect-uri`.
-  For an Okta example, see [Sign in to {{ site.claude_code }} with kong-harnesses](/kong-harnesses/sign-in/claude-code/).
-* Make sure that your computer trusts the identity provider's certificate, because `profile create` reads its OIDC discovery endpoints, and that developers' computers trust the `--gateway-origin` certificate.
-
-If `setup` can't test a gateway route that matches only on a header that the coding harness sends, developers run it with `--skip-route-check`.
-
-## {{ site.claude_code }} settings
-
-The [`clients.claude-code.settings`](/kong-harnesses/profile-file/#settings) field holds the {{ site.claude_code }} [settings](https://code.claude.com/docs/en/settings) that developers get.
-[`profile apply`](/kong-harnesses/profile/apply/) writes them to the user settings.
-Add `--dry-run` to preview the changes.
-
-To build the settings, try them in {{ site.claude_code }} on your own computer, then save them in the profile:
-
-1. Change the settings in {{ site.claude_code }}.
-1. Run [`kong-harnesses profile diff PROFILE_NAME`](/kong-harnesses/profile/diff/) to see what changed since the last apply.
-1. Run [`kong-harnesses profile pull PROFILE_NAME`](/kong-harnesses/profile/pull/) to save the changes, or name only the settings to save, such as `permissions.deny`.
-1. [Host the new file](#profile-hosting).
-
-To start from an existing settings file, use [`profile import-settings`](/kong-harnesses/profile/import-settings/).
-Settings that can run commands, contact other hosts, or install plugins need each developer's approval, so onboarding scripts run `setup --approve-native-settings`.
+Add a private CA of the gateway, the identity provider, or the profile server to the system trust store of every computer, for example through MDM.
+Where you can't, set `NODE_EXTRA_CA_CERTS` in the {{ site.claude_code }} settings, and export `SSL_CERT_FILE` with the system roots and the CA in the shells that run kong-harnesses and start {{ site.claude_code }}.
+On macOS and Windows, also export `GODEBUG=x509sslcertoverrideplatform=1`.
+`kong-harnesses doctor` checks the CA for each server.
 
 ## Profile hosting
 
-Export the installed profile, and give the file to developers or host it at an HTTPS URL:
+Export the profile, and give developers the file or an HTTPS URL to it:
 
 ```sh
 kong-harnesses profile get PROFILE_NAME -o json | jq '.profile' > PROFILE_NAME.json
 ```
 
 {:.warning}
-> Host the profile where only administrators can change it.
-> Anyone who can change the file can send developers' sign-ins somewhere else, because the file sets the gateway and identity provider.
+> Host the profile where only administrators can change it: the file decides where developers' sign-ins go.
 
-{{site.kong_harnesses}} doesn't send cookies or credentials, so the server must answer without a sign-in, over TLS 1.2 or later, with a certificate that the system trust store trusts.
-The response must be uncompressed `application/json` of at most 65,536 bytes, and the URL can't have a query string or fragment.
-{{site.kong_harnesses}} follows at most 3 redirects, all to the same origin.
-Use `--auto-approve` with `setup` only in an onboarding script that your organization controls, because it skips the developer's check of the gateway and the identity provider.
-It doesn't approve the {{ site.claude_code }} settings that need approval.
+The server must answer without a sign-in, over TLS 1.2 or later, with uncompressed `application/json` of at most 65,536 bytes, no query string, and at most 3 same-origin redirects.
 
-To change the profile, publish the new file at the same URL, and developers run `setup` again.
-If the change alters the [security identity](/kong-harnesses/profile-file/#security-identity), `setup` stops while a coding harness still uses the old profile.
-Developers run `kong-harnesses profile cleanup` and then `setup` again, which signs them in again.
+To change the profile, publish the new file at the same URL; developers run `setup` again.
+If the change alters the [security identity](/kong-harnesses/profile-file/#security-identity), developers run `kong-harnesses profile cleanup` first.
