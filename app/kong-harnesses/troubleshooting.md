@@ -114,30 +114,6 @@ rows:
   - check: "`policy`"
     what: For a fleet build, the managed settings, their machine-wide profile, and the gateway policy route are in place, and the policy permits your {{ site.claude_code }} version.
     next: Do the step that the report gives, such as installing the machine-wide profile from the fleet build, or ask your administrator.
-  {%- comment %}
-  - check: "`npm` and `plugin`"
-    what: For OpenCode, npm can read the gateway plugin package from the registry, and a working plugin version is in the OpenCode cache.
-    next: |
-      Fix the `npm` problem first, such as an npm token that doesn't work.
-      Then do the step that the report gives for `plugin`, such as removing an old cached plugin and starting OpenCode once.
-  - check: "`provider`"
-    what: |
-      For OpenCode, the settings files don't replace, remove, or turn off the provider that the gateway plugin registers, and don't send the provider to another URL.
-      The check also makes sure that OpenCode reads the settings file where `profile apply` wrote the gateway plugin entry.
-      The `provider` check appears only when it finds a problem.
-    next: |
-      Do the step that the report gives, such as removing a provider, base URL, or plugin entry from the settings file that the report names, then run `doctor` again.
-      When the report says to run `profile cleanup`, use the following steps for `profile cleanup` and `profile apply`.
-      Do the other steps as the report names them.
-
-      1. If the report names a variable for the cleanup step, open a shell without that variable.
-      1. Run `kong-harnesses --client opencode profile cleanup`.
-         Keep `--client opencode`, because `profile cleanup` without `--client` cleans up every agent CLI.
-      1. Open the shell that starts OpenCode.
-         If the report names `OPENCODE_CONFIG_DIR` for the `profile apply` step, set the variable to a clean absolute folder or unset the variable.
-      1. Run `kong-harnesses --client opencode profile apply PROFILE_NAME`.
-      1. After you do all the steps in the report, run `doctor` again.
-  {% endcomment %}
   - check: "`issuer`"
     what: kong-harnesses can reach the identity provider.
     next: Check the network, VPN, and any proxy, then run `doctor` again.
@@ -146,9 +122,6 @@ rows:
     next: |
       Check the network, VPN, proxy, and certificate, then run `doctor` again.
       An `http://` gateway must use a loopback host, such as `localhost`.
-      {%- comment %}
-      Codex, OpenCode, and Hermes require an `https://` gateway.
-      {% endcomment %}
   - check: "`route`"
     what: The gateway has a route for the requests of the agent CLI.
     next: |
