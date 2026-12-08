@@ -53,13 +53,10 @@ tldr:
     Test the new build on one computer in each policy group, then deploy it to the rest.
 ---
 
-Every change to a deployed fleet build is a rebuild from the record of that build, which you test on one computer and then deploy to the others.
-This page is for a build without a gateway settings route.
-With a [gateway settings route](/kong-harnesses/gateway-settings-route/), set the new model, or `requiredMinimumVersion` and `requiredMaximumVersion` in the `clients.claude-code.settings` of the profile, and build again with `--claude-code-minimum`.
+Change a deployed fleet build by rebuilding it from its record, testing it on one computer, and deploying it to the rest of the group.
+With a [gateway settings route](/kong-harnesses/gateway-settings-route/), change the profile instead: set the new model, or `requiredMinimumVersion` and `requiredMaximumVersion` in `clients.claude-code.settings`, and build again with `--claude-code-minimum`.
 
 ## Choose the change
-
-Pass the flags of your change to the rebuild as `CHANGE_FLAGS`:
 
 {% table %}
 columns:
@@ -67,52 +64,28 @@ columns:
     key: change
   - title: "`CHANGE_FLAGS`"
     key: flags
+  - title: Before you rebuild
+    key: before
 rows:
-  - change: "[Limit the {{ site.claude_code }} versions](#limit-the-claude-code-versions)"
+  - change: "Limit the {{ site.claude_code }} versions"
     flags: "`--claude-code-minimum OLDEST_VERSION --claude-code-maximum NEWEST_VERSION`"
-  - change: "[Move to a new model](#move-to-a-new-model)"
+    before: "Choose [the range](#limit-the-claude-code-versions) from releases that you tested."
+  - change: "Move to a new model"
     flags: "`--model 'FAMILY=NEW_MODEL_ID'`"
-  - change: "[Undo an earlier choice](#undo-an-earlier-choice)"
-    flags: "The flag that reverts it."
+    before: "[Create the new AI Model](#move-to-a-new-model)."
+  - change: "Undo an earlier choice"
+    flags: "The flag in [Undo an earlier choice](#undo-an-earlier-choice)"
+    before: "None."
 {% endtable %}
 
 ### Limit the {{ site.claude_code }} versions
 
-{{ site.claude_code }} updates itself, so a release that you haven't tested can install on every managed computer.
-A [kong-harnesses](/kong-harnesses/) fleet build sets a version range in the managed settings.
-{{ site.claude_code }} refuses to start outside the range, and it updates only to releases inside the range.
-
-Choose `OLDEST_VERSION` and `NEWEST_VERSION` from the {{ site.claude_code }} releases that you tested through {{ site.ai_gateway }}.
-Use the three-number form that `claude --version` prints, for example `2.1.285`.
-
-{% table %}
-columns:
-  - title: Bound
-    key: bound
-  - title: Rule
-    key: rule
-  - title: Why
-    key: why
-rows:
-  - bound: "`OLDEST_VERSION`"
-    rule: "`2.1.285` or later."
-    why: "A release earlier than `2.1.163` ignores version bounds. A release earlier than `2.1.285` doesn't keep every session on the gateway."
-  - bound: "`NEWEST_VERSION`"
-    rule: "`2.1.285` or later."
-    why: "{{ site.claude_code }} can update to any release inside the range, so test the releases between the bounds too."
-{% endtable %}
-
-To limit the fleet to one release, use the same version for both bounds.
-
-{:.warning}
-> **Check the current range before you install a release:** {{ site.claude_code }} refuses to start when its release is outside the range that applies.
-> If the range in the current policy does not permit a release in the new range, install that release on each computer in the same maintenance window as the new build.
+{{ site.claude_code }} refuses to start outside the range, and updates only to releases inside it.
+Use releases that you tested through {{ site.ai_gateway }}, `2.1.285` or later for both bounds, in the form that `claude --version` prints.
+A release earlier than `2.1.285` doesn't keep every session on the gateway, and {{ site.claude_code }} can update to any release inside the range, so test those too.
+If the current range doesn't permit a release in the new range, install that release on each computer in the same maintenance window as the new build.
 
 ### Move to a new model
-
-When Anthropic releases a new Claude model, your managed {{ site.claude_code }} computers keep using the earlier model until you move them.
-You add the new model to {{ site.ai_gateway }}, and then rebuild the fleet with the new model name.
-Developers switch the next time they restart {{ site.claude_code }}, so active sessions keep working.
 
 Create the new model as a separate [AI Model](/ai-gateway/entities/ai-model/) that has the same settings as the earlier one.
 Replace `anthropic` and `okta-oidc` with the AI Model Provider and AI Auth Strategy of your earlier AI Model, and `claude-sonnet-5-5` with the new model name:
@@ -148,32 +121,17 @@ ai_gateway_models:
             - claude-sonnet-5-5
 {% endentity_examples %}
 
-Match the earlier AI Model in three more ways:
+Copy the earlier AI Model's other `access` settings, [AI Policies](/ai-gateway/entities/ai-model/#attach-ai-policies), `config.route.paths`, and the rest of `config`, because the fleet sends requests to the earlier path.
+Give the new AI Model its own `config.route.model` value.
+Keep the earlier AI Model until no client sends requests to it, because a session fails when {{ site.ai_gateway }} doesn't serve its model.
 
-* Copy its other `access` settings, such as `access.acls`, and attach the same [AI Policies](/ai-gateway/entities/ai-model/#attach-ai-policies), such as guardrails and rate limits.
-* Copy `config.route.paths` and the rest of `config`, such as `response_streaming`, from the earlier AI Model.
-  The fleet sends requests to the path of the earlier AI Model, such as `/claude-code-sso` in the [Claude Code SSO cookbook](/cookbooks/claude-code-sso/), so a new AI Model on another path gets none of them.
-* Give the new AI Model its own `config.route.model` value, so each model gets its own requests.
-
-{:.warning}
-> **Keep the earlier AI Model active:** Do not remove it until every policy group has the new build and no client sends requests to it.
-> A {{ site.claude_code }} session fails when {{ site.ai_gateway }} does not serve its model.
-
-Rebuild with `--model 'FAMILY=NEW_MODEL_ID'`, where:
-
-* `FAMILY` is the {{ site.claude_code }} model family to move: `opus`, `sonnet`, `haiku`, or `fable`. To move more than one family, repeat the option.
-* `NEW_MODEL_ID` is one of the `values` in `config.route.model` of the new AI Model. In the example it matches the AI Model name, but the two can differ.
-
-If the earlier build set `--model` for a family that you don't name, `fleet build` refuses until you pass that option again.
-A family with no earlier `--model` gets the model that the profile uses now, which can differ from the earlier one.
-
+In `--model 'FAMILY=NEW_MODEL_ID'`, `FAMILY` is `opus`, `sonnet`, `haiku`, or `fable`, and `NEW_MODEL_ID` is a value of `config.route.model` in the new AI Model.
+Repeat the flag for each family, and pass again every `--model` of the earlier build.
+A family without an earlier `--model` takes the model that the profile uses now.
 If the new model needs a newer {{ site.claude_code }} release, [limit the versions](#limit-the-claude-code-versions) in the same rebuild.
-Find the earliest release in [Model configuration](https://code.claude.com/docs/en/model-config).
 
 ### Undo an earlier choice
 
-To change a deployed build, pass the `kong-harnesses-fleet-*.json` record that it wrote with `--record`.
-If the earlier build kept your Desktop settings, pass `--desktop-policy` again.
 A rebuild fails when it drops a choice that the record holds, so pass the same flag again, or revert it:
 
 {% table %}
@@ -207,32 +165,15 @@ Without a connection to the gateway, `fleet build` still builds, skips the check
 
 ## Test the build on one computer
 
-### Test a version range
+On one managed computer in each policy group:
 
-Test the build on one managed computer in each policy group:
-
-1. Run `claude --version` to note the current release, so you can put it back if a test fails.
-   If that release is outside the new range, install a release from `OLDEST_VERSION` to `NEWEST_VERSION`.
-1. Deploy only the build in `NEW_FOLDER` to the test computer.
-   For an MDM build, assign the new MDM policy only to the test computer.
-1. Run `kong-harnesses doctor --profile PROFILE_NAME --client claude-code` and confirm the new build ID.
-1. Start {{ site.claude_code }} with `claude`, send a prompt, and confirm that it replies.
-
-If a test fails, put the test computer back on the earlier build.
-
-### Test a new model
-
-Test the build on one managed computer in each policy group:
-
-1. Start a session with `claude -n TEST_SESSION`, run `/model FAMILY`, and run `/status` to confirm that it shows the earlier model.
-   Send a prompt, and leave the session open.
-1. In another terminal, deploy only the build in `NEW_FOLDER` to the test computer.
-   For an MDM build, assign the new MDM policy only to the test computer.
-1. Run `kong-harnesses doctor --profile PROFILE_NAME --client claude-code` and confirm the new build ID.
-1. Send another prompt in the open session to confirm that {{ site.claude_code }} replies.
-   Then exit, resume with `claude --resume TEST_SESSION`, and run `/status` to confirm that the session no longer uses the earlier model.
-1. Start a new session with `claude`, run `/model FAMILY`, and run `/status` to confirm that it shows `NEW_MODEL_ID`.
-   Send a prompt, and confirm in the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger) that the new model served the request.
+1. Note the release that `claude --version` prints, so you can put it back.
+   For a new range, install a release inside it.
+1. For a new model, start a session with `claude -n TEST_SESSION`, and leave it open.
+1. Deploy only the build in `NEW_FOLDER` to the test computer, or assign the new MDM policy only to it.
+1. Run `kong-harnesses doctor --profile PROFILE_NAME --client claude-code`, and confirm the new build ID.
+1. Send a prompt in a new session.
+   For a new model, also send one in the open session, then run `/model FAMILY` and `/status` in the new session to confirm `NEW_MODEL_ID`, and find the request in the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger).
 
 If a test fails, put the test computer back on the earlier build.
 
@@ -240,17 +181,9 @@ If a test fails, put the test computer back on the earlier build.
 
 {% include kong-harnesses/fleet-deploy-rest.md pin=true %}
 
-Developers get the new model when they restart {{ site.claude_code }}.
-If `/status` still shows the earlier model, ask them to run `/model FAMILY`.
-
-## Remove the earlier AI Model
-
-When every policy group has the new build, check the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger), filtered by **Model**.
-After the Events debugger stops showing new requests for the earlier model, remove the earlier AI Model from {{ site.ai_gateway }}.
+After a model change, remove the earlier AI Model once the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger), filtered by **Model**, stops showing requests for it.
 
 ## Validate
-
-On a managed computer, run [`kong-harnesses doctor`](/kong-harnesses/doctor/):
 
 {% validation custom-command %}
 command: kong-harnesses doctor --profile PROFILE_NAME --client claude-code
@@ -259,5 +192,4 @@ expected:
 render_output: false
 {% endvalidation %}
 
-The command exits with code `0`, and its output names the build ID of the build that you deployed.
-Then check that `claude --version` prints a release from `OLDEST_VERSION` to `NEWEST_VERSION`, or start {{ site.claude_code }} and run `/status` to confirm that it shows `NEW_MODEL_ID`.
+The output names the build ID of the build that you deployed.
