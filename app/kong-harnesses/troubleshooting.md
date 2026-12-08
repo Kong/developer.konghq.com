@@ -94,6 +94,7 @@ rows:
     what: You're signed in to the profile.
     next: |
       Run [`kong-harnesses login --profile PROFILE_NAME`](/kong-harnesses/login/).
+      When {{ site.claude_code }} ends a turn with `Your apiKeyHelper script is failing`, kong-harnesses couldn't renew the token, because the identity provider is unreachable or the sign-in ended.
       For a CI profile, set `KONG_HARNESSES_STATIC_KEY` to the key from your administrator.
   - check: "`client`"
     what: The coding harness is set up for this profile, and its settings still match.

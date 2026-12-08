@@ -289,6 +289,22 @@ rows:
 
   - header:
       type: h2
+      text: "Frequently asked questions"
+    columns:
+      - blocks:
+        - type: faqs
+          config:
+            - q: Can a developer run several coding harness sessions at once?
+              a: |
+                Yes. Sessions on one computer share the profile's sign-in and access token, and when the token needs renewing, one session renews it while the others wait.
+                kong-harnesses runs only when a session asks it for a token, so nothing stays running in the background.
+            - q: Does kong-harnesses send telemetry?
+              a: |
+                No. kong-harnesses connects only to your identity provider, your gateway, and the URL of a profile that you import.
+                To check that a release came from Kong, see [Check a downloaded file](/kong-harnesses/install/#check-a-downloaded-file).
+
+  - header:
+      type: h2
       text: References
     columns:
       - blocks:
