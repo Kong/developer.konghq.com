@@ -93,6 +93,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.13.0.15": [
+    {
+      "message": "Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.10.0.20": [
     {
       "message": "Security: Fixed CVE-2026-92558 by fixing cache key generation, preventing cached responses from being served to the wrong request.",
