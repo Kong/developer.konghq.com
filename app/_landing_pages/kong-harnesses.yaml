@@ -21,10 +21,8 @@ rows:
         blocks:
         - type: text
           config: |
-            kong-harnesses sets up and manages coding harnesses against Kong {{site.ai_gateway}}.
-            It supports {{site.claude_code}}.
-            A developer signs in once with the credential that their administrator chooses, and every session after that goes through the gateway, so the company's models, policies, and spend tracking apply to their work.
-            An administrator describes the setup once in a profile, then hands it to developers or builds it into managed settings for every company computer.
+            kong-harnesses sets up and manages coding harnesses against Kong {{site.ai_gateway}}. It supports {{site.claude_code}}.
+            A developer signs in once, and every session after that goes through the gateway, so the company's models, policies, and spend tracking apply.
 
       - header:
           type: h2
@@ -32,13 +30,10 @@ rows:
         blocks:
         - type: text
           config: |
-            You should use kong-harnesses if one or more of the following is true:
-            - You want every model request from your coding harness to go through {{site.ai_gateway}}
-            - You want the gateway to know which developer sent each request, instead of seeing one shared key
-            - You're an administrator who sets up the connection once for all developers
-            - You want the coding harness settings written for you, instead of edited manually on each computer
-            - You manage company computers with an MDM tool and want {{site.claude_code}} kept on your gateway and policy
-            - You want checks that show why a sign-in or a setup fails
+            Use kong-harnesses if:
+            - Every model request from your coding harness should go through {{site.ai_gateway}}, under each developer's own identity
+            - You want to set up the connection once for all developers
+            - You manage company computers with an MDM tool
 
   - header:
       type: h2
@@ -62,10 +57,8 @@ rows:
       - blocks:
         - type: text
           config: |
-            An administrator sets up the gateway and describes the connection in a profile.
-            On a developer's computer, kong-harnesses signs the developer in and writes the profile's settings into the coding harness.
-            The coding harness then runs kong-harnesses to get its credential, and sends its model requests to the gateway, which knows who sent each one.
-            For an organization's computers, `fleet build` turns the profile into managed settings that an MDM tool installs, so developers only sign in.
+            An administrator describes the connection in a profile.
+            kong-harnesses signs the developer in and writes the profile's settings into the coding harness, which then runs kong-harnesses for its credential and sends its model requests to the gateway.
         - type: mermaid
           config:
             diagram: |
@@ -78,45 +71,13 @@ rows:
       - blocks:
         - type: text
           config: |
-            These terms are used across the kong-harnesses guides:
+            **Profile**: A file that names the gateway, the sign-in, and the coding harness settings. It doesn't hold secrets.
 
-            **Profile**: The file that names the gateway, how you sign in, and the settings of each coding harness. It holds no secrets. [`profile apply`](/kong-harnesses/profile/apply/) writes its settings into the coding harness on this computer.
+            **Gateway**: The Kong {{site.ai_gateway}} that receives the model requests, set up with an [AI Model](/ai-gateway/entities/ai-model/) and an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/).
 
-            **Gateway**: The Kong {{site.ai_gateway}} that the coding harness sends its model requests to. An administrator sets it up with an [AI Model](/ai-gateway/entities/ai-model/) and an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/).
+            **Sign-in**: How kong-harnesses proves who you are, through your identity provider or with a key. It stays in the computer's secret store.
 
-            **Sign-in**: How kong-harnesses proves to the gateway who you are, through your identity provider or with a key from your administrator. kong-harnesses keeps the sign-in in the computer's secret store, not in the coding harness settings.
-
-            **Fleet build**: The managed settings that [`fleet build`](/kong-harnesses/fleet/build/) makes from a profile. An administrator deploys them to the organization's computers, so developers configure nothing.
-
-  - header:
-    columns:
-      - header:
-          type: h2
-          text: "What can kong-harnesses do?"
-        blocks:
-        - type: text
-          config: |
-            **Profiles**: Create a profile once, test it on your own computer, and give it to developers as a file or an HTTPS URL.
-
-            **Sign-in**: Sign developers in through your identity provider, or with a static key that you give each developer. A CI job reads its key from an environment variable. Developers on their own Claude subscription keep their Claude login and also sign in through your identity provider.
-
-            **Coding harness setup**: Write the settings that send {{site.claude_code}} through the gateway, with recommended defaults, show settings changed outside the profile, and remove the settings again.
-
-            **Fleets**: Build managed settings for every company computer, roll them out with an MDM tool, and change them later.
-
-            **Diagnostics**: Check the sign-in, the gateway, and the settings, with a fix for each problem.
-
-      - header:
-          type: h2
-          text: Related guides
-        blocks:
-          - type: structured_text
-            config:
-              blocks:
-              - type: unordered_list
-                items:
-                    - "**[Get started on your machine](/kong-harnesses/sign-in/claude-code/)**: Set up an AI Model, sign in, and start a {{site.claude_code}} session"
-                    - "**[Proxy AI CLI tools through {{site.ai_gateway}}](/ai-gateway/ai-clis/)**: Route AI CLI traffic through the gateway"
+            **Fleet build**: Managed settings that [`fleet build`](/kong-harnesses/fleet/build/) makes from a profile, for an MDM tool to deploy to company computers.
 
   - header:
       type: h2
@@ -127,7 +88,7 @@ rows:
       - type: card
         config:
           title: Use your company's profile
-          description: "Your administrator gave you a profile file or URL. Install it, sign in, and set up {{site.claude_code}} with one command."
+          description: "Set up {{site.claude_code}} with the profile from your administrator, in one command."
           cta:
             text: Connect to the gateway
             url: /kong-harnesses/sign-in/
@@ -136,7 +97,7 @@ rows:
       - type: card
         config:
           title: Set up developers
-          description: Choose a sign-in kind and a provider mode, create and test a profile, and host it for developers.
+          description: Create, test, and host a profile for your developers.
           cta:
             text: Create a profile
             url: /kong-harnesses/profiles-for-administrators/
@@ -145,7 +106,7 @@ rows:
       - type: card
         config:
           title: Roll out to a fleet
-          description: "Build managed settings from a profile and deploy them to every company computer with an MDM tool."
+          description: "Deploy managed settings to every company computer with an MDM tool."
           cta:
             text: Plan a fleet build
             url: /kong-harnesses/fleet-build-options/
@@ -154,7 +115,7 @@ rows:
       - type: card
         config:
           title: Troubleshoot
-          description: Find why a sign-in or a setup fails with `doctor`, and look up an error.
+          description: Find why a sign-in or a setup fails.
           cta:
             text: Troubleshoot
             url: /kong-harnesses/troubleshooting/
