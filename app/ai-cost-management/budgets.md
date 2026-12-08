@@ -49,6 +49,14 @@ related_resources:
     url: /ai-cost-management/set-up-a-budget-with-email-alerts/
   - text: Set up a budget with Slack alerts
     url: /ai-cost-management/set-up-a-budget-with-slack-alerts/
+
+faqs:
+  - q: Why doesn't a user or group appear in the list when I create a budget?
+    a: |
+      When you create a budget, the user and group lists show only users and groups that have AI usage.
+      A user or group you just created appears there after it sends requests through {{site.ai_gateway}}.
+
+      To set a limit on a user or group that has no usage yet, set a spend limit from the details page of the [user](/ai-access-management/concepts/#users) or [group](/ai-access-management/concepts/#groups).
 ---
 
 ## What is a budget?
@@ -186,6 +194,8 @@ rows:
 {% endtable %}
 <!--vale on-->
 
+In the {{site.konnect_short_name}} UI, a pooled limit is a **Pooled cap**, and an individual limit is an **Individual cap**.
+
 Either limit works with any scope, including a scope with no filters, which covers all usage in your organization.
 For example, a pooled limit on an empty scope is one limit for your whole organization, and an individual limit on an empty scope gives every user, provider, or model the same cap.
 
@@ -200,7 +210,7 @@ Set the limit as an amount in US dollars, for example `500` or `0.2`.
 The size of a budget window is fixed.
 Consecutive windows have the same length and align to an anchor.
 * The [interval](#schema-aicost-limit-budget-input-window-interval) sets the length of each window, like one month or one day.
-* The [anchor](#schema-aicost-limit-budget-input-window-anchor) sets a time when a window starts, in a specific time zone.
+* The [anchor](#schema-aicost-limit-budget-input-window-anchored_at) sets a time when a window starts, in a specific time zone.
 
 Windows start a whole number of intervals before or after the anchor, in the local time of the anchor's time zone.
 Calendar units like months therefore stay aligned to the calendar.
@@ -242,6 +252,10 @@ rows:
       For a budget with `each`, the balances of the derived budgets with the highest spend, highest first. The `size` query parameter sets how many, up to 100.
 {% endtable %}
 <!--vale on-->
+
+To see a budget's balance in the {{site.konnect_short_name}} UI, open the budget from **Cost Management** > **Budgets**.
+For a budget with an individual cap, the **Entity consumption** table lists the spend and remaining limit of each user or group.
+The table includes users and groups that you selected, even if they have no usage yet.
 
 ## Notification rules
 
@@ -342,9 +356,18 @@ Only active managers count toward `levels`.
 
 To add recipients when you [create a budget](#set-up-a-budget) for a person or a team:
 
-1. From the **Notify** dropdown menu, under **Built in**, select "Affected user" or "Team manager".
-1. If you selected "Team manager", from the **Levels above** dropdown menu, select the number of manager levels.
+1. In the **Budget actions** section, from the **Choose an action** dropdown menu, select "Notification".
+1. In the **Thresholds** field, enter `80`.
+1. From the **Choose recipients or channels** dropdown menu, under **Built in**, select "Affected user".
+1. From the **Choose recipients or channels** dropdown menu, under **Built in**, select "Team manager".
+1. Next to the action, click the settings icon.
+1. From the **Levels above** dropdown menu, select "1".
 1. Click **Create budget**.
+
+This rule emails each user at 80% of their limit, and emails their team manager and the manager above.
+To alert only the team manager, keep **Levels above** at "0".
+
+To add recipients to an existing budget, open the budget, and in the **Notifications** section, click **Edit notifications**.
 
 On a budget that can't have a recipient, the recipient is disabled and shows the reason.
 
@@ -404,6 +427,10 @@ The body is plain text of 1 to 2000 characters, and a blank line starts a new pa
 Both fields can contain placeholders in double curly braces, for example {% raw %}`{{budget.name}}`{% endraw %}.
 {{site.ai_cost_management}} replaces each placeholder with the value for that alert. 
 Monetary amounts appear in US dollars, for example `$4,125.50`.
+
+In the {{site.konnect_short_name}} UI, enable **Customize the message** in the **Message** section to edit the subject and body.
+To list the placeholders, click **Show variables**.
+The preview shows the alert with sample values.
 
 The custom message accepts any of the following placeholders:
 
@@ -506,7 +533,7 @@ The following sample event shows an 80% threshold reached by a pooled budget, wi
     "window": {
       "type": "fixed",
       "interval": "P1M",
-      "anchor": "2026-01-01T00:00:00+00:00[UTC]"
+      "anchored_at": "2026-01-01T00:00:00+00:00[UTC]"
     },
     "created_at": "2026-06-01T09:00:00Z",
     "updated_at": "2026-06-01T09:00:00Z"
@@ -619,13 +646,20 @@ To create a sample budget:
 1. In the Cost Management sidebar, click **Budgets**.
 1. Click **New budget**.
 1. Click **Express** for common presets, or **Advanced** for full customization. We'll use **Express** for this example.
-1. From the **Budget type** dropdown menu, select "Organization-wide".
-1. In the **Spend limit** field, enter a number in USD.
-1. From the **Resets** dropdown menu, select a time frame.
-1. *(Optional)* From the **Notification threshold** dropdown menu, select the thresholds that send alerts.
-1. *(Optional)* From the **Notify** dropdown menu, select the channels that receive alerts.
-1. In the **Name** field, enter `organization-monthly-budget`.
+1. In the **Name** field, enter `group-monthly-budget`.
+1. From the **Budget type** dropdown menu, select "Pooled cap".
+1. From the **Scope** dropdown menu, select "Group".
+1. From the **Group** dropdown menu, select the group whose usage the budget tracks.
+1. In the **Spend limit** field, enter `500`.
+1. From the **Resets** dropdown menu, select "Monthly".
+1. *(Optional)* In the **Budget actions** section, from the **Choose an action** dropdown menu, select "Notification".
+1. *(Optional)* In the **Thresholds** field, enter `80`.
+1. *(Optional)* From the **Choose recipients or channels** dropdown menu, select the channel that receives alerts.
 1. Click **Create budget**.
+
+An Express budget resets at the start of each calendar period in UTC.
+To give each selected user or group its own limit, select "Individual cap" from the **Budget type** dropdown menu instead.
+With a group scope, the **Cap per** dropdown menu sets the field that splits the limit.
 
 To set the scope with filters, add labels, choose a reset anchor and time zone, set the priority, or customize the alert message, click **Advanced** instead.
 
@@ -658,7 +692,7 @@ body:
   window:
     type: fixed
     interval: P1M
-    anchor: "2026-01-01T00:00:00+00:00[UTC]"
+    anchored_at: "2026-01-01T00:00:00+00:00[UTC]"
 {% endkonnect_api_request %}
 <!--vale on-->
 
