@@ -38,6 +38,25 @@ related_resources:
 Administrators use platform installers to install kong-harnesses for every user of a computer or to deploy it across managed computers with a mobile device management (MDM) tool.
 Developers installing kong-harnesses for their own account use the single-user steps on the [kong-harnesses page](/kong-harnesses/#install-kong-harnesses).
 
+## Requirements
+
+{% table %}
+columns:
+  - title: Component
+    key: component
+  - title: Requirement
+    key: requirement
+rows:
+  - component: "{{site.ai_gateway}}"
+    requirement: "2.3 or later. See [kong-harnesses features by {{site.ai_gateway}} version](/ai-gateway/claude-code-compatibility/#kong-harnesses-features-by-ai-gateway-version)."
+  - component: Operating system
+    requirement: macOS, Windows 11, or Linux with a desktop session that runs GNOME Keyring or KWallet
+  - component: Processor
+    requirement: "x64 (`amd64`) or Arm (`arm64`)"
+  - component: "{{ site.claude_code }}"
+    requirement: "2.1.278 or later. kong-harnesses doesn't set up an earlier release."
+{% endtable %}
+
 ## Platform packages
 
 Download packages from the kong-harnesses Cloudsmith repository at `https://cloudsmith.io/~kong/repos/kong-harnesses/packages/`.
