@@ -2,6 +2,7 @@ import { test as base, expect, type Page } from "@playwright/test";
 import { seedAuthStorage, signedInDefaults, type SignedInOptions } from "./signed-in.js";
 import { baseURL } from "../support/base-url.js";
 import { INDEX_PATH, type SkillsIndex } from "../support/agent-skills.js";
+import { HowToPage } from "../pages/how-to.page.js";
 
 export { expect };
 export { authStorage, seedAuthStorage, signedInDefaults } from "./signed-in.js";
@@ -10,6 +11,7 @@ export type { ControlPlane, SignedInOptions } from "./signed-in.js";
 export type Fixtures = {
   signedIn: SignedInOptions;
   signedInPage: Page;
+  howTo: HowToPage;
 };
 
 export type WorkerFixtures = {
@@ -22,6 +24,10 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   signedInPage: async ({ page, signedIn }, use) => {
     await seedAuthStorage(page, signedIn);
     await use(page);
+  },
+
+  howTo: async ({ page }, use) => {
+    await use(new HowToPage(page));
   },
 
   skillsIndex: [

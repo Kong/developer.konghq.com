@@ -25,6 +25,7 @@ export default tseslint.config(
             {
               name: "@playwright/test",
               message: "Import test and expect from fixtures/index.ts so every test gets the same fixtures.",
+              allowTypeImports: true,
             },
           ],
         },
