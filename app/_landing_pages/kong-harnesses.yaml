@@ -55,6 +55,23 @@ rows:
               include_content: tools/kong-harnesses/install/windows
 
   - header:
+      type: h2
+      text: "How kong-harnesses works"
+    columns:
+      - blocks:
+        - type: text
+          config: |
+            These terms are used across the kong-harnesses guides:
+
+            **Profile**: The file that names the gateway, how you sign in, and the settings of each coding harness. It holds no secrets. [`profile apply`](/kong-harnesses/profile/apply/) writes its settings into the coding harness on this computer.
+
+            **Gateway**: The {{site.ai_gateway}} that the coding harness sends its model requests to. An administrator sets it up with an [AI Model](/ai-gateway/entities/ai-model/) and an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/).
+
+            **Sign-in**: How kong-harnesses proves to the gateway who you are, through your identity provider or with a key from your administrator. kong-harnesses keeps the sign-in in the computer's secret store, not in the coding harness settings.
+
+            **Fleet build**: The managed settings that [`fleet build`](/kong-harnesses/fleet/build/) makes from a profile. An administrator deploys them to the organization's computers, so developers configure nothing.
+
+  - header:
     columns:
       - header:
           type: h2
