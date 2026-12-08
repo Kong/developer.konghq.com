@@ -40,8 +40,6 @@ related_resources:
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses errors and exit codes
     url: /kong-harnesses/errors/
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
   - text: kong-harnesses doctor
     url: /kong-harnesses/doctor/
 
@@ -105,7 +103,10 @@ cleanup:
 
 Create a profile named `quickstart` with [`kong-harnesses profile create`](/kong-harnesses/profile/create/).
 The gateway origin is `http://127.0.0.1:8000`, the address of the quickstart data plane.
-If you set a proxy with `HTTPS_PROXY`, `HTTP_PROXY` or `ALL_PROXY`, add `127.0.0.1` to `NO_PROXY` first, as described in [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/#create-the-kong-harnesses-profile).
+In production, the administrator shares the profile, and developers run `setup` as [Connect to your company's gateway](/kong-harnesses/sign-in/) describes.
+If you set a proxy with `HTTPS_PROXY`, `HTTP_PROXY` or `ALL_PROXY`, add `127.0.0.1` and `localhost` to `NO_PROXY` first:
+
+{% include kong-harnesses/no-proxy-tabs.md %}
 
 {% navtabs "profile-create" %}
 {% navtab "macOS and Linux" %}

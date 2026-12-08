@@ -23,8 +23,8 @@ breadcrumbs:
   - /kong-harnesses/
 
 related_resources:
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
   - text: kong-harnesses profile create
     url: /kong-harnesses/profile/create/
   - text: kong-harnesses setup
@@ -124,7 +124,7 @@ Before you run it:
 
 * Register a public [OIDC](/ai-gateway/openid-connect/) client with your identity provider, without a client secret, for the authorization code flow with [PKCE](https://www.rfc-editor.org/rfc/rfc7636) (S256) and refresh tokens.
   Register `http://localhost:9876/callback`, or another loopback URI that you pass with `--redirect-uri`.
-  For an Okta example, see [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/).
+  For an Okta example, see [Sign in to {{ site.claude_code }} with kong-harnesses](/kong-harnesses/sign-in/claude-code/).
 * Make sure that your computer trusts the identity provider's certificate, because `profile create` reads its OIDC discovery endpoints, and that developers' computers trust the `--gateway-origin` certificate.
 
 If `setup` can't test a gateway route that matches only on a header that the coding harness sends, developers run it with `--skip-route-check`.

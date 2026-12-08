@@ -23,8 +23,8 @@ breadcrumbs:
 related_resources:
   - text: "{{ site.claude_code }} traffic outside {{site.ai_gateway}}"
     url: /kong-harnesses/claude-code-outside-traffic/
-  - text: "Set up {{ site.claude_code }} with {{site.kong_harnesses}}"
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
 ---
 
 {{ site.claude_code }} on the web and Claude Tag (the Claude app in Slack) run sessions outside the developer's computer.

@@ -105,7 +105,7 @@ rows:
             icon: /assets/icons/third-party/claude.svg
             description: Use Claude Code with kong-harnesses and an Okta sign-in
             cta:
-              url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+              url: /kong-harnesses/sign-in/claude-code/
       - blocks:
         - type: card
           config:

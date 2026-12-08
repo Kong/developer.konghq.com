@@ -25,8 +25,8 @@ related_resources:
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses support
     url: /kong-harnesses/support/
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
 ---
 
 When a coding harness, such as {{ site.claude_code }}, can't reach {{ site.ai_gateway }} through kong-harnesses, run [`kong-harnesses doctor`](/kong-harnesses/doctor/) to find the cause.

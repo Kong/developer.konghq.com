@@ -36,8 +36,8 @@ tags:
 related_resources:
   - text: Proxy AI CLI tools through {{site.ai_gateway}}
     url: /ai-gateway/ai-clis/
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
   - text: AI Auth Strategy entity
     url: /ai-gateway/entities/ai-auth-strategy/
   - text: AI Consumer entity

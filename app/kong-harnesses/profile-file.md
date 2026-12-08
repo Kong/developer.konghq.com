@@ -24,8 +24,8 @@ related_resources:
     url: /kong-harnesses/profile/create/
   - text: "kong-harnesses profile import"
     url: /kong-harnesses/profile/import/
-  - text: "Set up {{ site.claude_code }} with kong-harnesses"
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
 ---
 
 A profile is a JSON document that sets where [{{site.ai_gateway}}](/ai-gateway/) is, how developers sign in, and how {{site.kong_harnesses}} sets up each coding harness.

@@ -48,7 +48,7 @@ prereqs:
     - title: A profile from your administrator
       content: |
         Your administrator gives you a profile as an HTTPS URL or a JSON file.
-        Without one, follow [Get started on your machine](/kong-harnesses/sign-in/claude-code/) to create your own.
+        Without one, follow [Sign in to {{ site.claude_code }} with kong-harnesses](/kong-harnesses/sign-in/claude-code/) to create your own.
     - title: "{{ site.claude_code }}"
       icon_url: /assets/icons/third-party/claude.svg
       content: |

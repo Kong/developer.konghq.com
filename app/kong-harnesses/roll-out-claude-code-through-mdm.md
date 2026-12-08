@@ -32,8 +32,8 @@ related_resources:
     url: /kong-harnesses/change-a-claude-code-fleet/
   - text: Remove a {{ site.claude_code }} fleet build with kong-harnesses
     url: /kong-harnesses/remove-a-claude-code-fleet-build/
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
   - text: "{{ site.claude_code }} managed settings"
     url: https://code.claude.com/docs/en/managed-settings
 ---
@@ -73,7 +73,7 @@ rows:
 
 You need:
 
-* An [OIDC](/ai-gateway/openid-connect/) profile with an HTTPS gateway URL, as in [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/).
+* An [OIDC](/ai-gateway/openid-connect/) profile with an HTTPS gateway URL, as [Create a profile for your developers](/kong-harnesses/profiles-for-administrators/) describes.
   This page uses the profile name `work`.
   `fleet build` refuses `http://` origins, Claude subscription profiles, and a gateway on the host of a Claude provider, such as an Amazon Bedrock runtime host.
 * A sign-in, if the profile uses the Anthropic API provider, because `fleet build` reads the gateway's model list: [`kong-harnesses login --profile work`](/kong-harnesses/login/).

@@ -23,8 +23,8 @@ breadcrumbs:
 related_resources:
   - text: kong-harnesses
     url: /kong-harnesses/
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
   - text: kong-harnesses doctor
     url: /kong-harnesses/doctor/
   - text: Deploy the kong-harnesses Windows installer with Intune

@@ -28,8 +28,8 @@ related_resources:
     url: /ai-gateway/claude-code-compatibility/
   - text: "Proxy AI CLI tools through {{site.ai_gateway}}"
     url: /ai-gateway/ai-clis/
-  - text: "Set up {{ site.claude_code }} with {{site.kong_harnesses}}"
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
   - text: "{{site.kong_harnesses}} profile create"
     url: /kong-harnesses/profile/create/
   - text: "{{ site.claude_code }} setup"
