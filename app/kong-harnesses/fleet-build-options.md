@@ -40,13 +40,13 @@ The build writes [{{ site.claude_code }} managed settings](https://code.claude.c
 Managed settings are the settings that an organization sets on its computers and that developers can't override.
 To deploy the build, see [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/).
 
-Most builds use the defaults:
+For example, a macOS build that keeps every default:
 
 ```sh
 kong-harnesses fleet build --profile work --platform macos --no-policy --output-dir fleet
 ```
 
-The following sections cover each choice.
+The following sections cover each choice, and [Roll out a fleet build](/kong-harnesses/roll-out-claude-code-through-mdm/#build-the-managed-settings) has the command for each platform.
 
 {:.warning}
 > Every account on a computer can read managed settings and `managed-mcp.json`, so keep secrets out of the `--policy` and `--mcp-config` files, including `env`, `ANTHROPIC_CUSTOM_HEADERS`, and MCP server definitions. Use [per-user credentials](https://code.claude.com/docs/en/managed-mcp#authenticate-with-per-user-credentials) instead.
