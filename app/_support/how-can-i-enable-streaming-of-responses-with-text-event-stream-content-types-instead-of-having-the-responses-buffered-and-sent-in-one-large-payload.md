@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - streaming
 tldr:
   q: "How can I enable streaming of responses with `text/event-stream` content-types, instead of having the responses buffered and sent in one large payload?"
   a: |

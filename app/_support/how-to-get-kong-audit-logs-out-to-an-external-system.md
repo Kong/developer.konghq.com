@@ -8,6 +8,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - audit-logging
 tldr:
   q: Can Kong push Audit Logs to an external system?
   a: |

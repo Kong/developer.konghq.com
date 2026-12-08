@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: "Admin API route object reference"
     url: "/gateway/entities/route/"
+tags:
+  - routing
 tldr:
   q: How do I proxy requests to different upstreams based on the incoming port number in Kong?
   a: |

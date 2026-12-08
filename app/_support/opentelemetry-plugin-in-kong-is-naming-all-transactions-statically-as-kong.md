@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: "Kong PR that introduced this change"
     url: "https://github.com/Kong/kong/pull/10577"
+tags:
+  - observability
+  - tracing
 tldr:
   q: Why does the OpenTelemetry plugin name all transactions statically as "kong"?
   a: |

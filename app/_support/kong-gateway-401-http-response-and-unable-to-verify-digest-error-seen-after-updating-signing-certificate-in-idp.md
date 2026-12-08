@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - caching
+  - openid-connect
+  - troubleshooting
 tldr:
   q: Why does the Kong OIDC plugin return an HTTP 401 with an "unable to verify digest" error after the IdP's signing certificate is updated?
   a: |

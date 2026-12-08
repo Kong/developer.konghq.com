@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: "`lua_ssl_trusted_certificate` reference"
     url: "/gateway/configuration/#lua-ssl-trusted-certificate"
+tags:
+  - rate-limiting
+  - tls
 tldr:
   q: How do I configure a TLS-enabled Redis instance as the strategy for the `rate-limiting-advanced` plugin?
   a: |

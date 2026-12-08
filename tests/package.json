@@ -1,0 +1,14 @@
+{
+  "name": "developer-konghq-tests",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.0",
+    "@types/node": "^26.6.10",
+    "typescript": "^5.9.3"
+  }
+}

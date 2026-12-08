@@ -283,4 +283,4 @@ llm_copy:
 
 
 well-known:
-  skills: .well-known/skills
+  skills: .well-known/agent-skills

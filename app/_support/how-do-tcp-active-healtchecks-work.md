@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - tcp
 tldr:
   q: How do TCP Active Healthchecks work?
   a: |

@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - redirect
 tldr:
   q: Why does Kong return a `426` response instead of redirecting when a client uses HTTP on an HTTPS-only route?
   a: |

@@ -11,6 +11,8 @@ works_on:
 related_resources:
   - text: the related documentation
     url: /plugins/request-validator/#body-schema-definition
+tags:
+  - validation
 tldr:
   q: How do I let an optional field accept an empty string in the request validator plugin's schema?
   a: |

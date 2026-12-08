@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
 tldr:
   q: How do I configure the {{site.kic_product_name}} to log in JSON format?
   a: |

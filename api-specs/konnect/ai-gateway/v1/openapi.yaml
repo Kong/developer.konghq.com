@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Konnect AI Gateway
-  version: 2.3.27
+  version: 2.4.11
   description: The API for configuring AI Gateways in Konnect.
   x-extensions-note: |
     Entities and properties may be annotated with `x-min-runtime-version`, the
@@ -14,12 +14,12 @@ info:
     A feature whose `x-min-runtime-version` is greater than
     `info.x-latest-public-runtime-version` is not generally available yet and
     will be excluded from publicly available deliverables, exactly as if it were
-    marked `x-internal` and `x-unstable`.
+    marked `x-internal`.
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@85fab607122ee83b5fef022112c636844daf25ee
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/85fab607122ee83b5fef022112c636844daf25ee'
+  x-oas-source: kong/platform-api@9bf9109017559834c35a3d4e8e35a1fc22477067
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/9bf9109017559834c35a3d4e8e35a1fc22477067'
 servers:
   - url: 'https://us.api.konghq.com/v1'
     description: United-States Production region
@@ -1225,6 +1225,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       tags:
@@ -1338,6 +1340,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       tags:
@@ -1897,6 +1901,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       tags:
@@ -3100,6 +3106,8 @@ components:
 
         Data planes older than this version still connect for topology visibility.
 
+        Can only be set when deployment_type is `hybrid`. For `managed` and `serverless` deployments, Konnect manages this value and it is read-only.
+
         When not specified, the latest generally available runtime version is used.
 
         When runtime_auto_upgrade is enabled (the default), this value is raised automatically to track the minimum runtime version reported across connected data planes, so any value set here may be superseded as the fleet upgrades.
@@ -3112,6 +3120,8 @@ components:
 
         It may be lowered only when no configuration already stored uses a feature that requires a runtime version above the requested one. Otherwise the request is rejected, naming the entities and fields that stand in the way so that they can be removed or downgraded first.
 
+        Can only be set when the AI Gateway's deployment_type is `hybrid`. For `managed` and `serverless` deployments, Konnect manages this value and requests that include it are rejected.
+
         When not specified, the minimum runtime version is left unchanged.
 
         When runtime_auto_upgrade is enabled (the default), this value is raised automatically to track the minimum runtime version reported across connected data planes, so any value set here may be superseded as the fleet upgrades.
@@ -3119,7 +3129,10 @@ components:
       example: '2.0'
       pattern: ^\d+\.\d+$
     AIGatewayRuntimeAutoUpgrade:
-      description: Whether the control plane should automatically raise min_runtime_version to match the DP fleet's minimum runtime version (the lowest AI Gateway runtime version reported across all connected data planes) as that value increases.
+      description: |-
+        Whether the control plane should automatically raise min_runtime_version to match the DP fleet's minimum runtime version (the lowest AI Gateway runtime version reported across all connected data planes) as that value increases.
+
+        Can only be set when deployment_type is `hybrid`. For `managed` and `serverless` deployments, Konnect manages runtime upgrades and this value is read-only.
       type: boolean
       default: true
     CreateAIGatewayRequest:
@@ -4332,7 +4345,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayModelRouteConfig'
+          description: The route of the model.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayModelRouteConfig'
         logging:
           $ref: '#/components/schemas/AIGatewayLoggingConfig'
         response_streaming:
@@ -4343,10 +4358,13 @@ components:
             - always
             - deny
         max_request_body_size:
-          description: Maximum size of request body to parse. Set to 0 for unlimited.
+          description: |
+            The maximum size, in bytes, of a request body that the gateway reads and sends to the model.
+            A request with a larger body fails. Set to 0 for no limit.
+            If you do not set a value, the gateway uses the request size limit that the model's providers publish,
+            with defaults to 8 MB.
+            If the targets use more than one provider, the gateway uses the highest of these limits.
           type: integer
-          default: 8388608
-          maximum: 2147483646
           minimum: 0
         model:
           type: object
@@ -4370,7 +4388,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayModelRouteConfig'
+          description: The route of the model.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayModelRouteConfig'
         logging:
           $ref: '#/components/schemas/AIGatewayLoggingConfig'
         response_streaming:
@@ -4381,10 +4401,13 @@ components:
             - always
             - deny
         max_request_body_size:
-          description: Maximum size of request body to parse. Set to 0 for unlimited.
+          description: |
+            The maximum size, in bytes, of a request body that the gateway reads and sends to the model.
+            A request with a larger body fails. Set to 0 for no limit.
+            If you do not set a value, the gateway uses the request size limit that the model's providers publish,
+            with defaults to 8 MB.
+            If the targets use more than one provider, the gateway uses the highest of these limits.
           type: integer
-          default: 8388608
-          maximum: 2147483646
           minimum: 0
         balancer:
           $ref: '#/components/schemas/AIGatewayModelBalancerConfig'
@@ -4519,6 +4542,75 @@ components:
         - $ref: '#/components/schemas/AIGatewayModelBalancerPriorityConfig'
         - $ref: '#/components/schemas/AIGatewayModelBalancerRoundRobinConfig'
         - $ref: '#/components/schemas/AIGatewayModelBalancerSemanticConfig'
+    AIGatewayFailoverCriteria:
+      description: 'Specifies in which cases an upstream response should be failover to the next target. Each option in the array is equivalent to the function of https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream'
+      type: array
+      items:
+        type: string
+        enum:
+          - error
+          - http_400
+          - http_401
+          - http_402
+          - http_403
+          - http_404
+          - http_405
+          - http_408
+          - http_409
+          - http_413
+          - http_415
+          - http_422
+          - http_429
+          - http_500
+          - http_502
+          - http_503
+          - http_504
+          - http_522
+          - http_529
+          - http_5xx
+          - invalid_header
+          - non_idempotent
+          - timeout
+        x-enum-min-runtime-version:
+          http_400: '2.3'
+          http_401: '2.3'
+          http_402: '2.3'
+          http_405: '2.3'
+          http_408: '2.3'
+          http_409: '2.3'
+          http_413: '2.3'
+          http_415: '2.3'
+          http_422: '2.3'
+          http_522: '2.3'
+          http_529: '2.3'
+          http_5xx: '2.3'
+        description: |-
+          **`http_400` requires a minimum runtime version of `2.3`**.
+
+          **`http_401` requires a minimum runtime version of `2.3`**.
+
+          **`http_402` requires a minimum runtime version of `2.3`**.
+
+          **`http_405` requires a minimum runtime version of `2.3`**.
+
+          **`http_408` requires a minimum runtime version of `2.3`**.
+
+          **`http_409` requires a minimum runtime version of `2.3`**.
+
+          **`http_413` requires a minimum runtime version of `2.3`**.
+
+          **`http_415` requires a minimum runtime version of `2.3`**.
+
+          **`http_422` requires a minimum runtime version of `2.3`**.
+
+          **`http_522` requires a minimum runtime version of `2.3`**.
+
+          **`http_529` requires a minimum runtime version of `2.3`**.
+
+          **`http_5xx` requires a minimum runtime version of `2.3`**.
+      default:
+        - error
+        - timeout
     AIGatewayModelBalancerConsistentHashingConfig:
       type: object
       properties:
@@ -4534,74 +4626,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          description: 'Specifies in which cases an upstream response should be failover to the next target. Each option in the array is equivalent to the function of https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream'
-          type: array
-          items:
-            type: string
-            enum:
-              - error
-              - http_400
-              - http_401
-              - http_402
-              - http_403
-              - http_404
-              - http_405
-              - http_408
-              - http_409
-              - http_413
-              - http_415
-              - http_422
-              - http_429
-              - http_500
-              - http_502
-              - http_503
-              - http_504
-              - http_522
-              - http_529
-              - http_5xx
-              - invalid_header
-              - non_idempotent
-              - timeout
-            x-enum-min-runtime-version:
-              http_400: '2.3'
-              http_401: '2.3'
-              http_402: '2.3'
-              http_405: '2.3'
-              http_408: '2.3'
-              http_409: '2.3'
-              http_413: '2.3'
-              http_415: '2.3'
-              http_422: '2.3'
-              http_522: '2.3'
-              http_529: '2.3'
-              http_5xx: '2.3'
-            description: |-
-              **`http_400` requires a minimum runtime version of `2.3`**.
-
-              **`http_401` requires a minimum runtime version of `2.3`**.
-
-              **`http_402` requires a minimum runtime version of `2.3`**.
-
-              **`http_405` requires a minimum runtime version of `2.3`**.
-
-              **`http_408` requires a minimum runtime version of `2.3`**.
-
-              **`http_409` requires a minimum runtime version of `2.3`**.
-
-              **`http_413` requires a minimum runtime version of `2.3`**.
-
-              **`http_415` requires a minimum runtime version of `2.3`**.
-
-              **`http_422` requires a minimum runtime version of `2.3`**.
-
-              **`http_522` requires a minimum runtime version of `2.3`**.
-
-              **`http_529` requires a minimum runtime version of `2.3`**.
-
-              **`http_5xx` requires a minimum runtime version of `2.3`**.
-          default:
-            - error
-            - timeout
+          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -4656,74 +4681,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          description: 'Specifies in which cases an upstream response should be failover to the next target. Each option in the array is equivalent to the function of https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream'
-          type: array
-          items:
-            type: string
-            enum:
-              - error
-              - http_400
-              - http_401
-              - http_402
-              - http_403
-              - http_404
-              - http_405
-              - http_408
-              - http_409
-              - http_413
-              - http_415
-              - http_422
-              - http_429
-              - http_500
-              - http_502
-              - http_503
-              - http_504
-              - http_522
-              - http_529
-              - http_5xx
-              - invalid_header
-              - non_idempotent
-              - timeout
-            x-enum-min-runtime-version:
-              http_400: '2.3'
-              http_401: '2.3'
-              http_402: '2.3'
-              http_405: '2.3'
-              http_408: '2.3'
-              http_409: '2.3'
-              http_413: '2.3'
-              http_415: '2.3'
-              http_422: '2.3'
-              http_522: '2.3'
-              http_529: '2.3'
-              http_5xx: '2.3'
-            description: |-
-              **`http_400` requires a minimum runtime version of `2.3`**.
-
-              **`http_401` requires a minimum runtime version of `2.3`**.
-
-              **`http_402` requires a minimum runtime version of `2.3`**.
-
-              **`http_405` requires a minimum runtime version of `2.3`**.
-
-              **`http_408` requires a minimum runtime version of `2.3`**.
-
-              **`http_409` requires a minimum runtime version of `2.3`**.
-
-              **`http_413` requires a minimum runtime version of `2.3`**.
-
-              **`http_415` requires a minimum runtime version of `2.3`**.
-
-              **`http_422` requires a minimum runtime version of `2.3`**.
-
-              **`http_522` requires a minimum runtime version of `2.3`**.
-
-              **`http_529` requires a minimum runtime version of `2.3`**.
-
-              **`http_5xx` requires a minimum runtime version of `2.3`**.
-          default:
-            - error
-            - timeout
+          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -4774,74 +4732,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          description: 'Specifies in which cases an upstream response should be failover to the next target. Each option in the array is equivalent to the function of https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream'
-          type: array
-          items:
-            type: string
-            enum:
-              - error
-              - http_400
-              - http_401
-              - http_402
-              - http_403
-              - http_404
-              - http_405
-              - http_408
-              - http_409
-              - http_413
-              - http_415
-              - http_422
-              - http_429
-              - http_500
-              - http_502
-              - http_503
-              - http_504
-              - http_522
-              - http_529
-              - http_5xx
-              - invalid_header
-              - non_idempotent
-              - timeout
-            x-enum-min-runtime-version:
-              http_400: '2.3'
-              http_401: '2.3'
-              http_402: '2.3'
-              http_405: '2.3'
-              http_408: '2.3'
-              http_409: '2.3'
-              http_413: '2.3'
-              http_415: '2.3'
-              http_422: '2.3'
-              http_522: '2.3'
-              http_529: '2.3'
-              http_5xx: '2.3'
-            description: |-
-              **`http_400` requires a minimum runtime version of `2.3`**.
-
-              **`http_401` requires a minimum runtime version of `2.3`**.
-
-              **`http_402` requires a minimum runtime version of `2.3`**.
-
-              **`http_405` requires a minimum runtime version of `2.3`**.
-
-              **`http_408` requires a minimum runtime version of `2.3`**.
-
-              **`http_409` requires a minimum runtime version of `2.3`**.
-
-              **`http_413` requires a minimum runtime version of `2.3`**.
-
-              **`http_415` requires a minimum runtime version of `2.3`**.
-
-              **`http_422` requires a minimum runtime version of `2.3`**.
-
-              **`http_522` requires a minimum runtime version of `2.3`**.
-
-              **`http_529` requires a minimum runtime version of `2.3`**.
-
-              **`http_5xx` requires a minimum runtime version of `2.3`**.
-          default:
-            - error
-            - timeout
+          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -4900,74 +4791,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          description: 'Specifies in which cases an upstream response should be failover to the next target. Each option in the array is equivalent to the function of https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream'
-          type: array
-          items:
-            type: string
-            enum:
-              - error
-              - http_400
-              - http_401
-              - http_402
-              - http_403
-              - http_404
-              - http_405
-              - http_408
-              - http_409
-              - http_413
-              - http_415
-              - http_422
-              - http_429
-              - http_500
-              - http_502
-              - http_503
-              - http_504
-              - http_522
-              - http_529
-              - http_5xx
-              - invalid_header
-              - non_idempotent
-              - timeout
-            x-enum-min-runtime-version:
-              http_400: '2.3'
-              http_401: '2.3'
-              http_402: '2.3'
-              http_405: '2.3'
-              http_408: '2.3'
-              http_409: '2.3'
-              http_413: '2.3'
-              http_415: '2.3'
-              http_422: '2.3'
-              http_522: '2.3'
-              http_529: '2.3'
-              http_5xx: '2.3'
-            description: |-
-              **`http_400` requires a minimum runtime version of `2.3`**.
-
-              **`http_401` requires a minimum runtime version of `2.3`**.
-
-              **`http_402` requires a minimum runtime version of `2.3`**.
-
-              **`http_405` requires a minimum runtime version of `2.3`**.
-
-              **`http_408` requires a minimum runtime version of `2.3`**.
-
-              **`http_409` requires a minimum runtime version of `2.3`**.
-
-              **`http_413` requires a minimum runtime version of `2.3`**.
-
-              **`http_415` requires a minimum runtime version of `2.3`**.
-
-              **`http_422` requires a minimum runtime version of `2.3`**.
-
-              **`http_522` requires a minimum runtime version of `2.3`**.
-
-              **`http_529` requires a minimum runtime version of `2.3`**.
-
-              **`http_5xx` requires a minimum runtime version of `2.3`**.
-          default:
-            - error
-            - timeout
+          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -5029,74 +4853,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          description: 'Specifies in which cases an upstream response should be failover to the next target. Each option in the array is equivalent to the function of https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream'
-          type: array
-          items:
-            type: string
-            enum:
-              - error
-              - http_400
-              - http_401
-              - http_402
-              - http_403
-              - http_404
-              - http_405
-              - http_408
-              - http_409
-              - http_413
-              - http_415
-              - http_422
-              - http_429
-              - http_500
-              - http_502
-              - http_503
-              - http_504
-              - http_522
-              - http_529
-              - http_5xx
-              - invalid_header
-              - non_idempotent
-              - timeout
-            x-enum-min-runtime-version:
-              http_400: '2.3'
-              http_401: '2.3'
-              http_402: '2.3'
-              http_405: '2.3'
-              http_408: '2.3'
-              http_409: '2.3'
-              http_413: '2.3'
-              http_415: '2.3'
-              http_422: '2.3'
-              http_522: '2.3'
-              http_529: '2.3'
-              http_5xx: '2.3'
-            description: |-
-              **`http_400` requires a minimum runtime version of `2.3`**.
-
-              **`http_401` requires a minimum runtime version of `2.3`**.
-
-              **`http_402` requires a minimum runtime version of `2.3`**.
-
-              **`http_405` requires a minimum runtime version of `2.3`**.
-
-              **`http_408` requires a minimum runtime version of `2.3`**.
-
-              **`http_409` requires a minimum runtime version of `2.3`**.
-
-              **`http_413` requires a minimum runtime version of `2.3`**.
-
-              **`http_415` requires a minimum runtime version of `2.3`**.
-
-              **`http_422` requires a minimum runtime version of `2.3`**.
-
-              **`http_522` requires a minimum runtime version of `2.3`**.
-
-              **`http_529` requires a minimum runtime version of `2.3`**.
-
-              **`http_5xx` requires a minimum runtime version of `2.3`**.
-          default:
-            - error
-            - timeout
+          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -5147,74 +4904,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          description: 'Specifies in which cases an upstream response should be failover to the next target. Each option in the array is equivalent to the function of https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream'
-          type: array
-          items:
-            type: string
-            enum:
-              - error
-              - http_400
-              - http_401
-              - http_402
-              - http_403
-              - http_404
-              - http_405
-              - http_408
-              - http_409
-              - http_413
-              - http_415
-              - http_422
-              - http_429
-              - http_500
-              - http_502
-              - http_503
-              - http_504
-              - http_522
-              - http_529
-              - http_5xx
-              - invalid_header
-              - non_idempotent
-              - timeout
-            x-enum-min-runtime-version:
-              http_400: '2.3'
-              http_401: '2.3'
-              http_402: '2.3'
-              http_405: '2.3'
-              http_408: '2.3'
-              http_409: '2.3'
-              http_413: '2.3'
-              http_415: '2.3'
-              http_422: '2.3'
-              http_522: '2.3'
-              http_529: '2.3'
-              http_5xx: '2.3'
-            description: |-
-              **`http_400` requires a minimum runtime version of `2.3`**.
-
-              **`http_401` requires a minimum runtime version of `2.3`**.
-
-              **`http_402` requires a minimum runtime version of `2.3`**.
-
-              **`http_405` requires a minimum runtime version of `2.3`**.
-
-              **`http_408` requires a minimum runtime version of `2.3`**.
-
-              **`http_409` requires a minimum runtime version of `2.3`**.
-
-              **`http_413` requires a minimum runtime version of `2.3`**.
-
-              **`http_415` requires a minimum runtime version of `2.3`**.
-
-              **`http_422` requires a minimum runtime version of `2.3`**.
-
-              **`http_522` requires a minimum runtime version of `2.3`**.
-
-              **`http_529` requires a minimum runtime version of `2.3`**.
-
-              **`http_5xx` requires a minimum runtime version of `2.3`**.
-          default:
-            - error
-            - timeout
+          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -5265,74 +4955,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          description: 'Specifies in which cases an upstream response should be failover to the next target. Each option in the array is equivalent to the function of https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream'
-          type: array
-          items:
-            type: string
-            enum:
-              - error
-              - http_400
-              - http_401
-              - http_402
-              - http_403
-              - http_404
-              - http_405
-              - http_408
-              - http_409
-              - http_413
-              - http_415
-              - http_422
-              - http_429
-              - http_500
-              - http_502
-              - http_503
-              - http_504
-              - http_522
-              - http_529
-              - http_5xx
-              - invalid_header
-              - non_idempotent
-              - timeout
-            x-enum-min-runtime-version:
-              http_400: '2.3'
-              http_401: '2.3'
-              http_402: '2.3'
-              http_405: '2.3'
-              http_408: '2.3'
-              http_409: '2.3'
-              http_413: '2.3'
-              http_415: '2.3'
-              http_422: '2.3'
-              http_522: '2.3'
-              http_529: '2.3'
-              http_5xx: '2.3'
-            description: |-
-              **`http_400` requires a minimum runtime version of `2.3`**.
-
-              **`http_401` requires a minimum runtime version of `2.3`**.
-
-              **`http_402` requires a minimum runtime version of `2.3`**.
-
-              **`http_405` requires a minimum runtime version of `2.3`**.
-
-              **`http_408` requires a minimum runtime version of `2.3`**.
-
-              **`http_409` requires a minimum runtime version of `2.3`**.
-
-              **`http_413` requires a minimum runtime version of `2.3`**.
-
-              **`http_415` requires a minimum runtime version of `2.3`**.
-
-              **`http_422` requires a minimum runtime version of `2.3`**.
-
-              **`http_522` requires a minimum runtime version of `2.3`**.
-
-              **`http_529` requires a minimum runtime version of `2.3`**.
-
-              **`http_5xx` requires a minimum runtime version of `2.3`**.
-          default:
-            - error
-            - timeout
+          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -6947,7 +6570,6 @@ components:
           minLength: 1
       required:
         - type
-        - workspace_instance_id
     AIGatewayTargetDeepseekConfig:
       description: Deepseek-specific configuration for a model.
       type: object
@@ -7474,7 +7096,6 @@ components:
       required:
         - type
         - format
-        - upstream_url
     AIGatewayTargetMistralConfig:
       description: Mistral-specific configuration for a model.
       type: object
@@ -7978,7 +7599,6 @@ components:
             - vllm
       required:
         - type
-        - upstream_url
     AIGatewayTargetXaiConfig:
       description: Xai-specific configuration for a model.
       type: object
@@ -8239,7 +7859,13 @@ components:
       type: object
       properties:
         api_endpoint:
-          description: The custom API endpoint for the Gemini model.
+          description: |
+            The Vertex AI API endpoint (hostname) for the Gemini model.
+            When unset, it is derived from `location_id` as `aiplatform.googleapis.com`
+            when the location is `global`, `aiplatform.{us,eu}.rep.googleapis.com`
+            when the location is `us` or `eu`, and `{location_id}-aiplatform.googleapis.com`
+            otherwise.
+            An explicitly set value always takes precedence over the derived endpoint.
           type: string
           minLength: 1
         location_id:
@@ -8251,7 +7877,6 @@ components:
           type: string
           minLength: 1
       required:
-        - api_endpoint
         - location_id
         - project_id
     AIGatewayAllowACL:
@@ -11185,7 +10810,9 @@ components:
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
-              $ref: '#/components/schemas/AIGatewayRouteConfig'
+              description: The route of the agent.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayRouteConfig'
             proxy:
               $ref: '#/components/schemas/AIGatewayProxyConfig'
             max_request_body_size:
@@ -11295,7 +10922,9 @@ components:
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
-              $ref: '#/components/schemas/AIGatewayRouteConfig'
+              description: The route of the agent.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayRouteConfig'
             proxy:
               $ref: '#/components/schemas/AIGatewayProxyConfig'
             max_request_body_size:
@@ -11405,7 +11034,9 @@ components:
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
-              $ref: '#/components/schemas/AIGatewayRouteConfig'
+              description: The route of the agent.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayRouteConfig'
             proxy:
               $ref: '#/components/schemas/AIGatewayProxyConfig'
             max_request_body_size:
@@ -11869,7 +11500,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -11897,8 +11530,6 @@ components:
               format: uri
               example: 'https://mcp.internal.kongair.com'
               minLength: 1
-            upstream:
-              $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             certificates:
               description: |
                 Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -12021,7 +11652,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -13126,7 +12759,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+          description: The route of the MCP server.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
         logging:
           description: Configuration for AI Gateway logging.
           type: object
@@ -13150,8 +12785,6 @@ components:
           format: uri
           example: 'https://mcp.internal.kongair.com'
           minLength: 1
-        upstream:
-          $ref: '#/components/schemas/AIGatewayUpstreamConfig'
         certificates:
           description: |
             Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -13186,7 +12819,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+          description: The route of the MCP server.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
         logging:
           description: Configuration for AI Gateway logging.
           type: object
@@ -13269,8 +12904,6 @@ components:
           format: uri
           example: 'https://mcp.internal.kongair.com'
           minLength: 1
-        upstream:
-          $ref: '#/components/schemas/AIGatewayUpstreamConfig'
         certificates:
           description: |
             Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -13299,6 +12932,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AIGatewayCACertificateReference'
+        upstream:
+          $ref: '#/components/schemas/AIGatewayUpstreamConfig'
         proxy:
           $ref: '#/components/schemas/AIGatewayProxyConfig'
       additionalProperties: false
@@ -13338,7 +12973,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+          description: The route of the MCP server.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
         logging:
           description: Configuration for AI Gateway logging.
           type: object
@@ -13366,8 +13003,6 @@ components:
           format: uri
           example: 'https://mcp.internal.kongair.com'
           minLength: 1
-        upstream:
-          $ref: '#/components/schemas/AIGatewayUpstreamConfig'
         certificates:
           description: |
             Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -13780,7 +13415,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -13808,8 +13445,6 @@ components:
               format: uri
               example: 'https://mcp.internal.kongair.com'
               minLength: 1
-            upstream:
-              $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             certificates:
               description: |
                 Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -13942,7 +13577,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -14339,8 +13976,10 @@ components:
                   id:
                     description: A string representing a UUID (universally unique identifier).
                     type: string
+                    nullable: true
                   region:
                     type: string
+                    nullable: true
                   scope:
                     type: string
                     default: cp
@@ -16337,6 +15976,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
@@ -16492,7 +16132,21 @@ components:
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
         datastores:
-          $ref: '#/components/schemas/AIGatewayTokenVaultDatastores'
+          description: |-
+            The Datastores this auth strategy references. At most one datastore of each supported type
+            can be specified (`token-vault` or `redis-ee`). A `token-vault` Datastore holds the credential
+            storage and is required when `token_vault` is set.
+
+            **Requires a minimum runtime version of `2.3`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayDatastoreRef'
+          example:
+            - name: vault-konnect-prod
+            - name: shared-redis
+          maxItems: 2
+          minItems: 1
+          x-min-runtime-version: '2.3'
         type:
           type: string
           enum:
@@ -16522,8 +16176,10 @@ components:
                   id:
                     description: A string representing a UUID (universally unique identifier).
                     type: string
+                    nullable: true
                   region:
                     type: string
+                    nullable: true
                   scope:
                     type: string
                     default: cp
@@ -16599,7 +16255,21 @@ components:
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
         datastores:
-          $ref: '#/components/schemas/AIGatewayTokenVaultDatastores'
+          description: |-
+            The Datastores this auth strategy references. At most one datastore of each supported type
+            can be specified (`token-vault` or `redis-ee`). A `token-vault` Datastore holds the credential
+            storage and is required when `token_vault` is set.
+
+            **Requires a minimum runtime version of `2.3`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayDatastoreRef'
+          example:
+            - name: vault-konnect-prod
+            - name: shared-redis
+          maxItems: 2
+          minItems: 1
+          x-min-runtime-version: '2.3'
         type:
           type: string
           enum:
@@ -18523,6 +18193,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
@@ -20272,8 +19943,10 @@ components:
                   id:
                     description: A string representing a UUID (universally unique identifier).
                     type: string
+                    nullable: true
                   region:
                     type: string
+                    nullable: true
                   scope:
                     type: string
                     default: cp
@@ -22279,6 +21952,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
@@ -22466,7 +22140,21 @@ components:
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
         datastores:
-          $ref: '#/components/schemas/AIGatewayTokenVaultDatastores'
+          description: |-
+            The Datastores this auth strategy references. At most one datastore of each supported type
+            can be specified (`token-vault` or `redis-ee`). A `token-vault` Datastore holds the credential
+            storage and is required when `token_vault` is set.
+
+            **Requires a minimum runtime version of `2.3`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayDatastoreRef'
+          example:
+            - name: vault-konnect-prod
+            - name: shared-redis
+          maxItems: 2
+          minItems: 1
+          x-min-runtime-version: '2.3'
         type:
           type: string
           enum:
@@ -22496,8 +22184,10 @@ components:
                   id:
                     description: A string representing a UUID (universally unique identifier).
                     type: string
+                    nullable: true
                   region:
                     type: string
+                    nullable: true
                   scope:
                     type: string
                     default: cp
@@ -22582,7 +22272,21 @@ components:
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
         datastores:
-          $ref: '#/components/schemas/AIGatewayTokenVaultDatastores'
+          description: |-
+            The Datastores this auth strategy references. At most one datastore of each supported type
+            can be specified (`token-vault` or `redis-ee`). A `token-vault` Datastore holds the credential
+            storage and is required when `token_vault` is set.
+
+            **Requires a minimum runtime version of `2.3`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayDatastoreRef'
+          example:
+            - name: vault-konnect-prod
+            - name: shared-redis
+          maxItems: 2
+          minItems: 1
+          x-min-runtime-version: '2.3'
         type:
           type: string
           enum:
@@ -24506,6 +24210,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
