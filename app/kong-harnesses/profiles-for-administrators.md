@@ -35,9 +35,9 @@ related_resources:
     url: /ai-gateway/use-claude-subscriptions-with-ai-gateway/
 ---
 
-Create one profile for your developers.
-It names the gateway, how developers sign in, and the {{ site.claude_code }} settings they get, and holds no secrets.
-Each developer then runs [`kong-harnesses setup`](/kong-harnesses/setup/) with the file or URL.
+A {{site.kong_harnesses}} profile is a JSON file that names the gateway, how developers sign in, and the {{ site.claude_code }} settings they get.
+It doesn't hold secrets.
+Create one for your developers, and each developer runs [`kong-harnesses setup`](/kong-harnesses/setup/) with the file or URL.
 
 ## Profile creation
 
@@ -120,5 +120,5 @@ kong-harnesses profile get PROFILE_NAME -o json | jq '.profile' > PROFILE_NAME.j
 
 The server must answer without a sign-in, over TLS 1.2 or later, with uncompressed `application/json` of at most 65,536 bytes, no query string, and at most 3 same-origin redirects.
 
-To change the profile, publish the new file at the same URL; developers run `setup` again.
+To change the profile, publish the new file at the same URL, and developers run `setup` again.
 If the change alters the [security identity](/kong-harnesses/profile-file/#security-identity), developers run `kong-harnesses profile cleanup` first.

@@ -74,9 +74,11 @@ rows:
 
 ## Choose the delivery method
 
-With `--delivery file` (macOS, Linux, Windows), the build writes `managed-settings.d/kong-harnesses.json`; pass your `managed-settings.json` with `--policy`, or `--no-policy`.
+With `--delivery file` (macOS, Linux, Windows), the build writes `managed-settings.d/kong-harnesses.json`.
+Pass your `managed-settings.json` with `--policy`, or `--no-policy`.
 With `--delivery mdm` (macOS, Windows), pass your mobile device management (MDM) policy with `--policy`, or `--no-policy`.
-{{ site.claude_code }} uses only the highest-ranked source that sets a key: remote settings, then the MDM policy, then managed settings files; `fleet build` reports conflicts in `--policy` with the fix.
+{{ site.claude_code }} uses only the highest-ranked source that sets a key: remote settings, then the MDM policy, then managed settings files.
+`fleet build` reports conflicts in `--policy` with the fix.
 
 ### Check your existing policy
 
@@ -145,42 +147,50 @@ rows:
 `--mcp-url` takes a URL starting with `http://`, `https://`, or `*://`, with optional `*`, such as `'https://MCP_HOST/*'`.
 `--mcp-command` takes the exact stdio command as a JSON array, such as `'["npx","-y","PACKAGE"]'`.
 Neither accepts `${...}`.
-Use single quotes; in Windows PowerShell 5.1, also escape each inner double quote with `\`.
+Use single quotes.
+In Windows PowerShell 5.1, also escape each inner double quote with `\`.
 
 ## Choose host settings and WSL
 
 ### Host settings
 
-With `--host-settings merge`, apps that embed {{ site.claude_code }}, such as IDE extensions, can add permission allow rules and sandbox domains and read paths; each has a [managed setting that locks it](https://code.claude.com/docs/en/managed-settings).
+With `--host-settings merge`, apps that embed {{ site.claude_code }}, such as IDE extensions, can add permission allow rules, sandbox domains, and sandbox read paths.
+Each has a [managed setting that locks it](https://code.claude.com/docs/en/managed-settings).
 The default, `ignore`, lets them add nothing.
 Host apps must not pass `forceLoginOrgUUID`, an `availableModels` list that leaves out models in the build, or a plugin blocker.
 
 ### WSL on Windows
 
-With `--wsl inherit`, {{ site.claude_code }} in WSL uses the Windows settings of the build; without it, WSL reads only `/etc/claude-code`.
+With `--wsl inherit`, {{ site.claude_code }} in WSL uses the Windows settings of the build.
+Without it, WSL reads only `/etc/claude-code`.
 It needs Windows interoperability, a supported Linux {{ site.claude_code }} in each distribution, and any private gateway CA trusted there, and doesn't work with `--mcp-servers exclusive`.
 Keep `NODE_EXTRA_CA_CERTS`, `CLAUDE_CODE_CLIENT_CERT`, and `CLAUDE_CODE_CLIENT_KEY` out of Windows administrator sources, because `env` merges into WSL.
 Without `--wsl inherit`, those sources must leave out `wslInheritsWindowsSettings` or set it to `false`.
 
 ## Include the Claude Desktop policy
 
-When the profile has a gateway, the build also writes a [Claude Desktop policy](https://claude.com/docs/third-party/claude-desktop/configuration) that points Desktop at the gateway with the same sign-in; the gateway must serve `POST /v1/messages`.
+When the profile has a gateway, the build also writes a [Claude Desktop policy](https://claude.com/docs/third-party/claude-desktop/configuration) that points Desktop at the gateway with the same sign-in.
+The gateway must serve `POST /v1/messages`.
 It writes `mdm/com.anthropic.claudefordesktop.mobileconfig` on macOS, `root/etc/claude-desktop/managed-settings.json` on Linux, and `claude-desktop.reg` (under `mdm/` for an MDM build) on Windows.
-To keep your Desktop settings, pass your current policy with `--desktop-policy`; a Windows build needs it or `--no-desktop-policy`.
+To keep your Desktop settings, pass your current policy with `--desktop-policy`.
+A Windows build needs it or `--no-desktop-policy`.
 First remove credentials from it, turn off bootstrap, set `deploymentMode` to `3p` or remove it, and remove `forceLoginMethod`, `forceLoginOrgUUID`, and `forceLoginGatewayUrl` from the {{ site.claude_code }} policy.
-Without a [gateway settings route](/kong-harnesses/gateway-settings-route/), add `--host-settings merge` so the Code tab keeps the Desktop limits; with one, set them in the route body.
+Without a [gateway settings route](/kong-harnesses/gateway-settings-route/), add `--host-settings merge` so the Code tab keeps the Desktop limits.
+With a route, set them in the route body.
 
 ## Set version bounds
 
 `--claude-code-minimum` (`2.1.278` or later) and `--claude-code-maximum` (`2.1.285` or later) limit the {{ site.claude_code }} versions, in the form `2.1.300`.
-A Windows build needs a minimum, from the flag or `requiredMinimumVersion` in `--policy`; if `--policy` sets a bound, pass the same version in the flag.
-{{ site.claude_code }} doesn't start outside the range; running sessions continue until they restart.
+A Windows build needs a minimum, from the flag or `requiredMinimumVersion` in `--policy`.
+If `--policy` sets a bound, pass the same version in the flag.
+{{ site.claude_code }} doesn't start outside the range, and running sessions continue until they restart.
 On Homebrew installs, pin the version in your install tool, and for Claude Desktop, deploy a release that bundles a version in the range with automatic updates off.
 See [Limit the {{ site.claude_code }} versions](/kong-harnesses/change-a-claude-code-fleet/#limit-the-claude-code-versions) for the values to choose.
 
 ## Override models
 
-The build takes models from the profile; `--inference` also checks that the gateway serves one, with one billed request.
+The build takes models from the profile.
+`--inference` also checks that the gateway serves one, with one billed request.
 `--model NEW_MODEL_ID` or `--model FAMILY=NEW_MODEL_ID` (`opus`, `sonnet`, `haiku`, or `fable`) moves that family and each role that used its previous model, and doesn't change the profile, so pass it again on each rebuild or use `--profile-models`.
 The build adds `modelPricing` when the profile or {{ site.ai_gateway }} has all the USD rates.
 To change a deployed build, see [Change a {{ site.claude_code }} fleet](/kong-harnesses/change-a-claude-code-fleet/).
