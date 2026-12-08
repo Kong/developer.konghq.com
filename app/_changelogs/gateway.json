@@ -30904,5 +30904,88 @@
         "scope": "Default"
       }
     ]
+  },
+  "3.14.0.21": {
+    "kong-aigw": [
+      {
+        "message": "**AI Plugins**: Fixed an issue where AI plugins using AWS authentication with temporary credentials from environment variables didn't pick up the session token.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-ee": [
+      {
+        "message": "Fixed an issue where a migration failed with the error `column healthchecks# does not exist` on EDB Postgres Advanced Server in Oracle-compatible mode. The migration wrote the JSONB `#>` and `#>>` operators without a leading space, so the server read `healthchecks#` as a column name. The migration now separates the column from the operator with a space.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where an update to a Route or to an ACE operation could be ignored, so requests were matched with stale criteria. A failed incremental rebuild now falls back to a full rebuild.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where `kong.log.serialize()` returned the `upstream_status` field inconsistently: as a number when a plugin buffered the response body, as a string when it did not, and always as a number with the `forward-proxy` plugin. Added the `upstream_status_type` option to control the type. The default value `legacy` keeps the current behavior. Setting it to `integer` returns a number for both buffered and non-buffered requests and, on a retry, reports the status of the last try. When no status code exists, `integer` omits the field. Setting it to `string` always returns a string.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where logging plugins failed to log an HTTP/2 request that NGINX rejected while reading the headers, for example a request without the `:scheme` header.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where stacked auth plugins could resolve different Consumers. Added the opt-in `authenticated_consumer_consistency` option to detect it, off by default to keep current behavior.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "Fixed an issue where the Consumer groups of an anonymous Consumer stayed on the request after a later authentication plugin bound a different Consumer. `kong.client.authenticate()` now derives the groups of the new Consumer and replaces the old ones, so `acl` with `include_consumer_groups` uses the groups of the last authenticated Consumer. A binding made without a credential, such as `authenticate(consumer)`, or without a Consumer, such as `authenticate(nil, credential)`, can be replaced. A custom plugin that must keep its groups can set them with `set_authenticated_consumer_groups` in its default `write` mode.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where streamed responses arrived in large batches. The plugin now flushes each chunk of `text/event-stream` responses, and of chunked responses when `response_buffering` is `false`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where the plugin returned an upstream connection to the pool after it could not forward the whole response.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**oauth2-introspection**: Fixed an issue where a request that fell back to the anonymous consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where a request that fell back to the anonymous Consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where DPoP proof validation accepted a private key in the `jwk` header and failed on an unsupported key type.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache-advanced**: Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache**: Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Fixed an issue where roles selected while inviting or editing an admin were not assigned when `admin_gui_auth` was disabled, so the admin was created without the expected permissions.",
+        "type": "bugfix",
+        "scope": "Default"
+      }
+    ]
   }
 }
