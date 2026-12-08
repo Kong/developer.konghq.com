@@ -187,22 +187,17 @@ Gateways apply a new or changed access rule the next time they refresh the calle
 Access rules apply only to authenticated requests.
 Access rules don't apply to requests to [AI Agents](/ai-gateway/entities/ai-agent/): an AI Agent's auth strategy and ACL control who can reach it.
 
-## CLARIFY: Use an agent identity in an agent
-
-An agent uses its agent identity by sending the identity's virtual key with each request to {{site.ai_gateway}} models, MCP servers, and AI Agents.
-To set it up, add a **Key** [identity source](#identity-sources) to the agent identity, then configure the agent to send the key in the header that the resource's auth strategy defines, like `apikey`.
-
 ## Spend limit
 
 An agent identity's spend limit caps what the agent spends on {{site.ai_gateway}} resources.
 To set it, click **Set spend limit** on the identity's page.
 The lowest limit set on the agent or on its groups applies.
 
-## Deactivate an agent identity
+## Deactivation
 
 An agent can't authenticate with a deactivated agent identity's credentials until you reactivate the identity, and the credentials are kept.
 A gateway that has cached the agent's credentials may keep allowing access until the cache expires.
-To deactivate an agent identity, select "Deactivate" from the identity's **Actions** dropdown menu.
+To deactivate an agent identity, click the identity's **Actions** dropdown menu, then select **Deactivate**.
 
 ## Users vs agents
 
