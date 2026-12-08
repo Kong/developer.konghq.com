@@ -202,7 +202,8 @@ Deploy to one test computer for each platform and policy group, and roll out to 
    productbuild --sign 'INSTALLER_IDENTITY' --package kong-harnesses-fleet.pkg kong-harnesses-fleet-signed.pkg
    ```
 
-1. Deploy the package through MDM. In Microsoft Intune, add it as a [macOS app (PKG)](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos).
+1. Deploy the package through MDM.
+   In Microsoft Intune, add it as a [macOS app (PKG)](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos), not as a line-of-business app, which Intune may not detect without an `.app` bundle in `/Applications`.
 1. For an MDM build, upload `mdm/com.anthropic.claudecode.plist` as Custom Settings for `com.anthropic.claudecode`, which replaces the existing policy.
 1. Deploy `mdm/com.anthropic.claudefordesktop.mobileconfig` at system scope.
 

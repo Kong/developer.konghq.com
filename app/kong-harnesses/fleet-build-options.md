@@ -92,9 +92,9 @@ columns:
     key: action
 rows:
   - check: "Remote settings"
-    action: "Move them into MDM or `managed-settings.json`, and delete them after the rollout."
+    action: "Move them into MDM or `managed-settings.json`, and delete them after you deploy to every computer they cover."
   - check: "Remote policy credentials"
-    action: "Remove an organization claude.ai sign-in, `CLAUDE_CODE_OAUTH_TOKEN`, or a direct API key."
+    action: "Remove credentials that load a conflicting remote policy: an organization claude.ai sign-in, `CLAUDE_CODE_OAUTH_TOKEN`, or a direct API key."
   - check: "Drop-ins (`--delivery file`)"
     action: >-
       Remove `policyHelper`, `policyHelpers`, `forceLoginMethod`, `forceLoginGatewayUrl`, `forceLoginOrgUUID`, `enforceAnthropicSignIn`, and `allowedProviders` entries other than `customEndpoint` from `managed-settings.d/`.
@@ -104,7 +104,7 @@ rows:
   - check: "Merged sources"
     action: "With `managedSourcesBehavior: \"merge\"` in an MDM build, put the key in `--policy`, and keep conflicting keys out of other sources."
   - check: "All sources"
-    action: "`disableAllHooks` isn't `true`, and `availableModels` and `deniedModels` allow every model in the build."
+    action: "Make sure that `disableAllHooks` isn't `true`, and that `availableModels` and `deniedModels` allow every model in the build."
   - check: "Deny rules"
     action: "The build denies shell use of the kong-harnesses `token`, `credential`, `mcp-headers`, and `relay` commands. If a higher source sets `permissions.deny`, copy these rules into it, or set `managedSourcesBehavior: \"merge\"`."
 {% endtable %}
