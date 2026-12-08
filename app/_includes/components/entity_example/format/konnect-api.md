@@ -54,6 +54,10 @@ To create a schema registry, call the Event Gateway API's [`/schema-registries`]
 To create a static key, call the Event Gateway API's [`/static-keys`](/api/konnect/event-gateway/v1/#/operations/create-event-gateway-static-key) endpoint.
 {% when 'tls_trust_bundle' %}
 To create a TLS trust bundle, call the Event Gateway API's [`/tls-trust-bundles`](/api/konnect/event-gateway/v1/#/operations/create-event-gateway-tls-trust-bundle) endpoint.
+{% when 'channel' %}
+{% if include.presenter.product == 'webhook-engine' -%}
+To create a channel, call the {{site.webhook_engine}} API's `/channels` endpoint.
+{% endif %}
 {% else %}
 {% endcase %}
 
@@ -65,6 +69,8 @@ To create a TLS trust bundle, call the Event Gateway API's [`/tls-trust-bundles`
 See the [Konnect Event Gateway API reference](/api/konnect/event-gateway/) to learn about region-specific URLs and personal access tokens.
 {% elsif include.presenter.product == 'ai-gateway' %}
 See the [Konnect {{site.ai_gateway}} API reference](/api/konnect/ai-gateway/) to learn about region-specific URLs and personal access tokens.
+{% elsif include.presenter.product == 'webhook-engine' %}
+See the [Konnect API reference](/konnect-api/) to learn about region-specific URLs and personal access tokens.
 {% else %}
 See the [Konnect Control Planes Config API reference](/api/konnect/control-planes-config/) to learn about region-specific URLs and personal access tokens.
 {% endif %}

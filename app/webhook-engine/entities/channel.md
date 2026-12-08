@@ -5,6 +5,10 @@ layout: gateway_entity
 
 description: |
   Channels are {{site.webhook_engine}} entities that ingest events through one source, process each event through an ingest policy chain, and store the events the channel accepts.
+
+entities:
+  - channel
+
 related_resources:
   - text: "{{site.webhook_engine}}"
     url: /webhook-engine/
@@ -80,7 +84,28 @@ The `on_error` default is `fail`.
 A Kafka channel needs at least one bootstrap server and at least one topic.
 A topic entry starting with `^` is a POSIX ERE matched against topic names, so `^orders\.eu.*` subscribes to every topic whose name starts with `orders.eu`.
 
-<!-- TODO: add setup steps when the API is publicly released -->
+<!--vale off-->
+{% entity_example %}
+type: channel
+data:
+  name: orders
+  source:
+    type: kafka
+    cluster:
+      bootstrap_servers:
+        - broker1:9092
+        - broker2:9092
+      auth:
+        type: sasl_scram
+        algorithm: sha256
+        username: engine
+        password: "${vault['my-vault']['kafka-password']}"
+    topics:
+      - "^orders\\.eu.*"
+    initial_offset: earliest
+    on_error: fail
+{% endentity_example %}
+<!--vale on-->
 
 A Kafka channel doesn't reference a [listener](/webhook-engine/entities/listener/).
 A channel can switch its source between `http` and `kafka`, which keeps the channel and its subscriptions.
