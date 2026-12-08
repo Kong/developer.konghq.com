@@ -21,8 +21,9 @@ rows:
         blocks:
         - type: text
           config: |
-            kong-harnesses sets up and manages coding harnesses against Kong {{site.ai_gateway}}. It supports {{site.claude_code}}.
+            kong-harnesses sets up and manages coding harnesses against Kong {{site.ai_gateway}}.
             A developer signs in once, and every session after that goes through the gateway, so the company's models, policies, and spend tracking apply.
+            For the harnesses and platforms it supports, see [Install kong-harnesses](/kong-harnesses/install/) and [compatibility testing](/ai-gateway/claude-code-compatibility/).
 
       - header:
           type: h2
@@ -57,8 +58,9 @@ rows:
       - blocks:
         - type: text
           config: |
-            An administrator describes the connection in a profile.
-            kong-harnesses signs the developer in and writes the profile's settings into the coding harness, which then runs kong-harnesses for its credential and sends its model requests to the gateway.
+            You start from a profile, your own or one from your administrator, that names the gateway and how you sign in.
+            kong-harnesses signs you in and sets up the coding harness, which then gets its credential from kong-harnesses and sends its model requests through the gateway.
+            An administrator hands the profile to developers, or builds it into managed settings for company computers with `fleet build`.
         - type: mermaid
           config:
             diagram: |
@@ -88,7 +90,7 @@ rows:
       - type: card
         config:
           title: Use your company's profile
-          description: "Set up {{site.claude_code}} with the profile from your administrator, in one command."
+          description: "Set up your coding harness with the profile from your administrator, in one command."
           cta:
             text: Connect to the gateway
             url: /kong-harnesses/sign-in/
@@ -192,7 +194,7 @@ rows:
 
   - header:
       type: h2
-      text: "Manage {{site.claude_code}} on many computers"
+      text: "Manage company computers"
     columns:
       - blocks:
         - type: text
@@ -259,9 +261,10 @@ rows:
               a: |
                 Yes. Sessions on one computer share the profile's sign-in and access token, and when the token needs renewing, one session renews it while the others wait.
                 kong-harnesses runs only when a session asks it for a token, so nothing stays running in the background.
-            - q: Does kong-harnesses send telemetry?
+            - q: Does kong-harnesses send usage data to Kong?
               a: |
-                No. kong-harnesses connects only to your identity provider, your gateway, and the URL of a profile that you import.
+                No. kong-harnesses doesn't send usage data to Kong, and connects only to your identity provider, your gateway, and the URL of a profile that you import.
+                The Claude Code telemetry settings in a profile are separate.
                 To check that a release came from Kong, see [Check a downloaded file](/kong-harnesses/install/#check-a-downloaded-file).
 
   - header:
