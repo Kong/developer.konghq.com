@@ -172,8 +172,8 @@ rows:
     gateway: "Not supported. Consumer linking applies to {{site.base_gateway}} Consumers, so that Consumer-scoped plugins run for the agent's traffic."
     resource: "Not supported."
   - type: "**External identifier**"
-    gateway: "<!-- TODO: confirm which auth strategy looks up a custom identity -->"
-    resource: "<!-- TODO -->"
+    gateway: ""
+    resource: ""
 {% endtable %}
 <!-- vale on -->
 
@@ -182,21 +182,6 @@ rows:
 An agent that authenticates with its agent identity's credentials can't call any model or MCP server until an access rule on the identity allows it.
 When no rule matches, access is denied, and a rule that denies access wins over a rule that allows it.
 Rules apply to the agent directly, or through the [groups](/ai-access-management/concepts/#groups) it belongs to.
-
-To let the agent call a model, do the following:
-
-1. In the {{site.konnect_short_name}} sidebar, click **Access Management**.
-1. In the Access Management sidebar, click **Agents**.
-1. Click the agent identity.
-1. In the **Access** section, click **Add access rule**.
-1. Click the **Model** tab.
-1. From the **Model** dropdown menu, select the model that the agent calls.
-1. Select **Allow**.
-1. In the **Display name** field, enter a name for the rule, like `Booking agent: OpenAI Chat`.
-1. Click **Add access rule**.
-
-To cover every model of a provider, click the **A whole provider** tab instead of selecting models.
-To let the agent call an MCP server, click the **MCP server** tab instead of the **Model** tab.
 
 Gateways apply a new or changed access rule the next time they refresh the caller, which can take a few minutes.
 Access rules apply only to authenticated requests.
@@ -207,7 +192,7 @@ Access rules don't apply to requests to [AI Agents](/ai-gateway/entities/ai-agen
 An agent uses its agent identity by sending the identity's virtual key with each request to {{site.ai_gateway}} models, MCP servers, and AI Agents.
 To set it up, add a **Key** [identity source](#identity-sources) to the agent identity, then configure the agent to send the key in the header that the resource's auth strategy defines, like `apikey`.
 
-## Set a spend limit
+## Spend limit
 
 An agent identity's spend limit caps what the agent spends on {{site.ai_gateway}} resources.
 To set it, click **Set spend limit** on the identity's page.
@@ -271,31 +256,72 @@ features:
 {% endfeature_table %}
 <!--vale on-->
 
-## Create an agent identity
+## Configure an agent identity
+
+To set up an agent identity, create it, give it a virtual key, and add access rules that allow it to call models and MCP servers.
+
+### Create an agent identity
 
 Admins create agent identities manually.
-To create an agent identity, do the following:
+In the {{site.identity}} API, an agent identity is a [principal](/identity/principals/) with `kind` set to `agent`.
+The kind can't be changed after creation, so a user can't be converted into an agent.
 
+{% navtabs "create-agent-identity" %}
+{% navtab "UI" %}
 1. In the {{site.konnect_short_name}} sidebar, click **Access Management**.
 1. In the Access Management sidebar, click **Agents**.
 1. Click **Create agent identity**.
 1. In the **Name** field, enter a name for the agent, like `booking-agent`.
+1. Optional: In the **Cost center** field, enter where the agent's spend is charged, like `Customer support`.
 1. Optional: To add a credential now, click **Add identity source**. See [Identity sources](#identity-sources).
 1. Click **New agent**.
 
-An agent identity also has a description, labels, a cost center, and metadata:
+To change the agent identity later, select "Edit" from the identity's **Actions** dropdown menu.
+{% endnavtab %}
+{% navtab "API" %}
+Send a `POST` request to the [`/v2/directories/{directoryId}/principals` endpoint](/api/konnect/kong-identity-principals/v2/) with `kind` set to `agent`.
+The cost center is stored in the principal's metadata as `cost_center`:
 
-* **Cost center:** Where the agent's spend is charged, like `Customer support`. If it's empty, the agent's spend stays unattributed. In the {{site.identity}} API, it's stored in the principal's metadata as `cost_center`.
-* **Metadata:** Key-value pairs. Each value is a string, a number, a Boolean, or a list.
+<!--vale off-->
+{% konnect_api_request %}
+url: /v2/directories/$DIRECTORY_ID/principals
+status_code: 201
+method: POST
+body:
+  display_name: booking-agent
+  kind: agent
+  metadata:
+    cost_center: Customer support
+{% endkonnect_api_request %}
+<!--vale on-->
 
-To change any of them later, select "Edit" from the identity's **Actions** dropdown menu.
+Replace `$DIRECTORY_ID` with the directory ID in the URL of the **Access Management** pages, which has the format `/identity/access-management/{directoryId}/agents`.
+The response returns the agent identity's ID in its `id` field.
+{% endnavtab %}
+{% endnavtabs %}
 
-In the {{site.identity}} API, an agent identity is a [principal](/identity/principals/) with `type` set to `agent`.
-The type can't be changed after creation, so a user can't be converted into an agent.
+If the cost center is empty, the agent's spend stays unattributed.
+Metadata values can be strings, numbers, Booleans, or lists.
 
-## Generate a virtual key for the agent
+### Generate a virtual key for the agent
 
-To have {{site.identity}} generate a virtual key for an agent identity, send a `POST` request to the [`/v2/directories/{directoryId}/principals/{principalId}/api-keys` endpoint](/api/konnect/kong-identity-principals/v2/) with `type` set to `v1`.
+A [virtual key](/ai-access-management/concepts/#virtual-keys) lets the agent authenticate to models, MCP servers, and AI Agents that use a **Key authentication** auth strategy.
+{{site.identity}} returns the key only once, when it creates the key, so store it right away.
+
+{% navtabs "agent-virtual-key" %}
+{% navtab "UI" %}
+1. In the {{site.konnect_short_name}} sidebar, click **Access Management**.
+1. In the Access Management sidebar, click **Agents**.
+1. Click the agent identity.
+1. In the **Virtual keys** section, click **New key**.
+1. In the **Key name** field, enter a name for the key, like `booking-agent-key`.
+1. In the **Key value** section, click **Kong generates the key**.
+1. From the **Expires** dropdown menu, select how long the key works.
+1. Click **New key**.
+1. Copy the key.
+{% endnavtab %}
+{% navtab "API" %}
+Send a `POST` request to the [`/v2/directories/{directoryId}/principals/{principalId}/api-keys` endpoint](/api/konnect/kong-identity-principals/v2/) with `type` set to `v1`.
 The following request creates a key named `booking-agent-key` that expires on January 1, 2027:
 
 <!--vale off-->
@@ -313,5 +339,127 @@ body:
 Replace `$DIRECTORY_ID` and `$AGENT_ID` with the IDs in the URL of the agent identity's page, which has the format `/identity/access-management/{directoryId}/agents/{agentId}`.
 
 The response returns the key in its `secret` field.
-Store the secret right away, since {{site.identity}} only returns it when it creates the key.
 If you omit `expires_at`, the key never expires.
+{% endnavtab %}
+{% endnavtabs %}
+
+### Create access rules
+
+An agent can't call a model or an MCP server until an [access rule](#access-rules) allows it.
+
+To let the agent call a model, do the following:
+
+1. In the {{site.konnect_short_name}} sidebar, click **Access Management**.
+1. In the Access Management sidebar, click **Agents**.
+1. Click the agent identity.
+1. In the **Access rules** section, click **Add access rule**.
+1. In the **What** section, click the **Model** tab.
+1. Click **Specific models**.
+1. From the **Model** dropdown menu, select the models that the agent calls.
+1. In the **Effect** section, select **Allow**.
+1. In the **Display name** field, enter a name for the rule, like `Booking agent: OpenAI Chat`.
+1. Click **Add access rule**.
+
+To cover every model of a provider, click **A whole provider** instead of **Specific models**.
+To let the agent call an MCP server, click the **MCP server** tab instead of the **Model** tab.
+
+### Restrict a model to an agent
+
+Access rules decide what an agent can call. To decide who can call a model, add an ACL to the [AI Model](/ai-gateway/entities/ai-model/) instead.
+An ACL that allows a principal only lets that agent identity call the model, even if access rules allow other users and agents.
+
+Principal ACL rules need an [auth strategy](#authorize-an-agent-to-call-ai-gateway-resources) on the model that uses **Kong Identity**, so that the gateway looks up the agent identity. Find the agent's ID in **Access Management** > **Agents**, and the agent identity details page.
+
+{% navtabs "restrict-model-to-agent" %}
+{% navtab "UI" %}
+1. In the {{site.konnect_short_name}} sidebar, click **{{site.ai_gateway}}**.
+1. Click **Models**.
+1. Click the model.
+1. From the **Actions** dropdown menu, select "Edit".
+1. In the **Authentication and access** section, enable **Restrict access with an ACL**.
+1. From the dropdown menu, select "Allow".
+1. Click **Builder**.
+1. From the **Type** dropdown menu, select "Principal".
+1. In the **Subject** field, enter the ID of the agent identity.
+1. Click **Save**.
+{% endnavtab %}
+{% navtab "API" %}
+Send a `PUT` request to the [`/v1/ai-gateways/{gatewayId}/models/{modelIdOrName}` endpoint](/api/konnect/ai-gateway/v1/) with `access.acls.allow_when` set to a [CEL expression](/ai-gateway/entities/ai-model/#cel-based-acls) that matches the agent identity's ID.
+A `PUT` request replaces the whole model, so send every field of the model, not only `access`:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-gateways/$AI_GATEWAY_ID/models/$MODEL_NAME
+status_code: 200
+method: PUT
+headers:
+  - 'Content-Type: application/json'
+body:
+  name: $MODEL_NAME
+  display_name: $MODEL_NAME
+  type: model
+  enabled: true
+  formats:
+    - type: openai
+  access:
+    auth_strategies:
+      - $AUTH_STRATEGY_NAME
+    acls:
+      allow_when:
+        - 'principal.id == "$AGENT_ID"'
+  config:
+    route:
+      paths:
+        - /
+      model:
+        body_param: model
+        values:
+          - $MODEL_NAME
+  capabilities:
+    - generate
+  targets:
+    - name: $TARGET_MODEL
+      provider: $PROVIDER_NAME
+      config:
+        type: openai
+{% endkonnect_api_request %}
+<!--vale on-->
+
+Replace the following with your actual values:
+* `$AI_GATEWAY_ID`: The ID of the {{site.ai_gateway}} that serves the model.
+* `$MODEL_NAME`: The name of the AI Model, which clients send in the `model` field of their requests.
+* `$AUTH_STRATEGY_NAME`: The name of the auth strategy that uses **Kong Identity**.
+* `$AGENT_ID`: The ID of the agent identity.
+* `$TARGET_MODEL`: The name of the model at the provider, like `gpt-5-mini`.
+* `$PROVIDER_NAME`: The name of the AI Model Provider that serves the target model.
+{% endnavtab %}
+{% endnavtabs %}
+
+### Deactivate an agent identity
+
+An agent can't authenticate with a deactivated agent identity's credentials until you reactivate the identity, and the credentials are kept.
+A gateway that has cached the agent's credentials may keep allowing access until the cache expires.
+
+{% navtabs "deactivate-agent-identity" %}
+{% navtab "UI" %}
+1. In the {{site.konnect_short_name}} sidebar, click **Access Management**.
+1. In the Access Management sidebar, click **Agents**.
+1. Click the agent identity.
+1. From the **Actions** dropdown menu, select "Deactivate".
+{% endnavtab %}
+{% navtab "API" %}
+Send a `PATCH` request to the [`/v2/directories/{directoryId}/principals/{principalId}` endpoint](/api/konnect/kong-identity-principals/v2/) with `active` set to `false`:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v2/directories/$DIRECTORY_ID/principals/$AGENT_ID
+status_code: 200
+method: PATCH
+body:
+  active: false
+{% endkonnect_api_request %}
+<!--vale on-->
+
+To reactivate the agent identity, set `active` to `true`.
+{% endnavtab %}
+{% endnavtabs %}
