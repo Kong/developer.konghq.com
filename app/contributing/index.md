@@ -628,6 +628,36 @@ status_code: 401
 {% endnavtab %}
 {% endnavtabs %}
 
+### Blocks inside numbered lists
+
+A Liquid block inside a numbered list item follows two rules, and they differ:
+
+* The `<!--vale off-->` and `<!--vale on-->` comments, and the prose around them, align with the text of the list item. That is three spaces under the `1. ` marker.
+* The Liquid tag lines stay at column 0.
+
+The Markdown parser ends a list at the first line that is not indented to the item's text column. A `<!--vale off-->` at column 0 closes the list, so the block after it and the prose that follows fall out of the list. Indented, the comment stays inside the list item and the list continues.
+
+Indenting a Liquid tag makes the Markdown parser treat the tag as plain text inside a code block, so the block never runs. Use the `indent` key in the block's YAML to indent the rendered snippet instead.
+
+This example places a validation inside a numbered list:
+
+<!--vale off-->
+```
+{% raw %}1. Read the reason from the log:
+
+   <!--vale off-->
+{% validation custom-command %}
+command: |
+  docker logs kong-quickstart-gateway 2>&1 | grep "rejected"
+expected:
+  return_code: 0
+indent: 3
+{% endvalidation %}
+   <!--vale on-->
+{% endraw %}
+```
+<!--vale on-->
+
 ## Landing page blocks
 
 Landing pages are built in `yaml` and they use columns that contain blocks to render content. For example, if you have a column that contains one block, the one block will span the page width. If you have a column with two or three blocks, the blocks will equally split the span of the page.

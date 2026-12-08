@@ -66,6 +66,7 @@ jobs:
           GATEWAY_VERSION: ${{ env.GATEWAY_VERSION }}
           KONG_IMAGE_TAG: ${{ env.KONG_IMAGE_TAG }}
           KONG_IMAGE_NAME: ${{ env.KONG_IMAGE_NAME }}
+          TESTS_SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           DEBUG=tests:*,debug npm run run-tests
 
