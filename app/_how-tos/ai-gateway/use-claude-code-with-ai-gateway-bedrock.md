@@ -134,7 +134,7 @@ ai_gateway_policies:
 The AI Policy uses the following settings:
 
 * `type: request-transformer-advanced`: Modifies requests before {{site.ai_gateway}} forwards them upstream.
-*  `config.remove.headers`: Removes the `anthropic-beta` header.
+*  `config.remove.headers`: Removes the `anthropic-beta` and `x-api-key` headers.
 *  `config.remove.querystring`: Removes the `beta` query string parameter.
 *  `config.remove.body`: Removes the `output_config`, `context_management`, `mcp_servers`, `container`, and `service_tier`body fields.
 
