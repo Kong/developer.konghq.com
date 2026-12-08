@@ -1,12 +1,13 @@
 import { test, expect } from "../fixtures/index.js";
 import { canonicalUrl } from "../support/canonical.js";
+import { latestV2Version, latestVersion, v2ReleaseNames } from "../support/mesh-releases.js";
 
 test.describe("Mesh version endpoints", () => {
   test.describe("/mesh/v2/latest_version/", () => {
-    test("returns a v2 patch version", async ({ request }) => {
+    test("returns the highest v2 version in the product file", async ({ request }) => {
       const response = await request.get("/mesh/v2/latest_version/");
 
-      expect((await response.text()).trim()).toMatch(/^2\.\d+\.\d+$/);
+      expect((await response.text()).trim()).toBe(latestV2Version);
     });
 
     test("returns plain text, not HTML", async ({ request }) => {
@@ -19,12 +20,10 @@ test.describe("Mesh version endpoints", () => {
   });
 
   test.describe("/mesh/latest_version/", () => {
-    test("returns a current-major patch version, not v2", async ({ request }) => {
+    test("returns the version flagged latest in the product file", async ({ request }) => {
       const response = await request.get("/mesh/latest_version/");
-      const body = (await response.text()).trim();
 
-      expect.soft(body).toMatch(/^\d+\.\d+\.\d+$/);
-      expect.soft(body.split(".")[0]).not.toBe("2");
+      expect((await response.text()).trim()).toBe(latestVersion);
     });
 
     test("returns plain text, not HTML", async ({ request }) => {
@@ -155,9 +154,7 @@ test.describe("Evergreen mesh pages keep the current major", () => {
 test.describe("Mesh v2 policy reference pages canonicalize to the latest policy overview", () => {
   const urls = [
     "/mesh/v2/policies/meshaccesslog/reference/",
-    ...["2.2", "2.3", "2.4", "2.5", "2.6", "2.7", "2.8", "2.9", "2.10", "2.11", "2.12", "2.13", "2.14"].map(
-      (release) => `/mesh/v2/policies/meshaccesslog/reference/${release}/`,
-    ),
+    ...v2ReleaseNames.map((release) => `/mesh/v2/policies/meshaccesslog/reference/${release}/`),
   ];
 
   for (const url of urls) {
@@ -170,4 +167,24 @@ test.describe("Mesh v2 policy reference pages canonicalize to the latest policy 
         .toHaveAttribute("href", canonicalUrl("/mesh/policies/meshaccesslog/reference/"));
     });
   }
+});
+
+test.describe("Evergreen mesh policy reference pages link to previous versions", () => {
+  const path = "/mesh/policies/meshaccesslog/reference/";
+
+  test.beforeEach(async ({ versions }) => {
+    await versions.goto(path);
+  });
+
+  test("selects the page itself in the version dropdown", async ({ versions }) => {
+    await expect(versions.releasesDropdown).toHaveValue(path);
+  });
+
+  test("lists the v2 version in the previous versions info box", async ({ versions }) => {
+    await expect(versions.previousVersionsHeading).toBeVisible();
+    await expect(versions.previousVersionsLink).toHaveAttribute(
+      "href",
+      "/mesh/v2/policies/meshaccesslog/reference/",
+    );
+  });
 });
