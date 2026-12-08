@@ -22,10 +22,13 @@ rows:
         - type: text
           config: |
             kong-harnesses sets up and manages coding harnesses to work with {{site.ai_gateway_name}}.
+
             A [profile](/kong-harnesses/profile-file/) holds the gateway's address, how developers sign in, and the settings for each coding harness.
-            A developer imports one from their administrator or creates their own.
-            A developer signs in once, with the sign-in method that the profile sets, and every session after that goes through the gateway.
-            The organization provides access to its models and MCP servers, and governs that access with policy enforcement, spend tracking, and observability.
+            Developers import one from their administrator or create their own.
+
+            Each developer signs in once, with the sign-in method that the profile sets.
+            Every session after that goes through the gateway, where the organization governs access to its models and MCP servers with policy enforcement, spend tracking, and observability.
+
             For the harnesses and platforms it supports, see the [install requirements](/kong-harnesses/install/#requirements).
 
       - header:
