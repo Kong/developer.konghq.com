@@ -3,6 +3,7 @@ import { seedAuthStorage, signedInDefaults, type SignedInOptions } from "./signe
 import { baseURL } from "../support/base-url.js";
 import { INDEX_PATH, type SkillsIndex } from "../support/agent-skills.js";
 import { HowToPage } from "../pages/how-to.page.js";
+import { SeoPage } from "../pages/seo.page.js";
 
 export { expect };
 export { authStorage, seedAuthStorage, signedInDefaults } from "./signed-in.js";
@@ -12,6 +13,7 @@ export type Fixtures = {
   signedIn: SignedInOptions;
   signedInPage: Page;
   howTo: HowToPage;
+  seo: SeoPage;
 };
 
 export type WorkerFixtures = {
@@ -28,6 +30,10 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 
   howTo: async ({ page }, use) => {
     await use(new HowToPage(page));
+  },
+
+  seo: async ({ page }, use) => {
+    await use(new SeoPage(page));
   },
 
   skillsIndex: [
