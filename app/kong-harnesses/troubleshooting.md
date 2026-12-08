@@ -29,21 +29,21 @@ related_resources:
     url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
 ---
 
-When an agent CLI, such as {{ site.claude_code }}, can't reach {{ site.ai_gateway }} through kong-harnesses, run [`kong-harnesses doctor`](/kong-harnesses/doctor/) to find the cause.
-The `doctor` command checks the profile, the sign-in, the agent CLI settings, and the gateway, and it doesn't change any settings.
+When a coding harness, such as {{ site.claude_code }}, can't reach {{ site.ai_gateway }} through kong-harnesses, run [`kong-harnesses doctor`](/kong-harnesses/doctor/) to find the cause.
+The `doctor` command checks the profile, the sign-in, the coding harness settings, and the gateway, and it doesn't change any settings.
 For most problems, the report also shows the next step.
 
 ## Run doctor
 
-Run `doctor` in the shell and folder where you start the agent CLI, because some checks read the variables of that shell and the project settings in that folder:
+Run `doctor` in the shell and folder where you start the coding harness, because some checks read the variables of that shell and the project settings in that folder:
 
 ```sh
 kong-harnesses doctor --profile PROFILE_NAME --client CLIENT_NAME
 ```
 
-Replace `PROFILE_NAME` with the name of your installed profile, and `CLIENT_NAME` with the agent CLI to check, such as `claude-code`.
+Replace `PROFILE_NAME` with the name of your installed profile, and `CLIENT_NAME` with the coding harness to check, such as `claude-code`.
 To check the only installed profile or the default profile, omit `--profile`.
-To check every agent CLI that the profile configures, omit `--client`.
+To check every coding harness that the profile configures, omit `--client`.
 
 ## Read the report
 
@@ -61,13 +61,13 @@ Under each problem, the report says who fixes it and how: `You:` starts a step f
 {:.no-copy-code}
 
 Do the steps under `You:` in order, and run each command as the report shows it.
-Keep the `--client` flag in a command that has one, so that a command such as [`profile cleanup`](/kong-harnesses/profile/cleanup/) changes only that agent CLI.
+Keep the `--client` flag in a command that has one, so that a command such as [`profile cleanup`](/kong-harnesses/profile/cleanup/) changes only that coding harness.
 Send each `Administrator:` finding to your administrator.
 Then run `doctor` again.
 
 ## What each check means
 
-A report includes only the checks that apply to the profile and the agent CLI.
+A report includes only the checks that apply to the profile and the coding harness.
 To see the name of the check beside each finding, and the checks that passed, add `--verbose`.
 The following table explains each check and what to do when it fails.
 The step in the report takes priority over this table.
@@ -96,9 +96,9 @@ rows:
       Run [`kong-harnesses login --profile PROFILE_NAME`](/kong-harnesses/login/).
       For a CI profile, set `KONG_HARNESSES_STATIC_KEY` to the key from your administrator.
   - check: "`client`"
-    what: The agent CLI is set up for this profile, and its settings still match.
+    what: The coding harness is set up for this profile, and its settings still match.
     next: |
-      Do the step that the report gives, usually [`profile apply`](/kong-harnesses/profile/apply/) for your profile and agent CLI.
+      Do the step that the report gives, usually [`profile apply`](/kong-harnesses/profile/apply/) for your profile and coding harness.
       If your organization's managed settings run another profile, run `doctor` with that profile.
   - check: "`settings`"
     what: Nothing in the {{ site.claude_code }} setup stops the gateway setup, such as an interrupted `profile apply` or a claude.ai sign-in.
@@ -123,7 +123,7 @@ rows:
       Check the network, VPN, proxy, and certificate, then run `doctor` again.
       An `http://` gateway must use a loopback host, such as `localhost`.
   - check: "`route`"
-    what: The gateway has a route for the requests of the agent CLI.
+    what: The gateway has a route for the requests of the coding harness.
     next: |
       Do the step that the report gives.
       If it names the gateway operators, give them the host and route from the report.

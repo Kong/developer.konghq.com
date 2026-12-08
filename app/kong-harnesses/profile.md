@@ -1,6 +1,6 @@
 ---
 title: kong-harnesses profile
-description: Manage connection profiles and the agent CLIs that use them.
+description: Manage connection profiles and the coding harnesses that use them.
 
 content_type: reference
 layout: reference
@@ -13,7 +13,7 @@ breadcrumbs:
 ---
 
 The `profile` command manages connection profiles on this computer.
-Use it to create, import, change, and delete profiles, to apply a profile to the agent CLIs, and to save edits from {{ site.claude_code }} back to the profile.
+Use it to create, import, change, and delete profiles, to apply a profile to the coding harnesses, and to save edits from {{ site.claude_code }} back to the profile.
 
 {% table %}
 columns:
@@ -39,7 +39,7 @@ rows:
     description: "Choose the profile that commands use when you do not give --profile."
   - command: |
       [kong-harnesses profile apply](/kong-harnesses/profile/apply/)
-    description: "Apply a profile to the installed agent CLIs and set it as the default."
+    description: "Apply a profile to the installed coding harnesses and set it as the default."
   - command: |
       [kong-harnesses profile edit](/kong-harnesses/profile/edit/)
     description: "Change a saved profile."

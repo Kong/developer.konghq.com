@@ -35,9 +35,9 @@ related_resources:
     url: /ai-gateway/use-claude-subscriptions-with-ai-gateway/
 ---
 
-A {{site.kong_harnesses}} profile holds the connection settings for your [{{site.ai_gateway}}](/ai-gateway/): the gateway that agent CLIs call, the identity provider that developers sign in with, and the model that {{ site.claude_code }} starts with.
+A {{site.kong_harnesses}} profile holds the connection settings for your [{{site.ai_gateway}}](/ai-gateway/): the gateway that coding harnesses call, the identity provider that developers sign in with, and the model that {{ site.claude_code }} starts with.
 It doesn't contain secrets.
-You create it once, and every developer runs [`kong-harnesses setup`](/kong-harnesses/setup/) with the same file or URL, which installs the profile, signs them in, and configures their agent CLIs.
+You create it once, and every developer runs [`kong-harnesses setup`](/kong-harnesses/setup/) with the same file or URL, which installs the profile, signs them in, and configures their coding harnesses.
 
 Before you create the profile, choose a [provider mode](#provider-modes) and a [sign-in kind](#sign-in-kinds), and [trust any private CA](#private-certificate-authorities).
 
@@ -127,7 +127,7 @@ Before you run it:
   For an Okta example, see [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/).
 * Make sure that your computer trusts the identity provider's certificate, because `profile create` reads its OIDC discovery endpoints, and that developers' computers trust the `--gateway-origin` certificate.
 
-If `setup` can't test a gateway route that matches only on a header that the agent CLI sends, developers run it with `--skip-route-check`.
+If `setup` can't test a gateway route that matches only on a header that the coding harness sends, developers run it with `--skip-route-check`.
 
 ## {{ site.claude_code }} settings
 
@@ -164,5 +164,5 @@ Use `--auto-approve` with `setup` only in an onboarding script that your organiz
 It doesn't approve the {{ site.claude_code }} settings that need approval.
 
 To change the profile, publish the new file at the same URL, and developers run `setup` again.
-If the change alters the [security identity](/kong-harnesses/profile-file/#security-identity), `setup` stops while an agent CLI still uses the old profile.
+If the change alters the [security identity](/kong-harnesses/profile-file/#security-identity), `setup` stops while a coding harness still uses the old profile.
 Developers run `kong-harnesses profile cleanup` and then `setup` again, which signs them in again.

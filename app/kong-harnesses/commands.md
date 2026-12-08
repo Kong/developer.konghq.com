@@ -32,11 +32,11 @@ related_resources:
 Use this page to find the command that fits your task, then follow the link to its page for the full list of options.
 
 Most developers run [`setup`](/kong-harnesses/setup/) once and [`doctor`](/kong-harnesses/doctor/) when something stops working.
-Agent CLIs such as {{site.claude_code}} call `credential` and `statusline` for you, so you don't run them yourself.
+Coding harnesses such as {{site.claude_code}} call `credential` and `statusline` for you, so you don't run them yourself.
 
 ## Set up and sign in
 
-If you have a profile URL or file from your administrator, run `setup` to import the profile, sign in, and configure the agent CLI in one run.
+If you have a profile URL or file from your administrator, run `setup` to import the profile, sign in, and configure the coding harness in one run.
 Run `login` and `logout` on their own when you only need to repair a sign-in or remove it.
 
 {% table %}
@@ -48,7 +48,7 @@ columns:
 rows:
   - command: |
       [kong-harnesses setup](/kong-harnesses/setup/)
-    description: "Import a profile, sign in, and configure the agent CLI, in one run."
+    description: "Import a profile, sign in, and configure the coding harness, in one run."
   - command: |
       [kong-harnesses login](/kong-harnesses/login/)
     description: "Sign in to a profile, repair a saved sign-in, or report why a sign-in fails."
@@ -84,7 +84,7 @@ rows:
     description: "Show the settings of an installed profile."
   - command: |
       [kong-harnesses profile apply](/kong-harnesses/profile/apply/)
-    description: "Apply a profile to the installed agent CLIs and set it as the default."
+    description: "Apply a profile to the installed coding harnesses and set it as the default."
   - command: |
       [kong-harnesses profile default](/kong-harnesses/profile/default/)
     description: "Choose the profile that commands use when you don't give `--profile`."
@@ -102,7 +102,7 @@ rows:
     description: "Merge a Claude Code settings file into a native profile."
   - command: |
       [kong-harnesses profile cleanup](/kong-harnesses/profile/cleanup/)
-    description: "Remove the agent CLI settings that kong-harnesses owns."
+    description: "Remove the coding harness settings that kong-harnesses owns."
   - command: |
       [kong-harnesses profile delete](/kong-harnesses/profile/delete/)
     description: "Delete an installed profile from this computer."
@@ -110,9 +110,9 @@ rows:
 
 ## Check your setup
 
-Run `status` to see the local sign-in and agent CLI state of a profile.
+Run `status` to see the local sign-in and coding harness state of a profile.
 It opens no network connections and doesn't change any settings, so it's quick.
-Run `doctor` when `status` looks right but the agent CLI still can't reach the gateway, because `doctor` also checks both endpoints and shows a fix for each finding.
+Run `doctor` when `status` looks right but the coding harness still can't reach the gateway, because `doctor` also checks both endpoints and shows a fix for each finding.
 
 {% table %}
 columns:
@@ -123,7 +123,7 @@ columns:
 rows:
   - command: |
       [kong-harnesses status](/kong-harnesses/status/)
-    description: "Inspect the local sign-in and agent CLI state of a profile."
+    description: "Inspect the local sign-in and coding harness state of a profile."
   - command: |
       [kong-harnesses doctor](/kong-harnesses/doctor/)
     description: "Check a profile end to end and report a fix beside each finding."
@@ -133,7 +133,7 @@ For the next step after each `doctor` finding, see [Troubleshoot {{site.kong_har
 
 ## Get an access token
 
-Agent CLIs run `credential` to get a short-lived access token, and it starts a first sign-in when the profile doesn't have one.
+Coding harnesses run `credential` to get a short-lived access token, and it starts a first sign-in when the profile doesn't have one.
 Run `token` when you need a token for a script, because it prints the token for the profile that you name and never starts a sign-in.
 
 {% table %}
@@ -153,7 +153,7 @@ rows:
 
 ## Show budget numbers in the status bar
 
-The agent CLI runs `statusline` to render one status-bar line, and `budget refresh` updates the budget numbers that the line shows.
+The coding harness runs `statusline` to render one status-bar line, and `budget refresh` updates the budget numbers that the line shows.
 
 {% table %}
 columns:
@@ -164,7 +164,7 @@ columns:
 rows:
   - command: |
       [kong-harnesses statusline](/kong-harnesses/statusline/)
-    description: "Render one status-bar line for the agent CLI that calls it."
+    description: "Render one status-bar line for the coding harness that calls it."
   - command: |
       [kong-harnesses budget refresh](/kong-harnesses/budget/refresh/)
     description: "Refresh the budget numbers of a profile."
@@ -202,7 +202,7 @@ rows:
 ## Use a profile in a container or an SSH session
 
 Run `relay` on your computer to pass access tokens into a container or an SSH session, so the sign-in stays on your computer.
-In that place, run the `relay` subcommands to install the profile and set up the agent CLIs.
+In that place, run the `relay` subcommands to install the profile and set up the coding harnesses.
 
 {% table %}
 columns:
@@ -219,10 +219,10 @@ rows:
     description: "Install a profile that a relay serves."
   - command: |
       [kong-harnesses relay activate](/kong-harnesses/relay/activate/)
-    description: "Set up agent CLIs to get tokens from a relay."
+    description: "Set up coding harnesses to get tokens from a relay."
   - command: |
       [kong-harnesses relay status](/kong-harnesses/relay/status/)
-    description: "Show whether a relay serves a profile, and the agent CLI setup."
+    description: "Show whether a relay serves a profile, and the coding harness setup."
   - command: |
       [kong-harnesses relay doctor](/kong-harnesses/relay/doctor/)
     description: "Check the setup of a profile that a relay serves."
@@ -246,7 +246,7 @@ columns:
     key: description
 rows:
   - flag: "`--client`"
-    description: "The agent CLI to work on. The only supported value is `claude-code`."
+    description: "The coding harness to work on. The only supported value is `claude-code`."
   - flag: "`--log-file`"
     description: "Write the debug log to this path instead of stderr."
   - flag: "`--log-level`"

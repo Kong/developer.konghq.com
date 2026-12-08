@@ -12,7 +12,7 @@ breadcrumbs:
   - /kong-harnesses/
 ---
 
-The `relay` command passes short-lived access tokens of a profile from your computer into a container or an SSH session, where you run an agent CLI.
+The `relay` command passes short-lived access tokens of a profile from your computer into a container or an SSH session, where you run a coding harness.
 The sign-in stays on your computer, and the other side gets one access token at a time, only while `relay` runs.
 The container or SSH session must run Linux or macOS.
 The profile must sign in with a browser and list no gateway MCP server that takes a key.
@@ -22,14 +22,14 @@ Start `relay` only into a place that you trust with a working access token, beca
 
 ## Set up a relay
 
-1. In the container or SSH session, install the profile and set up the agent CLIs with [`relay import`](/kong-harnesses/relay/import/) and [`relay activate`](/kong-harnesses/relay/activate/):
+1. In the container or SSH session, install the profile and set up the coding harnesses with [`relay import`](/kong-harnesses/relay/import/) and [`relay activate`](/kong-harnesses/relay/activate/):
 
    ```sh
    kong-harnesses relay import ./work-profile.json
    kong-harnesses relay activate work
    ```
 
-   In a Linux container that doesn't set `XDG_RUNTIME_DIR`, first set it in the container's environment to a new folder that only this user can open, so that every `relay` command and the agent CLI use the same folder.
+   In a Linux container that doesn't set `XDG_RUNTIME_DIR`, first set it in the container's environment to a new folder that only this user can open, so that every `relay` command and the coding harness use the same folder.
 
 1. On your computer, start `relay` with the command that you already use to reach that place.
    For example, for an SSH session:
@@ -39,7 +39,7 @@ Start `relay` only into a place that you trust with a working access token, beca
    ```
 
    For a container, use `docker exec -i -u USER CONTAINER` in place of `ssh HOST`.
-   Run `relay serve` as the user that runs the agent CLI, because the relay answers only token requests from that user.
+   Run `relay serve` as the user that runs the coding harness, because the relay answers only token requests from that user.
 
 {% table %}
 columns:
@@ -53,10 +53,10 @@ rows:
     description: "Install a profile that a relay serves."
   - command: |
       [kong-harnesses relay activate](/kong-harnesses/relay/activate/)
-    description: "Set up agent CLIs to get tokens from a relay."
+    description: "Set up coding harnesses to get tokens from a relay."
   - command: |
       [kong-harnesses relay status](/kong-harnesses/relay/status/)
-    description: "Show whether a relay serves a profile, and the agent CLI setup."
+    description: "Show whether a relay serves a profile, and the coding harness setup."
   - command: |
       [kong-harnesses relay doctor](/kong-harnesses/relay/doctor/)
     description: "Check the setup of a profile that a relay serves."

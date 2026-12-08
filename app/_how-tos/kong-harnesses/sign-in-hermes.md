@@ -147,7 +147,7 @@ kong-harnesses profile create \
   --audience-parameter audience
 ```
 
-This guide sets up only Hermes Agent, so you can ignore warnings about other agent CLIs.
+This guide sets up only Hermes Agent, so you can ignore warnings about other coding harnesses.
 
 ## Apply the profile
 

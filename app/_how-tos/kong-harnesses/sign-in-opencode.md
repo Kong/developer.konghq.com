@@ -116,7 +116,7 @@ faqs:
     a: |
       Run `kong-harnesses doctor --profile quickstart --client opencode` and apply the findings in the report:
 
-      * **Profile doesn't configure OpenCode:** Run [`kong-harnesses profile get quickstart`](/kong-harnesses/profile/get/) to see which agent CLIs the profile configures.
+      * **Profile doesn't configure OpenCode:** Run [`kong-harnesses profile get quickstart`](/kong-harnesses/profile/get/) to see which coding harnesses the profile configures.
         Recreate the profile with [`kong-harnesses profile create`](/kong-harnesses/profile/create/), or import an updated profile from your administrator with [`kong-harnesses profile import`](/kong-harnesses/profile/import/), then run `kong-harnesses profile apply quickstart --client opencode`.
       * **`npm` or `plugin` check fails:** Follow the `fix:` lines in the report to restore registry access or remove a stale cached plugin.
       * **`redirect_uri` mismatch at sign-in:** Set `"redirectURI"` in the plugin options to the callback URL named by `doctor`, or remove the manual plugin entry and run `kong-harnesses profile apply quickstart --client opencode` again.
@@ -147,7 +147,7 @@ kong-harnesses profile create \
   --model claude-sonnet-5-5
 ```
 
-This guide sets up only OpenCode, so you can ignore warnings about other agent CLIs.
+This guide sets up only OpenCode, so you can ignore warnings about other coding harnesses.
 
 ## Apply the profile
 

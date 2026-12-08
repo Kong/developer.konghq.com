@@ -65,7 +65,7 @@ Before you unassign the deployment, have every developer on a managed computer d
    Replace `PROFILE_NAME` with your profile name.
    After you remove the build, `logout` can't read the profile to revoke the sign-in.
 1. If the developer applied the profile to {{ site.claude_code }} in their user settings, run [`kong-harnesses profile cleanup --client claude-code`](/kong-harnesses/profile/cleanup/).
-   The [`profile apply`](/kong-harnesses/profile/apply/) command sets up an agent CLI, such as {{ site.claude_code }}, to use a profile, and `profile cleanup` removes the settings that kong-harnesses added.
+   The [`profile apply`](/kong-harnesses/profile/apply/) command sets up a coding harness, such as {{ site.claude_code }}, to use a profile, and `profile cleanup` removes the settings that kong-harnesses added.
 
 ## Unassign the deployment
 

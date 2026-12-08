@@ -62,14 +62,14 @@ Run them in your own user account, in a desktop session that can reach your syst
    ```
 
    Type the profile name when prompted to confirm.
-   For an invalid profile, `profile delete` doesn't refuse while an agent CLI uses it, and it removes the saved gateway MCP server keys that it can find.
-1. Clean up each agent CLI that used the profile:
+   For an invalid profile, `profile delete` doesn't refuse while a coding harness uses it, and it removes the saved gateway MCP server keys that it can find.
+1. Clean up each coding harness that used the profile:
 
    ```sh
    kong-harnesses profile cleanup --client CLIENT_NAME
    ```
 
-   Omit `--client CLIENT_NAME` to clean up every supported agent CLI.
+   Omit `--client CLIENT_NAME` to clean up every supported coding harness.
 1. If the `Login` field warns that a saved sign-in might remain, import a valid copy of the profile with [`profile import`](/kong-harnesses/profile/import/), run `kong-harnesses logout --profile PROFILE_NAME`, and delete the profile again.
 
 ## Delete leftover gateway MCP server keys
@@ -208,7 +208,7 @@ Each item is a file named `ITEM_NAME.login.dpapi` in the `%LOCALAPPDATA%\kong-ha
 
 ## Validate
 
-After verifying key deletion in your operating system tab, confirm that the invalid profile and its agent CLI settings are removed.
+After verifying key deletion in your operating system tab, confirm that the invalid profile and its coding harness settings are removed.
 
 1. Confirm that the deleted user profile doesn't appear in your installed profiles:
 
@@ -221,10 +221,10 @@ After verifying key deletion in your operating system tab, confirm that the inva
    {% endvalidation %}
 
    Use `profile list` rather than `status` to verify deletion, because `KONG_HARNESSES_PROFILE` limits `status` to one profile.
-1. Check your remaining profiles and agent CLI settings (with `KONG_HARNESSES_PROFILE` unset):
+1. Check your remaining profiles and coding harness settings (with `KONG_HARNESSES_PROFILE` unset):
 
    ```sh
    kong-harnesses status
    ```
 
-   The output doesn't list the deleted profile or show active kong-harnesses settings for cleaned agent CLIs.
+   The output doesn't list the deleted profile or show active kong-harnesses settings for cleaned coding harnesses.

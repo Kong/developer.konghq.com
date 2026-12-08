@@ -60,7 +60,7 @@ rows:
       Run `kong-harnesses login --profile PROFILE_NAME`, or set the key named in the message.
   - value: "4"
     meaning: >-
-      A partial result, for example `logout` removed the local sign-in but couldn't confirm the sign-out, or `profile apply` set up some agent CLIs and not others.
+      A partial result, for example `logout` removed the local sign-in but couldn't confirm the sign-out, or `profile apply` set up some coding harnesses and not others.
       Follow the message.
   - value: "130"
     meaning: "You canceled the command, for example with Ctrl+C."
@@ -72,7 +72,7 @@ rows:
 Otherwise it exits with the most severe code among its findings, ranked `2`, then `3`, then `1`:
 
 * `1` for the network, the identity provider, the gateway or its [MCP](/ai-gateway/mcp/) routes, the `--inference` request, or a check that couldn't complete
-* `2` for the profile, the agent CLI or its settings, the shell that starts the agent CLI, or the {{site.kong_harnesses}} install on Windows
+* `2` for the profile, the coding harness or its settings, the shell that starts the coding harness, or the {{site.kong_harnesses}} install on Windows
 * `3` for the sign-in, or a missing key for a gateway MCP server
 * `130` when you cancel `doctor` before it finishes the report
 
@@ -163,7 +163,7 @@ columns:
 rows:
   - message: "`settings are inconsistent` or `settings no longer match what this tool installed`"
     fix: >-
-      Someone changed the settings that {{site.kong_harnesses}} wrote for an agent CLI.
+      Someone changed the settings that {{site.kong_harnesses}} wrote for a coding harness.
       Check the settings file, then run `kong-harnesses profile cleanup --client CLIENT_NAME`.
       If the message says so, remove the leftover values manually.
 {% endtable %}
@@ -183,8 +183,8 @@ rows:
       It resumes after the finished steps.
 {% endtable %}
 
-When the gateway or this computer blocks an agent CLI, the line before the message gives the fix.
-`setup` leaves that agent CLI out until you apply it.
+When the gateway or this computer blocks a coding harness, the line before the message gives the fix.
+`setup` leaves that coding harness out until you apply it.
 
 ## Collect details for support
 
