@@ -154,7 +154,7 @@ rows:
       It warns only about settings that your administrator chose.
     next: |
       Ask your administrator to check the settings.
-      See [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
+      See [Traffic that goes outside the gateway](/kong-harnesses/claude-code-features-behind-the-gateway/#traffic-that-goes-outside-the-gateway).
   - check: "`overrides`"
     what: The gateway setup of {{ site.claude_code }} stays in effect.
     next: Unset the variables that the report names in the shell that starts {{ site.claude_code }}, or remove the settings keys that the report names.

@@ -44,7 +44,7 @@ related_resources:
     url: /ai-gateway/entities/ai-consumer/
   - text: kong-harnesses login
     url: /kong-harnesses/login/
-  - text: "{{ site.claude_code }} features behind the gateway"
+  - text: "{{ site.claude_code }} behind the gateway"
     url: /kong-harnesses/claude-code-features-behind-the-gateway/
 
 prereqs:

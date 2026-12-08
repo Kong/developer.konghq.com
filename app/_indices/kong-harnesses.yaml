@@ -39,8 +39,6 @@ groups:
     sections:
       - items:
           - path: /kong-harnesses/claude-code-features-behind-the-gateway/
-          - path: /kong-harnesses/claude-code-outside-traffic/
-          - path: /kong-harnesses/claude-code-web-and-slack/
           - path: /ai-gateway/claude-code-compatibility/
           - path: /ai-gateway/claude-code-known-issues/
 

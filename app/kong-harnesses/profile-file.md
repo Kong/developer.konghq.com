@@ -341,7 +341,7 @@ rows:
   - setting: "Tool search, the advisor tool, artifacts"
     rule: "`profile import` refuses a setting that turns one on when the route doesn't serve that feature."
   - setting: "Traffic outside the gateway"
-    rule: "See [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/) for the settings that turn it off."
+    rule: "See [Traffic that goes outside the gateway](/kong-harnesses/claude-code-features-behind-the-gateway/#traffic-that-goes-outside-the-gateway) for the settings that turn it off."
 {% endtable %}
 
 {:.warning}
