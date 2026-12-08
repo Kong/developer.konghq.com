@@ -171,7 +171,7 @@ rows:
 {% endtable %}
 <!--vale on-->
 
-To find the factors for a request, {{site.ai_gateway}} looks up the request's billing region in the model's catalog entry. The lookup isn't case-sensitive:
+To find the factors for a request, {{site.ai_gateway}} looks up the request's billing region in the model's catalog entry:
 
 * If the entry lists the billing region, {{site.ai_gateway}} applies that region's factors.
 * If the entry doesn't list the billing region but has a `*` region, {{site.ai_gateway}} applies the `*` region's factors.
