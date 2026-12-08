@@ -83,7 +83,7 @@ You can also export `DISABLE_AUTOUPDATER=1` in your shell environment.
 
 A {{site.kong_harnesses}} profile that leaves auto-updates on doesn't set `DISABLE_AUTOUPDATER`, so `profile apply` keeps the value that you set.
 
-`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` also turns off auto-updates, but some profile settings make `profile apply` write that variable blank.
+`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` also turns off auto-updates, but some profile settings make `profile apply` write a blank variable.
 Set `DISABLE_AUTOUPDATER` instead.
 For the full rules, see [Claude Code traffic outside the gateway](/kong-harnesses/claude-code-outside-traffic/).
 

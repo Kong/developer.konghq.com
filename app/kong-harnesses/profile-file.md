@@ -30,7 +30,7 @@ related_resources:
 
 A profile is a JSON document that sets where [{{site.ai_gateway}}](/ai-gateway/) is, how developers sign in, and how {{site.kong_harnesses}} sets up each agent CLI.
 It doesn't contain secrets, so you can share one file with every developer.
-[`profile create`](/kong-harnesses/profile/create/) writes the file, [`profile edit`](/kong-harnesses/profile/edit/) changes it, and [`profile import`](/kong-harnesses/profile/import/) installs one, so edit a file manually only to set a field that these commands don't ask about.
+[`profile create`](/kong-harnesses/profile/create/) writes the file, [`profile edit`](/kong-harnesses/profile/edit/) changes it, and [`profile import`](/kong-harnesses/profile/import/) installs one, so edit a file manually only to set a field that these commands don't set.
 Print an installed profile with `kong-harnesses profile get PROFILE_NAME -o json | jq '.profile'`.
 
 A profile can't have unknown fields, fields that its schema version doesn't allow, or duplicate keys.
@@ -128,8 +128,8 @@ rows:
   - field: "`gateway_settings`"
     required: false
     description: >-
-      The gateway route that serves {{ site.claude_code }} managed settings to a fleet build.
-      See [Fleet build options](/kong-harnesses/fleet-build-options/).
+      The policy route that serves {{ site.claude_code }} managed settings to a fleet build.
+      See [Use a policy route](/kong-harnesses/fleet-build-options/#use-a-policy-route).
   - field: "`attribution`"
     required: false
     description: >-
@@ -293,7 +293,7 @@ rows:
     description: "The route that {{ site.claude_code }} uses."
   - field: "`settings`"
     required: true
-    description: "Required from version 22. See [Settings](#settings)."
+    description: "See [Settings](#settings)."
   - field: "`model_metadata`"
     required: false
     description: >-
@@ -302,7 +302,7 @@ rows:
   - field: "`default_behaves_as`"
     required: false
     description: >-
-      Version 23 and later.
+      Needs `schema_version` 23.
       The Claude model ID that each gateway model acts like when its ID doesn't contain `claude` or `anthropic` and `model_metadata` doesn't name one.
       Name a model whose context window the gateway models can hold.
   - field: "`pricing`"
@@ -313,7 +313,7 @@ rows:
   - field: "`status_line_served_model`"
     required: false
     description: >-
-      Version 23 and later.
+      Needs `schema_version` 23.
       `false` makes the [status bar](/kong-harnesses/statusline/) show only the model that {{ site.claude_code }} reports, not the model that served the turn.
 {% endtable %}
 
@@ -331,23 +331,10 @@ Run `kong-harnesses profile apply PROFILE_NAME --dry-run` to see what a profile 
 * For the settings that turn off traffic outside the gateway, see [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
 
 Settings that can run commands, contact other hosts, or install plugins need the developer's approval.
-[`setup`](/kong-harnesses/setup/) and [`profile apply`](/kong-harnesses/profile/apply/) list them and ask at a terminal, and `--approve-native-settings` approves them in a script.
+[`setup`](/kong-harnesses/setup/) and [`profile apply`](/kong-harnesses/profile/apply/) list them and ask in a terminal, and `--approve-native-settings` approves them in a script.
 
 To start from your own {{ site.claude_code }} settings, merge a settings file into a saved profile with [`profile import-settings`](/kong-harnesses/profile/import-settings/).
 The profile keeps its own value when both set the same key.
-
-#### Legacy {{ site.claude_code }} fields
-
-Versions 12 to 21 set {{ site.claude_code }} with `models`, choices such as `auto_updates`, `telemetry`, and `request_shape` in place of `settings`.
-{{site.kong_harnesses}} still reads these profiles, but you can't add `settings` to them.
-To move a profile to the current format, write a converted copy with [`profile convert`](/kong-harnesses/profile/convert/):
-
-```sh
-kong-harnesses profile convert work --output work-native.json
-```
-
-Review the changes that the command lists.
-If an agent CLI uses the profile, run `kong-harnesses profile cleanup` first, then import the new file with `profile import`.
 
 #### Model metadata
 
@@ -407,12 +394,12 @@ rows:
     required: true
     description: >-
       A `path` on the gateway origin, which starts with `/` and doesn't end with `/`.
-      From version 19, an absolute `url` instead, on a host in `mcp_gateway_hosts` or on another server.
+      Or an absolute `url`, on a host in `mcp_gateway_hosts` or on another server.
   - field: "`sign_in`"
     required: false
     description: >-
       Leave it unset to send the model sign-in, or the identity provider sign-in of a `subscription` profile.
-      Set `oauth` for a server with its own OAuth sign-in, `key` for a server that takes a key from you, or, from version 19, `none` for an `https://` server that gets no sign-in from {{site.kong_harnesses}}.
+      Set `oauth` for a server with its own OAuth sign-in, `key` for a server that takes a key from you, or `none` for an `https://` server that gets no sign-in from {{site.kong_harnesses}}.
   - field: "`oauth_client_id`, `oauth_callback_port`"
     required: false
     description: >-
@@ -453,69 +440,6 @@ The size limit applies to the file as saved, so a UTF-16 file holds about half a
 
 ## Schema versions
 
-`schema_version` controls which fields a profile can use.
-`profile create` writes version 22, and a release can't read newer versions than it knows, so older releases can't import it.
-To share one profile across releases, use the lowest version that has every field that you need.
-For 0.22.x and 0.23.x releases, create the profile with `profile create --legacy-format`, which writes version 19.
-
-{% table %}
-columns:
-  - title: Version
-    key: version
-  - title: Adds
-    key: adds
-  - title: Release
-    key: release
-rows:
-  - version: "1 to 6"
-    adds: "Sign-in and gateway fields, `models`, `attribution`, `telemetry`, `revocation_endpoint`, `audience_parameter`, `public_client_evidence`."
-    release: "0.1.0"
-  - version: "7"
-    adds: "`haiku` and `max_context_tokens` in `models`."
-    release: "0.2.0"
-  - version: "8 to 11"
-    adds: "`request_shape`, `auto_updates`, `model_metadata`, `pricing`."
-    release: "0.5.0"
-  - version: "12"
-    adds: >-
-      `routes`, `clients`, `sign_in`, and `mcp_servers`.
-      {{ site.claude_code }} fields move into `clients.claude-code`, and every `models` role except `max_context_tokens` is required.
-    release: "0.6.0"
-  - version: "14"
-    adds: "The optional {{ site.claude_code }} choices."
-    release: "0.9.0"
-  - version: "17"
-    adds: "`sign_in: environment_key`."
-    release: "0.16.0"
-  - version: "18"
-    adds: "`auto_mode_gateway_check`, and new rules for what `auto_updates: false` and `feature_flags` write."
-    release: "0.18.0"
-  - version: "19"
-    adds: "MCP server `url`, `sign_in: none`, and `mcp_gateway_hosts`."
-    release: "0.22.0"
-  - version: "22"
-    adds: "`settings` in place of the legacy {{ site.claude_code }} fields, and `gateway_settings`."
-    release: "0.25.0"
-  - version: "23"
-    adds: "`default_behaves_as` and `status_line_served_model`."
-    release: "0.26.0"
-{% endtable %}
-
-Some values require a newer release than their version:
-
-{% table %}
-columns:
-  - title: Value
-    key: value
-  - title: Release
-    key: release
-rows:
-  - value: "`foundry-messages` and `bedrock-mantle-messages` routes"
-    release: "0.8.0"
-  - value: "`sign_in: static_key` and `mcp_servers`"
-    release: "0.14.0"
-  - value: "`sign_in: subscription`"
-    release: "0.17.0"
-  - value: "An `http://` `gateway_origin`"
-    release: "0.17.1"
-{% endtable %}
+`schema_version` is the version of the profile format, not of {{site.kong_harnesses}}.
+`profile create` writes version 22.
+Version 23 adds `default_behaves_as` and `status_line_served_model`.

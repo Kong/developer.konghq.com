@@ -1,6 +1,6 @@
 ---
 title: "Plan a {{ site.claude_code }} fleet build with kong-harnesses"
-description: Choose the delivery method, MCP server mode, host settings, WSL inheritance, Claude Desktop policy, gateway route, version bounds, and model overrides for a {{ site.claude_code }} fleet build with kong-harnesses.
+description: Choose the delivery method, MCP server mode, host settings, WSL inheritance, Claude Desktop policy, policy route, version bounds, and model overrides for a {{ site.claude_code }} fleet build with kong-harnesses.
 
 content_type: reference
 layout: reference
@@ -277,8 +277,8 @@ Before you pass a Desktop policy:
 * Turn off bootstrap, and set `deploymentMode` to `3p` or remove it.
 * Remove `forceLoginMethod`, `forceLoginOrgUUID`, and `forceLoginGatewayUrl` from the {{ site.claude_code }} policy for these computers.
 
-For a build without a gateway route, add `--host-settings merge`, so the Code tab keeps the limits from the Desktop policy.
-With a [gateway route](#serve-the-policy-from-a-gateway-route), set the Code tab limits in the route body instead.
+For a build without a policy route, add `--host-settings merge`, so the Code tab keeps the limits from the Desktop policy.
+With a [policy route](#use-a-policy-route), set the Code tab limits in the route body instead.
 
 ### WSL on Windows
 
@@ -351,13 +351,10 @@ rows:
     revert: "Pass `--gateway-mcp-only` to drop the entries you don't list."
 {% endtable %}
 
-A record from a build before kong-harnesses 0.25.0 doesn't work with `--record`.
-Build into a new `--output-dir` without `--record`, and pass `--policy` and `--mcp-config` files without the entries of the earlier build, including its build ID and `permissions.deny` rules.
-Then remove the files of the earlier build from each computer before you deploy the new build, as in [Delete the build files](/kong-harnesses/remove-a-claude-code-fleet-build/#delete-the-build-files).
+## Use a policy route
 
-## Serve the policy from a gateway route
-
-A build can take the {{ site.claude_code }} policy from a route on your gateway instead of the managed settings files.
+A policy route is a path on your gateway that serves the {{ site.claude_code }} policy as a JSON body.
+A build can take the policy from it instead of the managed settings files.
 The computers then get policy changes, such as model pins, from the route without a new build.
 
 1. To require a signed policy, generate a key pair with [`kong-harnesses fleet keygen`](/kong-harnesses/fleet/keygen/):
@@ -394,5 +391,3 @@ To change the policy, edit the profile and build again.
 The build stops if the route has edits that it would replace.
 Review them with [`kong-harnesses profile diff work`](/kong-harnesses/profile/diff/), and save them in the profile with [`kong-harnesses profile pull work --from gateway`](/kong-harnesses/profile/pull/), or pass `--overwrite-gateway-edits`.
 The build report says whether to deploy the route body, the machine files, or the Desktop policy again.
-
-If an earlier build used `--policy-route`, run [`kong-harnesses fleet migrate`](/kong-harnesses/fleet/migrate/) with the earlier options after `--` to see the profile commands that replace them.

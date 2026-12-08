@@ -36,9 +36,6 @@ rows:
       [kong-harnesses fleet sign](/kong-harnesses/fleet/sign/)
     description: "Sign gateway settings with an Ed25519 private key."
   - command: |
-      [kong-harnesses fleet migrate](/kong-harnesses/fleet/migrate/)
-    description: "Show how to move the policy options of a 0.23.x fleet build to a profile."
-  - command: |
       [kong-harnesses fleet remove](/kong-harnesses/fleet/remove/)
     description: "Show how to remove a fleet build from every managed computer."
 {% endtable %}

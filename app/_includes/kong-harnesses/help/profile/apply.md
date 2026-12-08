@@ -39,13 +39,6 @@ Code names a client certificate that cannot be loaded.
 --skip-route-check skips these checks, also in the doctor checks at the end,
 and leaves no agent CLI out.
 
-An earlier release recorded only the command of the Claude Code hooks it
-wrote, so its record cannot tell them apart from copies of your own.
-Apply then lists them and, in a terminal, asks once before it removes
-exactly them and writes its own in their place. With --auto-approve or
-without a terminal, --claim-earlier-hooks answers yes in advance. Without your
-yes, apply changes nothing.
-
 At the end, apply runs the doctor checks for each agent CLI it set up, and
 shows each problem with its fix. Like doctor, these checks use the network.
 They do not change the exit code. --dry-run skips them.

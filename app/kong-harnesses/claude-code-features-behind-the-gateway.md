@@ -60,8 +60,8 @@ rows:
   - feature: Context window of gateway models
     why: "{{ site.claude_code }} assumes a 1M-token window for a model ID that it doesn't know, so it can send more than a smaller gateway model accepts."
     recover: >-
-      `profile apply` gives such a model a smaller window, with a Claude model that it acts like or with `CLAUDE_CODE_MAX_CONTEXT_TOKENS`.
-      To choose the Claude model, set `behaves_as` in [`model_metadata`](/kong-harnesses/profile-file/#model-metadata), or `default_behaves_as`.
+      `profile apply` gives such a model a smaller window.
+      It uses the window of the Claude model that you set in `behaves_as` in [`model_metadata`](/kong-harnesses/profile-file/#model-metadata) or in `default_behaves_as`, or the value of `CLAUDE_CODE_MAX_CONTEXT_TOKENS`.
 {% endtable %}
 
 ## Features that depend on the profile and route

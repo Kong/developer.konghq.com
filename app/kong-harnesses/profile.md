@@ -53,9 +53,6 @@ rows:
       [kong-harnesses profile import-settings](/kong-harnesses/profile/import-settings/)
     description: "Merge a Claude Code settings file into a native profile."
   - command: |
-      [kong-harnesses profile convert](/kong-harnesses/profile/convert/)
-    description: "Convert a legacy profile to the native format."
-  - command: |
       [kong-harnesses profile cleanup](/kong-harnesses/profile/cleanup/)
     description: "Remove the settings that kong-harnesses added."
   - command: |

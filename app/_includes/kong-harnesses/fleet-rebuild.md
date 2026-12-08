@@ -11,7 +11,7 @@ columns:
     key: value
 rows:
   - placeholder: "`RECORD_FILE`"
-    value: "The record file of the build that your computers have now. A record from a build before kong-harnesses 0.25.0 doesn't work, so [start a new build](/kong-harnesses/fleet-build-options/#rebuild-from-a-record) instead."
+    value: "The record file of the build that your computers have now."
   - placeholder: "`PROFILE_NAME`"
     value: "The `name` value in the record file."
   - placeholder: "`DELIVERY`"

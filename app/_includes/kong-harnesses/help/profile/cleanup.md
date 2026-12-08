@@ -6,12 +6,6 @@ agent CLI is left half set up. With --client, it cleans up only that agent
 CLI: claude-code.
 With --profile, cleanup changes only settings owned by that profile.
 
-An earlier release recorded only the command of the hooks it wrote, so its
-record cannot tell them apart from copies of your own. cleanup then lists
-them and, in a terminal, asks once before it removes exactly
-them. Without a terminal, --claim-earlier-hooks answers yes in advance. Without
-your yes, cleanup changes nothing.
-
 cleanup also removes the gateway rates for /cost that apply installed in
 managed settings, which needs administrator rights. A file at a drop-in name of this tool that
 holds rates alone, but that no record shows this tool wrote, stays unless you

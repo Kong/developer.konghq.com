@@ -101,9 +101,6 @@ rows:
       [kong-harnesses profile import-settings](/kong-harnesses/profile/import-settings/)
     description: "Merge a Claude Code settings file into a native profile."
   - command: |
-      [kong-harnesses profile convert](/kong-harnesses/profile/convert/)
-    description: "Convert a legacy profile to the native format."
-  - command: |
       [kong-harnesses profile cleanup](/kong-harnesses/profile/cleanup/)
     description: "Remove the agent CLI settings that kong-harnesses owns."
   - command: |
@@ -197,9 +194,6 @@ rows:
   - command: |
       [kong-harnesses fleet sign](/kong-harnesses/fleet/sign/)
     description: "Sign gateway settings with an Ed25519 private key."
-  - command: |
-      [kong-harnesses fleet migrate](/kong-harnesses/fleet/migrate/)
-    description: "Show how to move the policy options of a 0.23.x fleet build to a profile."
   - command: |
       [kong-harnesses fleet remove](/kong-harnesses/fleet/remove/)
     description: "Show how to remove a fleet build from every managed computer."
