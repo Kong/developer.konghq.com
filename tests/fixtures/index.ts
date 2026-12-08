@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type APIRequestContext, type Page } from "@playwright/test";
 import { seedAuthStorage, signedInDefaults, type SignedInOptions } from "./signed-in.js";
 import { baseURL } from "../support/base-url.js";
 import { INDEX_PATH, type SkillsIndex } from "../support/agent-skills.js";
@@ -18,8 +18,12 @@ export type Fixtures = {
   versions: VersionsPage;
 };
 
+export type MeshPatches = { v2: string; current: string };
+
 export type WorkerFixtures = {
+  apiContext: APIRequestContext;
   skillsIndex: SkillsIndex;
+  meshPatches: MeshPatches;
 };
 
 export const test = base.extend<Fixtures, WorkerFixtures>({
@@ -42,13 +46,34 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     await use(new VersionsPage(page));
   },
 
-  skillsIndex: [
+  apiContext: [
     async ({ playwright }, use) => {
       const context = await playwright.request.newContext({ baseURL });
-      const response = await context.get(INDEX_PATH);
+      await use(context);
+      await context.dispose();
+    },
+    { scope: "worker" },
+  ],
+
+  skillsIndex: [
+    async ({ apiContext }, use) => {
+      const response = await apiContext.get(INDEX_PATH);
       await expect(response).toBeOK();
       await use((await response.json()) as SkillsIndex);
-      await context.dispose();
+    },
+    { scope: "worker" },
+  ],
+
+  meshPatches: [
+    async ({ apiContext }, use) => {
+      const [v2, current] = await Promise.all(
+        ["/mesh/v2/latest_version/", "/mesh/latest_version/"].map(async (path) => {
+          const response = await apiContext.get(path);
+          await expect(response).toBeOK();
+          return (await response.text()).trim();
+        }),
+      );
+      await use({ v2, current });
     },
     { scope: "worker" },
   ],

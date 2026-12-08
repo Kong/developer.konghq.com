@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page, Response } from "@playwright/test";
 
 export type JsonLd = {
   "@type"?: string;
@@ -20,8 +20,8 @@ export class SeoPage {
     this.jsonLdScripts = page.locator('head script[type="application/ld+json"]');
   }
 
-  async goto(path: string) {
-    await this.page.goto(path);
+  async goto(path: string): Promise<Response | null> {
+    return this.page.goto(path);
   }
 
   async jsonLdBlocks(): Promise<JsonLdBlock[]> {
