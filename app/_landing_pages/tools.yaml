@@ -31,9 +31,9 @@ rows:
           config:
             title: kong-harnesses
             description: |
-              kong-harnesses is Kong's OIDC credential helper that obtains short-lived access tokens for
-              coding agents such as Claude Code, Codex, OpenCode, and omp. It manages connection profiles,
-              signs in to an identity provider, and sets up the agent CLIs.
+              kong-harnesses is the CLI that sets up coding harnesses, such as Claude Code, to work through
+              {{site.ai_gateway}}. It manages connection profiles, signs developers in, and builds managed
+              settings for an organization's computers.
             icon: /assets/icons/code.svg
             cta:
               text:
