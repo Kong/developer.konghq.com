@@ -46,6 +46,15 @@ Breaking changes in the 3.17.0.0 release.
 {{site.base_gateway}} 3.17 upgrades OpenResty to 1.31.9.1 to support HTTP/2 connections to upstream services.
 This change only affects [custom Nginx templates](/gateway/nginx-directives/#custom-nginx-templates).
 
+#### Status codes for CONNECT requests
+
+The Nginx core in OpenResty 1.31.9.1 parses the `CONNECT` request line in authority form only, for example `CONNECT host:port HTTP/1.1`.
+It rejects the other forms in the parser.
+
+{{site.base_gateway}} now answers `400` instead of `405` when a client sends `CONNECT` with a path, for example `CONNECT / HTTP/1.1`.
+{{site.base_gateway}} answers `405` to a `CONNECT` request in authority form, because {{site.base_gateway}} does not configure an HTTP tunnel.
+Earlier versions answered `400` to a `CONNECT` request in authority form.
+
 ## 3.16.x breaking changes
 
 Review the [changelog](/gateway/changelog/#3-16-0-0) for all the changes in this release.
