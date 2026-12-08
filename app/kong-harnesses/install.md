@@ -38,8 +38,6 @@ related_resources:
 Administrators use platform installers to install kong-harnesses for every user of a computer or to deploy it across managed computers with a mobile device management (MDM) tool.
 Developers installing kong-harnesses for their own account use the single-user steps on the [kong-harnesses page](/kong-harnesses/#install-kong-harnesses).
 
-kong-harnesses works with {{site.ai_gateway}} 2.3 or later.
-
 ## Platform packages
 
 Download packages from the kong-harnesses Cloudsmith repository at `https://cloudsmith.io/~kong/repos/kong-harnesses/packages/`.
@@ -75,7 +73,9 @@ Pre-releases don't include Windows installers.
 Verify every downloaded package before installing it or adding it to an MDM tool.
 The SHA-256 checksum confirms the file is complete.
 The build provenance confirms that a Kong GitHub Actions workflow built it from the release tag on a GitHub-hosted runner.
-The macOS package and binary are signed with Kong's Developer ID and notarized by Apple, the Windows installer is Authenticode-signed by Kong Inc., and each release includes a CycloneDX SBOM for each platform.
+Kong signs the macOS package and binary with its Developer ID, and Apple notarizes them.
+Kong Inc. signs the Windows installer with Authenticode.
+Each release includes a CycloneDX SBOM for each platform.
 
 {:.warning}
 > Do not install a file or add it to an MDM tool until all checks pass.

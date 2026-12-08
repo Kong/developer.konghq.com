@@ -11,7 +11,7 @@ rows:
       type: h1
       text: "kong-harnesses"
       sub_text: |
-        Kong's CLI for setting up and managing coding harnesses to work with the Kong {{site.ai_gateway}}
+        Kong's CLI for setting up and managing coding harnesses to work with Kong {{site.ai_gateway}}
 
   - header:
     columns:
@@ -22,7 +22,8 @@ rows:
         - type: text
           config: |
             kong-harnesses sets up and manages coding harnesses to work with Kong {{site.ai_gateway}}.
-            A developer signs in once, and every session after that goes through the gateway, so the organization can provide access to their models and MCP servers while governing access with policy enforcement, spend tracking and observability.
+            A developer signs in once, and every session after that goes through the gateway.
+            The organization provides access to its models and MCP servers, and governs that access with policy enforcement, spend tracking, and observability.
             For the harnesses and platforms it supports, see [Install kong-harnesses](/kong-harnesses/install/) and [compatibility testing](/ai-gateway/claude-code-compatibility/).
 
       - header:
@@ -32,9 +33,9 @@ rows:
         - type: text
           config: |
             Use kong-harnesses if:
-            - Every model request from your coding harnesses should go through {{site.ai_gateway}}, under each developer's own identity instead of a shared key
-            - You want each coding harness's base URL, credentials, model names, and sensible defaults set for the gateway, which is error-prone to do by hand and changes frequently with coding harness updates
-            - You want developers given access to the gateway's MCP servers
+            - You want every model request from your coding harnesses to go through {{site.ai_gateway}}, under each developer's own identity instead of a shared key
+            - You want each coding harness's base URL, credentials, model names, and defaults set for the gateway, because setting them manually is error-prone and they change with coding harness updates
+            - You want developers to have access to the gateway's MCP servers
             - You set up the connection once for all developers
             - You manage company computers with an MDM tool
             - You want checks that show why a sign-in or a setup fails
@@ -84,7 +85,7 @@ rows:
 
             **Gateway**: The Kong {{site.ai_gateway}} that receives the model and MCP requests, set up with an [AI Model](/ai-gateway/entities/ai-model/) and an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/).
 
-            **Sign-in**: How kong-harnesses proves who you are, through your identity provider or with a key. It stays in the computer's secret store.
+            **Sign-in**: How kong-harnesses proves who you are, through your identity provider or with a key. kong-harnesses keeps the sign-in in the computer's secret store.
 
             **Fleet build**: Managed settings that [`fleet build`](/kong-harnesses/fleet/build/) makes from a profile, for an MDM tool to deploy to company computers.
 
@@ -135,7 +136,7 @@ rows:
       - type: card
         config:
           title: Troubleshoot
-          description: Find why a sign-in or a setup fails.
+          description: Find out why a sign-in or setup fails.
           cta:
             text: Troubleshoot
             url: /kong-harnesses/troubleshooting/
@@ -286,7 +287,7 @@ rows:
           config:
             - q: Can a developer run several coding harness sessions at once?
               a: |
-                Yes. Sessions on one computer share the profile's sign-in and access token, and when the token needs renewing, one session renews it while the others wait.
+                Yes. A developer can run several coding harness sessions at once, because sessions on one computer share the profile's sign-in and access token. When the token needs renewing, one session renews it while the others wait.
                 kong-harnesses runs only when a session asks it for a token, so nothing stays running in the background.
             - q: Does kong-harnesses send usage data to Kong?
               a: |

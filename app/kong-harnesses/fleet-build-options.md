@@ -35,7 +35,9 @@ related_resources:
     url: https://code.claude.com/docs/en/managed-settings
 ---
 
-[`kong-harnesses fleet build`](/kong-harnesses/fleet/build/) writes [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings), the settings that an organization sets on its computers and that developers can't override, and a machine-wide profile for one group of computers that share a platform, delivery method, and policy, plus a Claude Desktop policy.
+[`kong-harnesses fleet build`](/kong-harnesses/fleet/build/) writes [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings) and a machine-wide profile for one group of computers that share a platform, delivery method, and policy.
+Managed settings are the settings that an organization sets on its computers and that developers can't override.
+The build also writes a Claude Desktop policy.
 In the `exclusive` [MCP](/ai-gateway/mcp/) mode, it also writes `managed-mcp.json`.
 To deploy the build, see [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/).
 
@@ -355,9 +357,12 @@ rows:
 
 ## Use a gateway settings route
 
-A gateway settings route is a path on your gateway that serves the {{ site.claude_code }} policy as JSON, the _gateway settings_.
-A build with a route splits the settings in two: the _machine settings_, which you deploy to the computers and which connect {{ site.claude_code }} to the gateway, and the gateway settings, such as models, permissions, and MCP servers.
-On each computer, kong-harnesses runs as the _policy helper_ of {{ site.claude_code }}: it fetches the gateway settings when {{ site.claude_code }} starts, and again at each refresh.
+A gateway settings route is a path on your gateway that serves the {{ site.claude_code }} policy as JSON, called the gateway settings.
+A build with a route splits the settings in two.
+The machine settings connect {{ site.claude_code }} to the gateway, and you deploy them to the computers.
+The gateway settings, such as models, permissions, and MCP servers, come from the route.
+On each computer, kong-harnesses runs as the policy helper of {{ site.claude_code }}.
+It fetches the gateway settings when {{ site.claude_code }} starts, and again at each refresh.
 Computers then get changes such as model pins from the route without a new deployment.
 
 1. To require a signed policy, generate a key pair with [`kong-harnesses fleet keygen`](/kong-harnesses/fleet/keygen/):
