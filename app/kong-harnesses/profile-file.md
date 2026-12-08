@@ -1,6 +1,6 @@
 ---
 title: "{{site.kong_harnesses}} profile file"
-description: "Every field of a {{site.kong_harnesses}} profile."
+description: "Reference for every field of a {{site.kong_harnesses}} profile, including the security identity, client settings, and schema versions."
 content_type: reference
 layout: reference
 

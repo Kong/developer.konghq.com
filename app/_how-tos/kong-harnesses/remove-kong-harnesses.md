@@ -132,7 +132,7 @@ Confirm the cleanup before you uninstall kong-harnesses, because these commands 
    kong-harnesses profile list
    ```
 
-1. With `KONG_HARNESSES_PROFILE` unset, confirm that cleaned coding harnesses show no active kong-harnesses settings:
+1. With `KONG_HARNESSES_PROFILE` unset, confirm that cleaned coding harnesses don't show active kong-harnesses settings:
 
    ```sh
    kong-harnesses status

@@ -179,7 +179,9 @@ The individual developer's subscription AI Models use the following entities:
   Developers can use only the Claude models that you create subscription AI Models for.
 
 The subscription route matches only requests that have an `x-kong-id-token` header and a claude.ai token in `Authorization`, so both sets of AI Models can share one base path.
-Set `upstream_access_token_header` to `null`, because a strategy saved without it gets `authorization:bearer`, and {{site.ai_gateway}} then replaces the claude.ai token with the IdP token, which Anthropic rejects.
+Set `upstream_access_token_header` to `null`.
+A strategy saved without it gets `authorization:bearer`, so {{site.ai_gateway}} replaces the claude.ai token with the IdP token.
+Anthropic rejects the IdP token.
 
 {% entity_examples %}
 ai_gateway_auth_strategies:
