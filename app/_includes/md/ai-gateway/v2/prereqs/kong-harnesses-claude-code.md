@@ -1,4 +1,4 @@
-Install {{ site.claude_code }} 2.1.284 or later.
+Install {{ site.claude_code }} 2.1.278 or later.
 
 {% navtabs "install-claude-code" %}
 {% navtab "macOS and Linux" %}
