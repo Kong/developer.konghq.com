@@ -237,6 +237,17 @@ rows:
     - blocks:
       - type: card
         config:
+          title: Serve settings from the gateway
+          description: "Serve the {{site.claude_code}} settings that change often from a gateway settings route, so a change needs no new deployment."
+          cta:
+            text: Read the guide
+            url: /kong-harnesses/gateway-settings-route/
+            align: end
+
+  - columns:
+    - blocks:
+      - type: card
+        config:
           title: Pin a version range
           description: Limit managed computers to the {{site.claude_code}} versions that you tested through {{site.ai_gateway}}.
           cta:

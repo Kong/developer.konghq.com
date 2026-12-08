@@ -129,7 +129,7 @@ rows:
     required: false
     description: >-
       The gateway settings route that serves {{ site.claude_code }} managed settings to a fleet build.
-      See [Use a gateway settings route](/kong-harnesses/fleet-build-options/#use-a-gateway-settings-route).
+      See [Serve fleet settings from a gateway settings route](/kong-harnesses/gateway-settings-route/).
   - field: "`attribution`"
     required: false
     description: >-

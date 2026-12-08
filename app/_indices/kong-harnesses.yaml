@@ -31,6 +31,7 @@ groups:
           - path: /kong-harnesses/deploy-with-intune/
           - path: /kong-harnesses/upgrade-with-intune/
           - path: /kong-harnesses/roll-out-claude-code-through-mdm/
+          - path: /kong-harnesses/gateway-settings-route/
           - path: /kong-harnesses/pin-a-claude-code-fleet/
           - path: /kong-harnesses/move-a-claude-code-fleet-to-a-new-model/
           - path: /kong-harnesses/remove-a-claude-code-fleet-build/
