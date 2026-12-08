@@ -74,7 +74,7 @@ Minor versions contain features and bug fixes and are usually backwards compatib
 
 To support both rapid innovation and stability, {{site.ai_gateway_name}} offers two support tracks:
 
-* **Rolling releases** are supported for **1 month** or until the next rolling release is available, whichever is later.
+* **Rolling releases** are supported for a minimum of **1 month** or until the next rolling release is available, whichever is later.
 * **Stable releases** are supported for **6 months**. Kong aims to designate a new stable release once per quarter, which means **2 stable releases** are generally maintained at any point in time.
 
 Kong may require that the customer upgrade to the most current released minor or stable version to receive a technical fix.
@@ -99,7 +99,7 @@ Kong supports the following versions of {{site.ai_gateway_name}}:
 {% navtabs "ai-gateway-version" %}
 {% for release in releases %}
 {% assign eol_timestamp = release.eol | date: '%s' | plus: 0 %}
-{% if eol_timestamp >= today %}
+{% if release.latest or eol_timestamp >= today %}
 {% assign tab_name = release.release %}
 {% if release.stable %}{% assign tab_name = tab_name | append: ' (stable)' %}{% endif %}
 {% navtab {{tab_name}} %}
@@ -107,7 +107,11 @@ Kong supports the following versions of {{site.ai_gateway_name}}:
 {% assign release_date = site.data.products.ai-gateway.release_dates[first_version] | split: '/' | join: '-' %}
 {{site.ai_gateway_name}} {{release.release}} was released on {{release_date}}.
 
+{% if release.latest %}
+{{site.ai_gateway_name}} {{release.release}} supports the following deployment targets until at least {{release.eol | date: '%Y-%m-%d'}} or until the next rolling release is available (whichever is later), unless otherwise noted by an earlier OS vendor end of life (EOL) date.
+{% else %}
 {{site.ai_gateway_name}} {{release.release}} supports the following deployment targets until {{release.eol | date: '%Y-%m-%d'}}, unless otherwise noted by an earlier OS vendor end of life (EOL) date.
+{% endif %}
 
 <!--vale off-->
 {% include support/ai-gateway.md release=release %}

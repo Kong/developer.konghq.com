@@ -17,7 +17,11 @@ rows:
     version: "{{ d.version }}"
     arm: {{ d.arm }}
     fips: {{ d.fips }}
+{% if include.release.stable %}
     eol: "{{ d.eol | default: include.release.eol }}"
+{% else %}
+    eol: "{{ d.eol | default: include.release.eol | append: ' or later' }}"
+{% endif %}
 {% endfor %}
 {% endtable %}
 <!-- vale on-->
