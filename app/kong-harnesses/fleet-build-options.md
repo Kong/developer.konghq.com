@@ -40,6 +40,19 @@ The build writes [{{ site.claude_code }} managed settings](https://code.claude.c
 Managed settings are the settings that an organization sets on its computers and that developers can't override.
 To deploy the build, see [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/).
 
+{% mermaid %}
+flowchart TD
+  P[Profile] --> B(kong-harnesses fleet build)
+  B --> M[{{ site.claude_code }} managed settings
+  Claude Desktop policy
+  Machine-wide profile]
+  B -.->|with a gateway settings route| S[gateway-settings.json]
+  M --> D(MDM tool or configuration management)
+  S -.->|you serve it at the route| G[{{site.ai_gateway_name}}]
+  D --> C[Company computers]
+  G -.->|kong-harnesses fetches it| C
+{% endmermaid %}
+
 For example, a macOS build that keeps every default:
 
 ```sh
