@@ -2,19 +2,26 @@ import { gunzipSync } from "node:zlib";
 
 const BLOCK_SIZE = 512;
 
-function readString(buffer, start, length) {
+export type TarEntry = {
+  path: string;
+  type: string;
+  mode: number;
+  content: Buffer;
+};
+
+function readString(buffer: Buffer, start: number, length: number): string {
   const field = buffer.subarray(start, start + length);
   const end = field.indexOf(0);
   return field.subarray(0, end === -1 ? length : end).toString("utf8");
 }
 
-function readOctal(buffer, start, length) {
+function readOctal(buffer: Buffer, start: number, length: number): number {
   return parseInt(readString(buffer, start, length).trim() || "0", 8);
 }
 
-export function readTarGz(gzipBytes) {
+export function readTarGz(gzipBytes: Buffer): TarEntry[] {
   const tar = gunzipSync(gzipBytes);
-  const entries = [];
+  const entries: TarEntry[] = [];
   let offset = 0;
 
   while (offset + BLOCK_SIZE <= tar.length) {
