@@ -20,7 +20,7 @@ tools:
 automated_tests: false
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 entities:
   - ai-model
@@ -82,15 +82,14 @@ rows:
 
 {{ site.claude_code }} refuses to start outside the range, and updates only to releases inside it.
 Use releases that you tested through {{ site.ai_gateway }}, `2.1.285` or later for both bounds, in the form that `claude --version` prints.
-A release earlier than `2.1.285` doesn't keep every session on the gateway, and {{ site.claude_code }} can update to any release inside the range, so test those too.
+{{ site.claude_code }} 2.1.285 added the `allowedProviders` managed setting, which limits the API providers a computer may use.
+{{ site.claude_code }} can update to any release inside the range, so test those releases too.
 If the current range doesn't permit a release in the new range, install that release on each computer in the same maintenance window as the new build.
 
 ### Move to a new model
 
 Create the new model as a separate [AI Model](/ai-gateway/entities/ai-model/) that has the same settings as the earlier one.
 Replace `anthropic` and `okta-oidc` with the AI Model Provider and AI Auth Strategy of your earlier AI Model, and `claude-sonnet-5-5` with the new model name:
-
-<!-- TODO: Test this entity on a {{site.konnect_short_name}} AI Gateway before publishing. -->
 
 {% entity_examples %}
 ai_gateway_models:

@@ -187,7 +187,7 @@ kong-harnesses uses the machine-wide profile only when administrators alone can 
 Deploy to one test computer for each platform and policy group, and roll out to the group after [Validate](#validate) passes.
 
 1. Install {{ site.claude_code }} `2.1.285` or later on each computer with the [native installer](https://code.claude.com/docs/en/setup), run as each developer.
-   Earlier versions don't enforce `allowedProviders`.
+   {{ site.claude_code }} 2.1.285 added the `allowedProviders` managed setting, which limits the API providers a computer may use.
 1. Install kong-harnesses system-wide at the `--executable` path, and your private gateway CA in the system trust store and, with `--wsl inherit`, in each WSL distribution.
 1. Install the build for your platform.
    The install command checks the target paths first.
