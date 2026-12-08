@@ -117,6 +117,7 @@ ai_gateway_policies:
       remove:
         headers:
           - anthropic-beta
+          - x-api-key
         querystring:
           - beta
         body:
@@ -166,6 +167,7 @@ ai_gateway_policies:
       remove:
         headers:
           - anthropic-beta
+          - x-api-key
         querystring:
           - beta
         body:
