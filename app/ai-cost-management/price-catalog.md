@@ -171,10 +171,13 @@ rows:
 {% endtable %}
 <!--vale on-->
 
-The catalog matches the billing region to a region factor exactly, ignoring case.
-If no region factor matches the billing region, the entry's `*` region factor applies, if it has one.
-Otherwise, the request bills at the standard rate.
-A request without a billing region always bills at the standard rate.
+To find the factors for a request, {{site.ai_gateway}} looks up the request's billing region in the model's catalog entry. The lookup isn't case-sensitive:
+
+* If the entry lists the billing region, {{site.ai_gateway}} applies that region's factors.
+* If the entry doesn't list the billing region but has a `*` region, {{site.ai_gateway}} applies the `*` region's factors.
+* If the entry has neither, {{site.ai_gateway}} bills the request at the model's price with no regional adjustment.
+
+A request without a billing region always bills at the model's price with no regional adjustment, even if the entry has a `*` region.
 
 Region factors apply only to requests priced from the price catalog.
 You can't set region factors with an override.
