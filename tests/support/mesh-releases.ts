@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
-type MeshRelease = { version: string; release: string; latest?: boolean };
+type MeshRelease = { version: string; release: string; label?: string; latest?: boolean; lts?: boolean };
 
 const PRODUCT_FILE = join(dirname(fileURLToPath(import.meta.url)), "../../app/_data/products/mesh.yml");
 
@@ -31,3 +31,17 @@ export const latestV2Version = v2Releases
   .at(-1) as string;
 
 export const latestVersion = releases.find((release) => release.latest)?.version as string;
+
+const latestMajor = latestVersion.split(".")[0];
+
+export function latestMajorDropdownOptions(path: string): { text: string; value: string }[] {
+  return releases
+    .filter((release) => release.release.split(".")[0] === latestMajor)
+    .sort((a, b) => compareVersions(b.release, a.release))
+    .map((release) => {
+      const name = release.label ?? release.release;
+      const suffix = `${release.latest ? " (latest)" : ""}${release.lts ? " (LTS)" : ""}`;
+
+      return { text: `${name}${suffix}`, value: release.latest ? path : `${path}${name}/` };
+    });
+}

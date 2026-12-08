@@ -1,6 +1,6 @@
 import { test, expect } from "../fixtures/index.js";
 import { canonicalUrl } from "../support/canonical.js";
-import { latestV2Version, latestVersion, v2ReleaseNames } from "../support/mesh-releases.js";
+import { latestMajorDropdownOptions, latestV2Version, latestVersion, v2ReleaseNames } from "../support/mesh-releases.js";
 
 test.describe("Mesh version endpoints", () => {
   test.describe("/mesh/v2/latest_version/", () => {
@@ -55,13 +55,13 @@ test.describe("Mesh v2 pages show the v2 patch version, not the current major", 
   ];
 
   for (const url of urls) {
-    test(`${url} shows the v2 patch`, async ({ versions, meshPatches }) => {
+    test(`${url} shows the v2 patch`, async ({ versions }) => {
       await versions.goto(url);
       // Prerequisites live in collapsed accordions that innerText skips, so check the rendered HTML.
       const html = await versions.html();
 
-      expect.soft(html).toContain(meshPatches.v2);
-      expect.soft(html).not.toContain(meshPatches.current);
+      expect.soft(html).toContain(latestV2Version);
+      expect.soft(html).not.toContain(latestVersion);
     });
   }
 });
@@ -69,15 +69,14 @@ test.describe("Mesh v2 pages show the v2 patch version, not the current major", 
 test.describe("Mesh v2 pages with Docker image tags", () => {
   test("/mesh/v2/deploy-multi-zone-global-control-plane-universal-docker/ renders kong/kuma-cp with the v2 patch tag", async ({
     versions,
-    meshPatches,
   }) => {
     await versions.goto("/mesh/v2/deploy-multi-zone-global-control-plane-universal-docker/");
 
     // Syntax highlighting can split code across spans, so assert against the rendered visible text.
-    await expect.soft(versions.body).toContainText(`kong/kuma-cp:${meshPatches.v2}`, { useInnerText: true });
+    await expect.soft(versions.body).toContainText(`kong/kuma-cp:${latestV2Version}`, { useInnerText: true });
     await expect
       .soft(versions.body)
-      .not.toContainText(`kong/kuma-cp:${meshPatches.current}`, { useInnerText: true });
+      .not.toContainText(`kong/kuma-cp:${latestVersion}`, { useInnerText: true });
   });
 });
 
@@ -88,12 +87,12 @@ test.describe("Mesh v2 pages without min_version pulling the shared kumactl prer
   ];
 
   for (const url of urls) {
-    test(`${url} shows the v2 patch`, async ({ versions, meshPatches }) => {
+    test(`${url} shows the v2 patch`, async ({ versions }) => {
       await versions.goto(url);
       const html = await versions.html();
 
-      expect.soft(html).toContain(meshPatches.v2);
-      expect.soft(html).not.toContain(meshPatches.current);
+      expect.soft(html).toContain(latestV2Version);
+      expect.soft(html).not.toContain(latestVersion);
     });
   }
 });
@@ -122,9 +121,9 @@ test.describe("Mesh v2 pages point installer.sh at the v2 installer", () => {
 
 test.describe("Mesh v2 policy example pages show older version banner", () => {
   const path = "/mesh/v2/policies/meshtls/examples/set-specific-tls-version/";
-  const latestPath = "/mesh/policies/meshtls/examples/set-specific-tls-version/";
+  const latestPath = "/mesh/policies/meshtls/examples/set-tls-version-and-ciphers/";
 
-  test.skip(`${path} shows older version banner with link to latest`, async ({ versions }) => {
+  test(`${path} shows older version banner with link to latest`, async ({ versions }) => {
     await versions.goto(path);
 
     await expect(versions.oldDocBanner).toContainText(
@@ -134,7 +133,7 @@ test.describe("Mesh v2 policy example pages show older version banner", () => {
     await expect(versions.oldDocBannerLink).toHaveAttribute("href", latestPath);
   });
 
-  test.skip(`${path} has canonical URL pointing to latest version`, async ({ seo }) => {
+  test(`${path} has canonical URL pointing to latest version`, async ({ seo }) => {
     await seo.goto(path);
 
     await expect(seo.canonical).toHaveAttribute("href", canonicalUrl(latestPath));
@@ -142,12 +141,12 @@ test.describe("Mesh v2 policy example pages show older version banner", () => {
 });
 
 test.describe("Evergreen mesh pages keep the current major", () => {
-  test("/mesh/sbom/ shows the current-major patch, not v2", async ({ versions, meshPatches }) => {
+  test("/mesh/sbom/ shows the current-major patch, not v2", async ({ versions }) => {
     await versions.goto("/mesh/sbom/");
     const html = await versions.html();
 
-    expect.soft(html).toContain(meshPatches.current);
-    expect.soft(html).not.toContain(meshPatches.v2);
+    expect.soft(html).toContain(latestVersion);
+    expect.soft(html).not.toContain(latestV2Version);
   });
 });
 
@@ -178,6 +177,15 @@ test.describe("Evergreen mesh policy reference pages link to previous versions",
 
   test("selects the page itself in the version dropdown", async ({ versions }) => {
     await expect(versions.releasesDropdown).toHaveValue(path);
+  });
+
+  test("lists every release of the latest major in the version dropdown", async ({ versions }) => {
+    const options = latestMajorDropdownOptions(path);
+
+    await expect(versions.releasesDropdownOptions).toHaveText(options.map((option) => option.text));
+    for (const [index, option] of options.entries()) {
+      await expect(versions.releasesDropdownOptions.nth(index)).toHaveAttribute("value", option.value);
+    }
   });
 
   test("lists the v2 version in the previous versions info box", async ({ versions }) => {

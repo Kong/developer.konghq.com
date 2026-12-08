@@ -5,6 +5,7 @@ export class VersionsPage {
   readonly oldDocBanner: Locator;
   readonly oldDocBannerLink: Locator;
   readonly releasesDropdown: Locator;
+  readonly releasesDropdownOptions: Locator;
   readonly previousVersionsHeading: Locator;
   readonly previousVersionsLink: Locator;
 
@@ -13,6 +14,7 @@ export class VersionsPage {
     this.oldDocBanner = page.locator(".warning");
     this.oldDocBannerLink = this.oldDocBanner.locator("a");
     this.releasesDropdown = page.locator("#releases-dropdown");
+    this.releasesDropdownOptions = this.releasesDropdown.locator("option");
     const infoBox = page.locator(".info-box");
     this.previousVersionsHeading = infoBox.getByText("Previous Versions of this page");
     this.previousVersionsLink = infoBox.getByRole("link", { name: "See Kong Mesh v2 version" });

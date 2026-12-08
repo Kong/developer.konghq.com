@@ -18,12 +18,9 @@ export type Fixtures = {
   versions: VersionsPage;
 };
 
-export type MeshPatches = { v2: string; current: string };
-
 export type WorkerFixtures = {
   apiContext: APIRequestContext;
   skillsIndex: SkillsIndex;
-  meshPatches: MeshPatches;
 };
 
 export const test = base.extend<Fixtures, WorkerFixtures>({
@@ -60,20 +57,6 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       const response = await apiContext.get(INDEX_PATH);
       await expect(response).toBeOK();
       await use((await response.json()) as SkillsIndex);
-    },
-    { scope: "worker" },
-  ],
-
-  meshPatches: [
-    async ({ apiContext }, use) => {
-      const [v2, current] = await Promise.all(
-        ["/mesh/v2/latest_version/", "/mesh/latest_version/"].map(async (path) => {
-          const response = await apiContext.get(path);
-          await expect(response).toBeOK();
-          return (await response.text()).trim();
-        }),
-      );
-      await use({ v2, current });
     },
     { scope: "worker" },
   ],
