@@ -29,14 +29,12 @@ related_resources:
     url: /kong-harnesses/roll-out-claude-code-through-mdm/
 ---
 
-A gateway settings route is a path on your gateway that serves the {{ site.claude_code }} policy as JSON, called the gateway settings.
+A gateway settings route is a path on your gateway that serves the {{ site.claude_code }} policy, so a change to models, permissions, or MCP servers reaches the computers without a new deployment.
 A build with a route splits the settings in two.
 The machine settings connect {{ site.claude_code }} to the gateway, and you deploy them to the computers.
-The gateway settings, such as models, permissions, and MCP servers, come from the route.
-On each computer, kong-harnesses runs as the policy helper of {{ site.claude_code }}.
-It fetches the gateway settings when {{ site.claude_code }} starts, and again at each refresh.
-Computers then get changes such as model pins from the route without a new deployment.
-A running {{ site.claude_code }} session keeps its model until the developer restarts it.
+The gateway settings come from the route.
+kong-harnesses fetches them as the policy helper of {{ site.claude_code }}, at each start and refresh.
+A running session keeps its model until the developer restarts it.
 
 ## Move the settings to the route
 
@@ -71,8 +69,9 @@ A running {{ site.claude_code }} session keeps its model until the developer res
    The response must be `200` with `Content-Type: application/json`.
 1. Deploy the machine settings.
 
-Without a public key, anyone who can change the route response can change the policy, including settings that run commands.
-{{ site.claude_code }} runs a hook from the route without asking developers to approve it, so a hook added to the route body runs on every managed computer.
+{:.warning}
+> Without a public key, anyone who can change the route response can change the policy, including settings that run commands.
+> {{ site.claude_code }} runs a hook from the route without asking developers to approve it, so a hook in the route body runs on every managed computer.
 
 ## Change the gateway settings
 
