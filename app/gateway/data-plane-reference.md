@@ -448,20 +448,7 @@ Learn how to resolve some common issues with data plane nodes.
 
 **Problem:** A data plane node shows the **No config** sync status, which means it doesn't have a configuration applied and isn't serving traffic.
 
-**Solution:** Select the node to read the explanation on the **Current config** card, then resolve the cause:
-
-* **A last known good configuration isn't available for this {{site.base_gateway}} version.** 
-No node running that version has applied a configuration on this control plane, so {{site.konnect_short_name}} doesn't have one to send. 
-Fix the configuration the node rejected, or bring up a node on a version that can apply the current configuration.
-
-* **The node rejected both the latest and the last known good configurations.** 
-This usually means the node is missing a plugin that both configurations use. 
-The error history lists each rejection separately. 
-Install the missing plugins on the node, or publish a configuration the node can apply.
-
-* **The node uses incremental configuration sync.** 
-{{site.konnect_short_name}} doesn't send a last known good configuration to nodes using [incremental configuration sync](/gateway/incremental-config-sync/). 
-Fix the configuration the node rejected.
+**Solution:** Select the node to read the explanation on the **Current config** card, then resolve the cause.
 
 ### Data plane node shows Last known good config
 
