@@ -74,7 +74,7 @@ Verify every downloaded package before installing it or adding it to an MDM tool
 The SHA-256 checksum confirms the file is complete.
 The build provenance confirms that a Kong GitHub Actions workflow built it from the release tag on a GitHub-hosted runner.
 Kong signs the macOS package and binary with its Developer ID, and Apple notarizes them.
-Kong Inc. signs the Windows installer with Authenticode.
+Kong Inc. signs the Windows installer with a code-signing certificate.
 Each release includes a CycloneDX SBOM for each platform.
 
 {:.warning}
@@ -324,7 +324,7 @@ When kong-harnesses runs from `C:\Program Files\Kong\kong-harnesses`, [`kong-har
    ```
 
    The command prints `0` when installation completes, or `3010` when installation completes and requires you to schedule a restart.
-   Because `/qn` suppresses error dialogs, any other exit code means the installation failed.
+   Because `/qn` suppresses error dialog boxes, any other exit code means the installation failed.
 
 Installing a newer `.msi` replaces the installed version in place, and Windows Installer refuses an older installer.
 

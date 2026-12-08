@@ -237,7 +237,7 @@ rows:
       - blocks:
         - type: text
           config: |
-            If your organization manages its computers with an MDM tool, a _fleet build_ packages the kong-harnesses settings once and deploys them to every managed computer, so developers don't configure anything.
+            If your organization manages its computers with an MDM tool, a fleet build packages the kong-harnesses settings once and deploys them to every managed computer, so developers don't configure anything.
 
   - columns:
     - blocks:
