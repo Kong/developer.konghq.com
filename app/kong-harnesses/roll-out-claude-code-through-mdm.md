@@ -96,6 +96,7 @@ With a static-key profile, each developer first runs `kong-harnesses login --pro
    To make {{ site.claude_code }} in WSL read the Windows managed settings, add `--wsl inherit`.
    A Windows build requires a {{ site.claude_code }} minimum version.
    If your policy sets `requiredMinimumVersion`, pass that version to `--claude-code-minimum`.
+   Replace `DESKTOP_POLICY_FILE` with the current Claude Desktop machine policy, or the flag with `--no-desktop-policy`.
 
    ```powershell
    kong-harnesses fleet build --profile work --platform windows --delivery DELIVERY --executable 'C:\Program Files\Kong\kong-harnesses\kong-harnesses.exe' --policy 'POLICY_FILE' --desktop-policy 'DESKTOP_POLICY_FILE' --claude-code-minimum 2.1.285 --mcp-servers MCP_MODE --output-dir fleet-windows-GROUP
@@ -105,7 +106,6 @@ With a static-key profile, each developer first runs `kong-harnesses login --pro
    {% endnavtabs %}
 
    Replace `POLICY_FILE` with the current policy, or the flag with `--no-policy`.
-   On Windows, replace `DESKTOP_POLICY_FILE` with the current Claude Desktop machine policy, or the flag with `--no-desktop-policy`.
    Replace `MCP_MODE` with `exclusive`, `allowlist`, or `any` and the flags it needs, and `GROUP` with a name without spaces.
 1. Check the build folder with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/), for example `kong-harnesses fleet check fleet-macos-GROUP`.
 1. Review the policy changes that `fleet build` printed.
@@ -194,7 +194,7 @@ Deploy to one test computer for each platform and policy group, and roll out to 
    If it prints `Not installed:` or `could not be written in full`, fix the cause that it names and run it again.
    Delete only a file or link at the exact path of a build file, never a system folder.
 
-{% navtabs "fleet-deploy" %}
+{% navtabs "fleet-build" %}
 {% navtab "macOS" %}
 
 1. Copy the output folder to a Mac with `ditto` or `rsync -a`, and run the `pkgbuild` command that `fleet build` printed.
@@ -244,25 +244,50 @@ On each test computer, as a developer without a saved kong-harnesses sign-in:
 1. If the profile has gateway MCP servers, run `/mcp` and confirm that every server connects.
 1. If you use `--wsl inherit` or `--host-settings merge`, also test in WSL or each host app, as [WSL and host apps](#wsl-and-host-apps) describes.
 
+{% navtabs "fleet-build" %}
+{% navtab "macOS" %}
+
 {% table %}
 columns:
-  - title: Platform
-    key: platform
   - title: File build
     key: file
   - title: MDM build
     key: managed
 rows:
-  - platform: macOS
-    file: "`(drop-ins)` or `(file + drop-ins)`"
+  - file: "`(drop-ins)` or `(file + drop-ins)`"
     managed: "`(plist)`, or a `, merged` list that starts with `plist`"
-  - platform: Linux
-    file: "`(drop-ins)` or `(file + drop-ins)`"
+{% endtable %}
+
+{% endnavtab %}
+{% navtab "Linux" %}
+
+{% table %}
+columns:
+  - title: File build
+    key: file
+  - title: MDM build
+    key: managed
+rows:
+  - file: "`(drop-ins)` or `(file + drop-ins)`"
     managed: Not supported
-  - platform: Windows
-    file: "`(drop-ins)` or `(file + drop-ins)`"
+{% endtable %}
+
+{% endnavtab %}
+{% navtab "Windows" %}
+
+{% table %}
+columns:
+  - title: File build
+    key: file
+  - title: MDM build
+    key: managed
+rows:
+  - file: "`(drop-ins)` or `(file + drop-ins)`"
     managed: "`(HKLM)`, or a `, merged` list that starts with `HKLM`"
 {% endtable %}
+
+{% endnavtab %}
+{% endnavtabs %}
 
 ## Troubleshoot a failed rollout
 
