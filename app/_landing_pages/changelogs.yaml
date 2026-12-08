@@ -96,7 +96,7 @@ rows:
           - type: card
             config:
               title: "kong-harnesses"
-              description: "Release notes for kong-harnesses, the CLI that sets up coding harnesses to work through {{site.ai_gateway}}."
+              description: "Release notes for kong-harnesses, which sets up and manages coding harnesses against Kong {{site.ai_gateway}}."
               cta:
                 text: "kong-harnesses changelog"
                 url: /kong-harnesses/changelog/

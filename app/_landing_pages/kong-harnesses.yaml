@@ -1,7 +1,7 @@
 metadata:
   title: kong-harnesses
   content_type: landing_page
-  description: This page is an introduction to kong-harnesses, the CLI that sets up coding harnesses, such as {{site.claude_code}}, to work through {{site.ai_gateway}}.
+  description: This page is an introduction to kong-harnesses, which sets up and manages coding harnesses against Kong {{site.ai_gateway}}.
   tools:
     - kong-harnesses
   breadcrumbs:
@@ -11,7 +11,7 @@ rows:
       type: h1
       text: "kong-harnesses"
       sub_text: |
-        Set up and manage coding harnesses, such as {{site.claude_code}}, on {{site.ai_gateway}}
+        Set up and manage coding harnesses against Kong {{site.ai_gateway}}
 
   - header:
     columns:
@@ -21,10 +21,10 @@ rows:
         blocks:
         - type: text
           config: |
-            kong-harnesses is a CLI that sets up coding harnesses, such as {{site.claude_code}}, to send their model requests through {{site.ai_gateway}}.
+            kong-harnesses sets up and manages coding harnesses against Kong {{site.ai_gateway}}.
+            It supports {{site.claude_code}}.
             A developer signs in once with the credential that their administrator chooses, and every session after that goes through the gateway, so the company's models, policies, and spend tracking apply to their work.
             An administrator describes the setup once in a profile, then hands it to developers or builds it into managed settings for every company computer.
-            kong-harnesses supports {{site.claude_code}}.
 
       - header:
           type: h2
@@ -82,7 +82,7 @@ rows:
 
             **Profile**: The file that names the gateway, how you sign in, and the settings of each coding harness. It holds no secrets. [`profile apply`](/kong-harnesses/profile/apply/) writes its settings into the coding harness on this computer.
 
-            **Gateway**: The {{site.ai_gateway}} that the coding harness sends its model requests to. An administrator sets it up with an [AI Model](/ai-gateway/entities/ai-model/) and an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/).
+            **Gateway**: The Kong {{site.ai_gateway}} that the coding harness sends its model requests to. An administrator sets it up with an [AI Model](/ai-gateway/entities/ai-model/) and an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/).
 
             **Sign-in**: How kong-harnesses proves to the gateway who you are, through your identity provider or with a key from your administrator. kong-harnesses keeps the sign-in in the computer's secret store, not in the coding harness settings.
 

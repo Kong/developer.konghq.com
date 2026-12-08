@@ -31,9 +31,9 @@ rows:
           config:
             title: kong-harnesses
             description: |
-              kong-harnesses is the CLI that sets up coding harnesses, such as Claude Code, to work through
-              {{site.ai_gateway}}. It manages connection profiles, signs developers in, and builds managed
-              settings for an organization's computers.
+              kong-harnesses sets up and manages coding harnesses against Kong {{site.ai_gateway}}. It manages
+              connection profiles, signs developers in, and builds managed settings for an organization's
+              computers.
             icon: /assets/icons/code.svg
             cta:
               text:
