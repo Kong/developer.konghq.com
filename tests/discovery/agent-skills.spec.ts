@@ -16,13 +16,13 @@ const expectedSkills = readExpectedSkills();
 test.describe("index", () => {
   test("GET returns 200 with application/json", async ({ request }) => {
     const response = await request.get(INDEX_PATH);
-    expect(response).toBeOK();
+    await expect(response).toBeOK();
     expect(response.headers()["content-type"]).toMatch(/^application\/json/);
   });
 
   test("HEAD returns 200 with application/json", async ({ request }) => {
     const response = await request.head(INDEX_PATH);
-    expect(response).toBeOK();
+    await expect(response).toBeOK();
     expect(response.headers()["content-type"]).toMatch(/^application\/json/);
   });
 
@@ -61,11 +61,11 @@ test.describe("skill artifacts", () => {
         const { url } = findEntry(skillsIndex, skill.name);
 
         const head = await request.head(url);
-        expect(head).toBeOK();
+        await expect(head).toBeOK();
         expect(head.headers()["content-type"]).toMatch(expectedContentType);
 
         const response = await request.get(url);
-        expect(response).toBeOK();
+        await expect(response).toBeOK();
         expect(response.headers()["content-type"]).toMatch(expectedContentType);
         if (skill.type === "archive") {
           expect(response.headers()["content-encoding"]).toBeUndefined();

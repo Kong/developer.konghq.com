@@ -28,7 +28,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     async ({ playwright }, use) => {
       const context = await playwright.request.newContext({ baseURL });
       const response = await context.get(INDEX_PATH);
-      expect(response).toBeOK();
+      await expect(response).toBeOK();
       await use((await response.json()) as SkillsIndex);
       await context.dispose();
     },
