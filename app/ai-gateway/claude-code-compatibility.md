@@ -83,7 +83,7 @@ In each tested provider mode, the tests verify the following behaviors:
 
 ## kong-harnesses features by {{site.ai_gateway}} version
 
-[kong-harnesses](/kong-harnesses/) works with {{site.ai_gateway}} 2.3 or later, with the features in the following table.
+[kong-harnesses](/kong-harnesses/) works with {{site.ai_gateway}} 2.3 or later, with the features in the following table. The table lists only what Kong has tested.
 For the operating systems and {{ site.claude_code }} release that kong-harnesses needs, see [Requirements](/kong-harnesses/install/#requirements).
 
 {% table %}
@@ -96,13 +96,17 @@ rows:
   - feature: Sign-in with an identity provider
     v2_3: "Yes"
   - feature: Sign-in with a static key
-    v2_3: "Yes, with a `key-auth` strategy that reads the `x-api-key` header"
+    v2_3: "Yes, in the Anthropic API provider mode, with a `key-auth` strategy that reads the `x-api-key` header"
   - feature: Sign-in with a Claude subscription
     v2_3: "Yes"
   - feature: Anthropic API provider mode
     v2_3: "Yes"
+  - feature: Foundry provider mode
+    v2_3: "Yes"
+  - feature: Mantle provider mode
+    v2_3: "Yes"
   - feature: Fleet builds
-    v2_3: "Yes, from a profile that signs in with an identity provider"
+    v2_3: "Yes, from a profile that signs in with an identity provider or a static key"
   - feature: Gateway settings route
     v2_3: "Yes"
   - feature: Gateway model list
