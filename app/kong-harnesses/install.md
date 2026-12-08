@@ -1,6 +1,6 @@
 ---
-title: Install kong-harnesses for every user of a computer
-description: Install kong-harnesses system-wide on macOS, Windows, and Linux using platform installers, verify downloads, and deploy packages with an MDM tool.
+title: Install kong-harnesses
+description: Install kong-harnesses on macOS, Windows, or Linux, check its requirements and compatibility, and install system-wide packages for every user of a computer or for managed computers.
 content_type: reference
 layout: reference
 
@@ -35,10 +35,96 @@ related_resources:
     url: /kong-harnesses/remove-kong-harnesses/
 ---
 
-Administrators use platform installers to install kong-harnesses for every user of a computer or to deploy it across managed computers with a mobile device management (MDM) tool.
-Developers installing kong-harnesses for their own account use the single-user steps on the [kong-harnesses page](/kong-harnesses/#install-kong-harnesses).
+Check the [requirements](#requirements) and [compatibility](#compatibility) first.
+To install kong-harnesses for your own account, follow [Install for your account](#install-for-your-account).
+Administrators who install it for every user of a computer, or on managed computers with a mobile device management (MDM) tool, use the [platform installers](#install-for-every-user-of-a-computer).
 
-## Platform packages
+## Requirements
+
+kong-harnesses needs the following.
+
+{% table %}
+columns:
+  - title: Component
+    key: component
+  - title: Requirement
+    key: requirement
+rows:
+  - component: "{{site.ai_gateway}}"
+    requirement: "2.2 or later. See [Compatibility](#compatibility)."
+  - component: Operating system
+    requirement: macOS, Windows 11, or Linux with a desktop session that runs GNOME Keyring or KWallet
+  - component: Processor
+    requirement: "x64 (`amd64`) or Arm (`arm64`)"
+  - component: "{{ site.claude_code }}"
+    requirement: "2.1.278 or later. kong-harnesses doesn't set up an earlier release."
+{% endtable %}
+
+## Compatibility
+
+kong-harnesses works with {{site.ai_gateway}} 2.2 or later.
+The following table lists the features that Kong has tested on each version.
+
+{% feature_table %}
+item_title: Feature
+columns:
+  - title: "{{site.ai_gateway}} 2.2"
+    key: v2_2
+  - title: "{{site.ai_gateway}} 2.3"
+    key: v2_3
+features:
+  - title: Sign-in with an identity provider
+    v2_2: true
+    v2_3: true
+  - title: Sign-in with a static key
+    v2_2: "In the Anthropic API provider mode, with a `key-auth` strategy that reads the `x-api-key` header"
+    v2_3: "In the Anthropic API provider mode, with a `key-auth` strategy that reads the `x-api-key` header"
+  - title: Sign-in with a Claude subscription
+    v2_2: true
+    v2_3: true
+  - title: Anthropic API provider mode
+    v2_2: true
+    v2_3: true
+  - title: Foundry provider mode
+    v2_2: true
+    v2_3: true
+  - title: Mantle provider mode
+    v2_2: "Through an Anthropic-format AI Model"
+    v2_3: true
+  - title: Claude on Amazon Bedrock
+    v2_2: "Set up as in [the Bedrock how-to](/how-to/use-claude-code-with-ai-gateway-bedrock/)"
+    v2_3: "Set up as in [the Bedrock how-to](/how-to/use-claude-code-with-ai-gateway-bedrock/)"
+  - title: Fleet builds
+    v2_2: "From a profile that signs in with an identity provider or a static key"
+    v2_3: "From a profile that signs in with an identity provider or a static key"
+  - title: Gateway settings route
+    v2_2: true
+    v2_3: true
+  - title: Gateway model list
+    subtitle: "The {{ site.claude_code }} model picker shows the models in the profile."
+    v2_2: false
+    v2_3: false
+{% endfeature_table %}
+
+## Install for your account
+
+{% navtabs "install-kong-harnesses" %}
+{% navtab "macOS" %}
+{% include tools/kong-harnesses/install/osx.md %}
+{% endnavtab %}
+{% navtab "Linux" %}
+{% include tools/kong-harnesses/install/linux.md %}
+{% endnavtab %}
+{% navtab "Windows" %}
+{% include tools/kong-harnesses/install/windows.md %}
+{% endnavtab %}
+{% endnavtabs %}
+
+## Install for every user of a computer
+
+Platform installers install kong-harnesses for every user of a computer, and administrators can deploy them with an MDM tool.
+
+### Platform packages
 
 Download packages from the kong-harnesses Cloudsmith repository at `https://cloudsmith.io/~kong/repos/kong-harnesses/packages/`.
 Choose `_amd64` for Intel and AMD (x64) processors, or `_arm64` for Arm processors such as Apple silicon.
@@ -68,7 +154,7 @@ rows:
 
 Pre-releases don't include Windows installers.
 
-## Check a downloaded file
+### Check a downloaded file
 
 Verify every downloaded package before installing it or adding it to an MDM tool.
 The SHA-256 checksum confirms the file is complete.
@@ -156,7 +242,7 @@ The build provenance check needs the [GitHub CLI](https://cli.github.com/).
 {% endnavtab %}
 {% endnavtabs %}
 
-## macOS installer package
+### macOS installer package
 
 The macOS installer package (`.pkg`) installs `kong-harnesses` in `/usr/local/bin` for every user and writes `LICENSE` and third-party notices (`COPYRIGHT`) to `/usr/local/share/doc/kong-harnesses`.
 Kong signs the package with its Developer ID Installer certificate and Apple notarizes it.
@@ -167,7 +253,7 @@ The notarization ticket is stapled to the package, so it installs without networ
 > On an Intel Mac, Homebrew installs `kong-harnesses` at `/usr/local/bin/kong-harnesses`, and a release archive can also go to that path.
 > Package removal cannot distinguish a release archive copy from the package copy.
 
-### Install on macOS
+#### Install on macOS
 
 The macOS package preserves permissions on existing folders.
 If `/usr/local` or `/usr/local/bin` doesn't exist, the package creates it writable only by administrators.
@@ -205,7 +291,7 @@ If `/usr/local` or `/usr/local/bin` doesn't exist, the package creates it writab
 
 Installing a newer macOS package replaces the installed version.
 
-### Deploy on macOS with an MDM tool
+#### Deploy on macOS with an MDM tool
 
 The macOS package preserves permissions on existing folders and doesn't contain installer scripts.
 Upload the verified `.pkg` (with passing checksum, provenance, Developer ID Installer signature, and Apple notarization checks) to your MDM tool, for example Jamf Pro, without modification.
@@ -228,7 +314,7 @@ Upload the verified `.pkg` (with passing checksum, provenance, Developer ID Inst
    * **Microsoft Intune:** The receipt `version` matches and `/usr/local/bin/kong-harnesses version` on the test Mac prints the release version with its leading `v`, for example `v1.2.3`.
      Intune's **macOS app (PKG)** type can't report installation success for this package, because its [unmanaged macOS PKG detection rules](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos#step-4--detection-rules) check only included `.app` bundles and this package installs a CLI binary without a `.app` bundle.
 
-### Remove from macOS
+#### Remove from macOS
 
 Follow these steps to remove only the files installed by the macOS package:
 
@@ -302,7 +388,7 @@ Follow these steps to remove only the files installed by the macOS package:
    sudo pkgutil --forget com.konghq.kong-harnesses
    ```
 
-## Windows installer
+### Windows installer
 
 The Windows installer (`.msi`) installs `kong-harnesses.exe` in `C:\Program Files\Kong\kong-harnesses` for every user on Windows 11 and adds that folder to the system `PATH`.
 kong-harnesses doesn't support Windows 10.
@@ -313,7 +399,7 @@ kong-harnesses doesn't support Windows 10.
 
 When kong-harnesses runs from `C:\Program Files\Kong\kong-harnesses`, [`kong-harnesses doctor`](/kong-harnesses/doctor/) also checks these permissions and shows the fix.
 
-### Install on Windows
+#### Install on Windows
 
 1. Download the Windows installer for your processor from [Platform packages](#platform-packages) and verify it using [Check a downloaded file](#check-a-downloaded-file).
 1. Open PowerShell as an administrator.
@@ -328,13 +414,13 @@ When kong-harnesses runs from `C:\Program Files\Kong\kong-harnesses`, [`kong-har
 
 Installing a newer `.msi` replaces the installed version in place, and Windows Installer refuses an older installer.
 
-### Deploy on Windows with Intune
+#### Deploy on Windows with Intune
 
 Releases don't include an `.intunewin` file, so wrap the verified `.msi` installer and add one Windows app (Win32) for each processor type and each release.
 To deploy kong-harnesses for the first time, see [Deploy the kong-harnesses Windows installer with Intune](/kong-harnesses/deploy-with-intune/).
 To upgrade an existing Intune deployment to a new release, see [Upgrade the kong-harnesses Windows installer with Intune](/kong-harnesses/upgrade-with-intune/).
 
-### Remove from Windows
+#### Remove from Windows
 
 1. Ask each developer on the computer to [remove their sign-ins, settings, and profiles](/kong-harnesses/remove-kong-harnesses/).
 1. If Microsoft Intune manages the app, remove the **Required** assignment for the target users or devices before uninstalling so Intune doesn't reinstall it.
@@ -347,12 +433,12 @@ To upgrade an existing Intune deployment to a new release, see [Upgrade the kong
 
    If you don't have that `.msi` file, remove **Kong Harnesses** in **Settings** > **Apps** > **Installed apps**.
 
-## Linux packages
+### Linux packages
 
 On Ubuntu 26.04, 24.04, and 22.04 and Red Hat Enterprise Linux 9, the `.deb` and `.rpm` packages install `kong-harnesses` in `/usr/bin` for every user.
 The package manager handles upgrades and removal.
 
-### Install on Linux
+#### Install on Linux
 
 Download the Linux package for your distribution and processor from [Platform packages](#platform-packages), then verify it using [Check a downloaded file](#check-a-downloaded-file).
 Install the verified package, replacing `FILE` with the downloaded filename:
@@ -374,7 +460,7 @@ sudo dnf install ./FILE
 {% endnavtab %}
 {% endnavtabs %}
 
-### Remove from Linux
+#### Remove from Linux
 
 Ask each developer on the computer to [remove their sign-ins, settings, and profiles](/kong-harnesses/remove-kong-harnesses/) before uninstalling.
 Remove the kong-harnesses package with your distribution's package manager:
@@ -396,7 +482,7 @@ sudo dnf remove kong-harnesses
 {% endnavtab %}
 {% endnavtabs %}
 
-## Check the installation
+### Check the installation
 
 Open a new terminal so `PATH` changes take effect, then verify both the executable path and the installed version.
 

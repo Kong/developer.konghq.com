@@ -25,7 +25,7 @@ related_resources:
   - text: "Troubleshoot {{site.kong_harnesses}}"
     url: /kong-harnesses/troubleshooting/
   - text: "Install {{site.kong_harnesses}} for every user of a computer"
-    url: /kong-harnesses/install/
+    url: /kong-harnesses/install/#install-for-every-user-of-a-computer
 ---
 
 {{site.kong_harnesses}} has one command for each task.

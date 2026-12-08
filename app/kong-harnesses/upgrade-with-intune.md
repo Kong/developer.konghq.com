@@ -25,8 +25,8 @@ tags:
 related_resources:
   - text: Deploy the kong-harnesses Windows installer with Intune
     url: /kong-harnesses/deploy-with-intune/
-  - text: Install kong-harnesses for every user of a computer
-    url: /kong-harnesses/install/
+  - text: Install for every user of a computer
+    url: /kong-harnesses/install/#install-for-every-user-of-a-computer
   - text: kong-harnesses doctor
     url: /kong-harnesses/doctor/
   - text: Add Win32 app supersedence

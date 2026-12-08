@@ -33,8 +33,8 @@ related_resources:
     url: /kong-harnesses/delete-invalid-profiles-and-leftover-keys/
   - text: kong-harnesses
     url: /kong-harnesses/
-  - text: Install kong-harnesses for every user of a computer
-    url: /kong-harnesses/install/
+  - text: Install for every user of a computer
+    url: /kong-harnesses/install/#install-for-every-user-of-a-computer
   - text: Sign in with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses profile cleanup
