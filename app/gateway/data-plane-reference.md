@@ -446,7 +446,7 @@ Learn how to resolve some common issues with data plane nodes.
 
 ### Data plane node shows No config
 
-**Problem:** A data plane node shows the **No config** sync status, which means it doesn't have a configuration applied and isn't serving traffic.
+**Problem:** A data plane node shows the **No config** sync status, it doesn't have a configuration applied and isn't serving traffic.
 
 **Solution:** Select the node to read the explanation on the **Current config** card, then resolve the cause.
 
