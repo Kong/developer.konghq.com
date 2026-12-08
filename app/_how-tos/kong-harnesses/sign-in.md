@@ -69,6 +69,8 @@ cleanup:
 
 Connect {{ site.claude_code }} to your company's gateway with the profile from your administrator.
 On a computer that your organization manages with a [fleet build](/kong-harnesses/roll-out-claude-code-through-mdm/), skip `setup`: start {{ site.claude_code }} and sign in when the browser opens.
+With a static-key profile, first run `kong-harnesses login --profile PROFILE_NAME` and paste the key from your administrator.
+Replace `PROFILE_NAME` with the name of your installed profile.
 
 ## Set up with the profile
 
