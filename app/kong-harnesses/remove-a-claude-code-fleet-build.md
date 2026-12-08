@@ -1,6 +1,6 @@
 ---
 title: "Remove a {{ site.claude_code }} fleet build with kong-harnesses"
-description: Remove a {{ site.claude_code }} fleet build from managed computers by unassigning the deployment, generating a removal plan with kong-harnesses fleet remove, and deleting the build files.
+description: Remove a {{ site.claude_code }} fleet build from managed computers by removing the deployment assignment, generating a removal plan with kong-harnesses fleet remove, and deleting the build files.
 permalink: /kong-harnesses/remove-a-claude-code-fleet-build/
 
 content_type: reference
@@ -16,7 +16,7 @@ tools:
   - kong-harnesses
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 tags:
   - ai
@@ -47,8 +47,8 @@ Do the steps in this order, so that your deployment tool doesn't install the fil
 
 You need:
 
-* **kong-harnesses on your administration computer.** See [Install kong-harnesses for every user of a computer](/kong-harnesses/install/).
-* **The build record of the deployed build.** The record is the `kong-harnesses-fleet-BUILD_ID.json` file that the build wrote to its `--output-dir`.
+* **kong-harnesses on your administration computer.** See [Install for every user of a computer](/kong-harnesses/install/#install-for-every-user-of-a-computer).
+* **The build record of the deployed build.** The record is the `kong-harnesses-fleet-*.json` file that the build wrote to its `--output-dir`.
 * **The current MDM policy, for an MDM build.** Export the policy that the managed computers get now.
   For where each platform stores it, see [MDM policy location](/kong-harnesses/fleet-build-options/#mdm-policy-location).
 * **The current `managed-mcp.json`, for an `exclusive` MCP build.** Copy the file that the managed computers have now.
@@ -65,7 +65,7 @@ Before you unassign the deployment, have every developer on a managed computer d
    Replace `PROFILE_NAME` with your profile name.
    After you remove the build, `logout` can't read the profile to revoke the sign-in.
 1. If the developer applied the profile to {{ site.claude_code }} in their user settings, run [`kong-harnesses profile cleanup --client claude-code`](/kong-harnesses/profile/cleanup/).
-   The [`profile apply`](/kong-harnesses/profile/apply/) command sets up an agent CLI, such as {{ site.claude_code }}, to use a profile, and `profile cleanup` removes the settings that kong-harnesses added.
+   The [`profile apply`](/kong-harnesses/profile/apply/) command sets up a coding harness, such as {{ site.claude_code }}, to use a profile, and `profile cleanup` removes the settings that kong-harnesses added.
 
 ## Unassign the deployment
 

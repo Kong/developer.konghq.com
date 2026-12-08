@@ -1,6 +1,6 @@
 ---
 title: "{{site.kong_harnesses}} profile file"
-description: "Every field of a {{site.kong_harnesses}} profile, and which {{site.kong_harnesses}} releases read each profile schema version."
+description: "Reference for every field of a {{site.kong_harnesses}} profile, including the security identity, client settings, and schema versions."
 content_type: reference
 layout: reference
 
@@ -28,7 +28,7 @@ related_resources:
     url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
 ---
 
-A profile is a JSON document that sets where [{{site.ai_gateway}}](/ai-gateway/) is, how developers sign in, and how {{site.kong_harnesses}} sets up each agent CLI.
+A profile is a JSON document that sets where [{{site.ai_gateway}}](/ai-gateway/) is, how developers sign in, and how {{site.kong_harnesses}} sets up each coding harness.
 It doesn't contain secrets, so you can share one file with every developer.
 [`profile create`](/kong-harnesses/profile/create/) writes the file, [`profile edit`](/kong-harnesses/profile/edit/) changes it, and [`profile import`](/kong-harnesses/profile/import/) installs one, so edit a file manually only to set a field that these commands don't set.
 Print an installed profile with `kong-harnesses profile get PROFILE_NAME -o json | jq '.profile'`.
@@ -118,7 +118,7 @@ rows:
   - field: "`routes`, `clients`"
     required: true
     description: >-
-      The gateway routes, and the agent CLI blocks that use them.
+      The gateway routes, and the coding harness blocks that use them.
       See [Routes](#routes) and [Clients](#clients).
   - field: "`mcp_servers`, `mcp_gateway_hosts`"
     required: false
@@ -128,12 +128,12 @@ rows:
   - field: "`gateway_settings`"
     required: false
     description: >-
-      The policy route that serves {{ site.claude_code }} managed settings to a fleet build.
-      See [Use a policy route](/kong-harnesses/fleet-build-options/#use-a-policy-route).
+      The gateway settings route that serves {{ site.claude_code }} managed settings to a fleet build.
+      See [Use a gateway settings route](/kong-harnesses/fleet-build-options/#use-a-gateway-settings-route).
   - field: "`attribution`"
     required: false
     description: >-
-      Up to 8 HTTP headers that agent CLIs send with each request.
+      Up to 8 HTTP headers that coding harnesses send with each request, as `"attribution": {"headers": {"NAME": "VALUE"}}`.
       The gateway reads `Ai-Cost-NAME` headers as cost tags.
       A header can't be a reserved one, such as `Authorization`, `Cookie`, `Host`, `User-Agent`, or `X-Api-Key`.
   - field: "`gateway_ca_bundle`"
@@ -174,7 +174,7 @@ rows:
       They save the key with `login`.
   - value: "`environment_key`"
     when: >-
-      A CI job runs the agent CLI.
+      A CI job runs the coding harness.
       Each command reads `KONG_HARNESSES_STATIC_KEY`.
   - value: "`subscription`"
     when: >-
@@ -239,7 +239,7 @@ rows:
 A saved sign-in belongs to one security identity: the identity provider fields, `gateway_origin`, and `sign_in`.
 When a replacement profile changes any of them, developers sign in again, as [Sign in to a profile](/kong-harnesses/sign-in/#sign-in-to-a-profile) describes.
 An `environment_key` profile doesn't save a sign-in, and a change to other fields keeps it.
-You can't change the security identity while an agent CLI uses the profile.
+You can't change the security identity while a coding harness uses the profile.
 Run `profile cleanup` for that client or apply another profile there, replace the profile, then apply it again.
 
 ## Routes
@@ -271,7 +271,7 @@ rows:
 
 ## Clients
 
-`clients` has one block for each agent CLI that `profile apply` sets up.
+`clients` has one block for each coding harness that `profile apply` sets up.
 The only block is `claude-code`, and its `route` sets the route that it uses.
 A `subscription` profile requires an `anthropic-messages` route.
 

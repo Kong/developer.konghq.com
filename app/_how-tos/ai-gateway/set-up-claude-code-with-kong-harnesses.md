@@ -20,7 +20,7 @@ tools:
 automated_tests: false
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 entities:
   - ai-auth-strategy
@@ -217,8 +217,6 @@ kong-harnesses profile create --name quickstart --issuer 'YOUR_ISSUER_URL' --cli
 
 {% endnavtab %}
 {% endnavtabs %}
-
-This guide sets up only {{ site.claude_code }}, so you can ignore warnings about other agent CLIs.
 
 {:.info}
 > In production, the administrator creates the profile once and shares its HTTPS URL or JSON file with developers, who run [`kong-harnesses setup`](/kong-harnesses/setup/):

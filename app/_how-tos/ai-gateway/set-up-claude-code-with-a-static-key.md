@@ -267,8 +267,6 @@ kong-harnesses profile create --name quickstart --sign-in static-key --gateway-o
 ```
 
 kong-harnesses saves the profile and installs it on this computer.
-It also sends a test request without the key to the gateway route of each agent CLI that the profile sets up.
-This guide sets up only {{ site.claude_code }}, so you can ignore warnings about other agent CLIs.
 
 {:.info}
 > For production, use an `https://` gateway origin and publish the profile as [Profile hosting](/kong-harnesses/profiles-for-administrators/#profile-hosting) describes.

@@ -16,7 +16,7 @@ tools:
   - kong-harnesses
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 tags:
   - ai
@@ -92,7 +92,7 @@ Make these choices first, as described in [Plan a {{ site.claude_code }} fleet b
 * [Delivery method](/kong-harnesses/fleet-build-options/#choose-the-delivery-method) and [existing policy](/kong-harnesses/fleet-build-options/#check-your-existing-policy)
 * [MCP server mode](/kong-harnesses/fleet-build-options/#choose-an-mcp-server-mode)
 * [Host settings and WSL](/kong-harnesses/fleet-build-options/#choose-host-settings-and-wsl)
-* [Claude Desktop policy](/kong-harnesses/fleet-build-options/#include-the-claude-desktop-policy) and an optional [policy route](/kong-harnesses/fleet-build-options/#use-a-policy-route)
+* [Claude Desktop policy](/kong-harnesses/fleet-build-options/#include-the-claude-desktop-policy) and an optional [gateway settings route](/kong-harnesses/fleet-build-options/#use-a-gateway-settings-route)
 * [Version bounds](/kong-harnesses/fleet-build-options/#set-version-bounds) and [model overrides](/kong-harnesses/fleet-build-options/#override-models)
 
 Remove all secrets from the `--policy` and `--mcp-config` files, because every account on a computer can read them.
@@ -229,7 +229,7 @@ rows:
 {% endnavtab %}
 {% endnavtabs %}
 
-`--output-dir` also holds the build record, `kong-harnesses-fleet-BUILD_ID.json`.
+`--output-dir` also holds the build record, `kong-harnesses-fleet-*.json`.
 Keep it with your policy, because you need it for `--record` and `fleet remove`.
 
 Check the build folder with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/), for example `kong-harnesses fleet check fleet-macos-GROUP`.
@@ -417,7 +417,7 @@ rows:
       Server-managed settings outrank the build, and cached remote settings can stay for up to 24 hours.
       Remove the conflicting credentials, as in [Check your existing policy](/kong-harnesses/fleet-build-options/#check-your-existing-policy).
   - label: "`(helper)`"
-    fix: "On a build without a [policy route](/kong-harnesses/fleet-build-options/#use-a-policy-route), a `policyHelper` or `policyHelpers` key in the MDM policy, `managed-settings.json`, or `managed-settings.d/` overrides the managed settings. Remove it from all managed sources."
+    fix: "On a build without a [gateway settings route](/kong-harnesses/fleet-build-options/#use-a-gateway-settings-route), a `policyHelper` or `policyHelpers` key in the MDM policy, `managed-settings.json`, or `managed-settings.d/` overrides the managed settings. Remove it from all managed sources."
   - label: "`(parent process)`"
     fix: "Only the settings of a host app loaded. Start `claude` from a terminal to confirm, then deploy again."
 {% endtable %}

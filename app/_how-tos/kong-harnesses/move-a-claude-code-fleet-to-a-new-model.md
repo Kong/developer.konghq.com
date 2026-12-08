@@ -20,7 +20,7 @@ tools:
 automated_tests: false
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 entities:
   - ai-model
@@ -40,7 +40,7 @@ prereqs:
     - title: A fleet build
       content: |
         Roll out {{ site.claude_code }} with `kong-harnesses fleet build`.
-        Keep the record file of that build (`kong-harnesses-fleet-BUILD_ID.json`) and the policy that your computers get now.
+        Keep the record file of that build (`kong-harnesses-fleet-*.json`) and the policy that your computers get now.
     - title: Okta
       icon_url: /assets/icons/okta.svg
       include_content: prereqs/auth/oidc/okta-kong-harnesses
@@ -59,8 +59,8 @@ tldr:
 When Anthropic releases a new Claude model, your managed {{ site.claude_code }} computers keep using the earlier model until you move them.
 You add the new model to {{ site.ai_gateway }}, and then rebuild the fleet with the new model name.
 Developers switch the next time they restart {{ site.claude_code }}, so active sessions keep working.
-This page is for a build without a policy route.
-With a [policy route](/kong-harnesses/fleet-build-options/#use-a-policy-route), set the new model in the profile, and build again.
+This page is for a build without a gateway settings route.
+With a [gateway settings route](/kong-harnesses/fleet-build-options/#use-a-gateway-settings-route), set the new model in the profile, and build again.
 
 ## Create the new AI Model
 

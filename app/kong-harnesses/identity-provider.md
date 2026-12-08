@@ -14,7 +14,7 @@ tools:
   - kong-harnesses
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 tags:
   - cli
@@ -47,7 +47,7 @@ sequenceDiagram
   actor D as Developer
   participant K as kong-harnesses
   participant I as Identity provider
-  participant A as Agent CLI
+  participant A as Coding harness
   participant G as {{site.ai_gateway}}
   D->>K: login
   K->>I: Open the browser with the authorization request

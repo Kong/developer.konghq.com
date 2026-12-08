@@ -3,7 +3,7 @@ kong-harnesses
 {% endcapture %}
 
 {% capture details_content %}
-This tutorial uses [kong-harnesses](/kong-harnesses/) to sign in developers and configure their coding agents.
+This tutorial uses [kong-harnesses](/kong-harnesses/) to sign in developers and configure their coding harnesses.
 
 Install kong-harnesses 0.26.0 or later.
 

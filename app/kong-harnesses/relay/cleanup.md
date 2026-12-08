@@ -13,7 +13,7 @@ breadcrumbs:
   - /kong-harnesses/relay/
 ---
 
-The `relay cleanup` command removes the agent CLI settings that a relay profile owns in this environment.
+The `relay cleanup` command removes the coding harness settings that a relay profile owns in this environment.
 It works as [`profile cleanup`](/kong-harnesses/profile/cleanup/) does, for profiles that `relay import` installed.
 
 ## Command usage

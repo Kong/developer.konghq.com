@@ -1,6 +1,6 @@
 ---
 title: kong-harnesses relay status
-description: Show whether a relay serves a profile, and the agent CLI setup.
+description: Show whether a relay serves a profile, and the coding harness setup.
 
 content_type: reference
 layout: reference
@@ -13,7 +13,7 @@ breadcrumbs:
   - /kong-harnesses/relay/
 ---
 
-The `relay status` command shows whether [`relay`](/kong-harnesses/relay/) serves a profile in this environment, and how the agent CLIs there are set up.
+The `relay status` command shows whether [`relay`](/kong-harnesses/relay/) serves a profile in this environment, and how the coding harnesses there are set up.
 It works as [`status`](/kong-harnesses/status/) does, for profiles that `relay import` installed.
 
 ## Command usage

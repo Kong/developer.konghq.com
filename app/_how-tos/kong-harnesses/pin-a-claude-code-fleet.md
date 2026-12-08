@@ -19,7 +19,7 @@ tools:
 automated_tests: false
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 tags:
   - ai
@@ -34,7 +34,7 @@ prereqs:
     - title: A fleet build
       content: |
         Roll out {{ site.claude_code }} with `kong-harnesses fleet build`.
-        Keep the record file of that build (`kong-harnesses-fleet-BUILD_ID.json`) and the policy that your computers get now.
+        Keep the record file of that build (`kong-harnesses-fleet-*.json`) and the policy that your computers get now.
     - title: Okta
       icon_url: /assets/icons/okta.svg
       include_content: prereqs/auth/oidc/okta-kong-harnesses
@@ -52,8 +52,8 @@ tldr:
 {{ site.claude_code }} updates itself, so a release that you haven't tested can install on every managed computer.
 A [kong-harnesses](/kong-harnesses/) fleet build sets a version range in the managed settings.
 {{ site.claude_code }} refuses to start outside the range, and it updates only to releases inside the range.
-This page is for a build without a policy route.
-With a [policy route](/kong-harnesses/fleet-build-options/#use-a-policy-route), set `requiredMinimumVersion` and `requiredMaximumVersion` in the `clients.claude-code.settings` of the profile, and build again with `--claude-code-minimum`.
+This page is for a build without a gateway settings route.
+With a [gateway settings route](/kong-harnesses/fleet-build-options/#use-a-gateway-settings-route), set `requiredMinimumVersion` and `requiredMaximumVersion` in the `clients.claude-code.settings` of the profile, and build again with `--claude-code-minimum`.
 
 ## Choose the version range
 

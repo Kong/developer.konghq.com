@@ -14,7 +14,7 @@ tools:
   - kong-harnesses
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 tags:
   - cli
@@ -35,9 +35,9 @@ related_resources:
     url: /ai-gateway/use-claude-subscriptions-with-ai-gateway/
 ---
 
-A {{site.kong_harnesses}} profile holds the connection settings for your [{{site.ai_gateway}}](/ai-gateway/): the gateway that agent CLIs call, the identity provider that developers sign in with, and the model that {{ site.claude_code }} starts with.
+A {{site.kong_harnesses}} profile holds the connection settings for your [{{site.ai_gateway}}](/ai-gateway/): the gateway that coding harnesses call, the identity provider that developers sign in with, and the model that {{ site.claude_code }} starts with.
 It doesn't contain secrets.
-You create it once, and every developer runs [`kong-harnesses setup`](/kong-harnesses/setup/) with the same file or URL, which installs the profile, signs them in, and configures their agent CLIs.
+You create it once, and every developer runs [`kong-harnesses setup`](/kong-harnesses/setup/) with the same file or URL, which installs the profile, signs them in, and configures their coding harnesses.
 
 Before you create the profile, choose a [provider mode](#provider-modes) and a [sign-in kind](#sign-in-kinds), and [trust any private CA](#private-certificate-authorities).
 
@@ -45,7 +45,7 @@ Before you create the profile, choose a [provider mode](#provider-modes) and a [
 
 `--provider` sets the API format that {{ site.claude_code }} uses with the gateway.
 Use `anthropic` unless the gateway serves Claude only through Microsoft Foundry or Amazon Bedrock Mantle.
-The `anthropic` mode is the default, and it's the only mode that reads the model list from the gateway, so you add models on the gateway and not in the profile.
+The `anthropic` mode is the default, and it's the only mode that reads the model list from the gateway, when the gateway serves one.
 
 {% table %}
 columns:
@@ -58,7 +58,7 @@ columns:
 rows:
   - mode: "`anthropic` (default)"
     model: "The model name that the gateway serves"
-    picker: "The built-in models and the models that the gateway lists at `GET /v1/models`."
+    picker: "The built-in models and the models that the gateway lists at `GET /v1/models`. When the gateway doesn't serve a model list, the models are in the profile."
   - mode: "`foundry`"
     model: "The Foundry deployment name"
     picker: "Only the models listed in the profile."
@@ -68,10 +68,11 @@ rows:
 {% endtable %}
 
 `profile create` sets every model role to the `--model` value.
-To add a model in the `anthropic` mode, add it on the gateway.
+When the gateway serves a model list, add a model in the `anthropic` mode on the gateway.
 If its ID contains `claude` or `anthropic` and `GET /v1/models` lists it, it appears in the next {{ site.claude_code }} session.
 Any other ID requires a model picker entry in that response, and developers run `kong-harnesses profile apply PROFILE_NAME` again.
-In the other modes, change the models with [`kong-harnesses profile edit PROFILE_NAME`](/kong-harnesses/profile/edit/), then [host the new file](#profile-hosting).
+When the gateway doesn't serve a model list, and in the other modes, set the model variables in [`clients.claude-code.settings.env`](/kong-harnesses/profile-file/#settings) of the exported profile, then [host the new file](#profile-hosting).
+`profile edit --model` changes only the model that {{ site.claude_code }} starts with.
 
 Every mode requires an [AI Model](/ai-gateway/entities/ai-model/) on the gateway for each model ID that the route accepts, all on one path.
 {{ site.claude_code }} sends Anthropic Messages API requests to `/v1/messages`:
@@ -88,7 +89,7 @@ By default, developers sign in through your identity provider, and the gateway c
 * `static-key`: A key that you give each developer, without `--issuer`, `--client-id`, or `--audience`.
 * `environment-key`: A key read from `KONG_HARNESSES_STATIC_KEY` on every call, for a CI job, without the identity provider flags.
 * `subscription`: Each developer's own Claude subscription, with the default sign-in flags.
-  It requires the `anthropic` mode, and the profile can't list gateway [MCP](/ai-gateway/mcp/) servers.
+  It requires the `anthropic` mode.
   See [Serve Claude subscriptions and company Claude models](/ai-gateway/use-claude-subscriptions-with-ai-gateway/).
 
 A key profile requires a `key-auth` [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication) on the AI Model that accepts the key and hides it from the model provider.
@@ -126,7 +127,7 @@ Before you run it:
   For an Okta example, see [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/).
 * Make sure that your computer trusts the identity provider's certificate, because `profile create` reads its OIDC discovery endpoints, and that developers' computers trust the `--gateway-origin` certificate.
 
-If `setup` can't test a gateway route that matches only on a header that the agent CLI sends, developers run it with `--skip-route-check`.
+If `setup` can't test a gateway route that matches only on a header that the coding harness sends, developers run it with `--skip-route-check`.
 
 ## {{ site.claude_code }} settings
 
@@ -163,5 +164,5 @@ Use `--auto-approve` with `setup` only in an onboarding script that your organiz
 It doesn't approve the {{ site.claude_code }} settings that need approval.
 
 To change the profile, publish the new file at the same URL, and developers run `setup` again.
-If the change alters the [security identity](/kong-harnesses/profile-file/#security-identity), `setup` stops while an agent CLI still uses the old profile.
+If the change alters the [security identity](/kong-harnesses/profile-file/#security-identity), `setup` stops while a coding harness still uses the old profile.
 Developers run `kong-harnesses profile cleanup` and then `setup` again, which signs them in again.

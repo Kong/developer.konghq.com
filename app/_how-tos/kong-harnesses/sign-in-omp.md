@@ -107,7 +107,7 @@ kong-harnesses profile create \
   --model claude-sonnet-5-5
 ```
 
-This guide sets up only omp, so you can ignore warnings about other agent CLIs.
+This guide sets up only omp, so you can ignore warnings about other coding harnesses.
 
 ## Sign in to the profile
 
