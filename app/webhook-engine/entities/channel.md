@@ -62,6 +62,26 @@ Set `accepted_status` to `200` for senders that only treat `200` as success.
 
 Each policy in the ingest policy chain can have a user-definable condition that decides whether the policy applies to an event. Each policy also has a failure mode that controls what the engine does with the event when the policy fails. By default, the engine rejects the event.
 
+### Set up an HTTP channel
+
+Create the listener first, then create the channel with its `listener` ID.
+Each path must start with `/` and must be unique among the channels sharing the listener.
+
+<!--vale off-->
+{% entity_example %}
+type: channel
+data:
+  name: orders
+  source:
+    type: http
+    listener: 9524ec7d-36d9-465d-a8c5-83a3c9390458
+    paths:
+      - path: /orders
+    auth:
+      type: anonymous
+{% endentity_example %}
+<!--vale on-->
+
 ## Kafka source
 
 A Kafka source consumes the channel's events from one or more Kafka topics.
