@@ -5,6 +5,10 @@ layout: gateway_entity
 
 description: |
   Listeners are {{site.webhook_engine}} entities that bind IP addresses and a TCP port at which the engine accepts HTTP `POST` requests.
+
+entities:
+  - listener
+
 related_resources:
   - text: "{{site.webhook_engine}}"
     url: /webhook-engine/
@@ -32,6 +36,17 @@ HTTP-sourced [channels](/webhook-engine/entities/channel/) are exposed on a list
 ## Set up a listener
 
 A listener needs at least one IP address and a TCP port between 1 and 65535.
+
+<!--vale off-->
+{% entity_example %}
+type: listener
+data:
+  name: public-ingress
+  addresses:
+    - 0.0.0.0
+  port: 8080
+{% endentity_example %}
+<!--vale on-->
 
 ## Schema
 

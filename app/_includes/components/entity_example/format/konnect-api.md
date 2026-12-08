@@ -47,7 +47,11 @@ To create a backend cluster, call the Event Gateway API's [`/backend-clusters`](
 {% when 'virtual_cluster' %}
 To create a virtual cluster, call the Event Gateway API's [`/virtual-clusters`](/api/konnect/event-gateway/#/operations/create-event-gateway-virtual-cluster) endpoint.
 {% when 'listener' %}
+{% if include.presenter.product == 'webhook-engine' -%}
+To create a listener, call the {{site.webhook_engine}} API's `/listeners` endpoint.
+{% else %}
 To create a listener, call the Event Gateway API's [`/listeners`](/api/konnect/event-gateway/#/operations/create-event-gateway-listener) endpoint.
+{% endif %}
 {% when 'schema_registry' %}
 To create a schema registry, call the Event Gateway API's [`/schema-registries`](/api/konnect/event-gateway/#/operations/create-event-gateway-schema-registry) endpoint.
 {% when 'static_key' %}
