@@ -1,0 +1,2912 @@
+openapi: 3.0.2
+info:
+  title: Konnect Webhook Engines
+  version: 0.0.14
+  description: |
+    The API for configuring Webhook Engines in Konnect.
+
+    A Webhook Engine receives events over HTTP and delivers them to subscribed
+    HTTP endpoints. An engine contains listeners that accept HTTP requests,
+    channels that group those events by source, and subscriptions that deliver
+    the events of a channel to an endpoint.
+
+    Channels may apply policies to each event as it is received, in their
+    configured order. Subscriptions may apply policies to each outbound
+    delivery, in their configured order.
+  x-latest-public-runtime-version: '1.0'
+  x-extensions-note: |
+    This API uses the `x-expression` vendor extension to indicate that a string property is a DSL expression.
+    Supported types:
+      - `boolean`: An expression evaluates to boolean. For example, `event.headers["x-flag"] == "a-value"`
+
+    `x-min-runtime-version` indicates the minimum Webhook Engine runtime version
+    required to use an operation, schema or property. The runtime version can be
+    configured at the Webhook Engine entity level. It must be a string containing
+    a semantic version in the `MAJOR.MINOR` format, e.g., `"0.1"`.
+    info.[x-latest-public-runtime-version] indicates the latest public runtime
+    version of Webhook Engine. When
+    `x-min-runtime-version > x-latest-public-runtime-version`, the item will only
+    appear in internal and dev schemas.
+  contact:
+    name: Kong
+    url: 'https://cloud.konghq.com'
+  license:
+    name: Apache 2.0
+    url: 'https://www.apache.org/licenses/LICENSE-2.0.html'
+servers:
+  - url: 'https://us.api.konghq.com/v1'
+    description: US Region Base URL
+  - url: 'https://eu.api.konghq.com/v1'
+    description: EU Region Base URL
+  - url: 'https://au.api.konghq.com/v1'
+    description: AU Region Base URL
+paths:
+  /webhook-engines:
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: list-webhook-engines
+      summary: List Webhook Engines
+      description: Returns a paginated list of Webhook Engines in the Konnect Organization.
+      parameters:
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageSize"
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageAfter"
+        - $ref: '#/components/parameters/WebhookEngineCommonFilter'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListWebhookEnginesResponse'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engines
+    post:
+      x-unstable: true
+      x-internal: true
+      operationId: create-webhook-engine
+      summary: Create Webhook Engine
+      description: Creates a Webhook Engine in the Konnect Organization.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../../../../common/definitions/houdini.yaml#/components/schemas/CreateGatewayRequest"
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "../../../../common/definitions/houdini.yaml#/components/schemas/Gateway"
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '409':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Conflict"
+      tags:
+        - Webhook Engines
+  '/webhook-engines/{webhookEngineId}':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: get-webhook-engine
+      summary: Get Webhook Engine
+      description: Returns information about an individual Webhook Engine.
+      responses:
+        '200':
+          description: A single Webhook Engine object.
+          content:
+            application/json:
+              schema:
+                $ref: "../../../../common/definitions/houdini.yaml#/components/schemas/Gateway"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engines
+    put:
+      x-unstable: true
+      x-internal: true
+      operationId: update-webhook-engine
+      summary: Update Webhook Engine
+      description: Updates an individual Webhook Engine.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../../../../common/definitions/houdini.yaml#/components/schemas/UpdateGatewayRequest"
+      responses:
+        '200':
+          description: Updated Webhook Engine object.
+          content:
+            application/json:
+              schema:
+                $ref: "../../../../common/definitions/houdini.yaml#/components/schemas/Gateway"
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engines
+    patch:
+      x-unstable: true
+      x-internal: true
+      operationId: patch-webhook-engine
+      summary: Patch Webhook Engine
+      description: Partially updates an individual Webhook Engine.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "../../../../common/definitions/houdini.yaml#/components/schemas/PatchGatewayRequest"
+      responses:
+        '200':
+          description: Updated Webhook Engine object.
+          content:
+            application/json:
+              schema:
+                $ref: "../../../../common/definitions/houdini.yaml#/components/schemas/Gateway"
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engines
+    delete:
+      x-unstable: true
+      x-internal: true
+      operationId: delete-webhook-engine
+      summary: Delete Webhook Engine
+      description: Deletes an individual Webhook Engine and all of its resources.
+      responses:
+        '204':
+          description: No Content
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engines
+  '/webhook-engines/{webhookEngineId}/listeners':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: list-webhook-engine-listeners
+      summary: List Webhook Engine Listeners
+      description: Returns a paginated list of listeners associated with the specified Webhook Engine.
+      parameters:
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageSize"
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageAfter"
+        - $ref: '#/components/parameters/WebhookEngineCommonFilter'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListWebhookEngineListenersResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Listeners
+    post:
+      x-unstable: true
+      x-internal: true
+      operationId: create-webhook-engine-listener
+      summary: Create Webhook Engine Listener
+      description: Creates a new listener associated with the specified Webhook Engine.
+      requestBody:
+        $ref: '#/components/requestBodies/CreateWebhookEngineListenerRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineListener'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Listeners
+  '/webhook-engines/{webhookEngineId}/listeners/{webhookEngineListenerId}':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineListenerId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: get-webhook-engine-listener
+      summary: Get Webhook Engine Listener
+      description: Returns information about a specific listener associated with the Webhook Engine.
+      responses:
+        '200':
+          description: A single Webhook Engine listener object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineListener'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Listeners
+    put:
+      x-unstable: true
+      x-internal: true
+      operationId: update-webhook-engine-listener
+      summary: Update Webhook Engine Listener
+      description: Updates an existing listener associated with the specified Webhook Engine.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateWebhookEngineListenerRequest'
+      responses:
+        '200':
+          description: Updated Webhook Engine listener object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineListener'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Listeners
+    delete:
+      x-unstable: true
+      x-internal: true
+      operationId: delete-webhook-engine-listener
+      summary: Delete Webhook Engine Listener
+      description: Deletes a specific listener associated with the Webhook Engine.
+      responses:
+        '204':
+          description: No Content
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Listeners
+  '/webhook-engines/{webhookEngineId}/tls-trust-bundles':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: list-webhook-engine-tls-trust-bundles
+      summary: List Webhook Engine TLS Trust Bundles
+      description: Returns a paginated list of TLS trust bundles associated with the specified Webhook Engine.
+      parameters:
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageSize"
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageAfter"
+      responses:
+        '200':
+          $ref: '#/components/responses/ListWebhookEngineTLSTrustBundlesResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine TLS Trust Bundles
+    post:
+      x-unstable: true
+      x-internal: true
+      x-speakeasy-entity-operation:
+        terraform-resource: WebhookEngineTLSTrustBundle#create
+        terraform-datasource: null
+      operationId: create-webhook-engine-tls-trust-bundle
+      summary: Create Webhook Engine TLS Trust Bundle
+      description: Creates a new TLS trust bundle containing trusted CA certificates for client certificate verification.
+      requestBody:
+        $ref: '#/components/requestBodies/CreateWebhookEngineTLSTrustBundleRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineTLSTrustBundle'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine TLS Trust Bundles
+  '/webhook-engines/{webhookEngineId}/tls-trust-bundles/{tlsTrustBundleId}':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - schema:
+          type: string
+          format: uuid
+        name: tlsTrustBundleId
+        in: path
+        x-speakeasy-match: id
+        required: true
+        description: The ID of the TLS trust bundle.
+    get:
+      x-unstable: true
+      x-internal: true
+      x-speakeasy-entity-operation:
+        terraform-resource: WebhookEngineTLSTrustBundle#read
+        terraform-datasource: null
+      operationId: get-webhook-engine-tls-trust-bundle
+      summary: Get Webhook Engine TLS Trust Bundle
+      description: Returns information about a specific TLS trust bundle.
+      responses:
+        '200':
+          description: A single TLS trust bundle object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineTLSTrustBundle'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine TLS Trust Bundles
+    put:
+      x-unstable: true
+      x-internal: true
+      x-speakeasy-entity-operation:
+        terraform-resource: WebhookEngineTLSTrustBundle#update
+        terraform-datasource: null
+      operationId: update-webhook-engine-tls-trust-bundle
+      summary: Update Webhook Engine TLS Trust Bundle
+      description: Updates an existing TLS trust bundle.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateWebhookEngineTLSTrustBundleRequest'
+      responses:
+        '200':
+          description: Updated TLS trust bundle object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineTLSTrustBundle'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine TLS Trust Bundles
+    delete:
+      x-unstable: true
+      x-internal: true
+      x-speakeasy-entity-operation:
+        terraform-resource: WebhookEngineTLSTrustBundle#delete
+        terraform-datasource: null
+      operationId: delete-webhook-engine-tls-trust-bundle
+      summary: Delete Webhook Engine TLS Trust Bundle
+      description: Deletes a specific TLS trust bundle associated with the Webhook Engine.
+      responses:
+        '204':
+          description: No Content
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine TLS Trust Bundles
+  '/webhook-engines/{webhookEngineId}/channels':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: list-webhook-engine-channels
+      summary: List Webhook Engine Channels
+      description: Returns a paginated list of channels associated with the specified Webhook Engine.
+      parameters:
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageSize"
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageAfter"
+        - $ref: '#/components/parameters/WebhookEngineCommonFilter'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListWebhookEngineChannelsResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channels
+    post:
+      x-unstable: true
+      x-internal: true
+      operationId: create-webhook-engine-channel
+      summary: Create Webhook Engine Channel
+      description: Creates a new channel associated with the specified Webhook Engine.
+      requestBody:
+        $ref: '#/components/requestBodies/CreateWebhookEngineChannelRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineChannel'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channels
+  '/webhook-engines/{webhookEngineId}/channels/{webhookEngineChannelId}':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineChannelId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: get-webhook-engine-channel
+      summary: Get Webhook Engine Channel
+      description: Returns information about a specific channel associated with the Webhook Engine.
+      responses:
+        '200':
+          description: A single Webhook Engine channel object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineChannel'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Channels
+    put:
+      x-unstable: true
+      x-internal: true
+      operationId: update-webhook-engine-channel
+      summary: Update Webhook Engine Channel
+      description: Updates an existing channel associated with the specified Webhook Engine.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateWebhookEngineChannelRequest'
+      responses:
+        '200':
+          description: Updated Webhook Engine channel object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineChannel'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channels
+    delete:
+      x-unstable: true
+      x-internal: true
+      operationId: delete-webhook-engine-channel
+      summary: Delete Webhook Engine Channel
+      description: Deletes a specific channel associated with the Webhook Engine.
+      responses:
+        '204':
+          description: No Content
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Channels
+  '/webhook-engines/{webhookEngineId}/channels/{webhookEngineChannelId}/policies':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineChannelId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: list-webhook-engine-channel-policies
+      summary: List Policies for Channel
+      description: Returns the policies associated with the specified Webhook Engine channel, in their configured order.
+      responses:
+        '200':
+          $ref: '#/components/responses/ListWebhookEngineChannelPoliciesResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channel Policies
+    post:
+      x-unstable: true
+      x-internal: true
+      operationId: create-webhook-engine-channel-policy
+      summary: Create Policy for Channel
+      description: Creates a new policy associated with the specified Webhook Engine channel.
+      parameters:
+        - $ref: '#/components/parameters/WebhookEnginePolicyBefore'
+        - $ref: '#/components/parameters/WebhookEnginePolicyAfter'
+      requestBody:
+        $ref: '#/components/requestBodies/CreateWebhookEngineChannelPolicyRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineChannelPolicyRead'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channel Policies
+  '/webhook-engines/{webhookEngineId}/channels/{webhookEngineChannelId}/policies/{policyId}':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineChannelId'
+      - $ref: "../../../../common/definitions/houdini.yaml#/components/parameters/policyId"
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: get-webhook-engine-channel-policy
+      summary: Get Policy for Channel
+      description: Returns information about a specific policy associated with the Webhook Engine channel.
+      responses:
+        '200':
+          description: A single policy object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineChannelPolicyRead'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Channel Policies
+    put:
+      x-unstable: true
+      x-internal: true
+      operationId: update-webhook-engine-channel-policy
+      summary: Update Policy for Channel
+      description: Updates an existing policy associated with the specified Webhook Engine channel.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateWebhookEngineChannelPolicyRequest'
+      responses:
+        '200':
+          description: Updated policy object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineChannelPolicyRead'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channel Policies
+    patch:
+      x-unstable: true
+      x-internal: true
+      operationId: patch-webhook-engine-channel-policy
+      summary: Patch Policy for Channel
+      description: Partially updates an existing policy associated with the specified Webhook Engine channel.
+      requestBody:
+        $ref: '#/components/requestBodies/PatchWebhookEnginePolicyRequest'
+      responses:
+        '200':
+          description: Updated policy object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineChannelPolicyRead'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channel Policies
+    delete:
+      x-unstable: true
+      x-internal: true
+      operationId: delete-webhook-engine-channel-policy
+      summary: Delete Policy for Channel
+      description: Deletes a specific policy associated with the Webhook Engine channel.
+      responses:
+        '204':
+          description: No Content
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Channel Policies
+  '/webhook-engines/{webhookEngineId}/channels/{webhookEngineChannelId}/policies/{policyId}/move':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineChannelId'
+      - $ref: "../../../../common/definitions/houdini.yaml#/components/parameters/policyId"
+    post:
+      x-unstable: true
+      x-internal: true
+      operationId: move-webhook-engine-channel-policy
+      summary: Move Policy
+      description: Moves a policy to a new position among the policies of the Webhook Engine channel.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookEngineMovePolicy'
+      responses:
+        '204':
+          description: No Content
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channel Policies
+      x-rpc-endpoint: true
+  '/webhook-engines/{webhookEngineId}/channels/{webhookEngineChannelId}/policy-chain':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineChannelId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: get-webhook-engine-channel-policy-chain
+      summary: Get Channel Policy Chain
+      description: |
+        Get the policy chain for a channel composed of all the ids of the policies in order of execution.
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookEnginePolicyChainResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channel Policies
+    put:
+      x-unstable: true
+      x-internal: true
+      operationId: update-webhook-engine-channel-policy-chain
+      summary: Update Channel Policy Chain
+      description: Update the policy chain by providing an ordered list of policy ids.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateWebhookEnginePolicyChainRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookEnginePolicyChainResponse'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Channel Policies
+  '/webhook-engines/{webhookEngineId}/subscriptions':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: list-webhook-engine-subscriptions
+      summary: List Webhook Engine Subscriptions
+      description: Returns a paginated list of subscriptions associated with the specified Webhook Engine.
+      parameters:
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageSize"
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageAfter"
+        - $ref: '#/components/parameters/WebhookEngineSubscriptionsFilter'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListWebhookEngineSubscriptionsResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscriptions
+    post:
+      x-unstable: true
+      x-internal: true
+      operationId: create-webhook-engine-subscription
+      summary: Create Webhook Engine Subscription
+      description: Creates a new subscription associated with the specified Webhook Engine.
+      requestBody:
+        $ref: '#/components/requestBodies/CreateWebhookEngineSubscriptionRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineSubscription'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscriptions
+  '/webhook-engines/{webhookEngineId}/subscriptions/{webhookEngineSubscriptionId}':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineSubscriptionId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: get-webhook-engine-subscription
+      summary: Get Webhook Engine Subscription
+      description: Returns information about a specific subscription associated with the Webhook Engine.
+      responses:
+        '200':
+          description: A single Webhook Engine subscription object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineSubscription'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Subscriptions
+    put:
+      x-unstable: true
+      x-internal: true
+      operationId: update-webhook-engine-subscription
+      summary: Update Webhook Engine Subscription
+      description: Updates an existing subscription associated with the specified Webhook Engine.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateWebhookEngineSubscriptionRequest'
+      responses:
+        '200':
+          description: Updated Webhook Engine subscription object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineSubscription'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscriptions
+    delete:
+      x-unstable: true
+      x-internal: true
+      operationId: delete-webhook-engine-subscription
+      summary: Delete Webhook Engine Subscription
+      description: Deletes a specific subscription associated with the Webhook Engine.
+      responses:
+        '204':
+          description: No Content
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Subscriptions
+  '/webhook-engines/{webhookEngineId}/subscriptions/{webhookEngineSubscriptionId}/policies':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineSubscriptionId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: list-webhook-engine-subscription-policies
+      summary: List Policies for Subscription
+      description: Returns the policies associated with the specified Webhook Engine subscription, in their configured order.
+      responses:
+        '200':
+          $ref: '#/components/responses/ListWebhookEngineSubscriptionPoliciesResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscription Policies
+    post:
+      x-unstable: true
+      x-internal: true
+      operationId: create-webhook-engine-subscription-policy
+      summary: Create Policy for Subscription
+      description: Creates a new policy associated with the specified Webhook Engine subscription.
+      parameters:
+        - $ref: '#/components/parameters/WebhookEnginePolicyBefore'
+        - $ref: '#/components/parameters/WebhookEnginePolicyAfter'
+      requestBody:
+        $ref: '#/components/requestBodies/CreateWebhookEngineSubscriptionPolicyRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineSubscriptionPolicyRead'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscription Policies
+  '/webhook-engines/{webhookEngineId}/subscriptions/{webhookEngineSubscriptionId}/policies/{policyId}':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineSubscriptionId'
+      - $ref: "../../../../common/definitions/houdini.yaml#/components/parameters/policyId"
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: get-webhook-engine-subscription-policy
+      summary: Get Policy for Subscription
+      description: Returns information about a specific policy associated with the Webhook Engine subscription.
+      responses:
+        '200':
+          description: A single policy object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineSubscriptionPolicyRead'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Subscription Policies
+    put:
+      x-unstable: true
+      x-internal: true
+      operationId: update-webhook-engine-subscription-policy
+      summary: Update Policy for Subscription
+      description: Updates an existing policy associated with the specified Webhook Engine subscription.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateWebhookEngineSubscriptionPolicyRequest'
+      responses:
+        '200':
+          description: Updated policy object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineSubscriptionPolicyRead'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscription Policies
+    patch:
+      x-unstable: true
+      x-internal: true
+      operationId: patch-webhook-engine-subscription-policy
+      summary: Patch Policy for Subscription
+      description: Partially updates an existing policy associated with the specified Webhook Engine subscription.
+      requestBody:
+        $ref: '#/components/requestBodies/PatchWebhookEnginePolicyRequest'
+      responses:
+        '200':
+          description: Updated policy object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEngineSubscriptionPolicyRead'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscription Policies
+    delete:
+      x-unstable: true
+      x-internal: true
+      operationId: delete-webhook-engine-subscription-policy
+      summary: Delete Policy for Subscription
+      description: Deletes a specific policy associated with the Webhook Engine subscription.
+      responses:
+        '204':
+          description: No Content
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine Subscription Policies
+  '/webhook-engines/{webhookEngineId}/subscriptions/{webhookEngineSubscriptionId}/policies/{policyId}/move':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineSubscriptionId'
+      - $ref: "../../../../common/definitions/houdini.yaml#/components/parameters/policyId"
+    post:
+      x-unstable: true
+      x-internal: true
+      operationId: move-webhook-engine-subscription-policy
+      summary: Move Policy
+      description: Moves a policy to a new position among the policies of the Webhook Engine subscription.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookEngineMovePolicy'
+      responses:
+        '204':
+          description: No Content
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscription Policies
+      x-rpc-endpoint: true
+  '/webhook-engines/{webhookEngineId}/subscriptions/{webhookEngineSubscriptionId}/policy-chain':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineSubscriptionId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: get-webhook-engine-subscription-policy-chain
+      summary: Get Subscription Policy Chain
+      description: |
+        Get the policy chain for a subscription composed of all the ids of the policies in order of execution.
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookEnginePolicyChainResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscription Policies
+    put:
+      x-unstable: true
+      x-internal: true
+      operationId: update-webhook-engine-subscription-policy-chain
+      summary: Update Subscription Policy Chain
+      description: Update the policy chain by providing an ordered list of policy ids.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateWebhookEnginePolicyChainRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookEnginePolicyChainResponse'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+      tags:
+        - Webhook Engine Subscription Policies
+  '/webhook-engines/{webhookEngineId}/data-plane-certificates':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: list-webhook-engine-data-plane-certificates
+      summary: List Webhook Engine DataPlane Certificates
+      description: >-
+        Returns a list of dataplane certificates that are associated to this
+        Webhook Engine. A dataplane certificate allows dataplanes configured with
+        the certificate and corresponding private key to establish connection
+        with this Webhook Engine.
+      parameters:
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageSize"
+        - $ref: "../../../../common/definitions/metadatas.yaml#/components/parameters/PageAfter"
+        - $ref: '#/components/parameters/WebhookEngineCommonFilter'
+      responses:
+        '200':
+          $ref: '#/components/responses/ListWebhookEngineDataPlaneCertificatesResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine DataPlane Certificates
+    post:
+      x-unstable: true
+      x-internal: true
+      operationId: create-webhook-engine-data-plane-certificate
+      summary: Create Webhook Engine DataPlane Certificate
+      description: >-
+        Creates a new dataplane certificate for this Webhook Engine. A dataplane
+        certificate allows dataplanes configured with the certificate and
+        corresponding private key to establish connection with this Webhook Engine.
+      requestBody:
+        $ref: '#/components/requestBodies/CreateWebhookEngineDataPlaneCertificateRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/WebhookEngineDataPlaneCertificateResponse'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine DataPlane Certificates
+  '/webhook-engines/{webhookEngineId}/data-plane-certificates/{certificateId}':
+    parameters:
+      - $ref: '#/components/parameters/webhookEngineId'
+      - $ref: '#/components/parameters/webhookEngineDataPlaneCertificateId'
+    get:
+      x-unstable: true
+      x-internal: true
+      operationId: get-webhook-engine-data-plane-certificate
+      summary: Get Webhook Engine DataPlane Certificate
+      description: Returns information about an individual dataplane certificate.
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookEngineDataPlaneCertificateResponse'
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine DataPlane Certificates
+    put:
+      x-unstable: true
+      x-internal: true
+      operationId: update-webhook-engine-data-plane-certificate
+      summary: Update Webhook Engine DataPlane Certificate
+      description: Updates an existing dataplane certificate associated with the specified Webhook Engine.
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateWebhookEngineDataPlaneCertificateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookEngineDataPlaneCertificateResponse'
+        '400':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/BadRequest"
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine DataPlane Certificates
+    delete:
+      x-unstable: true
+      x-internal: true
+      operationId: delete-webhook-engine-data-plane-certificate
+      summary: Delete Webhook Engine DataPlane Certificate
+      description: Deletes a specific dataplane certificate associated with the Webhook Engine.
+      responses:
+        '204':
+          description: The dataplane certificate was deleted.
+        '401':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Unauthorized"
+        '403':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/Forbidden"
+        '404':
+          $ref: "../../../../common/definitions/errors.yaml#/components/responses/NotFound"
+      tags:
+        - Webhook Engine DataPlane Certificates
+components:
+  parameters:
+    webhookEngineDataPlaneCertificateId:
+      schema:
+        type: string
+        format: uuid
+      name: certificateId
+      in: path
+      required: true
+      description: The ID of the Webhook Engine dataplane certificate.
+    webhookEngineChannelId:
+      schema:
+        type: string
+        format: uuid
+      name: webhookEngineChannelId
+      in: path
+      required: true
+      description: The ID of the Webhook Engine Channel.
+      x-speakeasy-name-override: channelId
+    WebhookEngineCommonFilter:
+      schema:
+        type: object
+        properties:
+          name:
+            $ref: "../../../../common/definitions/aip_filters.yaml#/components/schemas/StringFieldContainsFilter"
+      in: query
+      name: filter
+      description: Filter documents returned in the response.
+      required: false
+      style: deepObject
+    webhookEngineListenerId:
+      schema:
+        type: string
+        format: uuid
+      name: webhookEngineListenerId
+      in: path
+      required: true
+      description: The ID of the Webhook Engine Listener.
+      x-speakeasy-name-override: listenerId
+    webhookEngineSubscriptionId:
+      schema:
+        type: string
+        format: uuid
+      name: webhookEngineSubscriptionId
+      in: path
+      required: true
+      description: The ID of the Webhook Engine Subscription.
+      x-speakeasy-name-override: subscriptionId
+    WebhookEngineSubscriptionsFilter:
+      schema:
+        type: object
+        properties:
+          name:
+            $ref: "../../../../common/definitions/aip_filters.yaml#/components/schemas/StringFieldContainsFilter"
+          channel_id:
+            $ref: "../../../../common/definitions/aip_filters.yaml#/components/schemas/StringFieldEqualsFilter"
+      in: query
+      name: filter
+      description: Filter subscriptions returned in the response.
+      required: false
+      style: deepObject
+    WebhookEnginePolicyAfter:
+      schema:
+        type: string
+        format: uuid
+      in: query
+      name: after
+      description: |
+        Determines the id of the existing policy the new policy should be inserted after. Either 'before' or 'after' can be provided, when both are omitted the new policy is added last. When both are provided, the request fails with a 400 Bad Request.
+      required: false
+    WebhookEnginePolicyBefore:
+      schema:
+        type: string
+        format: uuid
+      in: query
+      name: before
+      description: |
+        Determines the id of the existing policy the new policy should be inserted before. Either 'before' or 'after' can be provided, when both are omitted the new policy is added last. When both are provided, the request fails with a 400 Bad Request.
+      required: false
+    webhookEngineId:
+      schema:
+        type: string
+        format: uuid
+      name: webhookEngineId
+      in: path
+      required: true
+      description: The ID of the Webhook Engine.
+  schemas:
+    WebhookEngineListener:
+      description: A listener accepts HTTP requests for the channels exposed on it.
+      type: object
+      properties:
+        id:
+          description: The unique identifier of the listener.
+          type: string
+          format: uuid
+        name:
+          $ref: '#/components/schemas/WebhookEngineListenerName'
+        addresses:
+          $ref: '#/components/schemas/WebhookEngineListenerAddresses'
+        port:
+          description: The TCP port the listener binds.
+          type: integer
+          example: 8080
+          maximum: 65535
+          minimum: 1
+        tls:
+          $ref: '#/components/schemas/WebhookEngineListenerTlsSensitiveDataAware'
+        labels:
+          $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+        created_at:
+          $ref: "../../../../common/definitions/properties.yaml#/components/schemas/CreatedAt"
+        updated_at:
+          $ref: "../../../../common/definitions/properties.yaml#/components/schemas/UpdatedAt"
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - addresses
+        - port
+        - created_at
+        - updated_at
+    WebhookEngineListenerName:
+      description: The name of the listener. Unique within the Webhook Engine.
+      type: string
+      example: public-ingress
+      maxLength: 255
+      minLength: 1
+      pattern: '^[a-zA-Z0-9][a-zA-Z0-9._-]*$'
+    WebhookEngineListenerAddresses:
+      description: The IP addresses the listener binds.
+      type: array
+      items:
+        type: string
+        minLength: 1
+        example: 0.0.0.0
+      minItems: 1
+    WebhookEngineListenerTlsSensitiveDataAware:
+      description: >-
+        TLS-termination transport config for the listener. When set, the data
+        plane terminates TLS on this listener (a handshake before framing);
+        absent means plaintext. Transport, not a policy.
+      type: object
+      additionalProperties: false
+      x-internal: true
+      x-unstable: true
+      required:
+        - certificates
+      properties:
+        certificates:
+          description: The server certificate chain and its private key.
+          minItems: 1
+          maxItems: 1
+          type: array
+          items:
+            $ref: '#/components/schemas/WebhookEngineTLSCertificateSensitiveDataAware'
+        versions:
+          $ref: '#/components/schemas/WebhookEngineTLSVersionRange'
+        allow_plaintext:
+          type: boolean
+          description: >-
+            If false, only TLS connections are allowed. If true, both TLS and
+            plaintext connections are allowed.
+          default: false
+        client_authentication:
+          description: >-
+            Configures mutual TLS (mTLS) client certificate verification. When
+            set, the gateway requests or requires clients to present a
+            certificate during the TLS handshake.
+          type: object
+          additionalProperties: false
+          required:
+            - mode
+            - tls_trust_bundles
+          properties:
+            mode:
+              type: string
+              enum:
+                - requested
+                - required
+              description: >-
+                required - Reject TLS connections without a valid client
+                certificate. requested - Request a client certificate during the
+                TLS handshake, but allow connections without one. If a
+                certificate is presented but cannot be verified, the connection
+                is closed.
+            tls_trust_bundles:
+              description: >-
+                TLS trust bundles contain CA certificate bundles used to verify
+                client certificates. All bundles are merged into a single trust
+                store; a client certificate is accepted if it chains to any
+                trusted CA across all bundles.
+              type: array
+              minItems: 1
+              items:
+                $ref: '#/components/schemas/WebhookEngineTLSTrustBundleReference'
+            principal_mapping:
+              type: string
+              description: >-
+                An expression that extracts a principal identifier from a
+                verified client certificate, or a plain string literal that
+                names the principal. The expression is one whole-value
+                `{{ expr }}` template and must evaluate to a string.
+              example: >-
+                {{ context.connection.tls.certificate.subject['CN'] ?
+                context.connection.tls.certificate.subject['CN'] :
+                context.connection.tls.certificate.sans.uri[0] }}
+              x-expression:
+                type: string
+                fields:
+                  - name: context.connection.tls.certificate.serialNumber
+                    type: string
+                    description: The string serial number of the certificate.
+                  - name: context.connection.tls.certificate.subject
+                    type: object
+                    description: A map of the subject distinguished name (RFC 4514); e.g. subject['CN'] is the common name.
+                  - name: context.connection.tls.certificate.issuer
+                    type: object
+                    description: A map of the issuer distinguished name (RFC 4514).
+                  - name: context.connection.tls.certificate.sans.dns
+                    type: array
+                    items:
+                      type: string
+                    description: DNS Subject Alternative Names.
+                  - name: context.connection.tls.certificate.sans.uri
+                    type: array
+                    items:
+                      type: string
+                    description: URI Subject Alternative Names.
+    WebhookEngineListenerTls:
+      x-internal: true
+      x-unstable: true
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineListenerTlsSensitiveDataAware'
+        - type: object
+          properties:
+            certificates:
+              minItems: 1
+              maxItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/WebhookEngineTLSCertificate'
+    WebhookEngineTLSCertificateSensitiveDataAware:
+      description: A TLS certificate and its associated private key.
+      type: object
+      additionalProperties: false
+      required:
+        - certificate
+      properties:
+        certificate:
+          $ref: '../../../../common/definitions/houdini.yaml#/components/schemas/GatewaySecretReferenceOrLiteral'
+        key:
+          $ref: '../../../../common/definitions/houdini.yaml#/components/schemas/GatewaySecret'
+    WebhookEngineTLSCertificate:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineTLSCertificateSensitiveDataAware'
+        - type: object
+          required:
+            - key
+    WebhookEngineTLSVersionRange:
+      type: object
+      description: A range of TLS versions.
+      properties:
+        min:
+          type: string
+          enum:
+            - TLSv1.2
+            - TLSv1.3
+          description: "Minimum TLS version to use."
+          default: "TLSv1.2"
+        max:
+          type: string
+          enum:
+            - TLSv1.2
+            - TLSv1.3
+          description: "Maximum TLS version to use."
+          default: "TLSv1.3"
+      default:
+        min: TLSv1.2
+        max: TLSv1.3
+    WebhookEngineTLSTrustBundleReference:
+      x-terraform-preferred: '#/components/schemas/WebhookEngineTLSTrustBundleReferenceById'
+      description: >-
+        A reference to a TLS trust bundle resource. Either `id` or `name` must
+        be provided. Following changes to the trust bundle name won't affect the
+        reference, as the system will create the entities relationship by `id`.
+      anyOf:
+        - $ref: '#/components/schemas/WebhookEngineTLSTrustBundleReferenceById'
+        - $ref: '#/components/schemas/WebhookEngineTLSTrustBundleReferenceByName'
+    WebhookEngineTLSTrustBundleReferenceById:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+          minLength: 1
+          description: The unique identifier of the TLS trust bundle.
+    WebhookEngineTLSTrustBundleReferenceByName:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          $ref: '#/components/schemas/WebhookEngineTLSTrustBundleName'
+    WebhookEngineTLSTrustBundleName:
+      description: The unique name of the TLS trust bundle.
+      type: string
+      minLength: 1
+      maxLength: 255
+    WebhookEngineTLSTrustBundle:
+      type: object
+      description: >-
+        A TLS trust bundle defines a set of trusted certificate authorities
+        (CAs) used for client certificate verification during mutual TLS
+        (mTLS). Trust bundles are referenced by a listener's tls
+        client_authentication to determine which client certificates are
+        accepted.
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - config
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: The unique identifier of the TLS trust bundle.
+          readOnly: true
+          x-speakeasy-param-suppress-computed-diff: true
+        name:
+          $ref: '#/components/schemas/WebhookEngineTLSTrustBundleName'
+        description:
+          type: string
+          description: A human-readable description of the TLS trust bundle.
+        config:
+          $ref: '#/components/schemas/WebhookEngineTLSTrustBundleConfig'
+        labels:
+          $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+        created_at:
+          $ref: "../../../../common/definitions/properties.yaml#/components/schemas/CreatedAt"
+        updated_at:
+          $ref: "../../../../common/definitions/properties.yaml#/components/schemas/UpdatedAt"
+    WebhookEngineTLSTrustBundleConfig:
+      type: object
+      required:
+        - trusted_ca
+      properties:
+        trusted_ca:
+          x-flatten-allOf: true
+          allOf:
+            - $ref: "../../../../common/definitions/houdini.yaml#/components/schemas/GatewaySecretReferenceOrLiteral"
+            - description: >-
+                PEM-encoded list of trusted CA certificates used to verify
+                client certificates.
+    WebhookEngineChannel:
+      description: A channel groups events received from one source and forwards them to the subscriptions attached to it.
+      type: object
+      properties:
+        id:
+          description: The unique identifier of the channel.
+          type: string
+          format: uuid
+        name:
+          $ref: '#/components/schemas/WebhookEngineChannelName'
+        source:
+          $ref: '#/components/schemas/WebhookEngineChannelSource'
+        labels:
+          $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+        created_at:
+          $ref: "../../../../common/definitions/properties.yaml#/components/schemas/CreatedAt"
+        updated_at:
+          $ref: "../../../../common/definitions/properties.yaml#/components/schemas/UpdatedAt"
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - source
+        - created_at
+        - updated_at
+    WebhookEngineChannelName:
+      description: The name of the channel. Unique within the Webhook Engine.
+      type: string
+      example: orders
+      maxLength: 255
+      minLength: 1
+      pattern: '^[a-zA-Z0-9][a-zA-Z0-9._-]*$'
+    WebhookEngineChannelSource:
+      description: Where a channel's events come from. A channel has exactly one source.
+      discriminator:
+        propertyName: type
+        mapping:
+          http: '#/components/schemas/WebhookEngineHttpSource'
+          kafka: '#/components/schemas/WebhookEngineKafkaSource'
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineHttpSource'
+        - $ref: '#/components/schemas/WebhookEngineKafkaSource'
+    WebhookEngineChannelSourceWrite:
+      description: Where a channel's events come from. A channel has exactly one source.
+      discriminator:
+        propertyName: type
+        mapping:
+          http: '#/components/schemas/WebhookEngineHttpSource'
+          kafka: '#/components/schemas/WebhookEngineKafkaSourceWrite'
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineHttpSource'
+        - $ref: '#/components/schemas/WebhookEngineKafkaSourceWrite'
+    WebhookEngineChannelSourceUpdate:
+      description: Where a channel's events come from. A channel has exactly one source.
+      discriminator:
+        propertyName: type
+        mapping:
+          http: '#/components/schemas/WebhookEngineHttpSource'
+          kafka: '#/components/schemas/WebhookEngineKafkaSourceUpdate'
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineHttpSource'
+        - $ref: '#/components/schemas/WebhookEngineKafkaSourceUpdate'
+    WebhookEngineHttpSource:
+      description: |
+        Receives the channel's events via HTTP `POST` on a Webhook Engine listener.
+      type: object
+      properties:
+        type:
+          description: The type of the source.
+          type: string
+          enum:
+            - http
+        listener:
+          description: The ID of the Webhook Engine listener this channel is exposed on.
+          type: string
+          format: uuid
+          example: 9524ec7d-36d9-465d-a8c5-83a3c9390458
+        paths:
+          $ref: '#/components/schemas/WebhookEngineHttpSourcePaths'
+        auth:
+          $ref: '#/components/schemas/WebhookEngineHttpSourceAuth'
+        accepted_status:
+          description: The HTTP status code returned when the event is accepted. Set to `200` for publishers that only treat `200` as success.
+          type: integer
+          example: 202
+          default: 202
+          maximum: 299
+          minimum: 200
+      example:
+        type: http
+        listener: 9524ec7d-36d9-465d-a8c5-83a3c9390458
+        paths:
+          - path: /orders
+        auth:
+          type: anonymous
+        accepted_status: 202
+      additionalProperties: false
+      required:
+        - type
+        - listener
+        - paths
+        - auth
+    WebhookEngineHttpSourcePaths:
+      description: |
+        The paths the listener routes `POST` requests to this channel on. Each path must start with `/` and must be unique among the channels sharing this listener.
+      type: array
+      items:
+        $ref: '#/components/schemas/WebhookEngineHttpSourcePath'
+      minItems: 1
+    WebhookEngineHttpSourcePath:
+      type: object
+      properties:
+        path:
+          description: The path the listener routes `POST` requests to this channel on.
+          type: string
+          example: /orders
+          maxLength: 255
+          minLength: 1
+          pattern: '^/[a-zA-Z0-9._~/-]*$'
+      additionalProperties: false
+      required:
+        - path
+    WebhookEngineHttpSourceAuth:
+      description: How a channel's HTTP source authenticates incoming requests. Every source must pick exactly one method.
+      discriminator:
+        propertyName: type
+        mapping:
+          anonymous: '#/components/schemas/WebhookEngineHttpSourceAuthAnonymous'
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineHttpSourceAuthAnonymous'
+    WebhookEngineHttpSourceAuthAnonymous:
+      description: Accepts every request without credentials.
+      type: object
+      properties:
+        type:
+          description: The auth method. `anonymous` accepts every request without credentials.
+          type: string
+          enum:
+            - anonymous
+          example: anonymous
+      example:
+        type: anonymous
+      additionalProperties: false
+      required:
+        - type
+    WebhookEngineKafkaSource:
+      description: |
+        Consumes the channel's events from a Kafka topic.
+      type: object
+      properties:
+        type:
+          description: The type of the source.
+          type: string
+          enum:
+            - kafka
+        cluster:
+          $ref: '#/components/schemas/WebhookEngineKafkaCluster'
+        topics:
+          $ref: '#/components/schemas/WebhookEngineKafkaSourceTopics'
+        initial_offset:
+          $ref: '#/components/schemas/WebhookEngineKafkaInitialOffset'
+        on_error:
+          $ref: '#/components/schemas/WebhookEngineKafkaOnError'
+      example:
+        type: kafka
+        cluster:
+          bootstrap_servers:
+            - broker1:9092
+            - broker2:9092
+          auth:
+            type: sasl_scram
+            algorithm: sha256
+            username: engine
+            password: '{{ vault.env["KAFKA_PASSWORD"] }}'
+        topics:
+          - ^orders\.eu.*
+        initial_offset: earliest
+        on_error: fail
+      additionalProperties: false
+      required:
+        - type
+        - cluster
+        - topics
+    WebhookEngineKafkaSourceWrite:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineKafkaSource'
+        - type: object
+          description: |
+            Consumes the channel's events from a Kafka topic.
+          properties:
+            cluster:
+              $ref: '#/components/schemas/WebhookEngineKafkaClusterWrite'
+    WebhookEngineKafkaSourceUpdate:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineKafkaSource'
+        - type: object
+          description: |
+            Consumes the channel's events from a Kafka topic.
+    WebhookEngineKafkaCluster:
+      description: The Kafka cluster the channel consumes from.
+      type: object
+      properties:
+        bootstrap_servers:
+          $ref: '#/components/schemas/WebhookEngineKafkaBootstrapServers'
+        auth:
+          $ref: '#/components/schemas/WebhookEngineKafkaClusterAuthSensitiveDataAware'
+        tls:
+          $ref: '#/components/schemas/WebhookEngineKafkaClusterTLS'
+        metadata_update_interval_seconds:
+          $ref: '#/components/schemas/WebhookEngineKafkaMetadataUpdateIntervalSeconds'
+      additionalProperties: false
+      required:
+        - bootstrap_servers
+        - auth
+    WebhookEngineKafkaClusterWrite:
+      description: The Kafka cluster the channel consumes from.
+      type: object
+      properties:
+        bootstrap_servers:
+          $ref: '#/components/schemas/WebhookEngineKafkaBootstrapServers'
+        auth:
+          $ref: '#/components/schemas/WebhookEngineKafkaClusterAuth'
+        tls:
+          $ref: '#/components/schemas/WebhookEngineKafkaClusterTLS'
+        metadata_update_interval_seconds:
+          $ref: '#/components/schemas/WebhookEngineKafkaMetadataUpdateIntervalSeconds'
+      additionalProperties: false
+      required:
+        - bootstrap_servers
+        - auth
+    WebhookEngineKafkaBootstrapServers:
+      description: A list of cluster bootstrap servers in the format address:port.
+      type: array
+      items:
+        description: Endpoint in address:port format.
+        type: string
+        pattern: '^(([a-zA-Z0-9\.\-]+)|\[([a-fA-F0-9:]+)\]):\d+$'
+        minLength: 1
+      minItems: 1
+    WebhookEngineKafkaClusterAuthSensitiveDataAware:
+      description: How the channel's Kafka source authenticates to the cluster. The `anonymous` variant expresses an unauthenticated (plaintext) connection.
+      discriminator:
+        propertyName: type
+        mapping:
+          anonymous: '#/components/schemas/WebhookEngineKafkaClusterAuthAnonymous'
+          sasl_plain: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslPlainSensitiveDataAware'
+          sasl_scram: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslScramSensitiveDataAware'
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineKafkaClusterAuthAnonymous'
+        - $ref: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslPlainSensitiveDataAware'
+        - $ref: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslScramSensitiveDataAware'
+    WebhookEngineKafkaClusterAuth:
+      description: How the channel's Kafka source authenticates to the cluster. The `anonymous` variant expresses an unauthenticated (plaintext) connection.
+      discriminator:
+        propertyName: type
+        mapping:
+          anonymous: '#/components/schemas/WebhookEngineKafkaClusterAuthAnonymous'
+          sasl_plain: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslPlain'
+          sasl_scram: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslScram'
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineKafkaClusterAuthAnonymous'
+        - $ref: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslPlain'
+        - $ref: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslScram'
+    WebhookEngineKafkaClusterAuthAnonymous:
+      description: Anonymous authentication scheme for the cluster.
+      type: object
+      properties:
+        type:
+          description: The type of authentication scheme. `anonymous` connects without credentials.
+          type: string
+          enum:
+            - anonymous
+          x-terraform-transform-const: true
+      additionalProperties: false
+      required:
+        - type
+    WebhookEngineKafkaClusterAuthSaslPlainSensitiveDataAware:
+      description: SASL/PLAIN authentication for the cluster.
+      type: object
+      properties:
+        type:
+          description: The type of authentication scheme.
+          type: string
+          enum:
+            - sasl_plain
+          x-terraform-transform-const: true
+        username:
+          $ref: '../../../../common/definitions/houdini.yaml#/components/schemas/GatewaySecretReferenceOrLiteral'
+        password:
+          $ref: '../../../../common/definitions/houdini.yaml#/components/schemas/GatewaySecret'
+      additionalProperties: false
+      required:
+        - type
+        - username
+    WebhookEngineKafkaClusterAuthSaslPlain:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslPlainSensitiveDataAware'
+        - type: object
+          description: SASL/PLAIN authentication for the cluster, with a password.
+          required:
+            - password
+    WebhookEngineKafkaClusterAuthSaslScramSensitiveDataAware:
+      description: SASL/SCRAM authentication for the cluster.
+      type: object
+      properties:
+        type:
+          description: The type of authentication scheme.
+          type: string
+          enum:
+            - sasl_scram
+          x-terraform-transform-const: true
+        algorithm:
+          description: The algorithm used for SASL/SCRAM authentication.
+          type: string
+          enum:
+            - sha256
+            - sha512
+        username:
+          $ref: '../../../../common/definitions/houdini.yaml#/components/schemas/GatewaySecretReferenceOrLiteral'
+        password:
+          $ref: '../../../../common/definitions/houdini.yaml#/components/schemas/GatewaySecret'
+      additionalProperties: false
+      required:
+        - type
+        - username
+        - algorithm
+    WebhookEngineKafkaClusterAuthSaslScram:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineKafkaClusterAuthSaslScramSensitiveDataAware'
+        - type: object
+          description: SASL/SCRAM authentication for the cluster, with a password.
+          required:
+            - password
+    WebhookEngineKafkaClusterTLS:
+      description: TLS settings for the cluster connection.
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: If true, TLS is enabled for connections to the cluster. If false, TLS is explicitly disabled.
+        insecure_skip_verify:
+          type: boolean
+          description: If true, skip certificate verification. It's not secure to use for production.
+          default: false
+        ca_bundle:
+          $ref: '../../../../common/definitions/houdini.yaml#/components/schemas/GatewaySecretReferenceOrLiteral'
+      additionalProperties: false
+      required:
+        - enabled
+    WebhookEngineKafkaMetadataUpdateIntervalSeconds:
+      description: The interval at which metadata is updated in seconds.
+      type: integer
+      default: 60
+      minimum: 1
+      maximum: 3600
+    WebhookEngineKafkaSourceTopics:
+      description: |
+        The topics to subscribe to. Exactly one entry. An entry starting with `^` is a POSIX ERE
+        matched against topic names.
+      type: array
+      items:
+        type: string
+        minLength: 1
+      minItems: 1
+      maxItems: 1
+    WebhookEngineKafkaInitialOffset:
+      description: Where a partition starts when the consumer group has no committed offset for it.
+      type: string
+      default: earliest
+      enum:
+        - earliest
+        - latest
+    WebhookEngineKafkaOnError:
+      description: |
+        What happens when a record cannot be delivered into the event store. `skip` drops the
+        record and commits past it. `fail` stops the consumer and leaves the record's offset
+        uncommitted.
+      type: string
+      default: fail
+      enum:
+        - skip
+        - fail
+    WebhookEngineSubscription:
+      description: A subscription delivers the events of one channel to an HTTP endpoint.
+      type: object
+      properties:
+        id:
+          description: The unique identifier of the subscription.
+          type: string
+          format: uuid
+        name:
+          $ref: '#/components/schemas/WebhookEngineSubscriptionName'
+        channel_id:
+          description: The ID of the channel this subscription belongs to.
+          type: string
+          format: uuid
+          example: 1a41bd79-07a5-4d0f-9ec3-11f1c664d6b3
+        endpoint:
+          description: The HTTP(S) endpoint each matching event is delivered to.
+          type: string
+          format: uri
+          example: 'https://example.com/hooks/orders'
+        request_timeout_ms:
+          description: Maximum duration of one delivery attempt in milliseconds.
+          type: integer
+          default: 30000
+          minimum: 1000
+          maximum: 120000
+        tls:
+          $ref: '#/components/schemas/WebhookEngineSubscriptionTls'
+        condition:
+          description: |
+            A boolean expression deciding whether an event is delivered to this subscription. The expression is evaluated per event. Omit to match every event.
+          type: string
+          example: 'event.headers["x-priority"] == "high"'
+          maxLength: 1000
+          x-expression:
+            type: boolean
+            fields:
+              - name: event.value
+                type: object
+                description: 'The event body. For HTTP-sourced channels, the body of the HTTP request that carried the event.'
+              - name: event.headers
+                type: object
+                description: 'An associative array of event header key value pairs. For HTTP-sourced channels, the headers of the HTTP request that carried the event.'
+              - name: event.source
+                type: string
+                description: The source that produced the event.
+              - name: context.metadata
+                type: object
+                description: An associative array of the subscription's metadata key value pairs.
+        metadata:
+          description: Values bound as `context.metadata.*` in `condition`.
+          type: object
+          example:
+            team: payments
+          additionalProperties:
+            type: string
+        labels:
+          $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+        created_at:
+          $ref: "../../../../common/definitions/properties.yaml#/components/schemas/CreatedAt"
+        updated_at:
+          $ref: "../../../../common/definitions/properties.yaml#/components/schemas/UpdatedAt"
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - channel_id
+        - endpoint
+        - created_at
+        - updated_at
+    WebhookEngineSubscriptionName:
+      description: 'The name of the subscription, surfaced in delivered payloads and logs.'
+      type: string
+      example: order-audit
+      maxLength: 255
+      minLength: 1
+      pattern: '^[a-zA-Z0-9][a-zA-Z0-9._-]*$'
+    WebhookEngineSubscriptionTls:
+      description: TLS settings for delivery to the endpoint. The endpoint scheme selects whether TLS is used.
+      type: object
+      properties:
+        insecure_skip_verify:
+          description: >-
+            Skip TLS certificate verification when `true`. The endpoint URL scheme
+            (http vs https) selects whether TLS is used.
+          type: boolean
+          default: false
+      additionalProperties: false
+    WebhookEnginePolicyBase:
+      allOf:
+        - type: object
+          description: A policy associated with a Webhook Engine.
+          required:
+            - id
+            - created_at
+            - updated_at
+          properties:
+            id:
+              description: The unique identifier of the policy.
+              type: string
+              format: uuid
+            created_at:
+              $ref: "../../../../common/definitions/properties.yaml#/components/schemas/CreatedAt"
+            updated_at:
+              $ref: "../../../../common/definitions/properties.yaml#/components/schemas/UpdatedAt"
+      x-flatten-allOf: true
+    WebhookEnginePolicyFailureMode:
+      description: |
+        What happens when the policy fails. `reject` fails the event or delivery, `error` returns an error, `passthrough` continues without the policy result, and `mark` tags the event with the failure.
+      type: string
+      example: reject
+      default: reject
+      enum:
+        - reject
+        - error
+        - passthrough
+        - mark
+    BaseWebhookEnginePolicy:
+      description: |
+        The shared fields of a policy in a channel's ingest chain. Concrete ingest policies add their `type` discriminant and `config`.
+
+        This policy is for development only and will be replaced or removed before general release.
+      type: object
+      properties:
+        condition:
+          description: A CEL expression that determines whether the policy is applied. Omit to apply the policy to every event.
+          type: string
+          example: 'event.headers["x-flag"] == "a-value"'
+          maxLength: 1000
+          minLength: 1
+          x-expression:
+            type: boolean
+            fields:
+              - name: event.value
+                type: object
+                description: 'The event body. For HTTP-sourced channels, the body of the HTTP request that carried the event.'
+              - name: event.headers
+                type: object
+                description: 'An associative array of event header key value pairs. For HTTP-sourced channels, the headers of the HTTP request that carried the event.'
+              - name: event.source
+                type: string
+                description: The source that produced the event.
+              - name: auth.type
+                type: string
+                description: The authentication method of the source that produced the event, for example `anonymous`.
+              - name: auth.principal.name
+                type: string
+                description: The name of the principal that authenticated the event, when the source authenticates requests.
+              - name: auth.principal.id
+                type: string
+                description: The identifier of the principal that authenticated the event, when the source authenticates requests.
+        failure_mode:
+          $ref: '#/components/schemas/WebhookEnginePolicyFailureMode'
+    BaseWebhookEngineDeliveryPolicy:
+      description: |
+        The shared fields of a policy in a subscription's delivery chain. Concrete delivery policies add their `type` discriminant and `config`.
+
+        This policy is for development only and will be replaced or removed before general release.
+      type: object
+      properties:
+        condition:
+          description: A CEL expression that determines whether the policy is applied. Omit to apply the policy to every delivery.
+          type: string
+          example: 'event.headers["x-flag"] == "a-value"'
+          maxLength: 1000
+          minLength: 1
+          x-expression:
+            type: boolean
+            fields:
+              - name: event.value
+                type: object
+                description: 'The event body. For HTTP-sourced channels, the body of the HTTP request that carried the event.'
+              - name: event.headers
+                type: object
+                description: 'An associative array of event header key value pairs. For HTTP-sourced channels, the headers of the HTTP request that carried the event.'
+              - name: event.source
+                type: string
+                description: The source that produced the event.
+              - name: context.metadata
+                type: object
+                description: An associative array of the subscription's metadata key value pairs.
+        failure_mode:
+          $ref: '#/components/schemas/WebhookEnginePolicyFailureMode'
+    WebhookEngineSetHeaderConfig:
+      description: The configuration of the `set_header` policy.
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - value
+      properties:
+        name:
+          description: The name of the header to set.
+          type: string
+          example: x-processed-by
+          maxLength: 255
+          minLength: 1
+        value:
+          description: The value to set the header to. Overwrites any existing header of the same name.
+          type: string
+          example: webhook-engine
+          maxLength: 1000
+    WebhookEngineIngestSetHeaderPolicy:
+      description: |
+        Sets a header on each event as it passes through the channel's ingest chain, overwriting any existing header of the same name.
+
+        This policy is for development only and will be replaced or removed before general release.
+      allOf:
+        - $ref: '#/components/schemas/BaseWebhookEnginePolicy'
+        - title: Ingest Set Header
+          type: object
+          required:
+            - type
+            - config
+          properties:
+            type:
+              description: The policy type. The value must be `set_header`.
+              type: string
+              enum:
+                - set_header
+              x-terraform-transform-const: true
+            config:
+              $ref: '#/components/schemas/WebhookEngineSetHeaderConfig'
+      example:
+        type: set_header
+        config:
+          name: x-processed-by
+          value: webhook-engine
+      x-policy-shape: phase
+      x-outputs:
+        - name: context.ingest.dummy_tag
+          type: string
+    WebhookEngineDeliverySetHeaderPolicy:
+      description: |
+        Sets a header on the request sent to the subscription's endpoint, overwriting any existing header of the same name.
+
+        This policy is for development only and will be replaced or removed before general release.
+      allOf:
+        - $ref: '#/components/schemas/BaseWebhookEngineDeliveryPolicy'
+        - title: Delivery Set Header
+          type: object
+          required:
+            - type
+            - config
+          properties:
+            type:
+              description: The policy type. The value must be `set_header`.
+              type: string
+              enum:
+                - set_header
+              x-terraform-transform-const: true
+            config:
+              $ref: '#/components/schemas/WebhookEngineSetHeaderConfig'
+      example:
+        type: set_header
+        config:
+          name: x-processed-by
+          value: webhook-engine
+      x-policy-shape: phase
+      x-outputs:
+        - name: context.delivery.dummy_tag
+          type: string
+    WebhookEngineRequireStatusConfig:
+      description: The configuration of the `require_status` policy.
+      type: object
+      additionalProperties: false
+      properties:
+        statuses:
+          description: The response status codes counted as success. An empty list means any `2xx` status.
+          type: array
+          items:
+            type: integer
+            format: int32
+            minimum: 100
+            maximum: 599
+          example:
+            - 200
+            - 202
+    WebhookEngineRequireStatusPolicy:
+      description: |
+        Treats a delivery as failed, so it is retried, unless the endpoint's response status is in `statuses`, or any `2xx` status when the list is empty.
+
+        This policy is for development only and will be replaced or removed before general release.
+      allOf:
+        - $ref: '#/components/schemas/BaseWebhookEngineDeliveryPolicy'
+        - title: Require Status
+          type: object
+          required:
+            - type
+            - config
+          properties:
+            type:
+              description: The policy type. The value must be `require_status`.
+              type: string
+              enum:
+                - require_status
+              x-terraform-transform-const: true
+            config:
+              $ref: '#/components/schemas/WebhookEngineRequireStatusConfig'
+      example:
+        type: require_status
+        config:
+          statuses:
+            - 200
+            - 202
+      x-policy-shape: phase
+    WebhookEngineIngestPolicy:
+      description: |
+        The typed schema of a policy in a channel's ordered ingest chain.
+
+        This policy is for development only and will be replaced or removed before general release.
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineIngestSetHeaderPolicy'
+      discriminator:
+        propertyName: type
+        mapping:
+          set_header: '#/components/schemas/WebhookEngineIngestSetHeaderPolicy'
+    WebhookEngineDeliveryPolicy:
+      description: |
+        The typed schema of a policy in a subscription's ordered delivery chain.
+
+        This policy is for development only and will be replaced or removed before general release.
+      discriminator:
+        propertyName: type
+        mapping:
+          set_header: '#/components/schemas/WebhookEngineDeliverySetHeaderPolicy'
+          require_status: '#/components/schemas/WebhookEngineRequireStatusPolicy'
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineDeliverySetHeaderPolicy'
+        - $ref: '#/components/schemas/WebhookEngineRequireStatusPolicy'
+    WebhookEngineIngestSetHeaderPolicyRead:
+      description: A `set_header` policy associated with a Webhook Engine channel, with its `type`, `config`, and metadata.
+      allOf:
+        - $ref: '#/components/schemas/WebhookEnginePolicyBase'
+        - $ref: '#/components/schemas/WebhookEngineIngestSetHeaderPolicy'
+    WebhookEngineChannelPolicyRead:
+      description: A policy associated with a Webhook Engine channel, with its `type` and `config`.
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineIngestSetHeaderPolicyRead'
+      discriminator:
+        propertyName: type
+        mapping:
+          set_header: '#/components/schemas/WebhookEngineIngestSetHeaderPolicyRead'
+    WebhookEngineChannelPolicyCreate:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineIngestPolicy'
+    WebhookEngineChannelPolicyUpdate:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineIngestPolicy'
+    WebhookEngineDeliverySetHeaderPolicyRead:
+      description: A `set_header` policy associated with a Webhook Engine subscription, with its `type`, `config`, and metadata.
+      allOf:
+        - $ref: '#/components/schemas/WebhookEnginePolicyBase'
+        - $ref: '#/components/schemas/WebhookEngineDeliverySetHeaderPolicy'
+    WebhookEngineRequireStatusPolicyRead:
+      description: A `require_status` policy associated with a Webhook Engine subscription, with its `type`, `config`, and metadata.
+      allOf:
+        - $ref: '#/components/schemas/WebhookEnginePolicyBase'
+        - $ref: '#/components/schemas/WebhookEngineRequireStatusPolicy'
+    WebhookEngineSubscriptionPolicyRead:
+      description: A policy associated with a Webhook Engine subscription, with its `type` and `config`.
+      oneOf:
+        - $ref: '#/components/schemas/WebhookEngineDeliverySetHeaderPolicyRead'
+        - $ref: '#/components/schemas/WebhookEngineRequireStatusPolicyRead'
+      discriminator:
+        propertyName: type
+        mapping:
+          set_header: '#/components/schemas/WebhookEngineDeliverySetHeaderPolicyRead'
+          require_status: '#/components/schemas/WebhookEngineRequireStatusPolicyRead'
+    WebhookEngineSubscriptionPolicyCreate:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineDeliveryPolicy'
+    WebhookEngineSubscriptionPolicyUpdate:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/WebhookEngineDeliveryPolicy'
+    WebhookEnginePolicyPatch:
+      description: The schema of the policy to patch it.
+      type: object
+      properties:
+        condition:
+          description: A CEL expression that determines whether the policy is applied.
+          type: string
+          maxLength: 1000
+          minLength: 1
+          nullable: true
+          x-expression:
+            type: boolean
+        failure_mode:
+          $ref: '#/components/schemas/WebhookEnginePolicyFailureMode'
+    WebhookEngineMovePolicy:
+      description: Defines the new position of a policy among the channel or subscription policies.
+      type: object
+      properties:
+        index:
+          description: The new position of the policy.
+          type: integer
+          example: 2
+          minimum: 0
+      required:
+        - index
+    WebhookEnginePolicyReference:
+      description: A reference to a channel or subscription policy.
+      type: object
+      properties:
+        id:
+          description: The unique identifier of the policy.
+          type: string
+          format: uuid
+          example: 42b2c9d1-e4d6-4a2d-9f6e-3f7d0b2c8a11
+      required:
+        - id
+    WebhookEnginePolicyChain:
+      description: The ordered list of channel or subscription policy ids.
+      type: object
+      properties:
+        policies:
+          type: array
+          items:
+            $ref: '#/components/schemas/WebhookEnginePolicyReference'
+      required:
+        - policies
+    BaseWebhookEngineDataPlaneCertificate:
+      type: object
+      description: >-
+        A dataplane certificate. Dataplanes configured with the certificate and
+        corresponding private key can establish connection with the Webhook Engine.
+      additionalProperties: false
+      properties:
+        certificate:
+          type: string
+          description: JSON escaped string of the certificate.
+        name:
+          type: string
+          description: The name to identify the certificate.
+          minLength: 1
+          maxLength: 255
+          x-unicode-pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
+        description:
+          type: string
+          description: A description of the certificate.
+      required:
+        - certificate
+    WebhookEngineDataPlaneCertificate:
+      x-flatten-allOf: true
+      allOf:
+        - $ref: '#/components/schemas/BaseWebhookEngineDataPlaneCertificate'
+        - type: object
+          additionalProperties: false
+          required:
+            - id
+            - created_at
+            - updated_at
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: The unique identifier of the certificate.
+            created_at:
+              $ref: "../../../../common/definitions/properties.yaml#/components/schemas/CreatedAt"
+            updated_at:
+              $ref: "../../../../common/definitions/properties.yaml#/components/schemas/UpdatedAt"
+            metadata:
+              $ref: '#/components/schemas/WebhookEngineCertificateMetadata'
+    WebhookEngineCertificateMetadata:
+      type: object
+      description: Metadata extracted from a certificate.
+      properties:
+        issuer:
+          type: string
+          description: The issuer of the certificate.
+        subject:
+          type: string
+          description: The subject of the certificate.
+        key_usages:
+          type: array
+          description: The key usages of the certificate.
+          items:
+            type: string
+        expiry:
+          type: integer
+          format: int64
+          description: The expiry date of the certificate as a unix timestamp.
+        san_names:
+          type: array
+          description: The Subject Alternative Names (SAN) of the certificate.
+          items:
+            type: string
+        dns_names:
+          type: array
+          description: The DNS names in the certificate SAN.
+          items:
+            type: string
+        email_addresses:
+          type: array
+          description: The email addresses in the certificate SAN.
+          items:
+            type: string
+  requestBodies:
+    CreateWebhookEngineTLSTrustBundleRequest:
+      description: The request schema for creating a TLS trust bundle.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - name
+              - config
+            properties:
+              name:
+                $ref: '#/components/schemas/WebhookEngineTLSTrustBundleName'
+              description:
+                type: string
+                description: A human-readable description of the TLS trust bundle.
+              config:
+                $ref: '#/components/schemas/WebhookEngineTLSTrustBundleConfig'
+              labels:
+                $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+    UpdateWebhookEngineTLSTrustBundleRequest:
+      description: The request schema for updating a TLS trust bundle.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              name:
+                $ref: '#/components/schemas/WebhookEngineTLSTrustBundleName'
+              description:
+                type: string
+                description: A human-readable description of the TLS trust bundle.
+              config:
+                $ref: '#/components/schemas/WebhookEngineTLSTrustBundleConfig'
+              labels:
+                $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+    CreateWebhookEngineListenerRequest:
+      description: The request schema for creating a listener.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                $ref: '#/components/schemas/WebhookEngineListenerName'
+              addresses:
+                $ref: '#/components/schemas/WebhookEngineListenerAddresses'
+              port:
+                description: The TCP port the listener binds.
+                type: integer
+                example: 8080
+                maximum: 65535
+                minimum: 1
+              tls:
+                $ref: '#/components/schemas/WebhookEngineListenerTls'
+              labels:
+                $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+            additionalProperties: false
+            required:
+              - name
+              - addresses
+              - port
+    UpdateWebhookEngineListenerRequest:
+      description: The request schema for updating a listener.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                $ref: '#/components/schemas/WebhookEngineListenerName'
+              addresses:
+                $ref: '#/components/schemas/WebhookEngineListenerAddresses'
+              port:
+                description: The TCP port the listener binds.
+                type: integer
+                example: 8080
+                maximum: 65535
+                minimum: 1
+              tls:
+                $ref: '#/components/schemas/WebhookEngineListenerTls'
+              labels:
+                $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+            additionalProperties: false
+            required:
+              - name
+              - addresses
+              - port
+    CreateWebhookEngineChannelRequest:
+      description: The request schema for creating a channel.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                $ref: '#/components/schemas/WebhookEngineChannelName'
+              source:
+                $ref: '#/components/schemas/WebhookEngineChannelSourceWrite'
+              labels:
+                $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+            additionalProperties: false
+            required:
+              - name
+              - source
+    UpdateWebhookEngineChannelRequest:
+      description: The request schema for updating a channel.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                $ref: '#/components/schemas/WebhookEngineChannelName'
+              source:
+                $ref: '#/components/schemas/WebhookEngineChannelSourceUpdate'
+              labels:
+                $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+            additionalProperties: false
+            required:
+              - name
+              - source
+    CreateWebhookEngineSubscriptionRequest:
+      description: The request schema for creating a subscription.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                $ref: '#/components/schemas/WebhookEngineSubscriptionName'
+              channel_id:
+                description: The ID of the channel this subscription belongs to.
+                type: string
+                format: uuid
+                example: 1a41bd79-07a5-4d0f-9ec3-11f1c664d6b3
+              endpoint:
+                description: The HTTP(S) endpoint each matching event is delivered to.
+                type: string
+                format: uri
+                example: 'https://example.com/hooks/orders'
+              request_timeout_ms:
+                description: Maximum duration of one delivery attempt in milliseconds.
+                type: integer
+                default: 30000
+                minimum: 1000
+                maximum: 120000
+              tls:
+                $ref: '#/components/schemas/WebhookEngineSubscriptionTls'
+              condition:
+                description: |
+                  A boolean expression deciding whether an event is delivered to this subscription. The expression is evaluated per event. Omit to match every event.
+                type: string
+                example: 'event.headers["x-priority"] == "high"'
+                maxLength: 1000
+                x-expression:
+                  type: boolean
+                  fields:
+                    - name: event.value
+                      type: object
+                      description: 'The event body. For HTTP-sourced channels, the body of the HTTP request that carried the event.'
+                    - name: event.headers
+                      type: object
+                      description: 'An associative array of event header key value pairs. For HTTP-sourced channels, the headers of the HTTP request that carried the event.'
+                    - name: event.source
+                      type: string
+                      description: The source that produced the event.
+                    - name: context.metadata
+                      type: object
+                      description: An associative array of the subscription's metadata key value pairs.
+              metadata:
+                description: Values bound as `context.metadata.*` in `condition`.
+                type: object
+                example:
+                  team: payments
+                additionalProperties:
+                  type: string
+              labels:
+                $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+            additionalProperties: false
+            required:
+              - name
+              - channel_id
+              - endpoint
+    UpdateWebhookEngineSubscriptionRequest:
+      description: The request schema for updating a subscription.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                $ref: '#/components/schemas/WebhookEngineSubscriptionName'
+              channel_id:
+                description: The ID of the channel this subscription belongs to.
+                type: string
+                format: uuid
+                example: 1a41bd79-07a5-4d0f-9ec3-11f1c664d6b3
+              endpoint:
+                description: The HTTP(S) endpoint each matching event is delivered to.
+                type: string
+                format: uri
+                example: 'https://example.com/hooks/orders'
+              request_timeout_ms:
+                description: Maximum duration of one delivery attempt in milliseconds.
+                type: integer
+                default: 30000
+                minimum: 1000
+                maximum: 120000
+              tls:
+                $ref: '#/components/schemas/WebhookEngineSubscriptionTls'
+              condition:
+                description: |
+                  A boolean expression deciding whether an event is delivered to this subscription. The expression is evaluated per event. Omit to match every event.
+                type: string
+                example: 'event.headers["x-priority"] == "high"'
+                maxLength: 1000
+                x-expression:
+                  type: boolean
+                  fields:
+                    - name: event.value
+                      type: object
+                      description: 'The event body. For HTTP-sourced channels, the body of the HTTP request that carried the event.'
+                    - name: event.headers
+                      type: object
+                      description: 'An associative array of event header key value pairs. For HTTP-sourced channels, the headers of the HTTP request that carried the event.'
+                    - name: event.source
+                      type: string
+                      description: The source that produced the event.
+                    - name: context.metadata
+                      type: object
+                      description: An associative array of the subscription's metadata key value pairs.
+              metadata:
+                description: Values bound as `context.metadata.*` in `condition`.
+                type: object
+                example:
+                  team: payments
+                additionalProperties:
+                  type: string
+              labels:
+                $ref: "../../../../common/definitions/konnect_properties.yaml#/components/schemas/Labels"
+            additionalProperties: false
+            required:
+              - name
+              - channel_id
+              - endpoint
+    CreateWebhookEngineChannelPolicyRequest:
+      description: The request schema for creating a channel policy.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WebhookEngineChannelPolicyCreate'
+    UpdateWebhookEngineChannelPolicyRequest:
+      description: The request schema for updating a channel policy.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WebhookEngineChannelPolicyUpdate'
+    CreateWebhookEngineSubscriptionPolicyRequest:
+      description: The request schema for creating a subscription policy.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WebhookEngineSubscriptionPolicyCreate'
+    UpdateWebhookEngineSubscriptionPolicyRequest:
+      description: The request schema for updating a subscription policy.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WebhookEngineSubscriptionPolicyUpdate'
+    PatchWebhookEnginePolicyRequest:
+      description: The request schema for patching a policy.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WebhookEnginePolicyPatch'
+    UpdateWebhookEnginePolicyChainRequest:
+      description: The request schema for updating the policy chain.
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              policies:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookEnginePolicyReference'
+            required:
+              - policies
+    CreateWebhookEngineDataPlaneCertificateRequest:
+      description: The dataplane certificate to create.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BaseWebhookEngineDataPlaneCertificate'
+          examples:
+            Sample Certificate:
+              value:
+                certificate: "-----BEGIN CERTIFICATE-----\r\n*****\r\n-----END CERTIFICATE-----\r\n"
+    UpdateWebhookEngineDataPlaneCertificateRequest:
+      description: The dataplane certificate to update.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BaseWebhookEngineDataPlaneCertificate'
+  responses:
+    ListWebhookEnginesResponse:
+      description: A paginated list response for a collection of Webhook Engines.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              meta:
+                $ref: "../../../../common/definitions/metadatas.yaml#/components/schemas/CursorMeta"
+              data:
+                type: array
+                items:
+                  $ref: "../../../../common/definitions/houdini.yaml#/components/schemas/Gateway"
+            additionalProperties: false
+            required:
+              - meta
+              - data
+    ListWebhookEngineTLSTrustBundlesResponse:
+      description: A paginated list response for a collection of TLS trust bundles.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              meta:
+                $ref: "../../../../common/definitions/metadatas.yaml#/components/schemas/CursorMeta"
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookEngineTLSTrustBundle'
+    ListWebhookEngineListenersResponse:
+      description: A paginated list response for a collection of Webhook Engine listeners.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              meta:
+                $ref: "../../../../common/definitions/metadatas.yaml#/components/schemas/CursorMeta"
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookEngineListener'
+            additionalProperties: false
+            required:
+              - meta
+              - data
+    ListWebhookEngineChannelsResponse:
+      description: A paginated list response for a collection of Webhook Engine channels.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              meta:
+                $ref: "../../../../common/definitions/metadatas.yaml#/components/schemas/CursorMeta"
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookEngineChannel'
+            additionalProperties: false
+            required:
+              - meta
+              - data
+    ListWebhookEngineSubscriptionsResponse:
+      description: A paginated list response for a collection of Webhook Engine subscriptions.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              meta:
+                $ref: "../../../../common/definitions/metadatas.yaml#/components/schemas/CursorMeta"
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookEngineSubscription'
+            additionalProperties: false
+            required:
+              - meta
+              - data
+    ListWebhookEngineChannelPoliciesResponse:
+      description: A list response for the policies associated with a Webhook Engine channel, in their configured order.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookEngineChannelPolicyRead'
+            additionalProperties: false
+            required:
+              - data
+    ListWebhookEngineSubscriptionPoliciesResponse:
+      description: A list response for the policies associated with a Webhook Engine subscription, in their configured order.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookEngineSubscriptionPolicyRead'
+            additionalProperties: false
+            required:
+              - data
+    WebhookEnginePolicyChainResponse:
+      description: A response containing the list of policies in order of execution.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WebhookEnginePolicyChain'
+    ListWebhookEngineDataPlaneCertificatesResponse:
+      description: A paginated list response for a collection of Webhook Engine dataplane certificates.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              meta:
+                $ref: "../../../../common/definitions/metadatas.yaml#/components/schemas/CursorMeta"
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WebhookEngineDataPlaneCertificate'
+            additionalProperties: false
+            required:
+              - meta
+              - data
+    WebhookEngineDataPlaneCertificateResponse:
+      description: A Webhook Engine dataplane certificate.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/WebhookEngineDataPlaneCertificate'
+  securitySchemes:
+    personalAccessToken:
+      $ref: "../../../../common/definitions/security.yaml#/components/securitySchemes/personalAccessToken"
+    systemAccountAccessToken:
+      $ref: "../../../../common/definitions/security.yaml#/components/securitySchemes/systemAccountAccessToken"
+tags:
+  - name: Webhook Engines
+    description: |
+      Create a Webhook Engine Control Plane, used to store Webhook Engine configuration.
+  - name: Webhook Engine Listeners
+    description: |
+      A listener binds IP addresses and a TCP port and accepts HTTP requests for the channels exposed on it.
+      Many channels can share one listener, each on its own paths.
+  - name: Webhook Engine Channels
+    description: |
+      A channel groups events received from one source and forwards them to the subscriptions attached to it.
+      Subscriptions reference a channel by its ID. A channel may apply policies to each event as it is received,
+      in their configured order.
+  - name: Webhook Engine Channel Policies
+    description: |
+      Policies are applied to each event as it is received on the channel, in their configured order.
+  - name: Webhook Engine Subscriptions
+    description: |
+      A subscription delivers the events of one channel to an HTTP(S) endpoint.
+  - name: Webhook Engine Subscription Policies
+    description: |
+      Policies are applied to each outbound delivery in their configured order.
+  - name: Webhook Engine DataPlane Certificates
+    description: |
+      A dataplane certificate allows dataplanes configured with the certificate and corresponding private key to
+      establish connection with the Webhook Engine.
+externalDocs:
+  description: Documentation for Kong Gateway and its APIs
+  url: 'https://docs.konghq.com'
+security:
+  - personalAccessToken: []
+  - systemAccountAccessToken: []
