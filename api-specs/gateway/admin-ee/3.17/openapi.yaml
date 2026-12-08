@@ -4420,12 +4420,12 @@ components:
                                     description: If enabled, the authorization header or parameter can be overridden in the request by the value configured in the plugin.
                                     type: boolean
                                 aws_access_key_id:
-                                    description: Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Setting this will override the AWS_ACCESS_KEY_ID environment variable for this plugin instance.
+                                    description: Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Set it together with aws_secret_access_key. If neither is set, Kong uses the AWS default credential chain.
                                     type: string
                                     x-encrypted: true
                                     x-referenceable: true
                                 aws_secret_access_key:
-                                    description: Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Setting this will override the AWS_SECRET_ACCESS_KEY environment variable for this plugin instance.
+                                    description: Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Set it together with aws_access_key_id. If neither is set, Kong uses the AWS default credential chain.
                                     type: string
                                     x-encrypted: true
                                     x-referenceable: true
@@ -4651,12 +4651,12 @@ components:
                                     description: If enabled, the authorization header or parameter can be overridden in the request by the value configured in the plugin.
                                     type: boolean
                                 aws_access_key_id:
-                                    description: Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Setting this will override the AWS_ACCESS_KEY_ID environment variable for this plugin instance.
+                                    description: Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Set it together with aws_secret_access_key. If neither is set, Kong uses the AWS default credential chain.
                                     type: string
                                     x-encrypted: true
                                     x-referenceable: true
                                 aws_secret_access_key:
-                                    description: Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Setting this will override the AWS_SECRET_ACCESS_KEY environment variable for this plugin instance.
+                                    description: Set this if you are using an AWS provider (Bedrock) and you are authenticating using static IAM User credentials. Set it together with aws_access_key_id. If neither is set, Kong uses the AWS default credential chain.
                                     type: string
                                     x-encrypted: true
                                     x-referenceable: true
@@ -7017,6 +7017,13 @@ components:
                     type: boolean
                 host:
                     description: The host of the upstream server. Note that the host value is case sensitive.
+                    type: string
+                http_version:
+                    description: The HTTP version used to talk to the upstream server. `2` needs an upstream that accepts HTTP/2, in cleartext with prior knowledge when the protocol is `http`. If unset, Kong uses HTTP/1.1.
+                    enum:
+                        - "1.1"
+                        - "2"
+                    nullable: true
                     type: string
                 id:
                     description: A string representing a UUID (universally unique identifier).
