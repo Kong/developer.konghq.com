@@ -48,7 +48,7 @@ columns:
     key: requirement
 rows:
   - component: "{{site.ai_gateway}}"
-    requirement: "2.3 or later. See [kong-harnesses features by {{site.ai_gateway}} version](/ai-gateway/claude-code-compatibility/#kong-harnesses-features-by-ai-gateway-version)."
+    requirement: "2.2 or later. See [kong-harnesses features by {{site.ai_gateway}} version](/ai-gateway/claude-code-compatibility/#kong-harnesses-features-by-ai-gateway-version)."
   - component: Operating system
     requirement: macOS, Windows 11, or Linux with a desktop session that runs GNOME Keyring or KWallet
   - component: Processor

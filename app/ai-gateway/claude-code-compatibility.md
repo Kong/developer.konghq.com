@@ -83,34 +83,46 @@ In each tested provider mode, the tests verify the following behaviors:
 
 ## kong-harnesses features by {{site.ai_gateway}} version
 
-[kong-harnesses](/kong-harnesses/) works with {{site.ai_gateway}} 2.3 or later, with the features in the following table. The table lists only what Kong has tested.
+[kong-harnesses](/kong-harnesses/) works with {{site.ai_gateway}} 2.2 or later, with the features in the following table. The table lists only what Kong has tested.
 For the operating systems and {{ site.claude_code }} release that kong-harnesses needs, see [Requirements](/kong-harnesses/install/#requirements).
 
 {% table %}
 columns:
   - title: Feature
     key: feature
+  - title: "{{site.ai_gateway}} 2.2"
+    key: v2_2
   - title: "{{site.ai_gateway}} 2.3"
     key: v2_3
 rows:
   - feature: Sign-in with an identity provider
+    v2_2: "Yes"
     v2_3: "Yes"
   - feature: Sign-in with a static key
+    v2_2: "Yes, in the Anthropic API provider mode, with a `key-auth` strategy that reads the `x-api-key` header"
     v2_3: "Yes, in the Anthropic API provider mode, with a `key-auth` strategy that reads the `x-api-key` header"
   - feature: Sign-in with a Claude subscription
+    v2_2: "Yes"
     v2_3: "Yes"
   - feature: Anthropic API provider mode
+    v2_2: "Yes"
     v2_3: "Yes"
   - feature: Foundry provider mode
+    v2_2: "Yes"
     v2_3: "Yes"
   - feature: Mantle provider mode
+    v2_2: "Yes, through an Anthropic-format AI Model"
     v2_3: "Yes"
   - feature: Claude on Amazon Bedrock
+    v2_2: "Yes, set up as in [the Bedrock how-to](/how-to/use-claude-code-with-ai-gateway-bedrock/)"
     v2_3: "Yes, set up as in [the Bedrock how-to](/how-to/use-claude-code-with-ai-gateway-bedrock/)"
   - feature: Fleet builds
+    v2_2: "Yes, from a profile that signs in with an identity provider or a static key"
     v2_3: "Yes, from a profile that signs in with an identity provider or a static key"
   - feature: Gateway settings route
+    v2_2: "Yes"
     v2_3: "Yes"
   - feature: Gateway model list
+    v2_2: "No"
     v2_3: "No. The {{ site.claude_code }} model picker shows the models in the profile."
 {% endtable %}
