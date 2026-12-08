@@ -22,7 +22,7 @@ rows:
         - type: text
           config: |
             kong-harnesses sets up and manages coding harnesses to work with Kong {{site.ai_gateway}}.
-            A developer signs in once, and every session after that goes through the gateway, so the organization can provide access to their models and MCP servers while providing governance through policy enforcement, spend tracking and observability.
+            A developer signs in once, and every session after that goes through the gateway, so the organization can provide access to their models and MCP servers while governing access with policy enforcement, spend tracking and observability.
             For the harnesses and platforms it supports, see [Install kong-harnesses](/kong-harnesses/install/) and [compatibility testing](/ai-gateway/claude-code-compatibility/).
 
       - header:
@@ -33,8 +33,8 @@ rows:
           config: |
             Use kong-harnesses if:
             - Every model request from your coding harnesses should go through {{site.ai_gateway}}, under each developer's own identity instead of a shared key
-            - You want each coding harness's base URL, credentials, and model names set for the gateway, which is error-prone to do manually
-            - You want developers to get the gateway's MCP servers with the same sign-in as the models
+            - You want each coding harness's base URL, credentials, model names, and sensible defaults set for the gateway, which is error-prone to do by hand and changes frequently with coding harness updates
+            - You want developers given access to the gateway's MCP servers
             - You set up the connection once for all developers
             - You manage company computers with an MDM tool
             - You want checks that show why a sign-in or a setup fails
