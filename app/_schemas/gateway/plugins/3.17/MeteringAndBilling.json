@@ -173,6 +173,11 @@
           "default": 10000,
           "description": "Maximum time in milliseconds to wait for a response from the ingest endpoint.",
           "type": "number"
+        },
+        "use_cluster_proxy": {
+          "default": false,
+          "description": "Send usage events through the data plane's `proxy_server` when `cluster_use_proxy` is enabled. Only an `http://` `proxy_server` is supported.",
+          "type": "boolean"
         }
       },
       "required": [
