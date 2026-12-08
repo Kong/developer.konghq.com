@@ -62,7 +62,7 @@ rows:
         - type: text
           config: |
             You start from a profile, your own or one from your administrator, that names the gateway and how you sign in.
-            kong-harnesses signs you in and sets up the coding harness, which then gets its credential from kong-harnesses and sends its model requests through the gateway.
+            kong-harnesses signs you in and sets up the coding harness, which then gets its credential from kong-harnesses and sends its model and MCP requests through the gateway.
             An administrator hands the profile to developers, or builds it into managed settings for company computers with `fleet build`.
         - type: mermaid
           config:
@@ -71,14 +71,18 @@ rows:
                 P[Profile] --> K(kong-harnesses)
                 K ---|sign-in| I[Identity provider]
                 K -->|settings and credential| C(Coding harness)
-                C -->|model requests| G(AI Gateway)
-                G --> M[Model provider]
+                C -->|model and MCP requests| E
+                subgraph G[AI Gateway]
+                  E[Policy enforcement, spend tracking, observability]
+                end
+                E --> M[Model providers]
+                E --> S[MCP servers]
       - blocks:
         - type: text
           config: |
             **Profile**: A file that names the gateway, the sign-in, and the coding harness settings. It doesn't hold secrets.
 
-            **Gateway**: The Kong {{site.ai_gateway}} that receives the model requests, set up with an [AI Model](/ai-gateway/entities/ai-model/) and an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/).
+            **Gateway**: The Kong {{site.ai_gateway}} that receives the model and MCP requests, set up with an [AI Model](/ai-gateway/entities/ai-model/) and an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/).
 
             **Sign-in**: How kong-harnesses proves who you are, through your identity provider or with a key. It stays in the computer's secret store.
 
