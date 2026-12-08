@@ -238,7 +238,7 @@ rows:
       - type: card
         config:
           title: Serve settings from the gateway
-          description: "Serve the {{site.claude_code}} settings that change often from a gateway settings route, so a change needs no new deployment."
+          description: "Serve the harness settings that change often from a gateway settings route, so a change needs no new deployment."
           cta:
             text: Read the guide
             url: /kong-harnesses/gateway-settings-route/
@@ -248,7 +248,7 @@ rows:
       - type: card
         config:
           title: Change a fleet
-          description: "Change the {{site.claude_code}} versions or the model of a deployed fleet build, test it on one computer, and deploy it to the rest."
+          description: "Change the harness versions or the model of a deployed fleet build, test it on one computer, and deploy it to the rest."
           cta:
             text: Read the guide
             url: /kong-harnesses/change-a-claude-code-fleet/
