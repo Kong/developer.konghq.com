@@ -58,7 +58,7 @@ columns:
 rows:
   - mode: "`anthropic` (default)"
     model: "The model name that the gateway serves"
-    picker: "The built-in models and the models that the gateway lists at `GET /v1/models`. When the gateway doesn't serve a model list, the models in the profile."
+    picker: "The built-in models and the models that the gateway lists at `GET /v1/models`. When the gateway doesn't serve a model list, the models are in the profile."
   - mode: "`foundry`"
     model: "The Foundry deployment name"
     picker: "Only the models listed in the profile."

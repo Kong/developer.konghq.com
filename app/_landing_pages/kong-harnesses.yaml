@@ -34,7 +34,7 @@ rows:
           config: |
             Use kong-harnesses if:
             - You want every model request from your coding harnesses to go through {{site.ai_gateway_name}}, under each developer's own identity instead of a shared key
-            - You want each coding harness's base URL, credentials, model names, and defaults set for the gateway, which is error-prone to do manually
+            - You want each coding harness's base URL, credentials, model names, and defaults set for the gateway, which can be error-prone when done manually
             - You want to set up the connection once for all developers, including company computers that you manage with an MDM tool
 
   - header:
