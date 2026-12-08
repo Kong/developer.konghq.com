@@ -4,6 +4,7 @@ import { baseURL } from "../support/base-url.js";
 import { INDEX_PATH, type SkillsIndex } from "../support/agent-skills.js";
 import { HowToPage } from "../pages/how-to.page.js";
 import { SeoPage } from "../pages/seo.page.js";
+import { VersionsPage } from "../pages/versions.page.js";
 
 export { expect };
 export { authStorage, seedAuthStorage, signedInDefaults } from "./signed-in.js";
@@ -14,6 +15,7 @@ export type Fixtures = {
   signedInPage: Page;
   howTo: HowToPage;
   seo: SeoPage;
+  versions: VersionsPage;
 };
 
 export type WorkerFixtures = {
@@ -34,6 +36,10 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 
   seo: async ({ page }, use) => {
     await use(new SeoPage(page));
+  },
+
+  versions: async ({ page }, use) => {
+    await use(new VersionsPage(page));
   },
 
   skillsIndex: [

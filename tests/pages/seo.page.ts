@@ -10,9 +10,13 @@ export type JsonLd = {
 export type JsonLdBlock = { text: string; data: JsonLd };
 
 export class SeoPage {
+  readonly robots: Locator;
+  readonly canonical: Locator;
   private readonly jsonLdScripts: Locator;
 
   constructor(private readonly page: Page) {
+    this.robots = page.locator('meta[name="robots"]');
+    this.canonical = page.locator('link[rel="canonical"]');
     this.jsonLdScripts = page.locator('head script[type="application/ld+json"]');
   }
 
