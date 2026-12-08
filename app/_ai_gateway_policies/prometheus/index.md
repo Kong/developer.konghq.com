@@ -81,6 +81,7 @@ license signature. Those metrics are only exported on self-managed {{site.ai_gat
 - **Number of Nginx timers**: A gauge metric that measures the total number of Nginx
     timers in a Running or Pending state.
 - **AI LLM metrics**: AI LLM metrics are available per provider, model, cache, database name (if cached), embeddings provider (if cached), and embeddings model (if cached).
+- **Price catalog metrics**: The state of the [price catalog](/ai-cost-management/price-catalog/) that dynamic pricing uses, including successful and failed catalog reads, read duration, catalog age, and the number of catalog entries in use and rejected.
 
 {:.info}
 > **Note:** Metrics in Prometheus may be prefixed by a `kong` label.

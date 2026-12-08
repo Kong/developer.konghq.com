@@ -65,6 +65,12 @@ rows:
   - dimension: "Service tier"
     description: |
       Multiplies input and output rates together. A priority or fast tier raises the rate for lower latency; a flex tier lowers it. Because cache is priced from base input, the multiplier flows through to cache as well.
+  - dimension: "Region"
+    description: |
+      Multiplies input and output rates by a factor for the region that served the request. Available only for requests priced from the [price catalog](/ai-cost-management/price-catalog/#regional-pricing).
+  - dimension: "Batch API"
+    description: |
+      Prices each line of a downloaded batch output file at the batch rate, in place of the service tier. The batch factor is available only for requests priced from the [price catalog](/ai-cost-management/price-catalog/#batch-api-pricing).
 {% endtable %}
 <!--vale on-->
 
@@ -237,6 +243,8 @@ The calculation proceeds in four steps:
 
 {:.success}
 > Per-token rates are expressed per one million tokens, so the final figure divides accordingly. The result is the cost of the request.
+
+When a client downloads a batch output file, {{site.ai_gateway}} prices each line of the file with the same calculation, except for the service-tier multiplier: each line applies `context_window_factor` to its own input tokens and skips `service_tier_factor`. Target cost fields have no batch rate, so to bill batch usage at a discount, price the target from the [price catalog](/ai-cost-management/price-catalog/#batch-api-pricing) instead.
 
 ## Relationship to AI Rate Limiting Advanced
 

@@ -49,8 +49,9 @@ Each {{site.ai_gateway}} Policy returns a set of tokens. Log entries include the
 
 {{site.ai_gateway}} logs capture detailed information about the request and response payloads, token usage, model details, latency, and cost metrics. They provide a comprehensive view of each AI interaction.
 
-{:.warning}
-> Logs and metrics for cost and token usage via the [OpenAI Files API](https://developers.openai.com/api/reference/resources/files/methods/list) aren't supported.
+{:.info}
+> For [OpenAI Files API](https://developers.openai.com/api/reference/resources/files/methods/list) requests, {{site.ai_gateway}} records cost and token usage only when a client downloads a batch output file.
+> See [Batch API pricing](/ai-cost-management/price-catalog/#batch-api-pricing).
 
 {% table %}
 columns:
@@ -123,6 +124,10 @@ rows:
     description: |
       The service tier the provider reported for the request, for example `flex`.
       The gateway logs this field only when the provider returns a service tier.
+  - property: "`ai.proxy.usage.billing_region`"
+    description: |
+      The billing region of the request that selects the [regional price](/ai-cost-management/price-catalog/#regional-pricing) of the model.
+      The gateway logs this field only when it can determine the request's region.
   - property: "`ai.proxy.usage.time_per_token`"
     description: |
       Average time to generate an output token (ms).
