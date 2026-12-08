@@ -67,50 +67,29 @@ cleanup:
       include_content: kong-harnesses/sign-in-cleanup
 ---
 
-On a computer that your organization manages with a [fleet build](/kong-harnesses/roll-out-claude-code-through-mdm/), you don't run `setup`: start {{ site.claude_code }}, and sign in when the browser opens.
-On any other computer, [`kong-harnesses setup`](/kong-harnesses/setup/) connects {{ site.claude_code }} to the gateway in one run.
+Connect {{ site.claude_code }} to your company's gateway with the profile from your administrator.
+On a computer that your organization manages with a [fleet build](/kong-harnesses/roll-out-claude-code-through-mdm/), skip `setup`: start {{ site.claude_code }} and sign in when the browser opens.
 
 ## Set up with the profile
 
-1. Run `setup` with the profile URL or file from your administrator:
+1. Run [`setup`](/kong-harnesses/setup/) with the profile URL or file:
 
    ```sh
    kong-harnesses setup PROFILE_URL
    ```
 
-   The profile names your gateway, how you sign in, and the {{ site.claude_code }} settings, and holds no secrets.
-   `setup` shows the gateway and the identity provider of the profile, and asks you to type the profile name before it installs it.
-1. Sign in.
-   For an identity provider profile, kong-harnesses opens your browser at your company's sign-in page.
-   Open the printed URL in a browser on the same computer, so the sign-in returns to kong-harnesses.
-   For a static-key profile, `setup` asks for the key from your administrator and hides it as you type or paste it.
-   If the profile has MCP servers that take a key, `setup` also asks for each key.
+   Type the profile name to install it. The profile names the gateway and how you sign in, and holds no secrets.
+1. Sign in in the browser that opens, on this computer, or enter the key from your administrator.
+   kong-harnesses keeps the sign-in in the computer's secret store and renews the access token without a prompt.
+1. Approve the review of the {{ site.claude_code }} settings, and follow any fix in the checks at the end.
+1. Start {{ site.claude_code }}, or restart it, and send a prompt.
 
-   kong-harnesses keeps the sign-in in your computer's secret store.
-   {{ site.claude_code }} runs kong-harnesses to get a short-lived access token when it needs one, and kong-harnesses renews the token without opening your browser.
-1. Approve the review.
-   `setup` shows one review of the profile, the coding harnesses that it sets up, and the {{ site.claude_code }} settings that can run commands on this computer.
-   One yes approves all of them, as [Approve the settings](/kong-harnesses/setup/#approve-the-settings) describes.
-1. Follow each fix that the checks at the end of `setup` show.
-   If a step fails, `setup` stops, names the step, and gives the command that continues from there.
-1. Start {{ site.claude_code }}, or restart it if it's running, and send a prompt:
-
-   ```sh
-   claude
-   ```
+When the profile changes, run the same `setup` command again.
 
 {:.info}
-> **macOS:** Run `kong-harnesses login` once after each kong-harnesses upgrade, because Keychain doesn't trust a new kong-harnesses build until you allow it.
-> When Keychain asks whether kong-harnesses can use your sign-in, click **Always Allow**.
-
-## When the profile changes
-
-Run the same `setup` command again.
-It installs the profile again only when it changed, keeps a sign-in that still works, and updates the {{ site.claude_code }} settings that no longer match the profile.
+> **macOS:** After each kong-harnesses upgrade, run `kong-harnesses login` once and click **Always Allow** when Keychain asks.
 
 ## Validate
-
-Find your profile name with [`kong-harnesses profile list`](/kong-harnesses/profile/list/), and check the sign-in, the gateway, and the {{ site.claude_code }} settings with [`kong-harnesses doctor`](/kong-harnesses/doctor/):
 
 {% validation custom-command %}
 command: kong-harnesses doctor --profile PROFILE_NAME
@@ -120,4 +99,4 @@ render_output: false
 {% endvalidation %}
 
 If a check fails, follow its fix, or see [Sign-in errors](/kong-harnesses/errors/#sign-in-errors).
-To sign in again, run [`kong-harnesses login --profile PROFILE_NAME`](/kong-harnesses/login/), with `--replace` to replace a sign-in that still works.
+To sign in again, run [`kong-harnesses login --profile PROFILE_NAME`](/kong-harnesses/login/).
