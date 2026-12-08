@@ -24,7 +24,7 @@ tags:
 related_resources:
   - text: Upgrade the kong-harnesses Windows installer with Intune
     url: /kong-harnesses/upgrade-with-intune/
-  - text: Install kong-harnesses for every user of a computer
+  - text: Install for every user of a computer
     url: /kong-harnesses/install/#install-for-every-user-of-a-computer
   - text: Remove kong-harnesses
     url: /kong-harnesses/remove-kong-harnesses/
