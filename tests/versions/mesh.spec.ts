@@ -34,11 +34,6 @@ test.describe("Mesh version endpoints", () => {
       expect.soft(body).not.toContain("<html");
     });
   });
-
-  test.skip("version endpoints send text/plain and CORS headers", async () => {
-    // Local netlify dev applies app/_headers to the 301 redirect for the no-trailing-slash
-    // form of these URLs, not to the final 200 response, so the headers cannot be verified here.
-  });
 });
 
 test.describe("Mesh v2 pages show the v2 patch version, not the current major", () => {
