@@ -35,7 +35,7 @@ rows:
             - You want your coding harness to send every model request through {{site.ai_gateway}} with your company sign-in
             - You want the gateway to know which developer sent each request, instead of seeing one shared key
             - You're an administrator who sets up the sign-in once for all developers
-            - You want the coding harness settings written for you, instead of edited by hand on each computer
+            - You want the coding harness settings written for you, instead of edited manually on each computer
             - You manage many computers and want them to use a tested agent version and model
             - You want checks that show why a sign-in or a setup fails
 
@@ -66,7 +66,7 @@ rows:
 
             **Profiles**: A profile names the gateway, the identity provider, and the model. An administrator creates it once, and developers install it.
 
-            **Agent configuration**: Configure the coding harness to send its requests through {{site.ai_gateway}}.
+            **Coding harness configuration**: Configure the coding harness to send its requests through {{site.ai_gateway}}.
 
             **Diagnostics**: Check the sign-in, the gateway, and the settings, with a fix for each problem.
 

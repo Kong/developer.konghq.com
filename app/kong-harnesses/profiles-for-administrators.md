@@ -58,7 +58,7 @@ columns:
 rows:
   - mode: "`anthropic` (default)"
     model: "The model name that the gateway serves"
-    picker: "The built-in models, and the models that the gateway lists at `GET /v1/models`, or the models in the profile when the gateway serves no model list, as on {{site.ai_gateway}} 2.3."
+    picker: "The built-in models and the models that the gateway lists at `GET /v1/models`. When the gateway doesn't serve a model list, the models in the profile."
   - mode: "`foundry`"
     model: "The Foundry deployment name"
     picker: "Only the models listed in the profile."
@@ -71,7 +71,7 @@ rows:
 When the gateway serves a model list, add a model in the `anthropic` mode on the gateway.
 If its ID contains `claude` or `anthropic` and `GET /v1/models` lists it, it appears in the next {{ site.claude_code }} session.
 Any other ID requires a model picker entry in that response, and developers run `kong-harnesses profile apply PROFILE_NAME` again.
-When the gateway serves no model list, as on {{site.ai_gateway}} 2.3, and in the other modes, set the model variables in [`clients.claude-code.settings.env`](/kong-harnesses/profile-file/#settings) of the exported profile, then [host the new file](#profile-hosting).
+When the gateway doesn't serve a model list, and in the other modes, set the model variables in [`clients.claude-code.settings.env`](/kong-harnesses/profile-file/#settings) of the exported profile, then [host the new file](#profile-hosting).
 `profile edit --model` changes only the model that {{ site.claude_code }} starts with.
 
 Every mode requires an [AI Model](/ai-gateway/entities/ai-model/) on the gateway for each model ID that the route accepts, all on one path.
