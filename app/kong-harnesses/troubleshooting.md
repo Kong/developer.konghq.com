@@ -112,7 +112,7 @@ rows:
       `doctor` skips the check when Claude Desktop isn't set up for a gateway.
     next: Your administrator checks the fleet build with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/).
   - check: "`policy`"
-    what: For a fleet build, the managed settings, their machine-wide profile, and the gateway policy route are in place, and the policy permits your {{ site.claude_code }} version.
+    what: For a fleet build, the managed settings, their machine-wide profile, and the gateway settings route are in place, and the policy permits your {{ site.claude_code }} version.
     next: Do the step that the report gives, such as installing the machine-wide profile from the fleet build, or ask your administrator.
   {%- comment %}
   - check: "`npm` and `plugin`"

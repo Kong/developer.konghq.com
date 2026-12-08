@@ -1,6 +1,6 @@
 ---
 title: "Plan a {{ site.claude_code }} fleet build with kong-harnesses"
-description: Choose the delivery method, MCP server mode, host settings, WSL inheritance, Claude Desktop policy, policy route, version bounds, and model overrides for a {{ site.claude_code }} fleet build with kong-harnesses.
+description: Choose the delivery method, MCP server mode, host settings, WSL inheritance, Claude Desktop policy, gateway settings route, version bounds, and model overrides for a {{ site.claude_code }} fleet build with kong-harnesses.
 
 content_type: reference
 layout: reference
@@ -278,8 +278,8 @@ Before you pass a Desktop policy:
 * Turn off bootstrap, and set `deploymentMode` to `3p` or remove it.
 * Remove `forceLoginMethod`, `forceLoginOrgUUID`, and `forceLoginGatewayUrl` from the {{ site.claude_code }} policy for these computers.
 
-Without a [policy route](#use-a-policy-route), add `--host-settings merge` so the Code tab keeps the limits from the Desktop policy.
-With a policy route, set the Code tab limits in the route body instead.
+Without a [gateway settings route](#use-a-gateway-settings-route), add `--host-settings merge` so the Code tab keeps the limits from the Desktop policy.
+With a gateway settings route, set the Code tab limits in the route body instead.
 
 ### WSL on Windows
 
@@ -353,9 +353,9 @@ rows:
     revert: "Pass `--gateway-mcp-only` to drop the entries you don't list."
 {% endtable %}
 
-## Use a policy route
+## Use a gateway settings route
 
-A policy route is a path on your gateway that serves the {{ site.claude_code }} policy as JSON.
+A gateway settings route is a path on your gateway that serves the {{ site.claude_code }} policy as JSON.
 A build can take the policy from the route instead of the managed settings files, so computers get changes such as model pins without a new deployment.
 
 1. To require a signed policy, generate a key pair with [`kong-harnesses fleet keygen`](/kong-harnesses/fleet/keygen/):

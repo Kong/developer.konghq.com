@@ -128,8 +128,8 @@ rows:
   - field: "`gateway_settings`"
     required: false
     description: >-
-      The policy route that serves {{ site.claude_code }} managed settings to a fleet build.
-      See [Use a policy route](/kong-harnesses/fleet-build-options/#use-a-policy-route).
+      The gateway settings route that serves {{ site.claude_code }} managed settings to a fleet build.
+      See [Use a gateway settings route](/kong-harnesses/fleet-build-options/#use-a-gateway-settings-route).
   - field: "`attribution`"
     required: false
     description: >-
