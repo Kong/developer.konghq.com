@@ -323,18 +323,34 @@ rows:
 Write each value in `env` as a string.
 Run `kong-harnesses profile apply PROFILE_NAME --dry-run` to see what a profile writes.
 
-* Set the nine model variables in `env` that the example shows.
-  Set `CLAUDE_CODE_MAX_CONTEXT_TOKENS` too when the gateway models have a smaller context window than {{ site.claude_code }} expects.
-* Don't set the gateway connection, the sign-in, proxy and certificate variables, `availableModels`, or `modelPricing`.
-  `profile import` refuses them, because the profile fields, `model_metadata`, `pricing`, and `fleet build` set them, and each computer keeps its own proxy and certificate settings.
-* `profile import` refuses a setting that turns on tool search, the advisor tool, or artifacts when the route doesn't serve that feature.
-* For the settings that turn off traffic outside the gateway, see [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/).
+{% table %}
+columns:
+  - title: Setting
+    key: setting
+  - title: Rule
+    key: rule
+rows:
+  - setting: "Nine model variables in `env`"
+    rule: "Set all nine that the example shows."
+  - setting: "`CLAUDE_CODE_MAX_CONTEXT_TOKENS`"
+    rule: "Set it when the gateway models have a smaller context window than {{ site.claude_code }} expects."
+  - setting: "Gateway connection, sign-in, proxy and certificate variables, `availableModels`, `modelPricing`"
+    rule: >-
+      Don't set them.
+      `profile import` refuses them, because the profile fields, `model_metadata`, `pricing`, and `fleet build` set them, and each computer keeps its own proxy and certificate settings.
+  - setting: "Tool search, the advisor tool, artifacts"
+    rule: "`profile import` refuses a setting that turns one on when the route doesn't serve that feature."
+  - setting: "Traffic outside the gateway"
+    rule: "See [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/) for the settings that turn it off."
+{% endtable %}
 
-Settings that can run commands, contact other hosts, or install plugins need the developer's approval.
-[`setup`](/kong-harnesses/setup/) and [`profile apply`](/kong-harnesses/profile/apply/) list them and ask in a terminal, and `--approve-native-settings` approves them in a script.
+{:.warning}
+> Settings that can run commands, contact other hosts, or install plugins need the developer's approval.
+> [`setup`](/kong-harnesses/setup/) and [`profile apply`](/kong-harnesses/profile/apply/) list them and ask in a terminal, and `--approve-native-settings` approves them in a script.
 
-To start from your own {{ site.claude_code }} settings, merge a settings file into a saved profile with [`profile import-settings`](/kong-harnesses/profile/import-settings/).
-The profile keeps its own value when both set the same key.
+{:.info}
+> To start from your own {{ site.claude_code }} settings, merge a settings file into a saved profile with [`profile import-settings`](/kong-harnesses/profile/import-settings/).
+> The profile keeps its own value when both set the same key.
 
 #### Model metadata
 

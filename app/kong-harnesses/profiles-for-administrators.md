@@ -130,22 +130,19 @@ If `setup` can't test a gateway route that matches only on a header that the age
 
 ## {{ site.claude_code }} settings
 
-A profile holds the {{ site.claude_code }} [settings](https://code.claude.com/docs/en/settings) that developers get, in [`clients.claude-code.settings`](/kong-harnesses/profile-file/#settings).
-[`profile apply`](/kong-harnesses/profile/apply/) writes them to the user settings, in `~/.claude/settings.json` or in `settings.json` under `CLAUDE_CONFIG_DIR`.
-It remembers that folder for the profile, so later commands for the profile use it without `CLAUDE_CONFIG_DIR`, and `--claude-config-dir` chooses another folder.
-To see the changes first, run `kong-harnesses profile apply PROFILE_NAME --dry-run`.
+The [`clients.claude-code.settings`](/kong-harnesses/profile-file/#settings) field holds the {{ site.claude_code }} [settings](https://code.claude.com/docs/en/settings) that developers get.
+[`profile apply`](/kong-harnesses/profile/apply/) writes them to the user settings.
+Add `--dry-run` to preview the changes.
 
-To build the settings, try them in {{ site.claude_code }} on your own computer, and save them in the profile:
+To build the settings, try them in {{ site.claude_code }} on your own computer, then save them in the profile:
 
 1. Change the settings in {{ site.claude_code }}.
 1. Run [`kong-harnesses profile diff PROFILE_NAME`](/kong-harnesses/profile/diff/) to see what changed since the last apply.
-1. Run [`kong-harnesses profile pull PROFILE_NAME`](/kong-harnesses/profile/pull/) to save the changes in the profile, or name only the settings to save, such as `permissions.deny`.
+1. Run [`kong-harnesses profile pull PROFILE_NAME`](/kong-harnesses/profile/pull/) to save the changes, or name only the settings to save, such as `permissions.deny`.
 1. [Host the new file](#profile-hosting).
 
-To start from an existing settings file, merge it into the profile with [`kong-harnesses profile import-settings`](/kong-harnesses/profile/import-settings/).
-
-Settings that can run commands, contact other hosts, or install plugins need each developer's approval at a terminal.
-In an onboarding script, `setup --approve-native-settings` approves them.
+To start from an existing settings file, use [`profile import-settings`](/kong-harnesses/profile/import-settings/).
+Settings that can run commands, contact other hosts, or install plugins need each developer's approval, so onboarding scripts run `setup --approve-native-settings`.
 
 ## Profile hosting
 
