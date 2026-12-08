@@ -20,6 +20,8 @@ related_resources:
     url: /observability/explorer/
   - text: Custom Dashboards reference
     url: /observability/custom-dashboards-reference/
+  - text: "Troubleshooting with {{site.konnect_short_name}} Debugger"
+    url: /observability/debugger/
   - text: "Analytics and debugging in {{site.ai_cost_management}}"
     url: /ai-cost-management/analytics-and-debugging/
   - text: AI Management roles and permissions
@@ -56,6 +58,8 @@ rows:
     use: "Get notified about unusual error rates, latency, or traffic."
   - page: "[**Sessions**](#sessions)"
     use: "Follow a conversation across its requests."
+  - page: "[**Debugger**](/observability/debugger/)"
+    use: "Capture and analyze traffic in real time."
   - page: "[**Logs**](#logs)"
     use: "Read and search logs."
 {% endtable %}

@@ -129,6 +129,16 @@ rows:
       - blocks:
           - type: card
             config:
+              title: Debugger
+              description: |
+                Capture and analyze AI traffic in real time to find bottlenecks and troubleshoot issues.
+              icon: /assets/icons/debug.svg
+              cta:
+                text: "{{site.konnect_short_name}} Debugger"
+                url: /observability/debugger/
+      - blocks:
+          - type: card
+            config:
               title: Logs
               description: |
                 Search control plane logs and the runtime logs of Dedicated Cloud Gateways.
