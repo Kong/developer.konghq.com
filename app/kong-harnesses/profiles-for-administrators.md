@@ -77,7 +77,7 @@ rows:
 
 When the gateway serves a model list, add a model in the `anthropic` mode on the gateway, and developers see it in the next session.
 An ID without `claude` or `anthropic` in it also needs a model picker entry in the `GET /v1/models` response, and developers run `profile apply` again.
-Otherwise, set the model variables in [`clients.claude-code.settings.env`](/kong-harnesses/profile-file/#settings) of the profile and host it again.
+When the gateway doesn't serve a model list, and in the `foundry` and `mantle` modes, set the model variables in [`clients.claude-code.settings.env`](/kong-harnesses/profile-file/#settings) of the profile and host it again.
 `profile edit --model` changes only the starting model.
 Each model ID needs an [AI Model](/ai-gateway/entities/ai-model/) on one gateway path, in the Anthropic format: see [Azure](/ai-gateway/use-claude-code-with-ai-gateway-azure/) for `foundry` and [Bedrock Mantle](/ai-gateway/route-openai-traffic-to-bedrock-mantle/) for `mantle`.
 
@@ -103,7 +103,7 @@ rows:
 ## Private certificate authorities
 
 Add a private CA of the gateway, the identity provider, or the profile server to the system trust store of every computer, for example through MDM.
-Where you can't, set `NODE_EXTRA_CA_CERTS` in the {{ site.claude_code }} settings, and export `SSL_CERT_FILE` with the system roots and the CA in the shells that run kong-harnesses and start {{ site.claude_code }}.
+Where you can't, set `NODE_EXTRA_CA_CERTS` in the `env` of each computer's {{ site.claude_code }} user settings, not in the profile, and export `SSL_CERT_FILE` with the system roots and the CA in the shells that run kong-harnesses and start {{ site.claude_code }}.
 On macOS and Windows, also export `GODEBUG=x509sslcertoverrideplatform=1`.
 `kong-harnesses doctor` checks the CA for each server.
 

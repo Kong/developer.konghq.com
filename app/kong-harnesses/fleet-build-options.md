@@ -40,6 +40,14 @@ The build writes [{{ site.claude_code }} managed settings](https://code.claude.c
 Managed settings are the settings that an organization sets on its computers and that developers can't override.
 To deploy the build, see [Roll out a {{ site.claude_code }} fleet build with kong-harnesses](/kong-harnesses/roll-out-claude-code-through-mdm/).
 
+Most builds use the defaults:
+
+```sh
+kong-harnesses fleet build --profile work --platform macos --no-policy --output-dir fleet
+```
+
+The following sections cover each choice.
+
 {:.warning}
 > Every account on a computer can read managed settings and `managed-mcp.json`, so keep secrets out of the `--policy` and `--mcp-config` files, including `env`, `ANTHROPIC_CUSTOM_HEADERS`, and MCP server definitions. Use [per-user credentials](https://code.claude.com/docs/en/managed-mcp#authenticate-with-per-user-credentials) instead.
 
@@ -58,7 +66,7 @@ rows:
   - choice: "Which MCP servers developers can add"
     flag: "`--mcp-servers allowlist` (default), `exclusive` or `any`"
     link: "[MCP server mode](#choose-an-mcp-server-mode)"
-  - choice: "Whether IDE extensions and WSL use the policy"
+  - choice: "Whether IDE extensions can add to the policy, and whether WSL uses it"
     flag: "`--host-settings ignore` and `--wsl ignore` (defaults)"
     link: "[Host settings and WSL](#choose-host-settings-and-wsl)"
   - choice: "Your current Claude Desktop policy"
@@ -133,14 +141,14 @@ rows:
     behavior: "Developers can add only the servers you allow, and run `profile apply` for the gateway servers."
     flags: "`--mcp-url` or `--mcp-command` for each allowed server. Not with `--mcp-config`."
   - mode: "`any`"
-    behavior: "Developers manage their own servers, and run `profile apply` for the gateway servers."
+    behavior: "Developers manage their own servers within the MCP restrictions that your policy already sets, and run `profile apply` for the gateway servers."
     flags: "None of `--mcp-url`, `--mcp-command`, or `--mcp-config`."
 {% endtable %}
 
 ### Before you build
 
 * Remove or narrow each `deniedMcpServers` entry that matches a gateway MCP server, and remove `--mcp-config` and `--strict-mcp-config` from wrappers and IDE settings.
-* In `allowlist` and `any`, {{ site.claude_code }} skips the gateway MCP plugin when a policy has `managed-mcp.json`, a `strictPluginOnlyCustomization` that covers `skills`, `agents`, `hooks`, or `mcp`, or marketplace rules that leave out or block `{"source": "skills-dir"}`. Use `exclusive`, or change those settings.
+* In `allowlist` and `any`, {{ site.claude_code }} skips the gateway MCP plugin when a policy has `managed-mcp.json`, a `strictPluginOnlyCustomization` that covers `skills`, `agents`, `hooks`, or `mcp`, a `strictKnownMarketplaces` or `allowedMarketplaces` without `{"source": "skills-dir"}`, or a `blockedMarketplaces` that lists it. Use `exclusive`, or change those settings.
 
 ### Allowlist values and quoting
 

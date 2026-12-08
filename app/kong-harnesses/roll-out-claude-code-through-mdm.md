@@ -41,11 +41,12 @@ related_resources:
 A fleet build locks an organization's macOS, Linux, and Windows computers to {{ site.ai_gateway }} with [{{ site.claude_code }} managed settings](https://code.claude.com/docs/en/managed-settings), which developers can't override.
 You build it once for each group of computers and deploy it with your MDM tool or configuration management.
 Developers don't import a profile: they sign in through the browser on first use.
+With a static-key profile, each developer first runs `kong-harnesses login --profile work` and pastes their key.
 
 ## Prerequisites
 
 * A build computer with kong-harnesses: macOS, Windows 11, or a Linux desktop session with Secret Service (not WSL, a container, or SSH).
-* An [OIDC](/ai-gateway/openid-connect/) profile with an HTTPS gateway URL, as [Create a profile for your developers](/kong-harnesses/profiles-for-administrators/) describes, named `work` on this page.
+* A profile with an HTTPS gateway URL that signs in through an [OIDC](/ai-gateway/openid-connect/) identity provider, as on this page, or with a static key, as [Create a profile for your developers](/kong-harnesses/profiles-for-administrators/) describes, named `work` here.
   `fleet build` refuses `http://` origins, Claude subscription profiles, and a gateway on the host of a Claude provider, such as a Bedrock runtime host.
 * For the Anthropic API provider, a sign-in with [`kong-harnesses login --profile work`](/kong-harnesses/login/), because `fleet build` reads the gateway's model list.
 * Administrator access to one test computer for each platform and policy group.
@@ -107,6 +108,8 @@ Developers don't import a profile: they sign in through the browser on first use
    On Windows, replace `DESKTOP_POLICY_FILE` with the current Claude Desktop machine policy, or the flag with `--no-desktop-policy`.
    Replace `MCP_MODE` with `exclusive`, `allowlist`, or `any` and the flags it needs, and `GROUP` with a name without spaces.
 1. Check the build folder with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/), for example `kong-harnesses fleet check fleet-macos-GROUP`.
+1. Review the policy changes that `fleet build` printed.
+   When it writes a model picker, it replaces the whole `modelPicker` of your policy, `replaceBuiltInOptions` included.
 1. Note the build ID that `fleet build` prints, and keep the build record, `kong-harnesses-fleet-*.json` in the output folder, with your policy: [Change a fleet](/kong-harnesses/change-a-claude-code-fleet/) and `fleet remove` need it.
 
 ## Check the build output
@@ -316,6 +319,7 @@ Terminal sessions and `doctor` don't read the settings that a host app passes.
 For the Code tab in Claude Desktop, deploy the Desktop policy, start a Code session, and sign in.
 
 With `--wsl inherit`, run `/status` and a prompt in each WSL distribution.
+A policy in `/etc/claude-code` inside WSL shows a file build's label even when the Windows build never arrived, so for a file build also check the [target paths](#check-the-build-output).
 A TLS error means that the private CA isn't trusted there, and a helper exit code `126` means that Windows interoperability is off.
 `doctor` and gateway MCP servers don't run in WSL.
 Without `--wsl inherit`, Windows administrator sources must leave out `wslInheritsWindowsSettings` or set it to `false`.

@@ -181,6 +181,7 @@ If a test fails, put the test computer back on the earlier build.
 
 {% include kong-harnesses/fleet-deploy-rest.md pin=true %}
 
+If `/status` still shows the earlier model after a restart, ask the developer to run `/model FAMILY`.
 After a model change, remove the earlier AI Model once the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger), filtered by **Model**, stops showing requests for it.
 
 ## Validate
