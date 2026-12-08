@@ -80,7 +80,7 @@ On a computer that your organization manages with a [fleet build](/kong-harnesse
 
    Type the profile name to install it.
    The profile names the gateway and how you sign in, and doesn't hold secrets.
-1. Sign in in the browser that opens, on this computer, or enter the key from your administrator.
+1. Sign in through the browser that opens on this computer, or enter the key from your administrator.
    kong-harnesses keeps the sign-in in the computer's secret store and renews the access token without a prompt.
 1. Approve the review of the {{ site.claude_code }} settings, and follow any fix in the checks at the end.
 1. Start {{ site.claude_code }}, or restart it, and send a prompt.
