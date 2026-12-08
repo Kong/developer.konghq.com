@@ -64,7 +64,6 @@ Each policy in the ingest policy chain can have a user-definable condition that 
 
 ### Set up an HTTP channel
 
-An HTTP channel references a [listener](/webhook-engine/entities/listener/).
 Create the listener first, then create the channel with its `listener` ID.
 Each path must start with `/` and must be unique among the channels sharing the listener.
 
