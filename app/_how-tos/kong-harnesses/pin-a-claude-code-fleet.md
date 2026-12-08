@@ -19,7 +19,7 @@ tools:
 automated_tests: false
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 tags:
   - ai
