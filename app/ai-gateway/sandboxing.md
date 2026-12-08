@@ -153,8 +153,8 @@ Choose another mode only when you need what it provides:
 
 ## Set the sandbox mode
 
-{{site.ai_gateway}} data planes are self-managed, and the {{site.konnect_short_name}} control plane has no setting for `untrusted_lua`.
-Set the parameter on each data plane node, in its `kong.conf` file or with the equivalent environment variable:
+The {{site.konnect_short_name}} control plane doesn't have a setting for `untrusted_lua`.
+For self-managed data planes, set the parameter on each data plane node, in its `kong.conf` file or with the equivalent environment variable:
 
 ```sh
 KONG_UNTRUSTED_LUA=strict

@@ -67,6 +67,11 @@ Set the **Minimum supported data plane version** to define which features the co
 Data planes at or above the minimum can run any configuration the control plane accepts.
 A data plane below the minimum also works when your configuration doesn't use a feature that requires a newer version.
 
+{:.info}
+> You can set the minimum supported data plane version and automatic raising only on hybrid deployments.
+> For Dedicated Cloud Gateway and serverless deployments, {{site.konnect_short_name}} manages both values and they are read-only.
+> See [Deployment topologies](/ai-gateway/architecture/#deployment-topologies).
+
 ## How the minimum supported data plane version works
 
 The minimum supported data plane version is the lowest data plane version that is guaranteed to run any configuration the control plane accepts.

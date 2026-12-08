@@ -3,7 +3,7 @@ title: "Serverless Gateway reference"
 content_type: reference
 layout: reference
 description: | 
-    Serverless Gateways are lightweight API gateways. Their control plane is hosted by {{site.konnect_short_name}} and data plane nodes are automatically provisioned.
+    Serverless Gateways are lightweight API and AI gateways. Their control plane is hosted by {{site.konnect_short_name}} and data plane nodes are automatically provisioned.
 
 breadcrumbs:
   - /serverless-gateways/
@@ -13,28 +13,29 @@ tags:
   - data-plane
 products:
     - gateway
+    - ai-gateway
 works_on:
     - konnect
 api_specs:
     - konnect/control-planes-config
 faqs:
-  - q: Will a new Serverless Gateway be provisioned in the same region as {{site.konnect_short_name}}?
+  - q: Will a new {{site.base_gateway}} Serverless Gateway be provisioned in the same region as {{site.konnect_short_name}}?
     a: Deployment on the same region is not guaranteed.
-  - q: What {{site.base_gateway}} version do Serverless Gateways run?
+  - q: What {{site.base_gateway}} version do {{site.base_gateway}} Serverless Gateways run?
     a: The {{site.base_gateway}} version can't be configured. The default is always `latest` and will be automatically upgraded.
   - q: Can control planes contain both Serverless Gateway data planes and self-managed data planes?
     a: No. Control planes that use Serverless Gateways can't mix types of data planes.
-  - q: Can I configure the size of the data planes?
+  - q: Can I configure the size of Serverless Gateway data planes?
     a: No, configuration is handled automatically during the provisioning of the Serverless Gateway control plane.
   - q: Does Serverless Gateway support private networking?
     a: |
         No, Serverless Gateways only support public networking. There are currently no capabilities for private networking between your data centers and hosted Kong data planes. For use cases where private networking is required, [Dedicated Cloud Gateways](/dedicated-cloud-gateways/) configured with AWS is a better choice.
-  - q: Does plugin functionality change with Serverless Gateways?
+  - q: Does plugin functionality change with {{site.base_gateway}} Serverless Gateways?
     a: |
       * Any plugins that depend on a local agent will not work with Serverless Gateways.
       * Any plugins that depend on the Status API or on Admin API endpoints will not work with Serverless Gateways.
       * Any plugins or functionality that depend on AWS IAM AssumeRole will have to be configured differently. 
-  - q: My serverless custom domain attachment failed, how do I troubleshoot it?
+  - q: My {{site.base_gateway}} serverless custom domain attachment failed, how do I troubleshoot it?
     a: |
       If your custom domain attachment fails, check if your domain has a Certificate Authority Authorization (CAA) record restricting certificate issuance. Serverless Gateways use Let's Encrypt CA to provision SSL/TLS certificates. If your CAA record doesn't include the required CA, certificate issuance will fail.
       You can resolve this issue by doing the following:
@@ -57,23 +58,67 @@ related_resources:
 
 ---
 
-Serverless Gateways are lightweight API gateways with a fully hosted control plane in {{site.konnect_short_name}} and automatically-provisioned data plane nodes.
+Serverless Gateways are lightweight API and AI gateways with a fully hosted control plane in {{site.konnect_short_name}} and automatically-provisioned data plane nodes.
 They are highly available, backed by a service-level agreement (SLA), and designed to handle lightweight production workloads. 
 
 Because you don't need to manage any infrastructure, Serverless Gateways are a strong fit for startups, new projects, and teams that want to run low-to-moderate production traffic, as well as for development, testing, and experimentation. 
 
-You can manage your Serverless Gateway nodes under [**API Gateway**](https://cloud.konghq.com/gateway-manager/) in {{site.konnect_short_name}}.
-
 ## How do Serverless Gateways work?
 
-When you create a Serverless Gateway, {{site.konnect_short_name}} creates a control plane that is hosted by {{site.konnect_short_name}}. Then, a hosted data plane is provisioned automatically and configured to connect to the control plane. 
+When you create a Serverless Gateway, {{site.konnect_short_name}} hosts the control plane and automatically provisions a hosted data plane that connects to it.
 
+## Serverless {{site.ai_gateway}}
+
+Serverless {{site.ai_gateway}} is a fully-hosted [{{site.ai_gateway}}](/ai-gateway/) where {{site.konnect_short_name}} provisions and manages the data plane for you.
+You don't create a network, and you don't run or upgrade data plane nodes.
+
+### When to use serverless
+
+Use serverless if you want to start routing LLM, MCP, and A2A traffic without provisioning infrastructure or configuring a network.
+
+Choose a different deployment option in the following cases:
+* If you need to run data plane nodes in your own infrastructure, use a [self-managed {{site.ai_gateway}}](/ai-gateway/#get-started-with-ai-gateway).
+* If you need a network that you configure, such as private networking to your upstream services, use [{{site.ai_gateway}} 2.0 on Dedicated Cloud Gateways](/dedicated-cloud-gateways/reference/#ai-gateway-2-0-on-dedicated-cloud-gateways).
+
+### Create a serverless {{site.ai_gateway}}
+
+<!--vale off-->
+{% navtabs "configure-serverless-ai-gateway" %}
+{% navtab "UI" %}
+<!--vale on-->
+1. In the {{site.konnect_short_name}} sidebar, click **AI**.
+1. In the AI sidebar, click **Gateways**.
+1. Click **New AI gateway**.
+1. Select **Serverless**.
+1. In the **Display name** field, enter a name for your {{site.ai_gateway}}.
+1. Click **Create**.
+<!--vale off-->
+{% endnavtab %}
+{% navtab "API" %}
+<!--vale on-->
+Create a serverless {{site.ai_gateway}} by sending a `POST` request to the [`/ai-gateways` endpoint](/api/konnect/ai-gateway/#/operations/create-ai-gateway):
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-gateways
+method: POST
+region: us
+status_code: 201
+body:
+  name: ai-gateway-serverless
+  display_name: AI Gateway Serverless
+  deployment_type: serverless
+{% endkonnect_api_request %}
+<!--vale on-->
+{% endnavtab %}
+{% endnavtabs %}
+
+You can't change the deployment type after you create the {{site.ai_gateway}}.
+
+## Serverless {{site.base_gateway}}
+
+To provision a Serverless Gateway for {{site.base_gateway}}, you need to create a serverless control plane and a hosted data plane.
 
 {% include konnect/deployment-topologies.md %}
-
-## How do I provision a Serverless Gateway?
-
-To provision a Serverless Gateway, you need to create a serverless control plane and a hosted data plane. 
 
 ### {{site.konnect_short_name}} UI
 
@@ -203,13 +248,13 @@ Create a hosted data plane by issuing a `PUT` request to the [Cloud Gateways API
 
 You can now proxy requests through your Serverless Gateway, and it will use the hosted data plane to process traffic.
 
-## How do I configure a custom domain?
+## How do I configure a custom domain for a {{site.base_gateway}} Serverless Gateway?
 
 {{site.konnect_short_name}} integrates domain name management and configuration with Serverless Gateways.
 
 ### {{site.konnect_short_name}} configuration
 
-1. In {{site.konnect_short_name}}, navigate to [**API Gateway**](https://cloud.konghq.com/gateway-manager/) in the {{site.konnect_short_name}} sidebar.
+1. In {{site.konnect_short_name}}, navigate to **API Gateway** in the {{site.konnect_short_name}} sidebar.
 1. Click a control plane to open the **Overview** dashboard.
 1. Click **Connect**.
 1. In the **Connect** menu, save the URL from the **Public Edge DNS** field.
@@ -253,7 +298,7 @@ rows:
 
 Once a Serverless Gateway custom DNS record has been validated, it will _not_ be refreshed or re-validated. Remove and re-add the custom domain in {{site.konnect_short_name}} to force a re-validation.
 
-## Securing backend communication
+## Securing backend communication for {{site.base_gateway}} Serverless Gateways
 
 Serverless Gateways only support public networking. If your use case requires private connectivity, consider using [Dedicated Cloud Gateways](/dedicated-cloud-gateways/) with AWS Transit Gateways.
 
@@ -315,7 +360,7 @@ The Serverless V1 EU egress IPs are:
 {% endnavtab %}
 {% endnavtabs %}
 
-## Limits
+## Serverless {{site.base_gateway}} limitations
 Serverless Gateways have the following limits:
 * Request rate limit: Serverless Gateways support up to 100 requests per second (RPS) per gateway.
 * Maximum request size: Incoming requests are limited to a maximum payload size of 10MB.

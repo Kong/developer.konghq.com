@@ -198,14 +198,32 @@ An {{site.ai_gateway}} instance is its own top-level resource in {{site.konnect_
 
 ## Deployment topologies
 
-{{site.ai_gateway}} runs in a single deployment mode: **hybrid**, with a {{site.konnect_short_name}}-managed control plane and self-managed data plane nodes. Configuration always originates in the {{site.konnect_short_name}} control plane and is distributed to data plane nodes from there.
+{{site.ai_gateway}} always has a {{site.konnect_short_name}}-managed control plane. Configuration always originates in the {{site.konnect_short_name}} control plane and is distributed to data plane nodes from there.
+
+You choose where the data plane nodes run when you create the {{site.ai_gateway}}.You can't change it afterward. The following deployment types are available:
+
+{% table %}
+columns:
+  - title: Deployment type
+    key: type
+  - title: Where data plane nodes run
+    key: where
+rows:
+  - type: Self-managed
+    where: "In your own infrastructure."
+  - type: Dedicated Cloud
+    where: "Hosted by Kong in a network you configure. See [{{site.ai_gateway}} 2.0 on Dedicated Cloud Gateways](/dedicated-cloud-gateways/reference/#ai-gateway-2-0-on-dedicated-cloud-gateways)."
+  - type: Serverless
+    where: "Hosted by Kong, with no network to configure. See [Serverless {{site.ai_gateway}}](/serverless-gateways/reference/#serverless-ai-gateway)."
+{% endtable %}
 
 {:.info}
-> This hybrid topology, with its {{site.konnect_short_name}}-managed control plane, is specific to the {{site.ai_gateway}} entity model described on this page.
+> The {{site.konnect_short_name}}-managed control plane is specific to the {{site.ai_gateway}} entity model described on this page.
 > There's no self-managed database-backed option, standalone DB-less mode, or fully self-hosted control plane for {{site.ai_gateway}} entities today. {{site.base_gateway}} already supports those deployment modes, and {{site.ai_gateway}} may add similar topologies for its entity model in a future release.
 
+### Self-managed data planes
 
-Data plane nodes are stateless and run in your own infrastructure. Size the pool to your traffic and availability needs:
+In a hybrid deployment, data plane nodes are stateless and run in your own infrastructure. Size the pool to your traffic and availability needs:
 
 - **Single node**: one node per environment. Suitable for development, testing, or low-volume workloads.
 - **Multi-node pool**: multiple nodes behind a load balancer, all serving the same configuration. Nodes run active-active with no leader, so you scale out and handle failover by adding or removing nodes. Run pools across availability zones or regions for locality and resilience.
