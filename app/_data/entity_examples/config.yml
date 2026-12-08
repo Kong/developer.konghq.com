@@ -147,6 +147,7 @@ formats:
       static_key:      '/static-keys'
       tls_trust_bundle: '/tls-trust-bundles'
       channel: '/channels'
+      subscription: '/subscriptions'
     ai_endpoints:
       model:           '/models'
       policy:          '/policies'
