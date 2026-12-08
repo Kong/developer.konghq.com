@@ -47,7 +47,7 @@ Do the steps in this order, so that your deployment tool doesn't install the fil
 
 You need:
 
-* **kong-harnesses on your administration computer.** See [Install kong-harnesses for every user of a computer](/kong-harnesses/install/#install-for-every-user-of-a-computer).
+* **kong-harnesses on your administration computer.** See [Install for every user of a computer](/kong-harnesses/install/#install-for-every-user-of-a-computer).
 * **The build record of the deployed build.** The record is the `kong-harnesses-fleet-*.json` file that the build wrote to its `--output-dir`.
 * **The current MDM policy, for an MDM build.** Export the policy that the managed computers get now.
   For where each platform stores it, see [MDM policy location](/kong-harnesses/fleet-build-options/#mdm-policy-location).
