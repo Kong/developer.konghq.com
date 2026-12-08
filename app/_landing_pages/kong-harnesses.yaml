@@ -36,7 +36,6 @@ rows:
             - You want every model request from your coding harnesses to go through {{site.ai_gateway_name}}, under each developer's own identity instead of a shared key
             - You want each coding harness's base URL, credentials, model names, and defaults set for the gateway, which is error-prone to do manually
             - You want to set up the connection once for all developers, including company computers that you manage with an MDM tool
-            - You want checks that show why a sign-in or a setup fails
 
   - header:
       type: h2
@@ -52,40 +51,6 @@ rows:
               include_content: tools/kong-harnesses/install/linux
             - title: Windows
               include_content: tools/kong-harnesses/install/windows
-
-  - header:
-      type: h2
-      text: "How kong-harnesses works"
-    columns:
-      - blocks:
-        - type: text
-          config: |
-            You start from a profile, your own or one from your administrator, that names the gateway and how you sign in.
-            kong-harnesses signs you in and sets up the coding harness, which then gets its credential from kong-harnesses and sends its model and MCP requests through the gateway.
-            An administrator hands the profile to developers, or builds it into managed settings for company computers with `fleet build`.
-        - type: mermaid
-          config:
-            diagram: |
-              flowchart LR
-                P[Profile] --> K(kong-harnesses)
-                K ---|sign-in| I[Identity provider]
-                K -->|settings and credential| C(Coding harness)
-                C -->|model and MCP requests| E
-                subgraph G[AI Gateway]
-                  E[Policy enforcement, spend tracking, observability]
-                end
-                E --> M[Model providers]
-                E --> S[MCP servers]
-      - blocks:
-        - type: text
-          config: |
-            **Profile**: A file that names the gateway, the sign-in, and the coding harness settings. It doesn't hold secrets.
-
-            **Gateway**: The Kong {{site.ai_gateway}} that receives the model and MCP requests, set up with an [AI Model](/ai-gateway/entities/ai-model/) and an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/).
-
-            **Sign-in**: How kong-harnesses proves who you are, through your identity provider or with a key. kong-harnesses keeps the sign-in in the computer's secret store.
-
-            **Fleet build**: Managed settings that [`fleet build`](/kong-harnesses/fleet/build/) makes from a profile, for an MDM tool to deploy to company computers.
 
   - header:
       type: h2
