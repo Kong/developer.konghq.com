@@ -132,8 +132,6 @@ kong-harnesses profile create --name quickstart --issuer 'YOUR_ISSUER_URL' --cli
 {% endnavtab %}
 {% endnavtabs %}
 
-This guide sets up only {{ site.claude_code }}, so you can ignore warnings about other agent CLIs.
-
 ## Sign in to the profile
 
 {% include kong-harnesses/sign-in-login-steps.md cli_name=site.claude_code profile="quickstart" %}

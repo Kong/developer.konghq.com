@@ -1,6 +1,6 @@
 ---
 title: "{{site.kong_harnesses}} profile file"
-description: "Every field of a {{site.kong_harnesses}} profile, and which {{site.kong_harnesses}} releases read each profile schema version."
+description: "Every field of a {{site.kong_harnesses}} profile."
 content_type: reference
 layout: reference
 
@@ -133,7 +133,7 @@ rows:
   - field: "`attribution`"
     required: false
     description: >-
-      Up to 8 HTTP headers that agent CLIs send with each request.
+      Up to 8 HTTP headers that agent CLIs send with each request, as `"attribution": {"headers": {"NAME": "VALUE"}}`.
       The gateway reads `Ai-Cost-NAME` headers as cost tags.
       A header can't be a reserved one, such as `Authorization`, `Cookie`, `Host`, `User-Agent`, or `X-Api-Key`.
   - field: "`gateway_ca_bundle`"

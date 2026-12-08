@@ -326,7 +326,7 @@ Pass it once for each family, as `--model NEW_MODEL_ID` or `--model sonnet=NEW_M
 
 ## Rebuild from a record
 
-To change a deployed build, pass its `kong-harnesses-fleet-BUILD_ID.json` record with `--record`.
+To change a deployed build, pass the `kong-harnesses-fleet-*.json` record that it wrote with `--record`.
 If the earlier build kept your Desktop settings, pass `--desktop-policy` again.
 A rebuild fails when it drops a choice that the record holds, so pass the same flag again, or revert it:
 
@@ -356,7 +356,7 @@ rows:
 ## Use a policy route
 
 A policy route is a path on your gateway that serves the {{ site.claude_code }} policy as JSON.
-A build can take the policy from the route instead of the managed settings files, so computers get changes such as model pins without a new build.
+A build can take the policy from the route instead of the managed settings files, so computers get changes such as model pins without a new deployment.
 
 1. To require a signed policy, generate a key pair with [`kong-harnesses fleet keygen`](/kong-harnesses/fleet/keygen/):
 
@@ -374,6 +374,7 @@ A build can take the policy from the route instead of the managed settings files
 
 1. Run `fleet build` without `--policy`, `--no-policy`, `--host-settings merge`, or `--wsl inherit`.
    The build writes the machine files and `gateway-settings.json`, the body that the route serves.
+   The route's settings replace every other {{ site.claude_code }} managed setting on the computers, so first move the settings of your current {{ site.claude_code }} policy into the profile, for example with [`profile import-settings`](/kong-harnesses/profile/import-settings/).
 1. Check the build folder with [`kong-harnesses fleet check`](/kong-harnesses/fleet/check/).
    With a public key, sign it with [`kong-harnesses fleet sign`](/kong-harnesses/fleet/sign/), and check it again:
 
@@ -388,6 +389,7 @@ A build can take the policy from the route instead of the managed settings files
 1. Deploy the machine files.
 
 Without a public key, anyone who can change the route response can change the policy, including settings that run commands.
+{{ site.claude_code }} doesn't ask developers to approve a hook from the route, so a hook added to the route body runs on every managed computer.
 
 To change the policy, edit the profile and build again.
 The build stops if someone edited the route since the last build.

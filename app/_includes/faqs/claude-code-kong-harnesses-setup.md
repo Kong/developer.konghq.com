@@ -20,15 +20,18 @@ kong-harnesses profile get <profile> -o json | jq .profile > <profile>.json
 ```
 
 {% if include.provider == "bedrock" %}
-In that file, set `experimental_betas` to `false` in the `request_shape` block that `profile create` wrote, so {{ site.claude_code }} doesn't send the experimental beta fields that Bedrock rejects.
-Setting `experimental_betas` to `false` also turns off tool search, so {{ site.claude_code }} sends every tool schema in full:
+In that file, add `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` and `ENABLE_TOOL_SEARCH` to `env` in `clients.claude-code.settings`, so {{ site.claude_code }} doesn't send the experimental beta fields that Bedrock rejects.
+This also turns off tool search, so {{ site.claude_code }} sends every tool schema in full:
 
 ```json
 {
   "clients": {
     "claude-code": {
-      "request_shape": {
-        "experimental_betas": false
+      "settings": {
+        "env": {
+          "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1",
+          "ENABLE_TOOL_SEARCH": "false"
+        }
       }
     }
   }

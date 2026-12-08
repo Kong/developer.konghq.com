@@ -158,7 +158,7 @@ rows:
     what: The gateway answers `GET /v1/models` with its model list.
     next: |
       Do the step that the report gives.
-      If the gateway answers `404`, it serves no model list, and {{ site.claude_code }} uses its built-in model names.
+      If the gateway answers `404`, it serves no model list, as on {{site.ai_gateway}} 2.3, and the {{ site.claude_code }} model picker shows the models in the profile.
   - check: "`picker`"
     what: The `/model` menu of {{ site.claude_code }} matches the models that the gateway serves.
     next: Run `profile apply` as the report says, or remove the rows that the finding names.

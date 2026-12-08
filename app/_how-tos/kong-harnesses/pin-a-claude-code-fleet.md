@@ -34,7 +34,7 @@ prereqs:
     - title: A fleet build
       content: |
         Roll out {{ site.claude_code }} with `kong-harnesses fleet build`.
-        Keep the record file of that build (`kong-harnesses-fleet-BUILD_ID.json`) and the policy that your computers get now.
+        Keep the record file of that build (`kong-harnesses-fleet-*.json`) and the policy that your computers get now.
     - title: Okta
       icon_url: /assets/icons/okta.svg
       include_content: prereqs/auth/oidc/okta-kong-harnesses
