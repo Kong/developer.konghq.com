@@ -1,9 +1,12 @@
 name: kong-harnesses
 
 releases:
+  - release: "0.26"
+    version: "0.26.0"
+    latest: true
+    released: 2026-12-07
   - release: "0.25"
     version: "0.25.0"
-    latest: true
     released: 2026-12-07
   - release: "0.23"
     version: "0.23.6"
@@ -29,11 +32,9 @@ releases:
   - release: "0.15"
     version: "0.15.0"
     released: 2026-11-17
-  - release: "0.14"
-    version: "0.14.0"
-    released: 2026-11-17
 
 release_dates:
+  '0.26.0': 2026/12/07
   '0.25.0': 2026/12/07
   '0.23.6': 2026/12/01
   '0.23.5': 2026/12/01
