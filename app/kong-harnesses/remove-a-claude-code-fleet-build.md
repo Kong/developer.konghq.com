@@ -1,6 +1,6 @@
 ---
 title: "Remove a {{ site.claude_code }} fleet build with kong-harnesses"
-description: Remove a {{ site.claude_code }} fleet build from managed computers by unassigning the deployment, generating a removal plan with kong-harnesses fleet remove, and deleting the build files.
+description: Remove a {{ site.claude_code }} fleet build from managed computers by removing the deployment assignment, generating a removal plan with kong-harnesses fleet remove, and deleting the build files.
 permalink: /kong-harnesses/remove-a-claude-code-fleet-build/
 
 content_type: reference
