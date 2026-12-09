@@ -11,15 +11,15 @@ cat kong.yml | deck file add-plugins --selector='services[*]' \
 cat kong.yml | deck file add-plugins --overwrite plugin1.json plugin2.yml
 
 Flags:
-      --config stringArray     JSON snippet containing the plugin configuration to add. Repeat to add
-                               multiple plugins.
-      --format string          Output format: json or yaml (default "yaml")
-  -h, --help                   help for add-plugins
-  -o, --output-file string     Output file to write to. Use - to write to stdout. (default "-")
-      --overwrite              Specify this flag to overwrite plugins by the same name if they already
-                               exist in an array. The default behavior is to skip existing plugins.
-      --selector stringArray   JSON path expression to select plugin-owning objects to add plugins to.
-                               Defaults to the top-level (selector '$'). Repeat for multiple selectors.
-  -s, --state string           decK file to process. Use - to read from stdin. (default "-")
+      --config stringArray       JSON snippet containing the plugin configuration to add. Repeat to add
+                                 multiple plugins.
+      --format string            Output format: json or yaml (default "yaml")
+  -h, --help[=true|false]        help for add-plugins
+  -o, --output-file string       Output file to write to. Use - to write to stdout. (default "-")
+      --overwrite[=true|false]   Specify this flag to overwrite plugins by the same name if they already
+                                 exist in an array. The default behavior is to skip existing plugins.
+      --selector stringArray     JSON path expression to select plugin-owning objects to add plugins to.
+                                 Defaults to the top-level (selector '$'). Repeat for multiple selectors.
+  -s, --state string             decK file to process. Use - to read from stdin. (default "-")
 
 ```
