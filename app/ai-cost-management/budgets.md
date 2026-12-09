@@ -283,7 +283,7 @@ A threshold that spend has already reached in the current budget window sends an
 ### Recipients
 
 Recipients are people that a notification rule emails directly, in addition to its channels.
-You cna select the following recipients:
+You can select the following recipients:
 
 * **Affected user**: The person whose spend reached the threshold.
 * **Team manager**: The manager of the person's team, or the manager of the team whose spend reached the threshold. The rule can also alert the managers above them, up to 10 levels.
