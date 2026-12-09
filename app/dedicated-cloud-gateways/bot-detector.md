@@ -2,7 +2,6 @@
 title: "Bot Detector"
 content_type: reference
 layout: reference
-beta: true
 description: "Learn how Bot Detector identifies and manages automated bot traffic on Dedicated Cloud Gateways."
 
 products:
@@ -89,11 +88,11 @@ Because Bot Detector is scoped to the control plane, not the organization, this 
 
 {% navtabs "bot-detector" %}
 {% navtab "API" %}
-Enable Bot Detector for a control plane by sending a `POST` request to the `/bot-gline-manager/waap/{cpId}/enabled` endpoint:
+Enable Bot Detector for a control plane by sending a `POST` request to the `/waap/{cpId}/enabled` endpoint:
 
 <!--vale off-->
 {% konnect_api_request %}
-url: /bot-gline-manager/waap/$CONTROL_PLANE_ID/enabled
+url: /v1/waap/$CONTROL_PLANE_ID/enabled
 method: POST
 status_code: 200
 region: us
@@ -173,12 +172,12 @@ IP address and CIDR range conditions only support exact matches.
 
 {% navtabs "rules" %}
 {% navtab "API" %}
-1. List your existing rules by sending a `GET` request to the `/bot-gline-manager/waap/{cpId}/rules` endpoint:
+1. List your existing rules by sending a `GET` request to the `/waap/{cpId}/rules` endpoint:
 
    <!--vale off-->
    {% capture list_rules %}
    {% konnect_api_request %}
-   url: /bot-gline-manager/waap/$CONTROL_PLANE_ID/rules
+   url: /v1/waap/$CONTROL_PLANE_ID/rules
    method: GET
    status_code: 200
    region: us
@@ -187,12 +186,12 @@ IP address and CIDR range conditions only support exact matches.
    {{ list_rules | indent: 3 }}
    <!--vale on-->
 
-1. Create a rule by sending a `POST` request to the `/bot-gline-manager/waap/{cpId}/rule` endpoint. The following example creates a passthrough rule that matches a single path:
+1. Create a rule by sending a `POST` request to the `/waap/{cpId}/rule` endpoint. The following example creates a passthrough rule that matches a single path:
 
    <!--vale off-->
    {% capture create_rule %}
    {% konnect_api_request %}
-   url: /bot-gline-manager/waap/$CONTROL_PLANE_ID/rule
+   url: /v1/waap/$CONTROL_PLANE_ID/rule
    method: POST
    status_code: 201
    region: us
@@ -257,11 +256,11 @@ No data plane restart or redeploy is required.
 
 {% navtabs "bot-detector-switch-mode" %}
 {% navtab "API" %}
-Send a `POST` request to the same `/bot-gline-manager/waap/{cpId}/enabled` endpoint, setting `block_mode` to `true`:
+Send a `POST` request to the same `/waap/{cpId}/enabled` endpoint, setting `block_mode` to `true`:
 
 <!--vale off-->
 {% konnect_api_request %}
-url: /bot-gline-manager/waap/$CONTROL_PLANE_ID/enabled
+url: /v1/waap/$CONTROL_PLANE_ID/enabled
 method: POST
 status_code: 200
 region: us
@@ -277,7 +276,7 @@ To turn Bot Detector off entirely for the control plane, set `enabled` to `false
 
 <!--vale off-->
 {% konnect_api_request %}
-url: /bot-gline-manager/waap/$CONTROL_PLANE_ID/enabled
+url: /v1/waap/$CONTROL_PLANE_ID/enabled
 method: POST
 status_code: 200
 region: us
