@@ -3,7 +3,8 @@
 RSpec.describe 'components/entity_example/format/snippets/terraform.md' do
   before { stub_entity_examples_config! }
 
-  let(:drop) { Jekyll::EntityExampleBlock::Base.make_for(example: example, product: product).to_drop }
+  let(:drop) { Jekyll::EntityExampleBlock::Base.make_for(example: example, product: product, schema: schema).to_drop }
+  let(:schema) { nil }
 
   subject(:rendered) do
     render_liquid(
@@ -591,6 +592,96 @@ RSpec.describe 'components/entity_example/format/snippets/terraform.md' do
         }
         ```
       MD
+    end
+  end
+
+  context 'plugin type, global scope, with a schema-inferred number field' do
+    let(:product) { 'gateway' }
+    let(:schema) do
+      {
+        'properties' => {
+          'config' => {
+            'type' => 'object',
+            'properties' => {
+              'host' => { 'type' => 'string' },
+              'port' => { 'type' => 'number' }
+            }
+          }
+        }
+      }
+    end
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: ai-sanitizer
+          config:
+            host: "${host}"
+            port: "${port}"
+        variables:
+          host:
+            value: $SANITIZER_SERVICE_HOST
+          port:
+            value: $SANITIZER_SERVICE_PORT
+        formats:
+          - terraform
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::Terraform::Plugin.new(example_drop: drop) }
+
+    it 'declares the number type for the variable feeding the numeric field' do
+      expect(rendered).to include(<<~HCL)
+        variable "sanitizer_service_port" {
+          type = number
+        }
+      HCL
+    end
+
+    it 'declares the string type for the variable feeding the string field' do
+      expect(rendered).to include(<<~HCL)
+        variable "sanitizer_service_host" {
+          type = string
+        }
+      HCL
+    end
+  end
+
+  context 'plugin type, global scope, with a schema-inferred boolean field' do
+    let(:product) { 'gateway' }
+    let(:schema) do
+      {
+        'properties' => {
+          'config' => {
+            'type' => 'object',
+            'properties' => {
+              'fail_on_error' => { 'type' => 'boolean' }
+            }
+          }
+        }
+      }
+    end
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: ai-sanitizer
+          config:
+            fail_on_error: "${fail}"
+        variables:
+          fail:
+            value: $FAIL_ON_ERROR
+        formats:
+          - terraform
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::Terraform::Plugin.new(example_drop: drop) }
+
+    it 'declares the string type for a boolean field' do
+      expect(rendered).to include(<<~HCL)
+        variable "fail_on_error" {
+          type = string
+        }
+      HCL
     end
   end
 
