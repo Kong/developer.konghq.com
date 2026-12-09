@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - rbac
 tldr:
   q: How can the Admin API RBAC token be reset programmatically?
   a: |

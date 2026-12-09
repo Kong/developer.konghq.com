@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: the related pull request
     url: https://github.com/Kong/kong/pull/4565
+tags:
+  - caching
+  - database
 tldr:
   q: How can {{site.base_gateway}} stay functional when the database is down?
   a: |

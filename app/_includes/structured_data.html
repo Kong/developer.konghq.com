@@ -1,3 +1,18 @@
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+{% include structured_data/organization.html %}
+}
+</script>
+{% if page.url == '/' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+{% include structured_data/web_site.html %},
+  "image": {{ site.links.web | append: '/assets/logos/kong.png' | liquify | jsonify }}
+}
+</script>
+{% endif %}
 {% if page.breadcrumbs %}
 {% assign breadcrumbs_length = page.breadcrumbs.size %}
 <script type="application/ld+json">
@@ -8,19 +23,40 @@
 {%- for breadcrumb in page.breadcrumbs -%}
   {
     "@type": "ListItem",
-    "position": {{ forloop.index }},
-    "name": "{{ breadcrumb.title | liquify }}",
-    "item": "{{ site.links.web | append: breadcrumb.url }}"
+    "position": {{ forloop.index | liquify | jsonify }},
+    "name": {{ breadcrumb.title | liquify | jsonify }},
+    "item": {{ site.links.web | append: breadcrumb.url | liquify | jsonify }}
   },
 {%- endfor -%}
 {%- assign current_page_url = page.url | prepend: '/' | append: '/' | replace: '//', '/' -%}
   {
     "@type": "ListItem",
-    "position": {{ breadcrumbs_length | plus: 1 }},
+    "position": {{ breadcrumbs_length | plus: 1 | liquify | jsonify }},
     "name": {{ page.title | liquify | jsonify }},
-    "item": "{{ site.links.web | append: current_page_url }}"
+    "item": {{ site.links.web | append: current_page_url | liquify | jsonify }}
   }
   ]
 }
 </script>
+{% endif %}
+{% if page.content_type %}
+{% unless page.seo_noindex %}
+{%- assign content_url = page.canonical_url | default: page.url -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  {% if page.content_type == 'api' %}"@type": "APIReference"{% else %}"@type": "TechArticle"{% endif %},
+  "headline": {{ page.title | liquify | jsonify }},
+  {% if page.description %}"description": {{ page.description | liquify | jsonify }},{% endif %}
+  "url": {{ site.links.web | append: content_url | liquify | jsonify }},
+  "inLanguage": "en",
+  "publisher": {
+{% include structured_data/organization.html %}
+  },
+  "isPartOf": {
+{% include structured_data/web_site.html %}
+  }
+}
+</script>
+{% endunless %}
 {% endif %}

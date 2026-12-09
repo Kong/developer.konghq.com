@@ -6,6 +6,10 @@ products:
   - gateway
 works_on:
   - on-prem
+tags:
+  - access-control
+  - kong-manager
+  - rbac
 tldr:
   q: How do I apply custom endpoint permissions for roles to every Workspace akin to the bootstrapped default Workspace permissions?
   a: |

@@ -952,6 +952,7 @@ unenrolls
 unescaped
 ungroup
 ungrouped
+unhashed
 unicode
 uninspected
 unix

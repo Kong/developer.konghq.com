@@ -11,7 +11,7 @@ deck file format dbless deck.yaml
 
 Flags:
       --format string        Output file format: yaml or json. (default "yaml")
-  -h, --help                 help for format
+  -h, --help[=true|false]    help for format
   -o, --output-file string   Output file to write to. Use - to write to stdout. (default "-")
 
 ```

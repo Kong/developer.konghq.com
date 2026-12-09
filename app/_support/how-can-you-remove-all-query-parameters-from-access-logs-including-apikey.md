@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
+  - nginx
 tldr:
   q: How can you remove all query parameters from access logs (including `APIKey`)?
   a: |

@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - control-plane
+  - hybrid-mode
+  - websocket
 tldr:
   q: How do I debug the Control Plane/Data Plane WebSocket communication in a hybrid {{site.base_gateway}} deployment?
   a: |

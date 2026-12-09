@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
 tldr:
   q: Why does the OIDC plugin log `"unknown error (not a table) was expected"` when validating an access token?
   a: |

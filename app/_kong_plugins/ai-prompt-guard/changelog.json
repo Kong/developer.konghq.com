@@ -50,6 +50,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.13.0.15": [
+    {
+      "message": "Fixed an issue where a request body that carried both an\nempty `messages` array and a `prompt` was inspected as an empty string, so no\n`allow_patterns` or `deny_patterns` rule applied to the prompt that the\nupstream service received.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.11.0.0": [
     {
       "message": "Fixed an issue where some of ai metrics was missed in analytics",

@@ -7,13 +7,21 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
 
   let(:site) { JekyllSite.instance }
 
+  let(:page_dir) { 'plugins' }
+
+  let(:extra_page_data) { {} }
+
   let(:page) do
-    Jekyll::PageWithoutAFile.new(site, site.source, '', 'index.html').tap do |p|
-      p.data['layout'] = 'default'
-      p.data['title'] = 'Kong Developer'
-      p.data['llm'] = false
-      p.data['edit_and_issue_links'] = false
-      p.data['get_help'] = false
+    Jekyll::PageWithoutAFile.new(site, site.source, page_dir, 'index.html').tap do |p|
+      p.data.merge!(
+        {
+          'layout' => 'default',
+          'title' => 'Kong Developer',
+          'llm' => false,
+          'edit_and_issue_links' => false,
+          'get_help' => false
+        }.merge(extra_page_data)
+      )
     end
   end
 
@@ -28,11 +36,362 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
     Liquid::Template.parse(layout.content, line_numbers: true).render!(context)
   end
 
+  def rendered_head
+    Capybara::Node::Simple.new(render_default_layout)
+  end
+
+  def json_ld_blocks
+    rendered_head.all('head script[type="application/ld+json"]', visible: :all).map { |node| JSON.parse(node.text) }
+  end
+
+  let(:content_blocks) do
+    json_ld_blocks.reject { |block| %w[Organization WebSite BreadcrumbList].include?(block['@type']) }
+  end
+
+  describe 'Organization block' do
+    let(:organization_blocks) { json_ld_blocks.select { |block| block['@type'] == 'Organization' } }
+    let(:organization) { organization_blocks.first }
+
+    context 'on a page with a content type' do
+      let(:extra_page_data) { { 'content_type' => 'how_to' } }
+
+      it 'renders exactly one Organization block' do
+        expect(organization_blocks.size).to eq(1)
+      end
+
+      it 'opens with the schema.org context' do
+        expect(organization['@context']).to eq('https://schema.org')
+      end
+    end
+
+    context 'on the homepage' do
+      let(:page_dir) { '' }
+
+      it 'renders exactly one Organization block' do
+        expect(organization_blocks.size).to eq(1)
+      end
+    end
+
+    context 'on a page without a content type' do
+      it 'renders exactly one Organization block' do
+        expect(organization_blocks.size).to eq(1)
+      end
+    end
+
+    it 'states the publisher identity' do
+      expect(organization['name']).to eq('Kong Inc.')
+      expect(organization['alternateName']).to eq('Kong')
+      expect(organization['url']).to eq('https://konghq.com/')
+      expect(organization['logo']).to eq('https://developer.konghq.com/assets/logos/kong.png')
+    end
+
+    it 'does not state an email' do
+      expect(organization).not_to have_key('email')
+    end
+
+    it 'does not state an @id' do
+      expect(organization).not_to have_key('@id')
+    end
+
+    it 'lists the five marketing profiles in order' do
+      expect(organization['sameAs']).to eq([
+                                             'https://x.com/kong',
+                                             'https://www.instagram.com/thekonghq/',
+                                             'https://www.youtube.com/@KongInc',
+                                             'https://www.linkedin.com/company/konghq',
+                                             'https://github.com/Kong'
+                                           ])
+    end
+
+    it 'does not list the footer-only meetup profile' do
+      expect(organization['sameAs']).not_to include('https://www.meetup.com/topics/kong/all')
+    end
+  end
+
+  describe 'WebSite block' do
+    let(:web_site_blocks) { json_ld_blocks.select { |block| block['@type'] == 'WebSite' } }
+    let(:web_site) { web_site_blocks.first }
+
+    context 'on the homepage' do
+      let(:page_dir) { '' }
+
+      it 'renders exactly one WebSite block' do
+        expect(web_site_blocks.size).to eq(1)
+      end
+
+      it 'opens with the schema.org context' do
+        expect(web_site['@context']).to eq('https://schema.org')
+      end
+
+      it 'states the site values' do
+        expect(web_site['name']).to eq('Kong Docs')
+        expect(web_site['url']).to eq('https://developer.konghq.com')
+        expect(web_site['description'])
+          .to eq('Documentation for Kong, the Cloud Connectivity Company for APIs and Microservices.')
+        expect(web_site['image']).to eq('https://developer.konghq.com/assets/logos/kong.png')
+        expect(web_site['inLanguage']).to eq('en')
+      end
+
+      it 'does not state an @id' do
+        expect(web_site).not_to have_key('@id')
+      end
+
+      it 'renders no BreadcrumbList block' do
+        expect(json_ld_blocks.none? { |block| block['@type'] == 'BreadcrumbList' }).to be(true)
+      end
+    end
+
+    context 'on a how-to page' do
+      let(:extra_page_data) { { 'content_type' => 'how_to' } }
+
+      it 'renders no WebSite block' do
+        expect(web_site_blocks).to be_empty
+      end
+    end
+  end
+
   it 'advertises the security advisories feed with its absolute URL and title' do
-    rendered = render_default_layout
-    html = Capybara::Node::Simple.new(rendered)
-    link = html.find('head link[rel="alternate"][type="application/rss+xml"]', visible: :all)
+    link = rendered_head.find('head link[rel="alternate"][type="application/rss+xml"]', visible: :all)
     expect(link['href']).to eq('https://developer.konghq.com/feeds/security-advisories.xml')
     expect(link['title']).to eq('Kong Security Advisories')
+  end
+
+  describe 'content block' do
+    context 'on an API page' do
+      let(:extra_page_data) { { 'content_type' => 'api' } }
+
+      it 'uses APIReference' do
+        expect(content_blocks.map { |block| block['@type'] }).to eq(['APIReference'])
+      end
+    end
+
+    context 'on a how-to page' do
+      let(:extra_page_data) { { 'content_type' => 'how_to' } }
+
+      it 'uses TechArticle' do
+        expect(content_blocks.map { |block| block['@type'] }).to eq(['TechArticle'])
+      end
+    end
+
+    context 'on a reference page' do
+      let(:extra_page_data) { { 'content_type' => 'reference' } }
+
+      it 'uses TechArticle' do
+        expect(content_blocks.map { |block| block['@type'] }).to eq(['TechArticle'])
+      end
+    end
+
+    context 'on a landing page' do
+      let(:extra_page_data) { { 'content_type' => 'landing_page' } }
+
+      it 'uses TechArticle' do
+        expect(content_blocks.map { |block| block['@type'] }).to eq(['TechArticle'])
+      end
+    end
+
+    context 'on a page without a content type' do
+      it 'renders no content block' do
+        expect(content_blocks).to be_empty
+      end
+    end
+
+    context 'on a noindex reference page' do
+      let(:extra_page_data) { { 'content_type' => 'reference', 'seo_noindex' => true } }
+
+      it 'renders no content block' do
+        expect(content_blocks).to be_empty
+      end
+
+      it 'still renders the Organization block' do
+        expect(json_ld_blocks.count { |block| block['@type'] == 'Organization' }).to eq(1)
+      end
+    end
+
+    context 'on a page with a breadcrumb trail and a content type' do
+      let(:extra_page_data) do
+        { 'content_type' => 'how_to', 'breadcrumbs' => ['/support/how-to-upgrade/'] }
+      end
+
+      before do
+        Jekyll::Data::Breadcrumbs.new(site: site, page: page, build_filter: Jekyll::BuildFilter.new(env: {})).process
+      end
+
+      it 'emits three separate script elements, each with the schema.org context' do
+        expect(json_ld_blocks.map { |block| block['@type'] })
+          .to contain_exactly('Organization', 'BreadcrumbList', 'TechArticle')
+        expect(rendered_head.all('head script[type="application/ld+json"]', visible: :all).size).to eq(3)
+        expect(json_ld_blocks.map { |block| block['@context'] }.uniq).to eq(['https://schema.org'])
+      end
+    end
+
+    context 'on a how-to with a title, description, and canonical URL' do
+      let(:page_dir) { 'ai-gateway/aggregate-mcp-tools' }
+      let(:extra_page_data) do
+        {
+          'content_type' => 'how_to',
+          'title' => 'Aggregate MCP tools from multiple AI MCP Server entities',
+          'description' => 'Aggregate tools from several MCP servers.'
+        }
+      end
+      let(:article) { content_blocks.first }
+
+      it 'states the page values' do
+        expect(article['headline']).to eq('Aggregate MCP tools from multiple AI MCP Server entities')
+        expect(article['description']).to eq('Aggregate tools from several MCP servers.')
+        expect(article['url']).to eq('https://developer.konghq.com/ai-gateway/aggregate-mcp-tools/')
+        expect(article['inLanguage']).to eq('en')
+      end
+
+      it 'states no image' do
+        expect(article).not_to have_key('image')
+      end
+
+      it 'inlines the publisher and the site' do
+        expect(article['publisher']).to include('@type' => 'Organization', 'name' => 'Kong Inc.')
+        expect(article['isPartOf']).to include('@type' => 'WebSite', 'name' => 'Kong Docs')
+      end
+
+      it 'states no @id on the article or its nested objects' do
+        expect(article).not_to have_key('@id')
+        expect(article['publisher']).not_to have_key('@id')
+        expect(article['isPartOf']).not_to have_key('@id')
+      end
+
+      it 'states no @context or image on the nested objects' do
+        expect(article['publisher']).not_to have_key('@context')
+        expect(article['publisher']).not_to have_key('image')
+        expect(article['isPartOf']).not_to have_key('@context')
+        expect(article['isPartOf']).not_to have_key('image')
+      end
+    end
+
+    context 'on a page whose canonical URL differs from its URL' do
+      let(:extra_page_data) do
+        { 'content_type' => 'reference', 'canonical_url' => '/gateway/latest/reference/' }
+      end
+
+      it 'publishes the canonical URL' do
+        expect(content_blocks.first['url']).to eq('https://developer.konghq.com/gateway/latest/reference/')
+      end
+    end
+
+    context 'on a how-to page with no description' do
+      let(:extra_page_data) { { 'content_type' => 'how_to' } }
+
+      it 'renders a content block with no description key' do
+        expect(content_blocks.size).to eq(1)
+        expect(content_blocks.first).not_to have_key('description')
+      end
+    end
+  end
+
+  describe 'escaping and rendering' do
+    context 'on a support article whose title contains double quotes' do
+      let(:extra_page_data) do
+        {
+          'content_type' => 'support',
+          'title' => 'HTTP 413 "Configuration does not fit in LMDB database" error when posting a declarative configuration in DB-less mode'
+        }
+      end
+
+      it 'publishes the title with both quotes intact' do
+        expect(content_blocks.first['headline'])
+          .to eq('HTTP 413 "Configuration does not fit in LMDB database" error when posting a declarative configuration in DB-less mode')
+      end
+    end
+
+    context 'on a page with a breadcrumb trail that names a quoted title' do
+      let(:extra_page_data) do
+        { 'content_type' => 'how_to', 'breadcrumbs' => ['/support/error-configuration-does-not-fit-in-kong-cache/'] }
+      end
+
+      before do
+        Jekyll::Data::Breadcrumbs.new(site: site, page: page, build_filter: Jekyll::BuildFilter.new(env: {})).process
+      end
+
+      it 'publishes the breadcrumb name with both quotes intact' do
+        breadcrumb_list = json_ld_blocks.find { |block| block['@type'] == 'BreadcrumbList' }
+
+        expect(breadcrumb_list['itemListElement'].first['position']).to eq(1)
+        expect(breadcrumb_list['itemListElement'].first['name'])
+          .to eq('HTTP 413 "Configuration does not fit in LMDB database" error when posting a declarative configuration in DB-less mode')
+      end
+    end
+
+    context 'with a description that contains a backslash (synthetic)' do
+      let(:extra_page_data) do
+        { 'content_type' => 'how_to', 'description' => 'A path such as C:\\kong\\config' }
+      end
+
+      it 'round-trips the description unchanged' do
+        expect(content_blocks.first['description']).to eq('A path such as C:\\kong\\config')
+      end
+    end
+
+    context 'with a site variable in the title' do
+      let(:extra_page_data) do
+        { 'content_type' => 'reference', 'title' => '{{site.base_gateway}} configuration reference' }
+      end
+
+      it 'publishes the resolved title' do
+        expect(content_blocks.first['headline']).to eq('Kong Gateway configuration reference')
+        expect(content_blocks.first['headline']).not_to include('{{')
+      end
+    end
+
+    context 'with a site variable in the description' do
+      let(:extra_page_data) do
+        { 'content_type' => 'reference', 'description' => 'Configure {{site.konnect_short_name}} control planes.' }
+      end
+
+      it 'publishes the resolved description' do
+        expect(content_blocks.first['description']).to eq('Configure Konnect control planes.')
+        expect(content_blocks.first['description']).not_to include('{{')
+      end
+    end
+
+    context 'on a page with a breadcrumb trail that resolves a site variable' do
+      let(:extra_page_data) do
+        { 'content_type' => 'how_to', 'breadcrumbs' => ['/support/how-to-upgrade/'] }
+      end
+
+      before do
+        Jekyll::Data::Breadcrumbs.new(site: site, page: page, build_filter: Jekyll::BuildFilter.new(env: {})).process
+      end
+
+      it 'publishes each crumb with its resolved name and absolute item' do
+        breadcrumb_list = json_ld_blocks.find { |block| block['@type'] == 'BreadcrumbList' }
+        first, second = breadcrumb_list['itemListElement']
+
+        expect(first['name']).to eq('How to upgrade Kong Gateway')
+        expect(first['item']).to eq('https://developer.konghq.com/support/how-to-upgrade/')
+        expect(second['name']).to eq('Kong Developer')
+        expect(second['item']).to eq('https://developer.konghq.com/plugins/')
+      end
+    end
+  end
+
+  context 'on a how-to page' do
+    let(:page_dir) { 'ai-gateway/aggregate-mcp-tools' }
+    let(:extra_page_data) do
+      {
+        'content_type' => 'how_to',
+        'title' => 'Aggregate MCP tools from multiple AI MCP Server entities',
+        'title_tag' => 'Aggregate MCP tools from multiple AI MCP Server entities | Kong Docs',
+        'description' => 'Aggregate tools from several MCP servers.',
+        'canonical_url' => '/ai-gateway/aggregate-mcp-tools/'
+      }
+    end
+
+    it 'keeps the search metadata the layout publishes today' do
+      expect(rendered_head.find('head title', visible: :all).text)
+        .to eq('Aggregate MCP tools from multiple AI MCP Server entities | Kong Docs')
+      expect(rendered_head.find('head meta[name="description"]', visible: :all)['content'])
+        .to eq('Aggregate tools from several MCP servers.')
+      expect(rendered_head.find('head meta[property="og:image"]', visible: :all)['content'])
+        .to eq('https://developer.konghq.com/assets/images/thumbnail.png')
+      expect(rendered_head.find('head link[rel="canonical"]', visible: :all)['href'])
+        .to eq('https://developer.konghq.com/ai-gateway/aggregate-mcp-tools/')
+    end
   end
 end

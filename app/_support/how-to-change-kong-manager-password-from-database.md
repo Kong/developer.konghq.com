@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - database
+  - kong-manager
 tldr:
   q: How do I change the Kong Manager login password directly in the database?
   a: |

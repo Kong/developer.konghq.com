@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - ldap
 tldr:
   q: Why does LDAP Authentication fail with "failed ldap search" and "received incorrect Op in packet" when referrals are used?
   a: |

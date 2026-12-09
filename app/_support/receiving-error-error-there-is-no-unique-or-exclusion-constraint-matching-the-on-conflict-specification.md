@@ -10,6 +10,11 @@ works_on:
 related_resources:
   - text: Upgrade {{site.base_gateway}}
     url: /gateway/upgrade/
+tags:
+  - database
+  - errors
+  - migration
+  - upgrade
 tldr:
   q: What does "there is no unique or exclusion constraint matching the ON CONFLICT specification" mean and how do I fix it?
   a: |

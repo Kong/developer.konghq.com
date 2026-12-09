@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - rbac
 tldr:
   q: How do I reset the RBAC token for a Kong Admin using the CLI?
   a: |

@@ -6,6 +6,9 @@ products:
   - gateway
 works_on:
   - konnect
+tags:
+  - jwt
+  - konnect
 tldr:
   q: How do I fix the JWT Signer plugin keyset field warning on {{site.konnect_short_name}}?
   a: |

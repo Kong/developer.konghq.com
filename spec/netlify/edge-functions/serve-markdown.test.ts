@@ -437,6 +437,123 @@ describe("serve-markdown handler", () => {
       });
     }
   });
+
+  describe("markdown error body", () => {
+    const body = `# Not found
+
+The page you requested does not exist or is not publicly accessible.
+
+See [llms.txt](/llms.txt) for the documentation index.
+`;
+
+    const missingPage = (headers: Record<string, string> = {}) =>
+      new Response("<html>not found</html>", {
+        status: 404,
+        headers: { "content-type": "text/html; charset=utf-8", "content-length": "22", ...headers },
+      });
+
+    it("returns the markdown body for a rewritten markdown request that misses", async () => {
+      const { result } = await run("/missing.md?_md_rewrite=1", { accept: "text/markdown" }, missingPage());
+
+      assert.ok(result instanceof Response);
+      assert.equal(result.status, 404);
+      assert.equal(result.headers.get("content-type"), "text/markdown; charset=UTF-8");
+      assert.equal(await result.text(), body);
+    });
+
+    it("returns the markdown body for a .md path with no Accept header", async () => {
+      const { result } = await run("/missing.md", {}, missingPage());
+
+      assert.ok(result instanceof Response);
+      assert.equal(await result.text(), body);
+    });
+
+    for (const accept of ["*/*", "text/html,application/xhtml+xml", undefined]) {
+      it(`keeps the HTML 404 for Accept: ${accept ?? "none"}`, async () => {
+        const { result, expected } = await run("/missing/", { accept }, missingPage());
+
+        assert.strictEqual(result, expected);
+        assert.equal(result.headers.get("content-type"), "text/html; charset=utf-8");
+      });
+    }
+
+    it("keeps the origin 404 for /llms.txt even with a markdown Accept header", async () => {
+      const { result, expected } = await run("/llms.txt", { accept: "text/markdown" }, missingPage());
+
+      assert.strictEqual(result, expected);
+      assert.equal(result.headers.get("content-type"), "text/html; charset=utf-8");
+    });
+
+    it("headers the markdown body and keeps the unrelated origin headers", async () => {
+      const { result } = await run(
+        "/missing.md?_md_rewrite=1",
+        { accept: "text/markdown" },
+        missingPage({
+          etag: 'W/"123-abc"',
+          vary: "Accept-Encoding",
+          "cache-control": "public,max-age=0,must-revalidate",
+          "x-custom": "kept",
+        }),
+      );
+
+      assert.equal(result.headers.get("content-type"), "text/markdown; charset=UTF-8");
+      assert.equal(result.headers.get("vary"), "Accept-Encoding, Accept");
+      assert.equal(result.headers.get("etag"), null);
+      assert.equal(result.headers.get("content-length"), null);
+      assert.equal(result.headers.get("cache-control"), "public,max-age=0,must-revalidate");
+      assert.equal(result.headers.get("x-custom"), "kept");
+    });
+
+    it("adds vary: Accept when the origin has no vary", async () => {
+      const { result } = await run("/missing.md?_md_rewrite=1", { accept: "text/markdown" }, missingPage());
+
+      assert.equal(result.headers.get("vary"), "Accept");
+    });
+
+    it("returns a byte-identical body for two different missing paths", async () => {
+      const first = await run("/one.md?_md_rewrite=1", { accept: "text/markdown" }, missingPage());
+      const second = await run("/two.md?_md_rewrite=1", { accept: "text/markdown" }, missingPage());
+
+      assert.equal(await first.result.text(), await second.result.text());
+    });
+
+    it("logs a swapped 404 as markdown", async () => {
+      await run("/missing.md?_md_rewrite=1", { accept: "text/markdown" }, missingPage());
+
+      assert.equal(events.length, 1);
+      assert.equal(events[0].sc_status, 404);
+      assert.equal(events[0].sc_content_type, "text/markdown; charset=UTF-8");
+    });
+
+    it("logs a browser 404 as html", async () => {
+      await run("/missing/", {}, missingPage());
+
+      assert.equal(events.length, 1);
+      assert.equal(events[0].sc_status, 404);
+      assert.equal(events[0].sc_content_type, "text/html; charset=utf-8");
+    });
+
+    it("returns a 200 markdown page unchanged", async () => {
+      const page = new Response("# Kongctl", {
+        status: 200,
+        headers: { "content-type": "text/markdown; charset=utf-8" },
+      });
+
+      const { result, expected } = await run("/kongctl.md?_md_rewrite=1", { accept: "text/markdown" }, page);
+
+      assert.strictEqual(result, expected);
+      assert.equal(await result.text(), "# Kongctl");
+    });
+
+    it("returns a non-404 origin response unchanged", async () => {
+      const failure = new Response("boom", { status: 500, headers: { "content-type": "text/html" } });
+
+      const { result, expected } = await run("/missing.md?_md_rewrite=1", { accept: "text/markdown" }, failure);
+
+      assert.strictEqual(result, expected);
+      assert.equal(result.status, 500);
+    });
+  });
 });
 
 describe("serve-markdown config", () => {
