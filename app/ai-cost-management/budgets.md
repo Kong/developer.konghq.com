@@ -234,6 +234,7 @@ A budget set to block requests doesn't block anything until at least one gateway
 
 Before you enable blocking for a gateway, make sure you have the following:
 * The AI Gateways Admin role on the gateway.
+* Data planes that run {{site.ai_gateway}} 2.4 or later.
 
 To enable blocking for a gateway:
 1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
