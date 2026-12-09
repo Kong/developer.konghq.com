@@ -33,19 +33,19 @@ requirements:
 variables: 
   key:
     description: Your AWS access key ID.
-    value: AWS_KEY
+    value: $AWS_KEY
   secret:
     description: Your AWS secret access key.
-    value: AWS_SECRET
+    value: $AWS_SECRET
   region:
     description: Your AWS region.
-    value: AWS_REGION
+    value: $AWS_REGION
   function:
     description: The name or ARN of the Lambda function to invoke.
-    value: LAMBDA_FUNCTION
+    value: $LAMBDA_FUNCTION
   arn:
     description: "The ARN of the IAM role used to invoke Lambda function. For example, `arn:aws:iam::YOUR_ACCOUNT_ID:role/YOUR_ROLE`"
-    value: AWS_ASSUME_ROLE_ARN
+    value: $AWS_ASSUME_ROLE_ARN
 
 config: 
   aws_key: ${key}
