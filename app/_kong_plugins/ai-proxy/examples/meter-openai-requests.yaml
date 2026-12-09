@@ -16,7 +16,7 @@ config:
   route_type: llm/v1/chat
   auth:
     header_name: Authorization
-    header_value: Bearer ${openai_api_key}
+    header_value: Bearer ${key}
   model:
     provider: openai
     name: gpt-4o
