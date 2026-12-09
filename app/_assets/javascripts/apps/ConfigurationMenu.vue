@@ -52,7 +52,7 @@
     <div class="bg-primary p-6 w-full rounded-lg">
       <RegionConfig :regions="regions" />
       <div data-testid="menu-divider" class="border-t border-primary my-4" aria-hidden="true"></div>
-      <div role="radiogroup">
+      <div role="radiogroup" data-testid="theme-section-mobile">
         <ThemeConfig item-role="radio" />
       </div>
     </div>

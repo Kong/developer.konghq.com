@@ -1,8 +1,8 @@
 import { test, expect } from "../../fixtures/index.js";
 
 test.describe("/mesh/v2/policies/meshloadbalancingstrategy/examples/disable-locality-aware/", () => {
-  test.beforeEach(async ({ snippets }) => {
-    await snippets.goto(
+  test.beforeEach(async ({ policyExample }) => {
+    await policyExample.goto(
       "/mesh/v2/policies/meshloadbalancingstrategy/examples/disable-locality-aware/",
     );
   });
@@ -124,8 +124,8 @@ spec:
 test.describe(
   "/mesh/v2/policies/meshloadbalancingstrategy/examples/prioritize-traffic-to-data-planes/",
   () => {
-    test.beforeEach(async ({ snippets }) => {
-      await snippets.goto(
+    test.beforeEach(async ({ policyExample }) => {
+      await policyExample.goto(
         "/mesh/v2/policies/meshloadbalancingstrategy/examples/prioritize-traffic-to-data-planes/",
       );
     });
@@ -413,8 +413,8 @@ spec:
 test.describe("/mesh/v2/policies/meshaccesslog/examples/log-incoming-traffic/", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-  test.beforeEach(async ({ snippets }) => {
-    await snippets.goto("/mesh/v2/policies/meshaccesslog/examples/log-incoming-traffic/");
+  test.beforeEach(async ({ policyExample }) => {
+    await policyExample.goto("/mesh/v2/policies/meshaccesslog/examples/log-incoming-traffic/");
   });
 
   test("shows no MeshService toggle and the exact Kubernetes config", async ({ snippets }) => {
@@ -480,8 +480,8 @@ spec:
 test.describe("/mesh/policies/meshaccesslog/examples/log-incoming-traffic/", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-  test.beforeEach(async ({ snippets }) => {
-    await snippets.goto("/mesh/policies/meshaccesslog/examples/log-incoming-traffic/");
+  test.beforeEach(async ({ policyExample }) => {
+    await policyExample.goto("/mesh/policies/meshaccesslog/examples/log-incoming-traffic/");
   });
 
   test("shows no MeshService toggle and the exact Kubernetes config", async ({ snippets }) => {
@@ -547,8 +547,8 @@ spec:
 test.describe("/mesh/policies/meshloadbalancingstrategy/examples/fail-over-between-regions/", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-  test.beforeEach(async ({ snippets }) => {
-    await snippets.goto(
+  test.beforeEach(async ({ policyExample }) => {
+    await policyExample.goto(
       "/mesh/policies/meshloadbalancingstrategy/examples/fail-over-between-regions/",
     );
   });
