@@ -130,7 +130,7 @@ All configuration resources anchor to the `KonnectAIGateway` as their root via `
 
 With an on-premises control plane, every `spec.aiGatewayRef` above points at an `OnPremAIGateway` instead, and `AIGatewayDataPlane.spec.controlPlaneRef` uses `type: onpremNamespacedRef`. See [On-premises control plane](#on-prem-control-plane).
 
-## On-prem control plane
+## On-prem control plane {% new_in 2.4 %}
 
 An `OnPremAIGateway` replaces the {{ site.konnect_short_name }}-hosted control plane with one that runs inside {{site.operator_product_name}}. It doesn't create a Deployment or Pods of its own. For each `OnPremAIGateway`, {{site.operator_product_name}} runs a control plane instance that:
 
