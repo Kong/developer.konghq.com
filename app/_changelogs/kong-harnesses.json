@@ -1,4 +1,488 @@
 {
+  "0.26.0": {
+    "kong-harnesses": [
+      {
+        "message": "**claudesettings:** know every Claude Code variable",
+        "type": "feature"
+      },
+      {
+        "message": "**claudesettings:** use a current model for behavesAs",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** help keep edits to owned settings",
+        "type": "feature"
+      },
+      {
+        "message": "**statusline:** show the model that served the turn",
+        "type": "feature"
+      },
+      {
+        "message": "**doctor:** skip Desktop checks when it has no gateway",
+        "type": "bugfix"
+      },
+      {
+        "message": "**oidc:** name the port and program in a sign-in clash",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.25.0": {
+    "kong-harnesses": [
+      {
+        "message": "**release:** the agent-auth-cli names, their environment variables and doctor --json are gone. After the upgrade, run kong-harnesses login --profile <name> and kong-harnesses setup --profile <name> again. Fleet admins run fleet build into a new output folder",
+        "type": "Breaking Change"
+      },
+      {
+        "message": "**desktop:** use kong-harnesses as the credential helper for the Code tab in Claude Desktop",
+        "type": "feature"
+      },
+      {
+        "message": "**doctor:** report only what someone can fix, and say who fixes it",
+        "type": "feature"
+      },
+      {
+        "message": "**fleet:** build fleet settings from the profile",
+        "type": "feature"
+      },
+      {
+        "message": "**fleet:** write Claude Desktop managed settings",
+        "type": "feature"
+      },
+      {
+        "message": "**pi:** let a gateway model declare thinking",
+        "type": "feature"
+      },
+      {
+        "message": "**pi:** write the model price the profile or the gateway states into pi and omp",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** add native Claude Code settings",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** add profile diff and profile pull",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** warn when auto mode has no check",
+        "type": "feature"
+      },
+      {
+        "message": "**release:** the agent-auth-cli names, their environment variables and doctor --json are gone. After the upgrade, run kong-harnesses login --profile &lt;name&gt; and kong-harnesses setup --profile &lt;name&gt; again. Fleet admins run fleet build into a new output folder",
+        "type": "feature"
+      },
+      {
+        "message": "**setup:** read the gateway's model list without a question",
+        "type": "feature"
+      },
+      {
+        "message": "**statusline:** print the fields as JSON",
+        "type": "feature"
+      },
+      {
+        "message": "**claude:** recognize kong-harnesses when it starts through a symlink",
+        "type": "bugfix"
+      },
+      {
+        "message": "**claudesettings:** size gateway models Claude Code does not recognize",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** name replacements for removed options",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** match Claude Code probe headers",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** complete builds without a model list",
+        "type": "bugfix"
+      },
+      {
+        "message": "**policyhelper:** start sign-in once after a fleet upgrade from 0.23.6",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** name the right step after an edit",
+        "type": "bugfix"
+      },
+      {
+        "message": "**release:** take smctl from a versioned GHCR mirror",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.24.0": {
+    "kong-harnesses": [
+      {
+        "message": "**release:** the agent-auth-cli names, their environment variables and doctor --json are gone. After the upgrade, run kong-harnesses login --profile <name> and kong-harnesses setup --profile <name> again. Fleet admins run fleet build into a new output folder without a record from a pre-1.0 build, and remove the files of that build by hand. The installation guide lists the steps.",
+        "type": "Breaking Change"
+      },
+      {
+        "message": "**release:** release pending changes as 0.24.0",
+        "type": "chore"
+      },
+      {
+        "message": "**desktop:** use kong-harnesses as the credential helper for the Code tab in Claude Desktop",
+        "type": "feature"
+      },
+      {
+        "message": "**doctor:** report only what someone can fix, and say who fixes it",
+        "type": "feature"
+      },
+      {
+        "message": "**fleet:** build fleet settings from the profile",
+        "type": "feature"
+      },
+      {
+        "message": "**fleet:** write Claude Desktop managed settings",
+        "type": "feature"
+      },
+      {
+        "message": "**pi:** let a gateway model declare thinking",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** add native Claude Code settings",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** add profile diff and profile pull",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** warn when auto mode has no check",
+        "type": "feature"
+      },
+      {
+        "message": "**release:** prepare the 1.0.0 release",
+        "type": "feature"
+      },
+      {
+        "message": "**setup:** read the gateway's model list without a question",
+        "type": "feature"
+      },
+      {
+        "message": "**statusline:** print the fields as JSON",
+        "type": "feature"
+      },
+      {
+        "message": "**claude:** recognize kong-harnesses when it starts through a symlink",
+        "type": "bugfix"
+      },
+      {
+        "message": "**claudesettings:** size gateway models Claude Code does not recognize",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** close the snapshot review follow-ups",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** name replacements for removed options",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** match Claude Code probe headers",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** complete builds without a model list",
+        "type": "bugfix"
+      },
+      {
+        "message": "**policyhelper:** start sign-in once after a fleet upgrade from 0.23.6 to 1.0",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** name the right step after an edit",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.23.6": {
+    "kong-harnesses": [
+      {
+        "message": "**profile:** name the fix for a vault refusal",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.23.5": {
+    "kong-harnesses": [
+      {
+        "message": "**checks:** hold a task at a start gate",
+        "type": "bugfix"
+      },
+      {
+        "message": "**management:** keep a cancel in profile delete",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.23.4": {
+    "kong-harnesses": [
+      {
+        "message": "**cli:** commit activations after model changes",
+        "type": "bugfix"
+      },
+      {
+        "message": "**release:** publish the Homebrew tap as a cask",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.23.3": {
+    "kong-harnesses": [
+      {
+        "message": "**policy:** pass route model list to Claude Code",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.23.2": {
+    "kong-harnesses": [
+      {
+        "message": "**e2e:** close two gateway check issues",
+        "type": "bugfix"
+      },
+      {
+        "message": "**policy:** harden helper sign-in, TLS and models",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.23.1": {
+    "kong-harnesses": [
+      {
+        "message": "**ci:** compare ruleset revisions across time zones",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** redraw the wizard on terminal resize",
+        "type": "bugfix"
+      },
+      {
+        "message": "**checks:** reduce check cost and fix launcher and formatter behavior",
+        "type": "performance"
+      },
+      {
+        "message": "**ci:** share the Windows settings race build across runners",
+        "type": "performance"
+      },
+      {
+        "message": "**ci:** speed up the Windows settings race tests",
+        "type": "performance"
+      }
+    ]
+  },
+  "0.23.0": {
+    "kong-harnesses": [
+      {
+        "message": "**cli:** add Antigravity CLI and Gemini CLI behind separate preview flags",
+        "type": "feature"
+      },
+      {
+        "message": "**checks:** preserve validation inputs and bound CPU claims",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** align provider rows in the wizard",
+        "type": "bugfix"
+      },
+      {
+        "message": "**release:** install from public Cloudsmith archives",
+        "type": "bugfix"
+      },
+      {
+        "message": "**release:** simplify the generated Homebrew upgrade notice",
+        "type": "bugfix"
+      },
+      {
+        "message": "**checks:** reduce the cost of checks across worktrees",
+        "type": "performance"
+      },
+      {
+        "message": "**checks:** reduce the cost of concurrent local checks",
+        "type": "performance"
+      },
+      {
+        "message": "**ci:** halve elapsed time for Windows and schema checks",
+        "type": "performance"
+      }
+    ]
+  },
+  "0.22.0": {
+    "kong-harnesses": [
+      {
+        "message": "**cli:** add --remove-unrecorded-rates to profile activate and profile cleanup",
+        "type": "feature"
+      },
+      {
+        "message": "**cli:** align remaining terminal output with visual redesign",
+        "type": "feature"
+      },
+      {
+        "message": "**cli:** name the source of the managed rates in the Cost line of status",
+        "type": "feature"
+      },
+      {
+        "message": "**cli:** report the managed rates as managed_rates with source and source_kind in status JSON",
+        "type": "feature"
+      },
+      {
+        "message": "**feature:** ship bedrock, vertex, fleet and relay in release builds",
+        "type": "feature"
+      },
+      {
+        "message": "**fleet:** deny shell calls to the helper",
+        "type": "feature"
+      },
+      {
+        "message": "**fleet:** serve Claude Code managed settings from a gateway route",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** list MCP servers by URL",
+        "type": "feature"
+      },
+      {
+        "message": "**claudesettings:** renew identity on sign-in",
+        "type": "bugfix"
+      },
+      {
+        "message": "**clients:** verify gateway routes and setup state",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** fail at once as busy when another command changes the managed rates",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** give identity header failures one result",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** harden Windows console and helper checks",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** hide review secrets and keep lines in width",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** honor cancellation in diagnostics",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** leave the Claude Code settings as they were when the managed rates step is busy, fails or is declined",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** preserve relay refusals and identity expiry",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** report success only while the result of the managed rates step holds, and name what root changed when the settings write fails after it",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** show cost in the status line when the rates that Claude Code applies price the whole lineup",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** skip report probes after the doctor deadline",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** close launch path and vault gaps",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** close source check and helper gaps",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** fall back to profile models when gateway serves no model list",
+        "type": "bugfix"
+      },
+      {
+        "message": "**gatewayinference:** strip h2 ALPN in SingleUse",
+        "type": "bugfix"
+      },
+      {
+        "message": "**managedpricing:** ignore a modelPricing that is not an object, as Claude Code does",
+        "type": "bugfix"
+      },
+      {
+        "message": "**managedpricing:** resolve server-managed settings as Claude Code does for each session of a profile, and refuse the install when the rates of the next session are not known",
+        "type": "bugfix"
+      },
+      {
+        "message": "**managedpricing:** resolve the MDM profile as Claude Code does, so a merge profile without modelPricing no longer blocks the install",
+        "type": "bugfix"
+      },
+      {
+        "message": "**managedpricing:** run one constant script as root and install the rates as kong-harnesses-model-pricing.json",
+        "type": "bugfix"
+      },
+      {
+        "message": "**managedpricing:** take the Windows sources that WSL inherits into the install decision and the reports",
+        "type": "bugfix"
+      },
+      {
+        "message": "**policyhelper:** ignore HKCU policyHelper, reject invalid numeric fields, and align Linux conflict fixes",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** allow MCP servers on subscription",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** repair MCP hosts across relay stores",
+        "type": "bugfix"
+      },
+      {
+        "message": "**relay:** enforce startup and profile checks",
+        "type": "bugfix"
+      },
+      {
+        "message": "**token:** renew when only the cache is refused",
+        "type": "bugfix"
+      },
+      {
+        "message": "**tokenresult:** choose among concurrent failures",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.21.0": {
+    "kong-harnesses": [
+      {
+        "message": "**cli:** make terminal output easy to scan",
+        "type": "feature"
+      },
+      {
+        "message": "**profilecreate:** default the auto mode check",
+        "type": "feature"
+      },
+      {
+        "message": "**setup:** show the settings diff",
+        "type": "feature"
+      },
+      {
+        "message": "**profilecreate:** name the default in accessible mode",
+        "type": "bugfix"
+      },
+      {
+        "message": "**release:** pin the Windows signing certificate",
+        "type": "bugfix"
+      }
+    ]
+  },
   "0.20.0": {
     "kong-harnesses": [
       {

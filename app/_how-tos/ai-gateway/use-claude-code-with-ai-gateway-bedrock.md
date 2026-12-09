@@ -12,8 +12,8 @@ related_resources:
     url: /ai-gateway/use-claude-code-with-ai-gateway-openai/
   - text: Identify AI Consumers on AI Model traffic with {{site.identity}}
     url: /ai-gateway/identify-ai-consumers-with-kong-identity/
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
 
 description: Configure {{site.ai_gateway}} to proxy Claude CLI traffic to an AWS Bedrock model
 
@@ -117,6 +117,7 @@ ai_gateway_policies:
       remove:
         headers:
           - anthropic-beta
+          - x-api-key
         querystring:
           - beta
         body:
@@ -133,7 +134,7 @@ ai_gateway_policies:
 The AI Policy uses the following settings:
 
 * `type: request-transformer-advanced`: Modifies requests before {{site.ai_gateway}} forwards them upstream.
-*  `config.remove.headers`: Removes the `anthropic-beta` header.
+*  `config.remove.headers`: Removes the `anthropic-beta` and `x-api-key` headers.
 *  `config.remove.querystring`: Removes the `beta` query string parameter.
 *  `config.remove.body`: Removes the `output_config`, `context_management`, `mcp_servers`, `container`, and `service_tier`body fields.
 
@@ -166,6 +167,7 @@ ai_gateway_policies:
       remove:
         headers:
           - anthropic-beta
+          - x-api-key
         querystring:
           - beta
         body:

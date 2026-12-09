@@ -23,7 +23,7 @@ breadcrumbs:
 related_resources:
   - text: "Troubleshoot kong-harnesses"
     url: /kong-harnesses/troubleshooting/
-  - text: "Sign in with kong-harnesses"
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: "kong-harnesses support"
     url: /kong-harnesses/support/
@@ -60,7 +60,7 @@ rows:
       Run `kong-harnesses login --profile PROFILE_NAME`, or set the key named in the message.
   - value: "4"
     meaning: >-
-      A partial result, for example `logout` removed the local sign-in but couldn't confirm the sign-out, or `profile activate` set up some agent CLIs and not others.
+      A partial result, for example `logout` removed the local sign-in but couldn't confirm the sign-out, or `profile apply` set up some coding harnesses and not others.
       Follow the message.
   - value: "130"
     meaning: "You canceled the command, for example with Ctrl+C."
@@ -69,10 +69,10 @@ rows:
 ### Exit codes of doctor
 
 `kong-harnesses doctor` exits with `0` when no check fails, even if it reports warnings.
-Otherwise it exits with the most severe code among its findings, ranked `2`, then `1`, then `3`:
+Otherwise it exits with the most severe code among its findings, ranked `2`, then `3`, then `1`:
 
 * `1` for the network, the identity provider, the gateway or its [MCP](/ai-gateway/mcp/) routes, the `--inference` request, or a check that couldn't complete
-* `2` for the profile, the agent CLI or its settings, the shell that starts the agent CLI, or the {{site.kong_harnesses}} install on Windows
+* `2` for the profile, the coding harness or its settings, the shell that starts the coding harness, or the {{site.kong_harnesses}} install on Windows
 * `3` for the sign-in, or a missing key for a gateway MCP server
 * `130` when you cancel `doctor` before it finishes the report
 
@@ -90,7 +90,7 @@ rows:
   - message: "`the sign-in is saved, but the client setup check did not finish`"
     fix: >-
       The sign-in works, so don't sign in again.
-      Run the `status` or resume command from the message.
+      Run the `status` command from the message.
   - message: "`local sign-in disabled; server sign-out unconfirmed`"
     fix: >-
       `logout` couldn't confirm that the identity provider revoked the sign-in.
@@ -115,10 +115,10 @@ rows:
     fix: >-
       A key-authenticated SSH session can't use DPAPI.
       Use your desktop session or a password-authenticated SSH session.
-  - message: "`... is using the sign-in callback address, or Windows reserved that port` (Windows)"
+  - message: "`is using the sign-in callback address`"
     fix: >-
-      Find the port in `Redirect URI` in the output of `kong-harnesses profile get PROFILE_NAME`, and compare it with `netsh interface ipv4 show excludedportrange protocol=tcp`.
-      If Windows reserved the port, ask your administrator for a profile with a free registered port.
+      Do the step that the message gives, then sign in again.
+      On Windows, if the `netsh` commands in the message list the port, ask your administrator for a profile with a free registered port.
 {% endtable %}
 
 ## Profile errors
@@ -130,7 +130,7 @@ columns:
   - title: What to do
     key: fix
 rows:
-  - message: "`profile import rejected; check the profile document`"
+  - message: "`profile import rejected`"
     fix: >-
       The profile isn't valid for this release.
       See the [profile file reference](/kong-harnesses/profile-file/).
@@ -163,7 +163,7 @@ columns:
 rows:
   - message: "`settings are inconsistent` or `settings no longer match what this tool installed`"
     fix: >-
-      Someone changed the settings that {{site.kong_harnesses}} wrote for an agent CLI.
+      Someone changed the settings that {{site.kong_harnesses}} wrote for a coding harness.
       Check the settings file, then run `kong-harnesses profile cleanup --client CLIENT_NAME`.
       If the message says so, remove the leftover values manually.
 {% endtable %}
@@ -177,14 +177,14 @@ columns:
   - title: What to do
     key: fix
 rows:
-  - message: "`setup stopped at step`"
+  - message: "`Setup stopped at`"
     fix: >-
       Fix the cause, then run the command from the message.
       It resumes after the finished steps.
 {% endtable %}
 
-When the gateway or this computer blocks an agent CLI, the line before the message gives the fix.
-`setup` leaves that agent CLI out until you apply it.
+When the gateway or this computer blocks a coding harness, the line before the message gives the fix.
+`setup` leaves that coding harness out until you apply it.
 
 ## Collect details for support
 

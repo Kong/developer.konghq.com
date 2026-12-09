@@ -14,7 +14,7 @@ tools:
   - kong-harnesses
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 tags:
   - cli
@@ -24,8 +24,8 @@ breadcrumbs:
   - /kong-harnesses/
 
 related_resources:
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
   - text: kong-harnesses profile create
     url: /kong-harnesses/profile/create/
   - text: AI Auth Strategy entity
@@ -47,7 +47,7 @@ sequenceDiagram
   actor D as Developer
   participant K as kong-harnesses
   participant I as Identity provider
-  participant A as Agent CLI
+  participant A as Coding harness
   participant G as {{site.ai_gateway}}
   D->>K: login
   K->>I: Open the browser with the authorization request
@@ -64,7 +64,7 @@ sequenceDiagram
 {% endmermaid %}
 
 {{site.kong_harnesses}} is tested with Okta.
-For the Okta steps, see the prerequisites of [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/).
+For the Okta steps, see the prerequisites of [Sign in to {{ site.claude_code }} with kong-harnesses](/kong-harnesses/sign-in/claude-code/).
 For Auth0, Keycloak, Microsoft Entra ID and PingFederate, see [Identity provider settings](/kong-harnesses/identity-provider/providers/).
 Other OIDC identity providers need the same kinds of settings.
 

@@ -14,7 +14,7 @@ tools:
   - kong-harnesses
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 tags:
   - cli
@@ -54,8 +54,11 @@ rows:
     fix: "Turn on the authorization code grant for the client."
   - message: "`the identity provider required a sign-in or consent step that was not completed`"
     fix: "Complete the sign-in or consent step in the browser."
-  - message: "`another program on this computer, such as another sign-in, is using the sign-in callback address`"
-    fix: "Give each profile a different port. See [Port conflicts](#port-conflicts)."
+  - message: "`is using the sign-in callback address`"
+    fix: |
+      Do the step that the message provides.
+      If two profiles need the same port, give each profile a different port.
+      See [Port conflicts](#port-conflicts).
   - message: "`the token endpoint did not return a usable refresh token`"
     fix: "Turn on the refresh token grant for the client, and allow the `offline_access` scope."
   - message: "`the token endpoint did not return a bearer token`"
@@ -84,17 +87,10 @@ If your message isn't in the table, run [`kong-harnesses doctor`](/kong-harnesse
 
 ## Port conflicts
 
-When another program listens on the callback address and port, the sign-in stops with an `AUTH_TEMPORARY` error that says that the callback address is in use.
-On Windows, the error also appears when Windows reserved the port, for example for Hyper-V, even if no program listens on it.
+When another program listens on the callback address and port, the sign-in stops with an `AUTH_TEMPORARY` error that names the address and, when kong-harnesses finds it, the program.
+On Windows, the error also appears when Windows reserved the port, for example for Hyper-V, and then it gives the `netsh` commands that list the reserved ports.
 Two sign-ins conflict when they need the same address and port, also with different paths, and a `localhost` callback conflicts with a `127.0.0.1` callback on the same port.
 To fix it, give each profile that signs in at the same time a different port in `--redirect-uri`.
-
-To list the TCP ports that Windows reserved, run these commands in PowerShell:
-
-```powershell
-netsh interface ipv4 show excludedportrange protocol=tcp
-netsh interface ipv6 show excludedportrange protocol=tcp
-```
 
 ## Discovery document
 

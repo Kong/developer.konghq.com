@@ -27,21 +27,19 @@ tags:
 automated_tests: false
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.2'
 
 tldr:
   q: How do I sign in to {{ site.claude_code }} with kong-harnesses?
   a: |
     Send {{ site.claude_code }} requests through {{site.ai_gateway}} with a short-lived Okta sign-in instead of a long-lived API key.
-    Create an AI Model and a kong-harnesses profile, sign in, activate the profile, and validate the setup with `kong-harnesses doctor`.
+    Create an AI Model and a kong-harnesses profile, sign in, apply the profile, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
-  - text: Sign in with kong-harnesses
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses errors and exit codes
     url: /kong-harnesses/errors/
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
   - text: kong-harnesses doctor
     url: /kong-harnesses/doctor/
 
@@ -105,7 +103,10 @@ cleanup:
 
 Create a profile named `quickstart` with [`kong-harnesses profile create`](/kong-harnesses/profile/create/).
 The gateway origin is `http://127.0.0.1:8000`, the address of the quickstart data plane.
-If you set a proxy with `HTTPS_PROXY`, `HTTP_PROXY` or `ALL_PROXY`, add `127.0.0.1` to `NO_PROXY` first, as described in [Set up {{ site.claude_code }} with kong-harnesses](/ai-gateway/set-up-claude-code-with-kong-harnesses/#create-the-kong-harnesses-profile).
+In production, the administrator shares the profile, and developers run `setup` as [Connect to your company's gateway](/kong-harnesses/sign-in/) describes.
+If you set a proxy with `HTTPS_PROXY`, `HTTP_PROXY` or `ALL_PROXY`, add `127.0.0.1` and `localhost` to `NO_PROXY` first:
+
+{% include kong-harnesses/no-proxy-tabs.md %}
 
 {% navtabs "profile-create" %}
 {% navtab "macOS and Linux" %}
@@ -132,18 +133,16 @@ kong-harnesses profile create --name quickstart --issuer 'YOUR_ISSUER_URL' --cli
 {% endnavtab %}
 {% endnavtabs %}
 
-This guide sets up only {{ site.claude_code }}, so you can ignore warnings about other agent CLIs.
-
 ## Sign in to the profile
 
 {% include kong-harnesses/sign-in-login-steps.md cli_name=site.claude_code profile="quickstart" %}
 
-## Activate the profile
+## Apply the profile
 
-Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
 ```sh
-kong-harnesses profile activate quickstart --client claude-code
+kong-harnesses profile apply quickstart --client claude-code
 ```
 
 ## Validate

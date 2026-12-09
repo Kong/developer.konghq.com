@@ -12,7 +12,7 @@ breadcrumbs:
   - /kong-harnesses/
 ---
 
-The `credential` command returns one short-lived OIDC access token for a connection profile, creating the first login when none exists. Coding agents call it automatically to obtain credentials.
+The `credential` command returns one short-lived OIDC access token for a connection profile, creating the first login when none exists. Coding harnesses call it automatically to obtain credentials.
 
 ## Command usage
 
