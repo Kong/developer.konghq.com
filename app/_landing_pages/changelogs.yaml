@@ -95,6 +95,14 @@ rows:
       - blocks:
           - type: card
             config:
+              title: "kong-harnesses"
+              description: "Release notes for kong-harnesses, which sets up and manages coding harnesses to work with {{site.ai_gateway_name}}."
+              cta:
+                text: "kong-harnesses changelog"
+                url: /kong-harnesses/changelog/
+      - blocks:
+          - type: card
+            config:
               title: "Insomnia"
               description: "Release notes for Insomnia, the API design and testing client."
               cta:
