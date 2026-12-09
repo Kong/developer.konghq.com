@@ -1,0 +1,13 @@
+---
+layout: null
+llm: false
+---
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Kong Docs",
+    "identifier": "{{ site.links.web }}/",
+    "documentationUrl": "{{ site.links.web }}/"
+  },
+  "entries": []
+}
