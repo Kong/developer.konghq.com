@@ -58,6 +58,7 @@ With a static-key profile, each developer first runs `kong-harnesses login --pro
 1. Run [`fleet build`](/kong-harnesses/fleet/build/) once for each group, into a new or empty folder.
    You can build for every platform from one computer.
 
+   {% capture fleet_build_tabs %}
    {% navtabs "fleet-build" %}
    {% navtab "macOS" %}
 
@@ -104,6 +105,8 @@ With a static-key profile, each developer first runs `kong-harnesses login --pro
 
    {% endnavtab %}
    {% endnavtabs %}
+   {% endcapture %}
+   {{ fleet_build_tabs | indent }}
 
    Replace `POLICY_FILE` with the current policy, or the flag with `--no-policy`.
    Replace `MCP_MODE` with `exclusive`, `allowlist`, or `any` and the flags it needs, and `GROUP` with a name without spaces.

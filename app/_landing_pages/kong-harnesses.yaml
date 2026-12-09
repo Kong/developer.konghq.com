@@ -288,22 +288,139 @@ rows:
 
   - header:
       type: h2
-      text: References
+      text: "Command reference"
+
+  - column_count: 3
     columns:
-      - blocks:
-          - type: reference_list
-            config:
-              pages:
-                - /kong-harnesses/commands/
-                - /kong-harnesses/profile-file/
-                - /kong-harnesses/identity-provider/
-                - /kong-harnesses/profile/
-                - /kong-harnesses/install/
-                - /kong-harnesses/troubleshooting/
-                - /kong-harnesses/errors/
-                - /kong-harnesses/support/
-              tools:
-                - kong-harnesses
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses setup"
+          description: "Import or create a profile, sign in, and configure the coding harness."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/setup/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses login"
+          description: "Sign in to, repair, or diagnose a profile."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/login/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses logout"
+          description: "Sign out of a profile and remove its saved sign-in."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/logout/
+            align: end
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses status"
+          description: "Inspect a profile's local sign-in and coding harness setup."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/status/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses doctor"
+          description: "Check a profile end-to-end and report a fix beside each finding."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/doctor/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses profile"
+          description: "Manage connection profiles and the coding harnesses that use them."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/profile/
+            align: end
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses fleet"
+          description: "Build the settings for all managed computers of an organization."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/fleet/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses credential"
+          description: "Return a short-lived access token, and sign in first when needed."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/credential/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses token"
+          description: "Print a short-lived access token for a profile that you name."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/token/
+            align: end
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses statusline"
+          description: "Render one status-bar line for the coding harness that calls it."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/statusline/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses budget"
+          description: "Refresh the budget numbers that the status bar shows."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/budget/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses relay"
+          description: "Pass access tokens from your computer into a container or an SSH session."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/relay/
+            align: end
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses support"
+          description: "Check your version, update to the latest release, and generate a support report."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/support/
+            align: end
 
   - header:
       type: h2
