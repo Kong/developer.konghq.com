@@ -39,6 +39,10 @@ module Jekyll
           @attach ||= example.fetch('attach', {})
         end
 
+        def schema
+          @schema ||= @plugin.schema.as_json
+        end
+
         def data
           @data ||= {
             'name' => example.fetch('name'),
@@ -53,11 +57,17 @@ module Jekyll
         private
 
         def validate!
-          raise ArgumentError, "Invalid `global` in #{@file}: the target sets `global`, remove the `global` key" if example.key?('global')
+          if example.key?('global')
+            raise ArgumentError,
+                  "Invalid `global` in #{@file}: the target sets `global`, remove the `global` key"
+          end
           raise ArgumentError, "Missing `display_name` in #{@file}" if example['display_name'].nil?
 
           invalid_tools = example.fetch('tools') - TOOLS
-          raise ArgumentError, "Invalid `tools` in #{@file}, supported tools: #{TOOLS.join(', ')}" unless invalid_tools.empty?
+          unless invalid_tools.empty?
+            raise ArgumentError,
+                  "Invalid `tools` in #{@file}, supported tools: #{TOOLS.join(', ')}"
+          end
 
           targets
           validate_attach!

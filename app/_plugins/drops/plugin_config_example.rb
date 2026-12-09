@@ -32,7 +32,8 @@ module Jekyll
               'formats' => formats,
               'variables' => example.fetch('variables', {})
             },
-            product: 'gateway'
+            product: 'gateway',
+            schema: @plugin.schema&.as_json
           ).to_drop
         end
       end
