@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - caching
 tldr:
   q: Why does memory usage increase on Kong nodes after adding a large number of regex routes?
   a: |

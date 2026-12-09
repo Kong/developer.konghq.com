@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - errors
+  - openid-connect
 tldr:
   q: "What is the purpose of the OIDC `display_errors` setting and how can the plugin error messages be customized?"
   a: |

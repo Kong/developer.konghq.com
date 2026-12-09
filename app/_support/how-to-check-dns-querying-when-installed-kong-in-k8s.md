@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kubernetes
 tldr:
   q: How do I check the DNS queries Kong makes when it's installed in Kubernetes?
   a: |

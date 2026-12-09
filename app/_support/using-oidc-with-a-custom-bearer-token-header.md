@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
 tldr:
   q: How do I get the OIDC plugin to find a bearer token sent in a custom header?
   a: |

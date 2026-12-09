@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
+  - troubleshooting
 tldr:
   q: When using the `file-log` plugin, the output file is not created
   a: |

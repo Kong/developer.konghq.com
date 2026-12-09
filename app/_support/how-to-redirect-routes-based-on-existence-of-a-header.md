@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - redirect
+  - routing
 tldr:
   q: How do I redirect a request to a different route based on whether a header exists?
   a: |

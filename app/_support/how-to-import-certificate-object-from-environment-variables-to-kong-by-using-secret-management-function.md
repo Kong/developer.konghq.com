@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - certificates
+  - secrets-management
 tldr:
   q: How do I import a certificate object into Kong from environment variables using the secrets management function?
   a: |

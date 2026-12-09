@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
+  - nginx
 tldr:
   q: How do I add a custom variable (like the route name) to Kong's access logs?
   a: |

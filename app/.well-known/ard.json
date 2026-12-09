@@ -1,0 +1,44 @@
+---
+layout: null
+llm: false
+---
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Kong Docs",
+    "identifier": "{{ site.links.web }}/",
+    "documentationUrl": "{{ site.links.web }}/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:developer.konghq.com:docs:index",
+      "displayName": "Kong Docs documentation index",
+      "type": "text/plain",
+      "url": "{{ site.links.web }}/llms.txt",
+      "representativeQueries": [
+        "Find the Kong Docs documentation",
+        "List topics covered by Kong Docs"
+      ]
+    },
+    {
+      "identifier": "urn:air:developer.konghq.com:docs:home",
+      "displayName": "Kong Docs overview",
+      "type": "text/markdown",
+      "url": "{{ site.links.web }}/index.md",
+      "representativeQueries": [
+        "Get started with Kong Docs",
+        "Read an overview of Kong Docs"
+      ]
+    },
+    {
+      "identifier": "urn:air:developer.konghq.com:docs:skills",
+      "displayName": "Kong agent skills",
+      "type": "application/json",
+      "url": "{{ site.links.web }}/.well-known/agent-skills/index.json",
+      "representativeQueries": [
+        "Browse and search Kong skills for AI-powered development workflows",
+        "Install skills for working with Kong"
+      ]
+    }
+  ]
+}

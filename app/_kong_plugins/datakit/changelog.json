@@ -267,6 +267,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.13.0.15": [
+    {
+      "message": "Fixed high memory use and long `configure()` times in the Datakit plugin. Each plugins iterator rebuild compiled the jq filter again for every `jq` node of every plugin instance. Now the nodes of one worker share one compiled jq state for each filter text.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.12.0.0": [
     {
       "message": "Added caching support via a new `cache` node type.",

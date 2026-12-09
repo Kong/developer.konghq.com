@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - logging
 tldr:
   q: How do I enable debug logging for the kuma sidecar without using `kubectl port-forward`?
   a: |

@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - headers
 tldr:
   q: Why isn't a header added by the request-transformer plugin sent to the upstream server?
   a: |

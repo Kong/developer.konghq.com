@@ -163,7 +163,7 @@ flowchart LR
 
 The {{site.ai_gateway}} load balancer supports fine-grained control over failover behavior on the [Model entity](/ai-gateway/entities/ai-model/). Use [`failover_criteria`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-failover-criteria) to define when a request should retry on the next target model. By default, retries occur on `error` and `timeout`. An `error` means a failure occurred while connecting to the server, forwarding the request, or reading the response header. A `timeout` indicates that any of those stages exceeded the allowed time.
 
-You can add more criteria to adjust retry behavior as needed:
+You can add more criteria to adjust retry behavior as needed. check the default values for these fields in the schema](/ai-gateway/entities/ai-model/#schema).
 
 <!--vale off-->
 {% table %}
@@ -176,10 +176,12 @@ rows:
   - setting: "[`retries`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-retries)"
     description: |
       Defines how many times to retry a failed request before reporting failure to the client.
+      Retries also apply when the plugin has only one target and you set [the algorithm](/ai-gateway/entities/ai-model/#algorithms) to `least-connections`.
       Increase for better resilience to transient errors; decrease if you need lower latency and faster failure.
   - setting: "[`failover_criteria`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-failover-criteria)"
     description: |
       Specifies which types of failures (e.g., `http_429`, `http_500`) should trigger a failover to a different target.
+      A request with a non-idempotent method like `POST` is retried only if `non_idempotent` is in this list.
       Customize based on your tolerance for specific errors and desired failover behavior.
   - setting: "[`connect_timeout`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-balancer-connect-timeout)"
     description: |
@@ -195,6 +197,10 @@ rows:
       Increase if large request bodies are common; keep short for small, fast payloads.
 {% endtable %}
 <!--vale on-->
+
+{:.warning}
+> {:.warning}
+> Set timeouts and retries in `config.balancer`. On-prem, an AI Model [converts](/ai-gateway/configure-on-prem/) to a Gateway Service, a Route, and the AI Proxy Advanced plugin. The plugin ignores that Gateway Service's timeouts and `retries`.
 
 #### Retry and fallback scenarios
 

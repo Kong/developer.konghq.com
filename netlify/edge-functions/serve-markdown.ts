@@ -16,6 +16,39 @@ const REWRITE_MARKER = "_md_rewrite";
 const isMarkdown = (pathname: string) =>
   pathname.endsWith(".md") || pathname === "/llms.txt";
 
+const NOT_FOUND_BODY = `# Not found
+
+The page you requested does not exist or is not publicly accessible.
+
+See [llms.txt](/llms.txt) for the documentation index.
+`;
+
+const wantsMarkdown = (acceptHeader: string, pathname: string) =>
+  pathname !== "/llms.txt" &&
+  (acceptHeader.includes("text/markdown") || pathname.endsWith(".md"));
+
+const withMarkdownBody = (response: Response) => {
+  const headers = new Headers(response.headers);
+  headers.set("content-type", "text/markdown; charset=UTF-8");
+  headers.delete("etag");
+  headers.delete("content-length");
+
+  const vary = (headers.get("vary") || "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (!vary.some((value) => value.toLowerCase() === "accept")) {
+    vary.push("Accept");
+  }
+  headers.set("vary", vary.join(", "));
+
+  return new Response(NOT_FOUND_BODY, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+};
+
 const utmKtmQuery = (search: string) =>
   search
     .slice(1)
@@ -89,23 +122,25 @@ export default async (request: Request, context: Context) => {
 
   const rewritten = url.searchParams.get(REWRITE_MARKER) === "1";
   const response = await context.next({ sendConditionalRequest: true });
+  const location = response.headers.get("location");
+
+  let delivered = response;
+  if (rewritten && location?.includes(REWRITE_MARKER)) {
+    delivered = new Response(response.body, response);
+    delivered.headers.set("location", withoutMarker(location));
+  } else if (response.status === 404 && wantsMarkdown(acceptHeader, pathname)) {
+    delivered = withMarkdownBody(response);
+  }
 
   try {
     context.waitUntil(
-      sendEvent(buildEvent(request, context, response, url, startedAt, rewritten)),
+      sendEvent(buildEvent(request, context, delivered, url, startedAt, rewritten)),
     );
   } catch {
     // analytics must never affect the served page
   }
 
-  const location = response.headers.get("location");
-  if (rewritten && location?.includes(REWRITE_MARKER)) {
-    const redirect = new Response(response.body, response);
-    redirect.headers.set("location", withoutMarker(location));
-    return redirect;
-  }
-
-  return response;
+  return delivered;
 };
 
 export const config: Config = {

@@ -14,6 +14,8 @@ related_resources:
     url: /plugins/http-log/#log-format
   - text: Splunk HEC examples
     url: https://docs.splunk.com/Documentation/Splunk/9.0.2/Data/HECExamples
+tags:
+  - logging
 tldr:
   q: How do I send Kong logs to Splunk using the HTTP Log plugin?
   a: |

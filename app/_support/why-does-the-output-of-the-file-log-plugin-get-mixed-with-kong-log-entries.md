@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
 tldr:
   q: Why does the output of the File Log plugin get mixed with {{site.base_gateway}} log entries?
   a: |

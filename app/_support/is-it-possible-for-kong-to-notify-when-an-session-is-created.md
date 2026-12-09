@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - event-hook
 tldr:
   q: Is it possible for Kong to notify when a session is created?
   a: |

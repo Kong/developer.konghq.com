@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - nginx
 tldr:
   q: Why do I get an "Invalid Nginx Configuration" error when enabling `nginx_proxy_brotli` in `kong.conf`?
   a: |

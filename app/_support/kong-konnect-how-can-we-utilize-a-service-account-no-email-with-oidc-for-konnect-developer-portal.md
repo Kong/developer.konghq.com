@@ -4,9 +4,14 @@ content_type: support
 description: Remove the `email` scope from the OIDC identity provider configuration on the Konnect Developer Portal so Service Accounts without an email address can log in.
 products:
   - gateway
+  - konnect
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - konnect
+  - openid-connect
 tldr:
   q: How can we log in to the Konnect Developer Portal with a Service Account (no email) using OIDC?
   a: |

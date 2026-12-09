@@ -14,6 +14,10 @@ related_resources:
     url: /gateway/secrets-management/
   - text: How do I reference secrets stored in a vault?
     url: /gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault
+tags:
+  - secrets-management
+  - troubleshooting
+  - vault
 tldr:
   q: How do I fix the "could not find cached values" error when using the environment variables vault backend?
   a: |

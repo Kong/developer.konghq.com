@@ -1,6 +1,14 @@
 # Konnect Reference Platform
 /konnect-reference-platform/how-to/ /konnect-reference-platform/patterns/
 
+# kong-harnesses
+/kong-harnesses/profile/activate/ /kong-harnesses/profile/apply/
+/ai-gateway/set-up-claude-code-with-kong-harnesses/ /kong-harnesses/sign-in/claude-code/
+/kong-harnesses/move-a-claude-code-fleet-to-a-new-model/ /kong-harnesses/change-a-claude-code-fleet/
+/kong-harnesses/pin-a-claude-code-fleet/ /kong-harnesses/change-a-claude-code-fleet/
+/kong-harnesses/claude-code-outside-traffic/ /kong-harnesses/claude-code-features-behind-the-gateway/
+/kong-harnesses/claude-code-web-and-slack/ /kong-harnesses/claude-code-features-behind-the-gateway/
+
 # kongctl
 /kongctl/create/   /kongctl/
 /kongctl/create/*  /kongctl/
