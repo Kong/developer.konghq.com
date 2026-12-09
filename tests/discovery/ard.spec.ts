@@ -122,3 +122,14 @@ test.describe("each entry", () => {
     });
   }
 });
+
+test.describe("page head", () => {
+  for (const path of ["/", "/how-to/configure-datastore/"]) {
+    test(`${path} has one rel="ard" link to ${MANIFEST_PATH}`, async ({ page }) => {
+      await page.goto(path);
+      const link = page.locator('head link[rel="ard"]');
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAttribute("href", MANIFEST_PATH);
+    });
+  }
+});
