@@ -1,5 +1,5 @@
-import { test, expect } from "../fixtures/index.js";
-import { failOverBetweenRegions, loadBalancingExamples, meshAccessLog } from "./mesh/data.js";
+import { test, expect } from "../../fixtures/index.js";
+import { failOverBetweenRegions, loadBalancingExamples, meshAccessLog } from "./examples/data.js";
 
 for (const example of loadBalancingExamples) {
   test.describe(`${example.url} renders the exact snippet per variant per tab`, () => {
