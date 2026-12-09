@@ -95,7 +95,7 @@ rows:
       A channel receives events from exactly one source and applies an ordered ingest policy chain to each ingested event.
       The `http` source receives events over HTTP `POST` on a listener at one or more paths, and authenticates incoming requests with one auth method.
       The `kafka` source consumes events from one or more Kafka topics through a cluster connection with its own auth method, TLS settings, initial offset, and error behavior.
-  - entity: Subscription
+  - entity: "[Subscription](/webhook-engine/entities/subscription/)"
     description: |
       A subscription belongs to one channel and delivers matching events of that channel to an HTTP(S) endpoint.
       A user-definable condition decides, per event, whether the event is delivered to the subscription.

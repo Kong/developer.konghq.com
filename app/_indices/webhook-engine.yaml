@@ -9,3 +9,4 @@ sections:
     items:
       - path: /webhook-engine/entities/listener/
       - path: /webhook-engine/entities/channel/
+      - path: /webhook-engine/entities/subscription/
