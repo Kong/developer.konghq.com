@@ -125,11 +125,33 @@ test.describe("each entry", () => {
 
 test.describe("page head", () => {
   for (const path of ["/", "/how-to/configure-datastore/"]) {
-    test(`${path} has one rel="ard" link to ${MANIFEST_PATH}`, async ({ page }) => {
-      await page.goto(path);
-      const link = page.locator('head link[rel="ard"]');
-      await expect(link).toHaveCount(1);
-      await expect(link).toHaveAttribute("href", MANIFEST_PATH);
+    test(`${path} has one rel="ard" link to ${MANIFEST_PATH}`, async ({ ard }) => {
+      await ard.goto(path);
+      await expect(ard.link).toHaveCount(1);
+      await expect(ard.link).toHaveAttribute("href", MANIFEST_PATH);
     });
   }
+});
+
+test.describe("content listings", () => {
+  test("sitemap.xml does not list the manifest", async ({ apiContext }) => {
+    const response = await apiContext.get("/sitemap.xml");
+    await expect(response).toBeOK();
+    const locations = [...(await response.text()).matchAll(/<loc>([^<]*)<\/loc>/g)].map(
+      (match) => match[1],
+    );
+    expect(locations.filter((location) => location.endsWith(MANIFEST_PATH))).toEqual([]);
+  });
+
+  test("llms.txt does not mention the manifest", async ({ apiContext }) => {
+    const response = await apiContext.get("/llms.txt");
+    await expect(response).toBeOK();
+    const body = await response.text();
+    expect(body).not.toContain(MANIFEST_PATH);
+  });
+
+  test("GET /.well-known/ard.json.md returns 404", async ({ apiContext }) => {
+    const response = await apiContext.get(`${MANIFEST_PATH}.md`);
+    expect(response.status()).toBe(404);
+  });
 });

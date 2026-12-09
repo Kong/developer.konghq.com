@@ -3,6 +3,7 @@ import { seedAuthStorage, signedInDefaults, type SignedInOptions } from "./signe
 import { baseURL } from "../support/base-url.js";
 import { INDEX_PATH, type SkillsIndex } from "../support/agent-skills.js";
 import { MANIFEST_PATH, type ArdManifest } from "../support/ard.js";
+import { ArdPage } from "../pages/ard.page.js";
 import { HowToPage } from "../pages/how-to.page.js";
 import { SeoPage } from "../pages/seo.page.js";
 import { SnippetPage } from "../pages/snippet.page.js";
@@ -15,6 +16,7 @@ export type { ControlPlane, SignedInOptions } from "./signed-in.js";
 export type Fixtures = {
   signedIn: SignedInOptions;
   signedInPage: Page;
+  ard: ArdPage;
   howTo: HowToPage;
   seo: SeoPage;
   snippets: SnippetPage;
@@ -33,6 +35,10 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   signedInPage: async ({ page, signedIn }, use) => {
     await seedAuthStorage(page, signedIn);
     await use(page);
+  },
+
+  ard: async ({ page }, use) => {
+    await use(new ArdPage(page));
   },
 
   howTo: async ({ page }, use) => {
