@@ -19,13 +19,13 @@ info:
 
     Authenticate with a Konnect personal access token or system account token. The base URL is
     `https://global.api.konghq.com/v2` for all regions.
-  version: 2.6.0
+  version: 2.7.0
   title: Konnect Cloud Gateways
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@12d31b251dc3e9d761892d4ae7458f6f58dbc335
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/12d31b251dc3e9d761892d4ae7458f6f58dbc335'
+  x-oas-source: kong/platform-api@ca3b2a12d51383e36c66b0e35e1fcae7ec401dd4
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/ca3b2a12d51383e36c66b0e35e1fcae7ec401dd4'
 servers:
   - url: 'https://global.api.konghq.com/v2'
     description: Base URL for the global region
@@ -1831,6 +1831,8 @@ components:
           items:
             $ref: '#/components/schemas/ConfigurationDataPlaneGroup'
           format: set
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         kind:
           $ref: '#/components/schemas/ConfigurationKind'
         type:
@@ -2018,6 +2020,8 @@ components:
           $ref: '#/components/schemas/NetworkAvailabilityZones'
         cidr_block:
           $ref: '#/components/schemas/NetworkCIDRBlock'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/NetworkState'
         state_metadata:
@@ -2082,6 +2086,8 @@ components:
           $ref: '#/components/schemas/NetworkAvailabilityZones'
         cidr_block:
           $ref: '#/components/schemas/NetworkCIDRBlock'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/NetworkCreateState'
       additionalProperties: false
@@ -2098,6 +2104,8 @@ components:
       properties:
         name:
           $ref: '#/components/schemas/NetworkName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
       additionalProperties: false
       title: PatchNetworkRequest
     TransitGatewayState:
@@ -2465,6 +2473,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -2563,6 +2573,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -2662,6 +2674,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -2718,6 +2732,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -2774,6 +2790,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -2918,6 +2936,8 @@ components:
       properties:
         name:
           $ref: '#/components/schemas/PrivateDnsName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
         private_dns_attachment_config:
           $ref: '#/components/schemas/AwsPrivateDnsResolverAttachmentConfig'
     PatchAzurePrivateDnsResolver:
@@ -2925,6 +2945,8 @@ components:
       properties:
         name:
           $ref: '#/components/schemas/PrivateDnsName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
         private_dns_attachment_config:
           $ref: '#/components/schemas/AzurePrivateDnsResolverAttachmentConfig'
     CreatePrivateDnsRequest:
@@ -2933,6 +2955,8 @@ components:
       properties:
         name:
           $ref: '#/components/schemas/PrivateDnsName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         private_dns_attachment_config:
           oneOf:
             - $ref: '#/components/schemas/AwsPrivateHostedZoneAttachmentConfig'
@@ -2955,6 +2979,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
         transit_gateway_attachment_config:
@@ -3018,6 +3044,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
         transit_gateway_attachment_config:
@@ -3081,6 +3109,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AwsResourceEndpointAttachmentConfigResponse'
         id:
@@ -3141,6 +3171,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AzureVNETPeeringAttachmentConfig'
         id:
@@ -3201,6 +3233,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AzureVHubPeeringAttachmentConfig'
         id:
@@ -3261,6 +3295,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/GCPVPCPeeringAttachmentConfig'
         id:
@@ -3329,6 +3365,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
         transit_gateway_attachment_config:
@@ -3345,6 +3383,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
         transit_gateway_attachment_config:
@@ -3361,6 +3401,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AwsResourceEndpointAttachmentConfig'
       required:
@@ -3374,6 +3416,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AzureVNETPeeringAttachmentConfig'
       required:
@@ -3387,6 +3431,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AzureVHubPeeringAttachmentConfig'
       required:
@@ -3400,6 +3446,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/GCPVPCPeeringAttachmentConfig'
       required:
@@ -3420,6 +3468,8 @@ components:
     PatchAwsResourceEndpointGateway:
       description: Request schema for updating AWS Resource Endpoint.
       properties:
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
         transit_gateway_attachment_config:
           type: object
           additionalProperties: false
@@ -3440,14 +3490,26 @@ components:
       properties:
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
       required:
         - cidr_blocks
+    PatchTransitGatewayMetadata:
+      description: Request schema for updating Transit Gateway metadata.
+      type: object
+      properties:
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
+      additionalProperties: false
+      required:
+        - managed_by
     PatchTransitGatewayRequest:
       description: Request schema for updating a transit gateway.
       type: object
       oneOf:
         - $ref: '#/components/schemas/PatchAwsResourceEndpointGateway'
         - $ref: '#/components/schemas/PatchAwsTransitGateway'
+        - $ref: '#/components/schemas/PatchTransitGatewayMetadata'
       title: PatchTransitGatewayRequest
     CustomDomainState:
       description: |
@@ -3485,6 +3547,8 @@ components:
           $ref: '#/components/schemas/ControlPlaneGeo'
         domain:
           $ref: '#/components/schemas/CustomDomainName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         certificate_id:
           description: |
             Certificate ID for the certificate representing this domain and stored on data-planes for this
@@ -3604,6 +3668,8 @@ components:
           $ref: '#/components/schemas/ConfigurationType'
         api_access:
           $ref: '#/components/schemas/ApiAccess'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
       additionalProperties: false
       required:
         - control_plane_id
@@ -3620,6 +3686,8 @@ components:
           $ref: '#/components/schemas/ControlPlaneGeo'
         domain:
           $ref: '#/components/schemas/CustomDomainName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         kind:
           $ref: '#/components/schemas/CustomDomainKind'
         type:
@@ -4151,6 +4219,8 @@ components:
           $ref: '#/components/schemas/IDFieldFilter'
         control_plane_geo:
           $ref: '#/components/schemas/ControlPlaneGeoFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: ConfigurationsFilterParameters
     CustomDomainsFilterParameters:
@@ -4164,6 +4234,8 @@ components:
           $ref: '#/components/schemas/CloudGatewaysStringFieldFilterOverride'
         state:
           $ref: '#/components/schemas/CustomDomainStateFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: CustomDomainsFilterParameters
     TransitGatewaysFilterParameters:
@@ -4173,6 +4245,8 @@ components:
           $ref: '#/components/schemas/CloudGatewaysStringFieldFilterOverride'
         state:
           $ref: '#/components/schemas/TransitGatewayStateFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: TransitGatewaysFilterParameters
     PrivateDnsFilterParameters:
@@ -4182,6 +4256,8 @@ components:
           $ref: '#/components/schemas/CloudGatewaysStringFieldFilterOverride'
         state:
           $ref: '#/components/schemas/PrivateDnsStateFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: PrivateDnsFilterParameters
     NetworksFilterParameters:
@@ -4191,6 +4267,8 @@ components:
           $ref: '#/components/schemas/CloudGatewaysStringFieldFilterOverride'
         state:
           $ref: '#/components/schemas/NetworkStateFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: NetworksFilterParameters
     ProviderAccountsFilterParameters:
@@ -4643,6 +4721,66 @@ components:
       enum:
         - managed-cache.v0
       title: Add-On Config Kind
+    LegacyStringFieldFilter:
+      description: 'Filter using **one** of the following operators: `eq`, `contains`'
+      type: object
+      properties:
+        eq:
+          description: The field exactly matches the provided value.
+          type: string
+          example: '?filter[field_name_here][eq]=foo'
+        contains:
+          description: The field contains the provided value.
+          type: string
+          example: '?filter[field_name_here][contains]=foo'
+      additionalProperties: false
+      x-examples:
+        example-1:
+          contains: some-value
+        example-2:
+          eq: some-value
+    StringFieldExistsFilter:
+      description: Filters on whether the given field exists.
+      type: object
+      properties:
+        exists:
+          type: boolean
+      additionalProperties: false
+      deprecated: true
+      required:
+        - exists
+      title: StringFieldExistsFilter
+      x-examples:
+        example-1:
+          exists: true
+    LegacyStringFieldFilterWithExists:
+      description: 'Filter a string value field by exact match, partial contains, or existence.'
+      oneOf:
+        - $ref: '#/components/schemas/LegacyStringFieldFilter'
+        - $ref: '#/components/schemas/StringFieldExistsFilter'
+      title: StringFieldFilterWithExists
+    ManagedByFieldFilter:
+      description: |
+        Filters on the resource's `managed_by` field using dot-notation, for example
+        `filter[managed_by.tool]=terraform`.
+        Supported operators are `eq`, `contains`, and `exists`. Well-known keys are `tool`,
+        `service`, `version`, `repository`, and `namespace`.
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/LegacyStringFieldFilterWithExists'
+      title: ManagedByFieldFilter
+      x-examples:
+        example-1:
+          tool:
+            eq: terraform
+        example-2:
+          service:
+            contains: gateway
+        example-3:
+          repository:
+            exists: true
+        example-4:
+          tool: terraform
     PageMeta:
       description: Contains pagination query parameters and the total number of objects returned.
       type: object
@@ -4669,6 +4807,23 @@ components:
       required:
         - page
       title: PaginatedMeta
+    ManagedBy:
+      description: |
+        Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
+
+        Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
+        Values must be 1–127 characters long and must not be empty.
+        Keys and values must not contain spaces or control characters.
+      type: object
+      example:
+        owner: terraform
+      additionalProperties:
+        type: string
+        pattern: '^[^\s\x00-\x1F\x7F-\x9F]+$'
+        minLength: 1
+        maxLength: 127
+      maxProperties: 5
+      title: ManagedBy
     InvalidRules:
       description: invalid parameters rules
       type: string
@@ -5171,6 +5326,27 @@ components:
         - title
         - instance
         - detail
+    ManagedByUpdate:
+      description: |
+        Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
+
+        Set a key's value to `null` to remove it.
+
+        Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
+        Values must be 1–127 characters long. Value can be null.
+        Keys and values must not contain spaces or control characters.
+      type: object
+      example:
+        owner: terraform
+      additionalProperties:
+        type: string
+        pattern: '^[^\s\x00-\x1F\x7F-\x9F]+$'
+        minLength: 1
+        maxLength: 127
+        nullable: true
+      maxProperties: 5
+      title: ManagedByUpdate
+      writeOnly: true
     UuidFieldFilter:
       description: 'Filter using **one** of the following operators: `eq`, `oeq`, `neq`'
       type: object
