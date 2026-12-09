@@ -1,4 +1,4 @@
-import type { Locator, Page, Response } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 export type TabSlug = "kubernetes" | "universal";
 
@@ -33,17 +33,13 @@ export class TabPanel {
   }
 }
 
-export class SnippetPage {
+export class SnippetsComponent {
   readonly kubernetes: TabPanel;
   readonly universal: TabPanel;
 
   constructor(private readonly page: Page) {
     this.kubernetes = new TabPanel(page, "kubernetes");
     this.universal = new TabPanel(page, "universal");
-  }
-
-  async goto(path: string): Promise<Response | null> {
-    return this.page.goto(path);
   }
 
   async selectTab(slug: TabSlug): Promise<TabPanel> {

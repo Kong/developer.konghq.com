@@ -84,3 +84,4 @@ Flags:
 Use "kongctl list portal teams [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

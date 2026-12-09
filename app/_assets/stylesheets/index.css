@@ -694,7 +694,7 @@
   }
 
   .top-nav__controls {
-    @apply flex shrink-0 items-center bg-secondary w-full lg:hidden h-[64px] px-6 border-b border-primary justify-between;
+    @apply flex shrink-0 items-center bg-header w-full lg:hidden h-[64px] px-6 border-b border-primary justify-between;
   }
 
   .top-nav--opened {

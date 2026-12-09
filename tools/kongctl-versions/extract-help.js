@@ -8,7 +8,27 @@ const execAsync = promisify(execCb);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+export function buildHelpInclude(helpText) {
+  return "```ansi\n" + helpText + "\n```\n{:.no-copy-code}";
+}
+
+export function isEntryModule(moduleUrl, argv1) {
+  if (!argv1) {
+    return false;
+  }
+
+  try {
+    return fileURLToPath(moduleUrl) === fs.realpathSync(path.resolve(argv1));
+  } catch {
+    return false;
+  }
+}
+
 (async () => {
+  if (!isEntryModule(import.meta.url, process.argv[1])) {
+    return;
+  }
+
   try {
     const baseOutputDir = path.resolve(__dirname, '../../app/_includes/kongctl/help');
     const docsOutputDir = path.resolve(__dirname, '../../app/kongctl');
@@ -33,7 +53,7 @@ const __dirname = path.dirname(__filename);
       }
 
       const commandIndexPath = path.join(commandDir, 'index.md');
-      fs.writeFileSync(commandIndexPath, "```ansi\n" + cmdHelp + "\n```", 'utf8');
+      fs.writeFileSync(commandIndexPath, buildHelpInclude(cmdHelp), 'utf8');
       console.log(`Wrote help for 'kongctl ${command} --help' to ${command}/index.md`);
 
       // Extract second-level subcommands (e.g. `api` in `kongctl get api`)
@@ -55,7 +75,7 @@ const __dirname = path.dirname(__filename);
           }
 
           const subIndexPath = path.join(nestedDir, 'index.md');
-          fs.writeFileSync(subIndexPath, "```ansi\n" + subCmdHelp + "\n```", 'utf8');
+          fs.writeFileSync(subIndexPath, buildHelpInclude(subCmdHelp), 'utf8');
           console.log(`Wrote help for 'kongctl ${command} ${subCommand}' to ${command}/${subCommand}/index.md`);
 
           // Write sub-subcommand files
@@ -64,7 +84,7 @@ const __dirname = path.dirname(__filename);
               const { stdout: subSubStdout } = await execAsync(`kongctl ${command} ${subCommand} ${subSubCommand} --help`);
               const subSubHelp = extractCommandSpecificHelp(subSubStdout);
               const subSubFilePath = path.join(nestedDir, `${subSubCommand}.md`);
-              fs.writeFileSync(subSubFilePath, "```ansi\n" + subSubHelp + "\n```", 'utf8');
+              fs.writeFileSync(subSubFilePath, buildHelpInclude(subSubHelp), 'utf8');
               console.log(`Wrote help for 'kongctl ${command} ${subCommand} ${subSubCommand}'`);
             } catch (err) {
               console.error(`Failed to get help for 'kongctl ${command} ${subCommand} ${subSubCommand}': ${err.message}`);
@@ -73,7 +93,7 @@ const __dirname = path.dirname(__filename);
         } else {
           // No further children: write subcommand.md directly under commandDir
           const subCommandFilePath = path.join(commandDir, `${subCommand}.md`);
-          fs.writeFileSync(subCommandFilePath, "```ansi\n" + subCmdHelp + "\n```", 'utf8');
+          fs.writeFileSync(subCommandFilePath, buildHelpInclude(subCmdHelp), 'utf8');
           console.log(`Wrote help for 'kongctl ${command} ${subCommand}' to ${command}/${subCommand}.md`);
         }
       }

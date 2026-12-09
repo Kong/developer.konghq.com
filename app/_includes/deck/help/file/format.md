@@ -15,3 +15,4 @@ Flags:
   -o, --output-file string   Output file to write to. Use - to write to stdout. (default "-")
 
 ```
+{:.no-copy-code}

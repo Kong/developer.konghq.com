@@ -88,3 +88,4 @@ Flags:
 Use "kongctl get portal [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

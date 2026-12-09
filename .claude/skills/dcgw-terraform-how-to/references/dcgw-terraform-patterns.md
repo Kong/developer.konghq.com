@@ -83,7 +83,7 @@ Add `faqs:` only when there's a real, recurring error to document (the API-based
 
 ## Provider setup and prereqs
 
-The provider block comes from `app/_includes/prereqs/products/konnect-terraform.md`. It sets up both providers and reads `KONNECT_TOKEN`:
+The provider block comes from `app/_includes/prereqs/products/konnect-terraform.md`. It sets up both providers, declares the region variable, and reads `KONNECT_TOKEN`:
 
 ```hcl
 echo '
@@ -98,17 +98,24 @@ terraform {
   }
 }
 
+variable "region" {
+  type    = string
+  default = "us"
+}
+
 provider "konnect" {
-  server_url = "https://us.api.konghq.com"
+  server_url = "https://${var.region}.api.konghq.com"
 }
 
 provider "konnect-beta" {
-  server_url            = "https://us.api.konghq.com"
+  server_url            = "https://${var.region}.api.konghq.com"
 }
 ' > auth.tf
 ```
 
-The provider automatically uses the `KONNECT_TOKEN` env var. `server_url` changes by region (for example `https://eu.api.konghq.com`).
+The provider automatically uses the `KONNECT_TOKEN` env var. `server_url` changes by region, and the include exports `KONNECT_REGION` plus `TF_VAR_region` so the reader sets both once.
+
+The `variable "region"` block must live in `auth.tf`, not in a separate `variables.tf` created later in the how-to. Every page that includes `prereqs/products/konnect-terraform` gets the provider block, so a `var.region` reference without a declaration in the same include fails with `Reference to undeclared input variable` on any page that doesn't declare it. Keep the `default = "us"` so pages that never set `TF_VAR_region` still work.
 
 Relevant prereq includes:
 - `prereqs/products/konnect-terraform` — Konnect PAT + provider block + `terraform init` (use this; don't re-explain provider auth inline)
@@ -116,6 +123,7 @@ Relevant prereq includes:
 - `prereqs/azure-cli`, `prereqs/entra-tenant` — Azure guides
 - `prereqs/dedicated-cloud-gateways` — the standard DCGW prereq used by the API-based guides; useful when the reader needs an existing network
 - `prereqs/dcgw-azure-network-cp` — full Terraform network + control plane setup for Azure (see "Network + control plane prereq" below). Each cloud provider should have its own equivalent include.
+- `prereqs/dcgw-aws-managed-cache` — AWS network + control plane + managed cache add-on. Owns the `TF_VAR_aws_region` and `TF_VAR_availability_zones` exports.
 
 **Where to put `TF_VAR_*` exports:** reader-supplied cloud resource values (subscription IDs, resource group names, VNet/VPC names, and similar) should be exported in the prereq item for that cloud resource, not scattered through the body. This keeps all "set up before you start" steps in one place and applies regardless of cloud provider.
 
@@ -157,7 +165,7 @@ resource "konnect_cloud_gateway_network" "my_cloudgatewaynetwork" {
 }
 ```
 
-Managed cache add-on, from `app/dedicated-cloud-gateways/managed-cache.md`:
+Managed cache add-on, from `app/_includes/prereqs/dcgw-aws-managed-cache.md`:
 
 ```hcl
 resource "konnect_gateway_control_plane" "test_cp" {
@@ -170,7 +178,7 @@ resource "konnect_cloud_gateway_addon" "managed_cache" {
   owner = {
     control_plane = {
       control_plane_id  = konnect_gateway_control_plane.test_cp.id
-      control_plane_geo = "us"
+      control_plane_geo = var.region
     }
   }
   config = {
@@ -184,6 +192,10 @@ resource "konnect_cloud_gateway_addon" "managed_cache" {
   }
 }
 ```
+
+`control_plane_geo` takes a **Konnect geo**, not a cloud provider region. The valid values in `api-specs/konnect/cloud-gateways/v2/openapi.yaml` (`ControlPlaneGeo`) are `us`, `eu`, `au`, `me`, `in`, `sg`, `uk`. A value like `ap-northeast-1` or `us-east-2` is invalid there, even though the neighboring `dataplane_groups[].region` field takes exactly that kind of provider region. Reference `var.region` so the geo matches the provider `server_url`.
+
+The spec lists `me` and `uk`, but the docs site does not use them. `app/_data/konnect_api_request.yml` offers only `au`, `eu`, `us`, `in`, `sg` in the on-page region picker, so a `{% konnect_api_request %}` snippet cannot render `me` or `uk`. In testing `uk.api.konghq.com` answered and `me.api.konghq.com` resolved in DNS but accepted no connection, so stay within the five picker values.
 
 The `konnect_cloud_gateway_transit_gateway` resource has a top-level `network_id` plus **one per-provider attribute block** that wraps `name`, `transit_gateway_attachment_config`, and an optional `dns_config`. The block keys are: `azure_transit_gateway` (VNet peering), `azure_vhub_peering_gateway`, `aws_vpc_peering_gateway`, `aws_transit_gateway`, `aws_resource_endpoint_gateway`, `gcp_vpc_peering_transit_gateway`. Azure VNet peering looks like:
 
@@ -250,7 +262,16 @@ The include does the full setup in sequence:
 4. Runs `terraform apply -auto-approve` to create the network and control plane.
 5. Warns that the network takes 30-40 minutes to reach `Ready` and that downstream resources can't be configured until it does.
 
-Downstream resources in the same Terraform project reference the network by attribute (`konnect_cloud_gateway_network.my_cloudgatewaynetwork.id`), which creates an implicit dependency so the network provisions first. `availability_zones` is a list and doesn't map cleanly to a `TF_VAR_` env var, so region/AZs/CIDR are left as literal placeholder values rather than variables.
+Downstream resources in the same Terraform project reference the network by attribute (`konnect_cloud_gateway_network.my_cloudgatewaynetwork.id`), which creates an implicit dependency so the network provisions first.
+
+Lists work as `TF_VAR_*` env vars too. Terraform parses the value as HCL for a collection type (`list`, `set`, `map`), so a JSON-style list is enough:
+
+```sh
+export TF_VAR_aws_region='eu-west-1'
+export TF_VAR_availability_zones='["euw1-az1","euw1-az2","euw1-az3"]'
+```
+
+For a `string` variable Terraform uses the text verbatim, so extra quotes end up in the value. `prereqs/dcgw-aws-managed-cache` uses this pattern for `aws_region` (a `string`) and `availability_zones` (a `list(string)`). Older includes like `prereqs/dcgw-azure-network-cp` still hardcode region/AZs/CIDR as literals; prefer the variable pattern when you touch one.
 
 ---
 
@@ -353,7 +374,9 @@ When readiness is only visible in the UI (peering takes 30-40 minutes to reach `
 
 ## Liquid blocks
 
-- `{% konnect_api_request %}` — Konnect API calls. Keys: `url`, `method`, `status_code`, `region` (default `us`; use `global` for some cloud-gateways endpoints, check the existing guide you're modeling on), `headers` (Authorization is added automatically), `body`, `capture` (jq filters to save response values for later steps). Wrap in `<!--vale off-->` / `<!--vale on-->`.
+- `{% konnect_api_request %}` — Konnect API calls. Keys: `url`, `method`, `status_code`, `region`, `headers` (Authorization is added automatically), `body`, `capture` (jq filters to save response values for later steps). Wrap in `<!--vale off-->` / `<!--vale on-->`.
+
+  **`region` matters.** Omit it for geo-scoped endpoints (control planes, core entities, Gateway Services, Routes, Consumers): the snippet then follows the reader's region picker, exactly like the `{region}.api.konghq.com` host, and reaches the geo where the entity lives. Set `region: global` for the cloud-gateways endpoints (`provider-accounts`, `networks`, `configurations`, `add-ons`), which exist only under `https://global.api.konghq.com` and return `404` on a region host. Pinning `region: us` on a geo-scoped endpoint breaks readers outside the US: the request goes to the US API, and their control plane and its entities are in a different geo.
 - `{% navtabs "name" %}` / `{% navtab "Terraform" %}` ... `{% endnavtab %}` / `{% endnavtabs %}` — offer Terraform alongside an API or UI path. `app/dedicated-cloud-gateways/network-architecture.md` and `managed-cache.md` already use a "Terraform" navtab; match that style if the guide should show more than one method.
 - `{% include_cached /sections/<file>.md %}` and `{% include /... %}` — pull in shared DCGW sections (see below).
 
@@ -361,8 +384,9 @@ When readiness is only visible in the UI (peering takes 30-40 minutes to reach `
 
 ## Existing DCGW how-tos and shared includes
 
-All under `app/_how-tos/dedicated-cloud-gateways/`. None use Terraform yet, so use them for **structure, prose, and validation style**, not for the config method.
+All under `app/_how-tos/dedicated-cloud-gateways/`. Most are API-driven, so use them for **structure, prose, and validation style**. `flush-managed-cache.md` is the one Terraform how-to and the best model for the config method.
 
+- `flush-managed-cache.md` — the Terraform model: `tools: [terraform]`, shared `prereqs/products/konnect-terraform`, `TF_VAR_*` variables in `variables.tf`, and a `konnect_gateway_custom_plugin_streaming` custom plugin. Read this first when writing a new Terraform DCGW how-to.
 - `azure-vnet-peering.md` — closest structural model for an Azure guide. Uses `{% include_cached /sections/azure-peering.md %}` (diagram), `/sections/azure-dcgw-network-setup.md`, `/sections/azure-dcgw-vnet-peering-setup.md`, and a UI `Ready` validation. A Terraform variant was explored but not published because the Entra consent step requires the Konnect UI. The guide includes a FAQ ("How do I manage my Azure VNet peering with Terraform?") showing the resource block for readers who want the Terraform reference.
 - `azure-virtual-wan.md` (+ `-with-private-dns`, `-with-outbound-dns-resolver`) — vHub variants.
 - `aws-vpc-peering.md` — API-driven AWS peering, shows the `konnect_api_request` POST body and AWS-side accept + route table steps.

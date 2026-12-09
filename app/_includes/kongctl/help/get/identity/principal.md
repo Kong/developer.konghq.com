@@ -78,3 +78,4 @@ Flags:
 Use "kongctl get identity principal [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

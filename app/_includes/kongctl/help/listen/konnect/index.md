@@ -56,3 +56,4 @@ Flags:
 Use "kongctl listen konnect [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

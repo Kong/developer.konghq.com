@@ -3,8 +3,8 @@ import { failOverBetweenRegions, loadBalancingExamples, meshAccessLog } from "./
 
 for (const example of loadBalancingExamples) {
   test.describe(`${example.url} renders the exact snippet per variant per tab`, () => {
-    test.beforeEach(async ({ snippets }) => {
-      await snippets.goto(example.url);
+    test.beforeEach(async ({ policyExample }) => {
+      await policyExample.goto(example.url);
     });
 
     test("the Kubernetes tab shows the exact MeshService snippet by default", async ({ snippets }) => {
@@ -82,8 +82,8 @@ for (const { url, kubeConfig, uniConfig } of singleSnippetPages) {
   test.describe(`${url} renders one exact snippet per tab`, () => {
     test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-    test.beforeEach(async ({ snippets }) => {
-      await snippets.goto(url);
+    test.beforeEach(async ({ policyExample }) => {
+      await policyExample.goto(url);
     });
 
     test("the Kubernetes tab shows no MeshService toggle and the exact Kubernetes config", async ({

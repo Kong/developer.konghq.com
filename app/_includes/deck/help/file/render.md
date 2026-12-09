@@ -12,3 +12,4 @@ Flags:
   -E, --warnings-as-errors string        Treat the given comma-separated diagnostic codes as errors.
 
 ```
+{:.no-copy-code}

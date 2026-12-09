@@ -54,3 +54,4 @@ Flags:
 Use "kongctl import identity [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

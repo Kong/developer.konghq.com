@@ -1,18 +1,22 @@
 {
   "scripts": {
-    "dev": "bundle exec foreman start"
+    "dev": "bundle exec foreman start",
+    "test:vitest": "vitest run"
   },
   "type": "module",
   "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba",
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.15",
+    "@vue/test-utils": "^2.5.1",
     "autoprefixer": "^10.4.19",
+    "jsdom": "^31.0.0",
     "netlify-cli": "27.23.1",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.3",
     "vite": "^8.0.0",
     "vite-plugin-ruby": "^5.0.0",
     "vite-svg-loader": "^5.1.0",
+    "vitest": "^5.1.0",
     "wait-on": "^9.0.0"
   },
   "resolutions": {

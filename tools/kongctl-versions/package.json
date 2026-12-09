@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "extract-help": "node extract-help.js",
-    "fetch-versions": "node fetch-versions.js"
+    "fetch-versions": "node fetch-versions.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",

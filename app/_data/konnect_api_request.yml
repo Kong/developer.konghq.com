@@ -1,1 +1,2 @@
 region: us
+available_regions: [au, eu, us, uk, in, sg]

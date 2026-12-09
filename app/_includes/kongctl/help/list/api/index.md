@@ -86,3 +86,4 @@ Flags:
 Use "kongctl list api [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

@@ -8,7 +8,28 @@ const execAsync = promisify(execCb);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+export function buildHelpInclude(helpText) {
+  const escapedHelp = helpText.replace(/\$\{\{[^}]*\}\}/g, '{% raw %}$&{% endraw %}');
+  return "```ansi\n" + escapedHelp + "\n```\n{:.no-copy-code}";
+}
+
+export function isEntryModule(moduleUrl, argv1) {
+  if (!argv1) {
+    return false;
+  }
+
+  try {
+    return fileURLToPath(moduleUrl) === fs.realpathSync(path.resolve(argv1));
+  } catch {
+    return false;
+  }
+}
+
 (async () => {
+  if (!isEntryModule(import.meta.url, process.argv[1])) {
+    return;
+  }
+
   try {
     const { stdout } = await execAsync('deck --help');
 
@@ -26,11 +47,9 @@ const __dirname = path.dirname(__filename);
         }
 
         const help = extractCommandSpecificHelp(stdout);
-        const escapedHelp = help.replace(/\$\{\{[^}]*\}\}/g, '{% raw %}$&{% endraw %}');
-        const content = "```ansi\n" + escapedHelp + "\n```";
 
         const filePath = path.join(outputDir, `${subCommand}.md`);
-        fs.writeFileSync(filePath, content, 'utf8');
+        fs.writeFileSync(filePath, buildHelpInclude(help), 'utf8');
         console.log(`Wrote help for 'deck ${command} ${subCommand}'`);
       }
     }

@@ -16,4 +16,5 @@
 
 [dev]
   autoLaunch = false
+  command = "bundle exec foreman start"
   targetPort = 4000

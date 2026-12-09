@@ -62,3 +62,4 @@ Flags:
 Use "kongctl adopt identity [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

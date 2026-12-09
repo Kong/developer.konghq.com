@@ -87,3 +87,4 @@ Additional help topics:
 Use "kongctl list konnect [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}
