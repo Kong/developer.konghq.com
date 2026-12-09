@@ -273,6 +273,14 @@ rows:
       When the request is authenticated through an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with {{site.identity}} [Principal](/identity/principals/) mapping (`config.principals`), `principal.id` is the Principal's ID and `principal.metadata` is its metadata map.
       In all other cases, both fields are `null`.
 
+  - field: "`actors`"
+    behavior: |
+      Ordered list of the {{site.identity}} [Principals](/identity/principals/) acting on behalf of the authenticated principal, such as an AI agent, resolved from `config.principals.actors` on an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) when `principals.enabled` is set.
+      The list follows the order of the configured `sources`, and is `null` when nothing is acting on the principal's behalf.
+      Each entry has `id`, `display_name`, `type` (`null` when unset), `metadata` (a map, empty when unset), and `groups` (a list, empty when absent).
+      Check an inner `metadata` key with `has()` before reading it.
+      Available in {{site.ai_gateway}} 2.4 and later.
+
   - field: "`kong.ctx.shared`"
     behavior: |
       Always a map. Accessing a missing key causes a runtime error.
@@ -281,7 +289,7 @@ rows:
 <!--vale on-->
 
 {:.info}
-> The `consumer.*`, `consumer_group.*`, and `principal.*` fields are populated only after an authentication step has identified the caller.
+> The `consumer.*`, `consumer_group.*`, `principal.*`, and `actors` fields are populated only after an authentication step has identified the caller.
 
 #### Fields to avoid
 
@@ -302,6 +310,7 @@ The following fields return `null` when a value isn't set:
 * `http.queries_list.*`
 * `net.tls.sni`
 * `consumer.*`, `consumer_group.*`, `principal.*`
+* `actors`
 
 Compare these fields directly with `null`:
 
