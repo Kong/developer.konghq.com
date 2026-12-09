@@ -2,6 +2,7 @@ import type { Locator, Page, Response } from "@playwright/test";
 
 export class VersionsPage {
   readonly body: Locator;
+  readonly main: Locator;
   readonly oldDocBanner: Locator;
   readonly oldDocBannerLink: Locator;
   readonly releasesDropdown: Locator;
@@ -12,6 +13,7 @@ export class VersionsPage {
 
   constructor(private readonly page: Page) {
     this.body = page.locator("body");
+    this.main = page.locator("#main");
     this.oldDocBanner = page.locator(".warning");
     this.oldDocBannerLink = this.oldDocBanner.locator("a");
     this.releasesDropdown = page.locator("#releases-dropdown");
@@ -33,6 +35,6 @@ export class VersionsPage {
   }
 
   async html(): Promise<string> {
-    return this.page.content();
+    return this.main.innerHTML();
   }
 }
