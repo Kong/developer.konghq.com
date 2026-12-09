@@ -59,7 +59,7 @@ For example, a macOS build that keeps every default:
 kong-harnesses fleet build --profile work --platform macos --no-policy --output-dir fleet
 ```
 
-The following sections cover each choice, and [Roll out a fleet build](/kong-harnesses/roll-out-claude-code-through-mdm/#build-the-managed-settings) has the command for each platform.
+[Roll out a fleet build](/kong-harnesses/roll-out-claude-code-through-mdm/#build-the-managed-settings) has the command for each platform.
 
 {:.warning}
 > Every account on a computer can read managed settings and `managed-mcp.json`, so keep secrets out of the `--policy` and `--mcp-config` files, including `env`, `ANTHROPIC_CUSTOM_HEADERS`, and MCP server definitions. Use [per-user credentials](https://code.claude.com/docs/en/managed-mcp#authenticate-with-per-user-credentials) instead.
@@ -95,9 +95,9 @@ rows:
 
 ## Choose the delivery method
 
-With `--delivery file` (macOS, Linux, Windows), the build writes `managed-settings.d/kong-harnesses.json`.
+When you use `--delivery file` (macOS, Linux, Windows), the build writes `managed-settings.d/kong-harnesses.json`.
 Pass your `managed-settings.json` with `--policy`, or `--no-policy`.
-With `--delivery mdm` (macOS, Windows), pass your mobile device management (MDM) policy with `--policy`, or `--no-policy`.
+When you use `--delivery mdm` (macOS, Windows), pass your mobile device management (MDM) policy with `--policy`, or `--no-policy`.
 {{ site.claude_code }} uses only the highest-ranked source that sets a key: remote settings, then the MDM policy, then managed settings files.
 `fleet build` reports conflicts in `--policy` with the fix.
 
@@ -175,14 +175,14 @@ In Windows PowerShell 5.1, also escape each inner double quote with `\`.
 
 ### Host settings
 
-With `--host-settings merge`, apps that embed {{ site.claude_code }}, such as IDE extensions, can add permission allow rules, sandbox domains, and sandbox read paths.
+When you use `--host-settings merge`, apps that embed {{ site.claude_code }}, such as IDE extensions, can add permission allow rules, sandbox domains, and sandbox read paths.
 Each has a [managed setting that locks it](https://code.claude.com/docs/en/managed-settings).
 The default, `ignore`, lets them add nothing.
 Host apps must not pass `forceLoginOrgUUID`, an `availableModels` list that leaves out models in the build, or a plugin blocker.
 
 ### WSL on Windows
 
-With `--wsl inherit`, {{ site.claude_code }} in WSL uses the Windows settings of the build.
+When you use `--wsl inherit`, {{ site.claude_code }} in WSL uses the Windows settings of the build.
 Without it, WSL reads only `/etc/claude-code`.
 It needs Windows interoperability, a supported Linux {{ site.claude_code }} in each distribution, and any private gateway CA trusted there, and doesn't work with `--mcp-servers exclusive`.
 Keep `NODE_EXTRA_CA_CERTS`, `CLAUDE_CODE_CLIENT_CERT`, and `CLAUDE_CODE_CLIENT_KEY` out of Windows administrator sources, because `env` merges into WSL.
@@ -197,7 +197,7 @@ To keep your Desktop settings, pass your current policy with `--desktop-policy`.
 A Windows build needs it or `--no-desktop-policy`.
 First remove credentials from it, turn off bootstrap, set `deploymentMode` to `3p` or remove it, and remove `forceLoginMethod`, `forceLoginOrgUUID`, and `forceLoginGatewayUrl` from the {{ site.claude_code }} policy.
 Without a [gateway settings route](/kong-harnesses/gateway-settings-route/), add `--host-settings merge` so the Code tab keeps the Desktop limits.
-With a route, set them in the route body.
+When you use a route, set the Desktop limits in the route body.
 
 ## Set version bounds
 
@@ -205,13 +205,15 @@ With a route, set them in the route body.
 A Windows build needs a minimum, from the flag or `requiredMinimumVersion` in `--policy`.
 If `--policy` sets a bound, pass the same version in the flag.
 {{ site.claude_code }} doesn't start outside the range, and running sessions continue until they restart.
-On Homebrew installs, pin the version in your install tool, and for Claude Desktop, deploy a release that bundles a version in the range with automatic updates off.
+On Homebrew installs, pin the version in your install tool.
+For Claude Desktop, deploy a release that bundles a version in the range, with automatic updates off.
 See [Limit the {{ site.claude_code }} versions](/kong-harnesses/change-a-claude-code-fleet/#limit-the-claude-code-versions) for the values to choose.
 
 ## Override models
 
 The build takes models from the profile.
 `--inference` also checks that the gateway serves one, with one billed request.
-`--model NEW_MODEL_ID` or `--model FAMILY=NEW_MODEL_ID` (`opus`, `sonnet`, `haiku`, or `fable`) moves that family and each role that used its previous model, and doesn't change the profile, so pass it again on each rebuild or use `--profile-models`.
+`--model NEW_MODEL_ID` or `--model FAMILY=NEW_MODEL_ID` (`opus`, `sonnet`, `haiku`, or `fable`) moves that family and each role that used its previous model.
+It doesn't change the profile, so pass it again on each rebuild or use `--profile-models`.
 The build adds `modelPricing` when the profile or {{ site.ai_gateway }} has all the USD rates.
 To change a deployed build, see [Change a {{ site.claude_code }} fleet](/kong-harnesses/change-a-claude-code-fleet/).
