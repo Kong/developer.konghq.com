@@ -161,41 +161,41 @@ The [subject and group fields](#schema-aicost-limit-budget-input-scope-filters-a
 A filter group combines several filters with `and` or `or`, and a group can contain further groups.
 A scope allows at most 15 conditions in total, nested at most 4 groups deep.
 
-### Pooled and individual caps
+### Pooled and individual limits
 
 Budgets can apply their spend limits in one of the following ways:
 
 <!--vale off-->
 {% table %}
 columns:
-  - title: Cap type
-    key: cap_type
+  - title: Limit type
+    key: limit_type
   - title: Description
     key: description
   - title: When to use
     key: when_to_use
 rows:
-  - cap_type: "Pooled cap"
+  - limit_type: "Pooled limit"
     description: |
-      With a pooled cap, one limit applies to all the usage in scope.
+      In a pooled limit, one limit applies to all the usage in scope.
       A budget pools its usage by default.
       <br><br>
-      A pooled cap can cover the usage that matches a set of filters, or all usage in your organization.
+      A pooled limit can cover the usage that matches a set of filters, or all usage in your organization.
     when_to_use: |
-      Choose a pooled cap when the usage in scope shares one allowance, like a team with a single monthly allowance.
-  - cap_type: "Individual cap"
+      Choose a pooled limit when the usage in scope shares one allowance, like a team with a single monthly allowance.
+  - limit_type: "Individual limit"
     description: |
-      With an individual cap, you choose a field to split the budget by, and every value of that field gets its own limit.
+      With an individual limit, you choose a field to split the budget by, and every value of that field gets its own limit.
       Each value gets a derived budget with the same limit.
       Usage with no value for that field doesn't count toward any derived budget.
       One budget covers all of its values, so you don't create a budget for each one.
     when_to_use: |
-      Choose an individual cap when every value needs the same limit, like every user or every model.
+      Choose an individual limit when every value needs the same cap, like every user or every model.
 {% endtable %}
 <!--vale on-->
 
-Either cap works with any scope, including a scope with no filters, which covers all usage in your organization.
-For example, a pooled cap on an empty scope is one limit for your whole organization, and an individual cap on an empty scope gives every user, provider, or model the same limit.
+Either limit works with any scope, including a scope with no filters, which covers all usage in your organization.
+For example, a pooled limit on an empty scope is one limit for your whole organization, and an individual limit on an empty scope gives every user, provider, or model the same cap.
 
 ## Limit and budget window
 
@@ -252,7 +252,7 @@ rows:
 <!--vale on-->
 
 To see a budget's balance in the {{site.konnect_short_name}} UI, open the budget from **Cost Management** > **Budgets**.
-For a budget with an individual cap, the **Entity consumption** table lists the spend and remaining limit of each user or group.
+For a budget with an individual limit, the **Entity consumption** table lists the spend and remaining limit of each user or group.
 The table includes users and groups that you selected, even if they don't have any usage yet.
 
 ## Notification rules

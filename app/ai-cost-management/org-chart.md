@@ -251,7 +251,7 @@ rows:
     value: "`principal/UUID`, where `UUID` is the user's ID"
 {% endtable %}
 
-The budget has one [pooled cap](/ai-cost-management/budgets/#pooled-and-individual-caps) shared by all the usage that matches the filter.
+The budget has one [pooled limit](/ai-cost-management/budgets/#pooled-and-individual-limits) shared by all the usage that matches the filter.
 You can create the same budget with the [API](/api/konnect/ai-cost-management/).
 
 A usage event counts toward a team's budget when the event lists that team in its `teams` field.
