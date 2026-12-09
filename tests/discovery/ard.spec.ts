@@ -1,11 +1,6 @@
 import { test, expect } from "../fixtures/index.js";
-import { MANIFEST_PATH, type ArdEntry, type ArdManifest } from "../support/ard.js";
-
-function absoluteUrl(value: string): URL {
-  const url = new URL(value);
-  expect(["http:", "https:"]).toContain(url.protocol);
-  return url;
-}
+import { MANIFEST_PATH } from "../support/ard.js";
+import { canonicalUrl } from "../support/canonical.js";
 
 test.describe("manifest", () => {
   test("GET /.well-known/ard.json returns 200 with application/json", async ({ request }) => {
@@ -22,103 +17,58 @@ test.describe("manifest", () => {
     expect(Array.isArray(body)).toBe(false);
   });
 
-  test("specVersion is a string, host is an object, entries is an array", async ({
-    ardManifest,
-  }) => {
-    expect(typeof ardManifest.specVersion).toBe("string");
-    expect(typeof ardManifest.host).toBe("object");
-    expect(ardManifest.host).not.toBeNull();
-    expect(Array.isArray(ardManifest.entries)).toBe(true);
+  test("serves the documented specVersion and host", async ({ ardManifest }) => {
+    expect(ardManifest.specVersion).toBe("1.0");
+    expect(ardManifest.host).toEqual({
+      displayName: "Kong Docs",
+      identifier: canonicalUrl("/"),
+      documentationUrl: canonicalUrl("/"),
+    });
   });
 
-  test("host carries non-empty displayName, absolute identifier and documentationUrl", async ({
-    ardManifest,
-  }) => {
-    const { displayName, identifier, documentationUrl } = ardManifest.host;
-    expect(displayName.length).toBeGreaterThan(0);
-    expect(identifier.length).toBeGreaterThan(0);
-    expect(documentationUrl.length).toBeGreaterThan(0);
-    absoluteUrl(identifier);
-    absoluteUrl(documentationUrl);
-  });
-});
-
-const IDENTIFIER_RULE = /^urn:air:developer\.konghq\.com:docs:[a-z0-9-]+$/;
-
-const RESOURCES = [
-  { pathname: "/llms.txt", type: "text/plain" },
-  { pathname: "/index.md", type: "text/markdown" },
-  { pathname: "/.well-known/agent-skills/index.json", type: "application/json" },
-];
-
-function entryAt(manifest: ArdManifest, pathname: string): ArdEntry {
-  const entry = manifest.entries.find((candidate) => new URL(candidate.url).pathname === pathname);
-  if (!entry) throw new Error(`no entry has the pathname ${pathname}`);
-  return entry;
-}
-
-function nonEmptyString(value: unknown): boolean {
-  return typeof value === "string" && value.length > 0;
-}
-
-test.describe("entries", () => {
-  test("entries has exactly three items", async ({ ardManifest }) => {
-    expect(ardManifest.entries).toHaveLength(3);
-  });
-
-  test("entry pathnames are /llms.txt, /index.md, /.well-known/agent-skills/index.json", async ({
-    ardManifest,
-  }) => {
-    expect(ardManifest.entries.map((entry) => new URL(entry.url).pathname).sort()).toEqual(
-      RESOURCES.map((resource) => resource.pathname).sort(),
-    );
-  });
-
-  test("identifiers match urn:air:developer.konghq.com:docs:<name> and are unique", async ({
-    ardManifest,
-  }) => {
-    const identifiers = ardManifest.entries.map((entry) => entry.identifier);
-    expect(identifiers).toHaveLength(3);
-    for (const identifier of identifiers) {
-      expect(identifier).toMatch(IDENTIFIER_RULE);
-    }
-    expect(new Set(identifiers).size).toBe(identifiers.length);
-  });
-
-  test("the type of each entry matches its resource", async ({ ardManifest }) => {
-    for (const resource of RESOURCES) {
-      expect(entryAt(ardManifest, resource.pathname).type, resource.pathname).toBe(resource.type);
-    }
-  });
-
-  test("entry URLs are absolute and share the host origin", async ({ ardManifest }) => {
-    const origin = absoluteUrl(ardManifest.host.identifier).origin;
-    expect(ardManifest.entries).toHaveLength(3);
-    for (const entry of ardManifest.entries) {
-      expect(absoluteUrl(entry.url).origin, entry.identifier).toBe(origin);
-    }
+  test("lists exactly the documented entries", async ({ ardManifest }) => {
+    expect(ardManifest.entries).toEqual([
+      {
+        identifier: "urn:air:developer.konghq.com:docs:index",
+        displayName: "Kong Docs documentation index",
+        type: "text/plain",
+        url: canonicalUrl("/llms.txt"),
+        representativeQueries: [
+          "Find the Kong Docs documentation",
+          "List topics covered by Kong Docs",
+        ],
+      },
+      {
+        identifier: "urn:air:developer.konghq.com:docs:home",
+        displayName: "Kong Docs overview",
+        type: "text/markdown",
+        url: canonicalUrl("/index.md"),
+        representativeQueries: [
+          "Get started with Kong Docs",
+          "Read an overview of Kong Docs",
+        ],
+      },
+      {
+        identifier: "urn:air:developer.konghq.com:docs:skills",
+        displayName: "Kong agent skills",
+        type: "application/json",
+        url: canonicalUrl("/.well-known/agent-skills/index.json"),
+        representativeQueries: [
+          "Browse and search Kong skills for AI-powered development workflows",
+          "Install skills for working with Kong",
+        ],
+      },
+    ]);
   });
 });
 
-test.describe("each entry", () => {
-  for (const resource of RESOURCES) {
-    test.describe(resource.pathname, () => {
-      test("carries the ARD fields and no data", async ({ ardManifest }) => {
-        const entry = entryAt(ardManifest, resource.pathname);
-        for (const field of ["identifier", "displayName", "type", "url"] as const) {
-          expect(nonEmptyString(entry[field]), field).toBe(true);
-        }
-        expect(Array.isArray(entry.representativeQueries)).toBe(true);
-        expect(entry.representativeQueries.length).toBeGreaterThanOrEqual(2);
-        expect(entry.representativeQueries.length).toBeLessThanOrEqual(5);
-        expect(entry.representativeQueries.every(nonEmptyString)).toBe(true);
-        expect(entry).not.toHaveProperty("data");
-      });
+const ENTRY_PATHNAMES = ["/llms.txt", "/index.md", "/.well-known/agent-skills/index.json"];
 
-      test("resolves on the build under test", async ({ apiContext, ardManifest }) => {
-        const response = await apiContext.get(new URL(entryAt(ardManifest, resource.pathname).url).pathname);
-        expect(response.status()).toBe(200);
-      });
+test.describe("entry resources", () => {
+  for (const pathname of ENTRY_PATHNAMES) {
+    test(`GET ${pathname} returns 200`, async ({ apiContext }) => {
+      const response = await apiContext.get(pathname);
+      expect(response.status()).toBe(200);
     });
   }
 });

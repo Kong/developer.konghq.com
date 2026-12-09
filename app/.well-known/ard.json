@@ -32,7 +32,7 @@ llm: false
     },
     {
       "identifier": "urn:air:developer.konghq.com:docs:skills",
-      "displayName": "Kong Docs agent skills",
+      "displayName": "Kong agent skills",
       "type": "application/json",
       "url": "{{ site.links.web }}/.well-known/agent-skills/index.json",
       "representativeQueries": [
