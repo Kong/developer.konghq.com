@@ -69,7 +69,18 @@ cleanup:
       content: |
         Remove the build folders, the {{ site.claude_code }} settings that kong-harnesses added, and the profile:
 
-        
+        ```sh
+        rm -rf earlier-build later-build
+        kong-harnesses profile cleanup --client claude-code
+        kong-harnesses profile delete "$PROFILE_NAME"
+        ```
+
+        `profile delete` asks you to type the profile name to confirm.
+    - title: Clean up the local certificate
+      include_content: kong-harnesses/trusted-gateway-cert-cleanup
+    - title: Clean up {{site.ai_gateway}} resources
+      include_content: cleanup/products/ai-gateway
+
 ---
 
 Change a deployed fleet build by rebuilding it from its record, testing it on one computer, and deploying it to the rest of the group.
@@ -173,7 +184,77 @@ Create one, and an API key for it.
 
 1. Get the ID of the `developer` AI Consumer:
 
-   
+   ```sh
+   export CONSUMER_ID="$(kongctl get ai-gateway consumers \
+     --gateway-id "$AI_GATEWAY_ID" developer \
+     --output json --jq '.id' --jq-raw-output \
+     --pat "$KONNECT_TOKEN")"
+   ```
+   {: data-test-step="block"}
+
+1. Create an API key for the AI Consumer, and save it in `KONG_HARNESSES_STATIC_KEY`, the variable that an `environment-key` profile reads:
+
+   <!--vale off-->
+   {% konnect_api_request %}
+   url: /v1/ai-gateways/$AI_GATEWAY_ID/consumers/$CONSUMER_ID/credentials
+   status_code: 201
+   method: POST
+   headers:
+     - 'Content-Type: application/json'
+     - 'Accept: application/json, application/problem+json'
+   body:
+     display_name: Developer key
+     name: developer-key
+     type: api-key
+   extract_body:
+     - name: 'api_key'
+       variable: KONG_HARNESSES_STATIC_KEY
+   capture:
+     - variable: KONG_HARNESSES_STATIC_KEY
+       command: "jq -er '.api_key | strings'"
+   {% endkonnect_api_request %}
+   <!--vale on-->
+
+## Create the kong-harnesses profile
+
+A kong-harnesses profile names the gateway, how developers sign in, and the model that {{ site.claude_code }} starts with.
+It doesn't hold secrets.
+
+The gateway origin is `https://localhost:8443`, the HTTPS port of the quickstart data plane.
+An `environment-key` profile reads the key from `KONG_HARNESSES_STATIC_KEY`, so it needs no `login`.
+
+Create a profile named `fleet-demo` with [`kong-harnesses profile create`](/kong-harnesses/profile/create/):
+
+```sh
+export PROFILE_NAME=fleet-demo
+export GATEWAY_ORIGIN=https://localhost:8443
+kong-harnesses profile create \
+  --name "$PROFILE_NAME" \
+  --sign-in environment-key \
+  --gateway-origin "$GATEWAY_ORIGIN" \
+  --model claude-haiku-5-5
+```
+{: data-test-step="block"}
+
+## Create the earlier build
+
+Build for Linux with [`kong-harnesses fleet build`](/kong-harnesses/fleet/build/), with a `--model` for the Opus family.
+Then save the path of the record file, which a change starts from:
+
+```sh
+kong-harnesses fleet build \
+  --profile "$PROFILE_NAME" \
+  --platform linux \
+  --executable /usr/bin/kong-harnesses \
+  --no-policy \
+  --model 'opus=claude-haiku-5-5' \
+  --output-dir earlier-build
+export RECORD_FILE="$(ls earlier-build/kong-harnesses-fleet-*.json)"
+```
+{: data-test-step="block"}
+
+The build skips the checks that need your gateway when it can't read the model list, and says so.
+
 ## Choose the change
 
 {% table %}
@@ -240,6 +321,13 @@ ai_gateway_models:
 {% endentity_examples %}
 
 Save the new model name:
+
+```sh
+export NEW_MODEL_ID=claude-sonnet-5-5
+```
+{: data-test-step="block"}
+
+Copy the `access` settings, [AI Policies](/ai-gateway/entities/ai-model/#attach-ai-policies), and `config` of the earlier AI Model, because the fleet sends requests to the earlier path.
 
 Give the new AI Model its own `config.route.model` value.
 
@@ -323,6 +411,36 @@ render_output: false
 {% endvalidation %}
 
 The command prints the following and exits with `0`:
+
+```text
+Machine settings : checked
+Desktop settings : checked
+```
+
+Confirm that the settings of the build name the new model:
+
+{% validation custom-command %}
+command: jq -e --arg model "$NEW_MODEL_ID" '.env.ANTHROPIC_DEFAULT_SONNET_MODEL == $model' "$(find later-build -path '*managed-settings.d/kong-harnesses.json')"
+expected:
+  return_code: 0
+render_output: false
+{% endvalidation %}
+
+The command prints `true`.
+If it prints `false`, the build doesn't name the new model, and the command exits with a non-zero code.
+
+Confirm that the record of the build holds the new model:
+
+{% validation custom-command %}
+command: jq -e --arg model "$NEW_MODEL_ID" '.models.sonnet == $model' later-build/kong-harnesses-fleet-*.json
+expected:
+  return_code: 0
+render_output: false
+{% endvalidation %}
+
+The command prints `true`.
+
+Confirm that {{ site.ai_gateway }} serves the new model for the AI Consumer key:
 
 {% validation custom-command %}
 command: >-
