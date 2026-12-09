@@ -1,0 +1,12 @@
+title: "{{site.webhook_engine}} Documentation"
+description: Index containing all documentation for {{site.webhook_engine}}.
+sections:
+  - title: Overview
+    items:
+      - path: /webhook-engine/
+      - path: /webhook-engine/architecture/
+  - title: Webhook Engine Entities
+    items:
+      - path: /webhook-engine/entities/listener/
+      - path: /webhook-engine/entities/channel/
+      - path: /webhook-engine/entities/subscription/

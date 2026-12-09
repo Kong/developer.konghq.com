@@ -843,6 +843,27 @@
     ]
   },
   {
+    "id": "61967e15-bba6-455d-b556-ef67f4483eda",
+    "title": "Konnect Webhook Engines",
+    "latestVersion": {
+      "name": "v1",
+      "id": "6fae23d5-1cc1-4364-8245-3567abda1c67"
+    },
+    "description": "The API for configuring Webhook Engines in Konnect.",
+    "documentCount": 0,
+    "versionCount": 1,
+    "versions": [
+      {
+        "id": "6fae23d5-1cc1-4364-8245-3567abda1c67",
+        "created_at": "2026-12-08T15:11:26.281Z",
+        "updated_at": "2026-12-08T15:11:53.158Z",
+        "name": "v1",
+        "deprecated": false,
+        "registration_configs": []
+      }
+    ]
+  },
+  {
     "id": "c8038010-4393-4a7e-ae2c-c6f851932a93",
     "title": "Metering & Billing",
     "latestVersion": {
