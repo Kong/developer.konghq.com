@@ -7,15 +7,6 @@ module Jekyll
     module EntityExample
       module Presenters
         module Terraform
-          class VariableDeclaration < Liquid::Drop
-            attr_reader :name, :type
-
-            def initialize(name:, type:)
-              @name = name
-              @type = type
-            end
-          end
-
           class Base < Presenters::Base
             def data
               @data ||= Utils::VariableReplacer::TerraformData.run(
@@ -168,15 +159,7 @@ module Jekyll
             end
 
             def variable_declarations
-              @variable_declarations ||= variables.map do |name, definition|
-                value = definition['value'].to_s
-                next unless value.start_with?('$')
-
-                VariableDeclaration.new(
-                  name: value.gsub('$', '').downcase,
-                  type: @example_drop.variable_types[name] == 'number' ? 'number' : 'string'
-                )
-              end.compact
+              @variable_declarations ||= @example_drop.variable_declarations
             end
           end
 

@@ -769,6 +769,26 @@ RSpec.describe 'components/entity_example/format/snippets/terraform.md' do
     end
   end
 
+  context 'ai-gateway product, policy attachment with declared variables' do
+    before { allow(Jekyll).to receive(:sites).and_return([JekyllSite.instance]) }
+
+    let(:example_file) do
+      File.join(PROJECT_ROOT, 'spec/fixtures/app/_ai_gateway_policies/ai-sanitizer/examples/port-variable.yml')
+    end
+
+    let(:config_example) { ai_gateway_policy_config_example(file: example_file) }
+
+    let(:presenter) do
+      example = config_example.examples.detect { |e| e.target.key == 'ai-model' }
+      example.attach_example.formatted_examples.detect { |fe| fe.format == 'terraform' }.presenter
+    end
+
+    it 'declares no Terraform variable block, because the attachment body holds no placeholder' do
+      expect(rendered).not_to include('variable "')
+      expect(rendered).not_to include('This example requires the following variables')
+    end
+  end
+
   context 'ai-gateway product, policy attachment' do
     before { allow(Jekyll).to receive(:sites).and_return([JekyllSite.instance]) }
 

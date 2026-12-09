@@ -13,6 +13,15 @@ module Jekyll
         WHOLE_PLACEHOLDER = /\A\$\{([\w-]+)\}\z/
         PARTIAL_PLACEHOLDER = /\$\{([\w-]+)\}/
 
+        class VariableDeclaration < Liquid::Drop
+          attr_reader :name, :type
+
+          def initialize(name:, type:)
+            @name = name
+            @type = type
+          end
+        end
+
         attr_reader :example
 
         def_delegators :@example, :variables, :headers, :tags, :product
@@ -28,6 +37,18 @@ module Jekyll
 
         def variable_types
           @variable_types ||= build_variable_types
+        end
+
+        def variable_declarations
+          @variable_declarations ||= variables.filter_map do |name, definition|
+            value = definition['value'].to_s
+            next unless value.start_with?('$')
+
+            VariableDeclaration.new(
+              name: value.delete_prefix('$').downcase,
+              type: variable_types[name] == 'number' ? 'number' : 'string'
+            )
+          end
         end
 
         def template
