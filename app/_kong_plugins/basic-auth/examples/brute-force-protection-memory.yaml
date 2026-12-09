@@ -11,11 +11,6 @@ min_version:
 config:
   brute_force_protection:
     strategy: memory
-variables:
-  redis_host:
-    value: $REDIS_HOST
-  redis_password:
-    value: $REDIS_PASSWORD
 
 tools:
   - deck
