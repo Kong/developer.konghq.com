@@ -46,8 +46,9 @@ faqs:
       To let users and other agents call your agent through the gateway, create an [AI Agent](/ai-gateway/entities/ai-agent/).
   - q: Why can't my agent call a model or an MCP server with its agent identity?
     a: |
-      An agent that authenticates with its agent identity's credentials can't call a model or an MCP server until an [access rule](#access-rules) on the identity allows it.
-      When no rule matches, access is denied, and a rule that denies access wins over a rule that allows it.
+      On a gateway that has opted in to the AI Access Policy Engine, the agent can't call a model or an MCP server until an [access rule](#access-rules) allows it.
+      Check that a rule on the agent identity, on one of its groups, or on all agents allows the call, and that no rule denies it.
+      Also check that the model or MCP server uses an auth strategy that looks up callers in {{site.identity}}.
   - q: Can I convert a user into an agent identity?
     a: |
       No. In the {{site.identity}} API, users and agent identities are [principals](/identity/principals/), and a principal's `type` can't be changed after creation.
@@ -150,7 +151,7 @@ columns:
     key: type
   - title: "{{site.ai_gateway}} auth strategy"
     key: gateway
-  - title: Model or MCP authentication
+  - title: Model, MCP, or AI Agent authentication
     key: resource
 rows:
   - type: "**Key**"
@@ -182,13 +183,42 @@ rows:
 
 ## Access rules
 
-An agent that authenticates with its agent identity's credentials can't call any model or MCP server until an access rule on the identity allows it.
-When no rule matches, access is denied, and a rule that denies access wins over a rule that allows it.
-Rules apply to the agent directly, or through the [groups](/ai-access-management/concepts/#groups) it belongs to.
+Access rules define what your agent can call in {{site.ai_gateway}}. Until an allow rule matches the agent, it's impossible for an agent that uses agent identity's credentials to call resources from an {{site.ai_gateway}} that uses access rules.
 
-Gateways apply a new or changed access rule the next time they refresh the caller, which can take a few minutes.
-Access rules apply only to authenticated requests.
-Access rules don't apply to requests to [AI Agents](/ai-gateway/entities/ai-agent/): an AI Agent's auth strategy and ACL control who can reach it.
+You can create access rules on the agent identity page, so all of the agent's rules live in one place. For this, you need the following requirements: 
+
+* **{{site.ai_gateway}}:** Add the [AI Access Policy Engine](/ai-gateway/policies/access-policy-engine/) as a global AI Policy. Without it, {{site.ai_gateway}} doesn't enforce access rules, and any agent that passes the auth strategy of a model or MCP server can call that model or MCP server. To also enforce rules on MCP servers, [set `enforce_mcp` to `true`](/ai-gateway/policies/access-policy-engine/examples/control-mcp-tools/).
+* **Models or MCP servers:** An [auth strategy](#authorize-an-agent-to-call-ai-gateway-resources) that looks up callers in {{site.identity}} on the model or the MCP server.
+Without one, {{site.ai_gateway}} can't identify the agent, so it doesn't check the rules.
+
+Rules work as follows:
+
+<!-- vale off -->
+{% table %}
+columns:
+  - title: Case
+    key: case
+  - title: Behavior
+    key: behavior
+rows:
+  - case: "Who the rule applies to"
+    behavior: |
+      * The agent.
+      * A [group](/ai-access-management/concepts/#groups) that the agent belongs to.
+      * All agents.
+  - case: "No rule exists"
+    behavior: "{{site.ai_gateway}} denies the call."
+  - case: "One rule allows the call and another denies it"
+    behavior: "{{site.ai_gateway}} denies the call."
+{% endtable %}
+<!-- vale on -->
+
+If you change an access rule or create a new one, {{site.ai_gateway}} applies it when its cached copy of the agent identity expires, which can take a few minutes.
+
+To control access per resource instead, set an ACL on the resource itself. You don't need the AI Access Policy Engine for this, but you still need an auth strategy on the resource, because {{site.ai_gateway}} evaluates ACLs after it identifies the caller:
+
+* **Models and MCP servers:** See [Restrict a model to an agent](#restrict-a-model-to-an-agent) for an example.
+* **[AI Agents](/ai-gateway/entities/ai-agent/):** Access rules don't cover AI Agents. Use an ACL on the AI Agent, or the [ACL AI Policy](/ai-gateway/policies/acl/). See [AI Agent access control](/ai-gateway/entities/ai-agent/#access-control).
 
 ## Spend limit
 
@@ -343,7 +373,7 @@ If you omit `expires_at`, the key never expires.
 
 ### Create access rules
 
-An agent can't call a model or an MCP server until an [access rule](#access-rules) allows it.
+On a gateway that has opted in to the AI Access Policy Engine, an agent can't call a model or an MCP server until an [access rule](#access-rules) allows it.
 
 To let the agent call a model, do the following:
 
