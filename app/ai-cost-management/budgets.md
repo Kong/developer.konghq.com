@@ -234,8 +234,6 @@ A budget set to block requests doesn't block anything until at least one gateway
 
 Before you enable blocking for a gateway, make sure you have the following:
 * The AI Gateways Admin role on the gateway.
-* Self-managed data planes started with `KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on`, because {{site.ai_cost_management}} installs the blocker as a [streamed custom policy](/ai-gateway/entities/ai-custom-policy/#streaming-mode).
-  If a data plane of the gateway reports this setting as off, or doesn't report it, enabling blocking fails.
 
 To enable blocking for a gateway:
 1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
