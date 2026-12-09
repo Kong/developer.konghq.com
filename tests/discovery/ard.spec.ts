@@ -1,5 +1,5 @@
 import { test, expect } from "../fixtures/index.js";
-import { MANIFEST_PATH } from "../support/ard.js";
+import { MANIFEST_PATH, type ArdEntry, type ArdManifest } from "../support/ard.js";
 
 function absoluteUrl(value: string): URL {
   const url = new URL(value);
@@ -41,4 +41,84 @@ test.describe("manifest", () => {
     absoluteUrl(identifier);
     absoluteUrl(documentationUrl);
   });
+});
+
+const IDENTIFIER_RULE = /^urn:air:developer\.konghq\.com:docs:[a-z0-9-]+$/;
+
+const RESOURCES = [
+  { pathname: "/llms.txt", type: "text/plain" },
+  { pathname: "/index.md", type: "text/markdown" },
+  { pathname: "/.well-known/agent-skills/index.json", type: "application/json" },
+];
+
+function entryAt(manifest: ArdManifest, pathname: string): ArdEntry {
+  const entry = manifest.entries.find((candidate) => new URL(candidate.url).pathname === pathname);
+  if (!entry) throw new Error(`no entry has the pathname ${pathname}`);
+  return entry;
+}
+
+function nonEmptyString(value: unknown): boolean {
+  return typeof value === "string" && value.length > 0;
+}
+
+test.describe("entries", () => {
+  test("entries has exactly three items", async ({ ardManifest }) => {
+    expect(ardManifest.entries).toHaveLength(3);
+  });
+
+  test("entry pathnames are /llms.txt, /index.md, /.well-known/agent-skills/index.json", async ({
+    ardManifest,
+  }) => {
+    expect(ardManifest.entries.map((entry) => new URL(entry.url).pathname).sort()).toEqual(
+      RESOURCES.map((resource) => resource.pathname).sort(),
+    );
+  });
+
+  test("identifiers match urn:air:developer.konghq.com:docs:<name> and are unique", async ({
+    ardManifest,
+  }) => {
+    const identifiers = ardManifest.entries.map((entry) => entry.identifier);
+    expect(identifiers).toHaveLength(3);
+    for (const identifier of identifiers) {
+      expect(identifier).toMatch(IDENTIFIER_RULE);
+    }
+    expect(new Set(identifiers).size).toBe(identifiers.length);
+  });
+
+  test("the type of each entry matches its resource", async ({ ardManifest }) => {
+    for (const resource of RESOURCES) {
+      expect(entryAt(ardManifest, resource.pathname).type, resource.pathname).toBe(resource.type);
+    }
+  });
+
+  test("entry URLs are absolute and share the host origin", async ({ ardManifest }) => {
+    const origin = absoluteUrl(ardManifest.host.identifier).origin;
+    expect(ardManifest.entries).toHaveLength(3);
+    for (const entry of ardManifest.entries) {
+      expect(absoluteUrl(entry.url).origin, entry.identifier).toBe(origin);
+    }
+  });
+});
+
+test.describe("each entry", () => {
+  for (const resource of RESOURCES) {
+    test.describe(resource.pathname, () => {
+      test("carries the ARD fields and no data", async ({ ardManifest }) => {
+        const entry = entryAt(ardManifest, resource.pathname);
+        for (const field of ["identifier", "displayName", "type", "url"] as const) {
+          expect(nonEmptyString(entry[field]), field).toBe(true);
+        }
+        expect(Array.isArray(entry.representativeQueries)).toBe(true);
+        expect(entry.representativeQueries.length).toBeGreaterThanOrEqual(2);
+        expect(entry.representativeQueries.length).toBeLessThanOrEqual(5);
+        expect(entry.representativeQueries.every(nonEmptyString)).toBe(true);
+        expect(entry).not.toHaveProperty("data");
+      });
+
+      test("resolves on the build under test", async ({ apiContext, ardManifest }) => {
+        const response = await apiContext.get(new URL(entryAt(ardManifest, resource.pathname).url).pathname);
+        expect(response.status()).toBe(200);
+      });
+    });
+  }
 });
