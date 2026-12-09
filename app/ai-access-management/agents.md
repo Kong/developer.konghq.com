@@ -118,7 +118,7 @@ rows:
     when: "The agent calls models, MCP servers, or agents that use a key authentication strategy."
   - type: "[**Basic auth**](/identity/principals/#basic-auth)"
     how: "With a username and password."
-    when: "A gateway that the agent calls checks basic auth credentials against {{site.identity}}."
+    when: "The agent calls a {{site.base_gateway}} [Basic Authentication plugin](/plugins/basic-auth/) that checks credentials against {{site.identity}} principals. {{site.ai_gateway}} doesn't support basic auth."
   - type: "**OAuth client**"
     how: "With a token from an [external identity provider](/identity/principals/#openid-connect), matched by the token's issuer and a claim, or from a [{{site.identity}} auth server](/identity/principals/#auth-server-client), matched by the auth server and client."
     when: "The agent gets tokens from an identity provider, for example to call MCP servers that use an OpenID Connect auth strategy."
@@ -127,7 +127,7 @@ rows:
     when: "Consumer-scoped plugins should apply to the agent's traffic."
   - type: "[**External identifier**](/identity/principals/#custom)"
     how: "By a **Name** and **Value** from another system, like `acme_workload_id` and `wl-3414-us-west`."
-    when: "Another system identifies the agent by its own ID, and {{site.identity}} should look up the agent by that ID."
+    when: "Another system identifies the agent by its own ID, and the agent's tokens carry that ID in a claim. {{site.ai_gateway}} matches the claim value to the identifier to find the agent identity."
 {% endtable %}
 <!-- vale on -->
 
@@ -160,8 +160,8 @@ rows:
       * **MCP server:** **Inbound authentication** with the **Key authentication** strategy.
       * **AI Agent:** **Auth strategy** with the **Key authentication** strategy.
   - type: "**Basic auth**"
-    gateway: "Not supported."
-    resource: "Not supported."
+    gateway: "Not supported in {{site.ai_gateway}}. Basic auth only applies to the {{site.base_gateway}} [Basic Authentication plugin](/plugins/basic-auth/) with principals enabled."
+    resource: "Not supported in {{site.ai_gateway}}."
   - type: "**OAuth client**"
     gateway: "An **OpenID Connect** [auth strategy](/ai-gateway/entities/ai-auth-strategy/) that uses **Kong Identity** for a {{site.identity}} auth server, or **External auth server** for an external identity provider."
     resource: |
@@ -172,8 +172,11 @@ rows:
     gateway: "Not supported. Consumer linking applies to {{site.base_gateway}} Consumers, so that Consumer-scoped plugins run for the agent's traffic."
     resource: "Not supported."
   - type: "**External identifier**"
-    gateway: ""
-    resource: ""
+    gateway: "An **OpenID Connect** [auth strategy](/ai-gateway/entities/ai-auth-strategy/) that uses **Kong Identity** or **External auth server**, with **Use principal lookup** enabled and the **Custom claim** lookup method. Set **Custom identity name** to the external identifier's **Name**, and **Token claim** to the claim that carries its **Value**."
+    resource: |
+      * **Model:** **OAuth 2.0**, the **OpenID Connect** strategy.
+      * **MCP server:** **Inbound authentication** with the **OpenID Connect** strategy.
+      * **AI Agent:** **Auth strategy** with the **OpenID Connect** strategy.
 {% endtable %}
 <!-- vale on -->
 
