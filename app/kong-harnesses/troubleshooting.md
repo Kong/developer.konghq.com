@@ -182,7 +182,7 @@ To report a problem that `doctor` doesn't solve, see [kong-harnesses support](/k
 
 ## Fleet rollouts
 
-When a fleet build fails [validation](/kong-harnesses/roll-out-claude-code-through-mdm/#validate) on a managed computer, find the cause in these tables.
+When a fleet build fails [validation](/kong-harnesses/roll-out-claude-code-through-mdm/#validate) on a managed computer, use these tables for troubleshooting.
 
 ### Status labels
 
@@ -211,6 +211,8 @@ rows:
 
 ### Gateway MCP connections
 
+Use the following table to troubleshoot gateway MCP connections:
+
 {% table %}
 columns:
   - title: Cause
@@ -231,6 +233,8 @@ rows:
 {% endtable %}
 
 ### WSL
+
+Use the following table to troubleshoot WSL:
 
 {% table %}
 columns:

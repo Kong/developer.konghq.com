@@ -253,7 +253,7 @@ rows:
       - type: card
         config:
           title: Serve settings from the gateway
-          description: "Serve the harness settings that change often from a gateway settings route, so a change needs no new deployment."
+          description: "Serve the harness settings that change often from a gateway settings route, so a change doesn't need a new deployment."
           cta:
             text: Read the guide
             url: /kong-harnesses/gateway-settings-route/

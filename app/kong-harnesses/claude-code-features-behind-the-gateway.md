@@ -160,13 +160,13 @@ See the [artifacts availability](https://code.claude.com/docs/en/artifacts#avail
 
 ## Traffic that stays
 
-When every kind of traffic in the table is off, a session still contacts:
+When every kind of traffic in the table is off, a session still contacts the following:
 
-* The {{site.ai_gateway}} host.
-* Your identity provider, when the profile signs in through one.
-* The OpenTelemetry collector, when the profile sends telemetry to one.
+* The {{site.ai_gateway}} host
+* Your identity provider, when the profile signs in through one
+* The OpenTelemetry collector, when the profile sends telemetry to one
 * `claude.ai`, `claude.com`, `platform.claude.com` and `api.anthropic.com`, when the profile uses the developers' own Claude subscriptions. Organizations that use single sign-on also need `sso.claude.com`.
-* `code.claude.com`, for documentation lookups.
+* `code.claude.com`, for documentation lookups
 * The sites, MCP servers, plugins, marketplaces, managed MCP servers and HTTP hooks that developers or settings add.
   No setting in the table turns these off.
 
@@ -260,9 +260,3 @@ Claude Tag is the Claude app in Slack for Team and Enterprise organizations.
 To turn it off for the whole organization, an Owner disables **Enable Claude Tag in Slack** in the [Claude Tag admin settings](https://claude.ai/admin-settings/claude-tag).
 The switch also turns off direct messages to Claude.
 
-### {{ site.claude_code }} in Slack
-
-Anthropic has retired the earlier {{ site.claude_code }} in Slack.
-In a workspace that isn't connected to Claude Tag, `@Claude` only replies that the workspace isn't set up for Claude Tag.
-Personal Pro, Max and Ultra accounts can't use Claude Tag, so the earlier app has no replacement there.
-[{{ site.claude_code }} in Slack](https://code.claude.com/docs/en/slack) has the details.

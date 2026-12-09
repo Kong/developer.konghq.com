@@ -49,6 +49,7 @@ prereqs:
       content: |
         Your administrator gives you a profile as an HTTPS URL or a JSON file.
         Without one, follow [Sign in to {{ site.claude_code }} with kong-harnesses](/kong-harnesses/sign-in/claude-code/) to create your own.
+        Run [`kong-harnesses profile list`](/kong-harnesses/profile/list/) to find your profile name, and replace `PROFILE_NAME` in each command with that name.
     - title: "{{ site.claude_code }}"
       icon_url: /assets/icons/third-party/claude.svg
       content: |
@@ -69,6 +70,7 @@ cleanup:
 
 Connect {{ site.claude_code }} to your company's gateway with the profile from your administrator.
 On a computer that your organization manages with a [fleet build](/kong-harnesses/roll-out-claude-code-through-mdm/), skip `setup`: start {{ site.claude_code }} and sign in when the browser opens.
+With a static-key profile, first run `kong-harnesses login --profile PROFILE_NAME` and paste the key from your administrator.
 With a static-key profile, first run `kong-harnesses login --profile PROFILE_NAME` and paste the key from your administrator.
 Replace `PROFILE_NAME` with the name of your installed profile.
 

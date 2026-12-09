@@ -40,22 +40,140 @@ related_resources:
     url: https://code.claude.com/docs/en/model-config
 
 prereqs:
+  konnect:
+    - name: KONG_SSL_CERT
+    - name: KONG_SSL_CERT_KEY
   inline:
-    - title: A fleet build
-      content: |
-        Roll out {{ site.claude_code }} with `kong-harnesses fleet build`.
-        Keep the record file of that build (`kong-harnesses-fleet-*.json`) and the policy that your computers get now.
+    - title: jq
+      icon_url: /assets/icons/code.svg
+      include_content: md/ai-gateway/v2/prereqs/kong-harnesses-jq
+    - title: Anthropic
+      icon_url: /assets/icons/anthropic.svg
+      include_content: md/ai-gateway/v2/prereqs/anthropic
+    - title: "{{ site.claude_code }}"
+      icon_url: /assets/icons/third-party/claude.svg
+      include_content: md/ai-gateway/v2/prereqs/kong-harnesses-claude-code
+    - title: A trusted certificate for the gateway
+      position: before
+      include_content: kong-harnesses/trusted-gateway-cert
 
 tldr:
   q: How do I change a managed {{ site.claude_code }} fleet after the first rollout?
   a: |
     Run `kong-harnesses fleet build --record RECORD_FILE` with the flags of the change, such as `--claude-code-minimum` and `--claude-code-maximum` for a version range or `--model` for a new model.
     Test the new build on one computer in each policy group, then deploy it to the rest.
+
+cleanup:
+  inline:
+    - title: Clean up kong-harnesses
+      content: |
+        Remove the build folders, the {{ site.claude_code }} settings that kong-harnesses added, and the profile:
+
+        
 ---
 
 Change a deployed fleet build by rebuilding it from its record, testing it on one computer, and deploying it to the rest of the group.
 With a [gateway settings route](/kong-harnesses/gateway-settings-route/), change the profile instead: set the new model, or `requiredMinimumVersion` and `requiredMaximumVersion` in `clients.claude-code.settings`, and build again with `--claude-code-minimum`.
 
+{:.info}
+> If you already deployed a fleet build, set `PROFILE_NAME` to its profile and `RECORD_FILE` to its record file (`kong-harnesses-fleet-*.json`), and start at [Choose the change](#choose-the-change).
+
+## Create the AI Auth Strategy
+
+A change starts from a fleet build that your computers have now.
+That build needs an AI Auth Strategy, an AI Model, a profile, and a key for each developer.
+
+Create a `key-auth` [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that reads the key from the `Authorization` header or the `x-api-key` header:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-gateways/$AI_GATEWAY_ID/auth-strategies
+status_code: 201
+method: POST
+headers:
+  - 'Content-Type: application/json'
+  - 'Accept: application/json, application/problem+json'
+body:
+  display_name: Developer key auth
+  name: developer-key-auth
+  type: key-auth
+  config:
+    key_names:
+      - Authorization
+      - x-api-key
+    header_auth_schemes:
+      - Bearer
+    key_in_header: true
+    key_in_query: false
+    hide_credentials: true
+{% endkonnect_api_request %}
+<!--vale on-->
+
+## Create the AI Model
+
+Create an [AI Model Provider](/ai-gateway/entities/ai-model-provider/) with your Anthropic key, and an [AI Model](/ai-gateway/entities/ai-model/) for `claude-haiku-5-5`, the earlier model:
+
+{% entity_examples %}
+ai_gateway_model_providers:
+  - ref: anthropic
+    ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
+    display_name: Anthropic
+    name: anthropic
+    type: anthropic
+    config:
+      auth:
+        type: basic
+        headers:
+          - name: x-api-key
+            value: !secret {source: !env ANTHROPIC_API_KEY}
+ai_gateway_models:
+  - ref: claude-haiku-5-5
+    ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
+    display_name: claude-haiku-5-5
+    name: claude-haiku-5-5
+    type: model
+    capabilities:
+      - generate
+    formats:
+      - type: anthropic
+    targets:
+      - name: claude-haiku-5-5
+        provider: anthropic
+        config:
+          type: anthropic
+    access:
+      auth_strategies:
+        - developer-key-auth
+    config:
+      route:
+        paths:
+          - /
+        model:
+          body_param: model
+          values:
+            - claude-haiku-5-5
+{% endentity_examples %}
+
+## Create an AI Consumer and its key
+
+An [AI Consumer](/ai-gateway/entities/ai-consumer/) identifies the developer at the gateway.
+Create one, and an API key for it.
+
+1. Create the AI Consumer:
+
+   {% entity_examples %}
+   ai_gateway_consumers:
+     - ref: developer
+       ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
+       display_name: Developer
+       name: developer
+       type: api-key
+       policies: []
+   {% endentity_examples %}
+
+1. Get the ID of the `developer` AI Consumer:
+
+   
 ## Choose the change
 
 {% table %}
@@ -81,7 +199,8 @@ rows:
 ### Limit the {{ site.claude_code }} versions
 
 {{ site.claude_code }} refuses to start outside the range, and updates only to releases inside it.
-Use releases that you tested through {{ site.ai_gateway }}, `2.1.285` or later for both bounds, in the form that `claude --version` prints.
+Use releases that you tested through {{ site.ai_gateway }}, in the form that `claude --version` prints.
+`--claude-code-minimum` takes `2.1.278` or later, and `--claude-code-maximum` takes `2.1.285` or later.
 {{ site.claude_code }} 2.1.285 added the `allowedProviders` managed setting, which limits the API providers a computer may use.
 {{ site.claude_code }} can update to any release inside the range, so test those releases too.
 If the current range doesn't permit a release in the new range, install that release on each computer in the same maintenance window as the new build.
@@ -89,7 +208,7 @@ If the current range doesn't permit a release in the new range, install that rel
 ### Move to a new model
 
 Create the new model as a separate [AI Model](/ai-gateway/entities/ai-model/) that has the same settings as the earlier one.
-Replace `anthropic` and `okta-oidc` with the AI Model Provider and AI Auth Strategy of your earlier AI Model, and `claude-sonnet-5-5` with the new model name:
+It uses the AI Model Provider and the AI Auth Strategy of the earlier AI Model, and `claude-sonnet-5-5` is the new model name:
 
 {% entity_examples %}
 ai_gateway_models:
@@ -109,7 +228,7 @@ ai_gateway_models:
           type: anthropic
     access:
       auth_strategies:
-        - okta-oidc
+        - developer-key-auth
     config:
       route:
         paths:
@@ -120,13 +239,21 @@ ai_gateway_models:
             - claude-sonnet-5-5
 {% endentity_examples %}
 
-Copy the earlier AI Model's other `access` settings, [AI Policies](/ai-gateway/entities/ai-model/#attach-ai-policies), `config.route.paths`, and the rest of `config`, because the fleet sends requests to the earlier path.
-Give the new AI Model its own `config.route.model` value.
-Keep the earlier AI Model until no client sends requests to it, because a session fails when {{ site.ai_gateway }} doesn't serve its model.
+Save the new model name:
 
-In `--model 'FAMILY=NEW_MODEL_ID'`, `FAMILY` is `opus`, `sonnet`, `haiku`, or `fable`, and `NEW_MODEL_ID` is a value of `config.route.model` in the new AI Model.
-Repeat the flag for each family, and pass again every `--model` of the earlier build.
-A family without an earlier `--model` takes the model that the profile uses now.
+Give the new AI Model its own `config.route.model` value.
+
+Keep the earlier AI Model until no client uses it.
+A session fails when {{ site.ai_gateway }} doesn't serve its model.
+
+`--model 'FAMILY=NEW_MODEL_ID'` moves one model family to the new model:
+
+* `FAMILY` is `opus`, `sonnet`, `haiku`, or `fable`.
+* `NEW_MODEL_ID` is the `config.route.model` value of the new AI Model.
+
+Pass the flag once for each family you change, and pass every `--model` of the earlier build again.
+A family without a `--model` uses the profile's model.
+
 If the new model needs a newer {{ site.claude_code }} release, [limit the versions](#limit-the-claude-code-versions) in the same rebuild.
 
 ### Undo an earlier choice
@@ -158,7 +285,7 @@ rows:
 
 ## Rebuild the managed settings
 
-{% include kong-harnesses/fleet-rebuild.md change="CHANGE_FLAGS" %}
+{% include kong-harnesses/fleet-rebuild.md change='--model "opus=claude-haiku-5-5" --model "sonnet=$NEW_MODEL_ID"' policy="--no-policy" folder="later-build" %}
 
 Without a connection to the gateway, `fleet build` still builds, skips the checks that need the gateway, such as the model list, and says so.
 
@@ -169,8 +296,9 @@ On one managed computer in each policy group:
 1. Note the release that `claude --version` prints, so you can put it back.
    For a new range, install a release inside it.
 1. For a new model, start a session with `claude -n TEST_SESSION`, and leave it open.
-1. Deploy only the build in `NEW_FOLDER` to the test computer, or assign the new MDM policy only to it.
-1. Run `kong-harnesses doctor --profile PROFILE_NAME --client claude-code`, and confirm the new build ID.
+1. Deploy only the build in `later-build` to the test computer, or assign the new MDM policy only to it.
+1. Run `kong-harnesses doctor --profile "$PROFILE_NAME" --client claude-code`, and confirm the new build ID.
+   `doctor` names a build ID only on a computer that has the build.
 1. Send a prompt in a new session.
    For a new model, also send one in the open session, then run `/model FAMILY` and `/status` in the new session to confirm `NEW_MODEL_ID`, and find the request in the [Events debugger](/ai-cost-management/analytics-and-debugging/#events-debugger).
 
@@ -185,11 +313,28 @@ After a model change, remove the earlier AI Model once the [Events debugger](/ai
 
 ## Validate
 
+Check the new build folder:
+
 {% validation custom-command %}
-command: kong-harnesses doctor --profile PROFILE_NAME --client claude-code
+command: kong-harnesses fleet check later-build
 expected:
   return_code: 0
 render_output: false
 {% endvalidation %}
 
-The output names the build ID of the build that you deployed.
+The command prints the following and exits with `0`:
+
+{% validation custom-command %}
+command: >-
+  curl -sS -o /dev/null -w '%{http_code}' "$GATEWAY_ORIGIN/v1/messages"
+  -H "x-api-key: $KONG_HARNESSES_STATIC_KEY"
+  -H 'anthropic-version: 2023-06-01'
+  -H 'content-type: application/json'
+  -d "{\"model\":\"$NEW_MODEL_ID\",\"max_tokens\":16,\"messages\":[{\"role\":\"user\",\"content\":\"Reply with: ok\"}]}"
+expected:
+  return_code: 0
+  message: "200"
+render_output: false
+{% endvalidation %}
+
+The command prints the HTTP status code `200`, without a trailing newline.
