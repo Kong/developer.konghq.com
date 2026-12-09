@@ -62,13 +62,18 @@ test.describe("manifest", () => {
   });
 });
 
-const ENTRY_PATHNAMES = ["/llms.txt", "/index.md", "/.well-known/agent-skills/index.json"];
+const ENTRY_RESOURCES = [
+  { pathname: "/llms.txt", type: "text/plain" },
+  { pathname: "/index.md", type: "text/markdown" },
+  { pathname: "/.well-known/agent-skills/index.json", type: "application/json" },
+];
 
 test.describe("entry resources", () => {
-  for (const pathname of ENTRY_PATHNAMES) {
-    test(`GET ${pathname} returns 200`, async ({ apiContext }) => {
+  for (const { pathname, type } of ENTRY_RESOURCES) {
+    test(`GET ${pathname} serves ${type}`, async ({ apiContext }) => {
       const response = await apiContext.get(pathname);
       expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain(type);
     });
   }
 });
