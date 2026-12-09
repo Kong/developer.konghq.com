@@ -62,7 +62,7 @@ An agent identity gives an agent the following dedicated settings:
 
 * Credentials.
 * [Access rules](#access-rules)
-* [Spend limit](#set-a-spend-limit).
+* [Spend limit](#spend-limit).
 
 {{site.ai_gateway}} attributes the requests made with the agent's credentials to the agent.
 
@@ -215,7 +215,7 @@ rows:
 
 When you create or change an access rule, {{site.ai_gateway}} applies it as follows:
 
-* **Rules on the agent identity:** {{site.ai_gateway}} applies them when its cached copy of the agent identity expires. By default, this takes up to 10 minutes.
+* **Rules on the agent identity:** {{site.ai_gateway}} applies them when its cached copy of the agent identity expires. By default, this takes up to 10 minutes. To change it, set the directory's [`ttl_secs`](/identity/directories/#lookup-caching).
 * **Rules on a group or on all agents:** {{site.ai_gateway}} applies them within about 30 seconds.
 
 To control access per resource instead, set an ACL on the resource itself. You don't need the AI Access Policy Engine for this, but you still need an auth strategy on the resource, because {{site.ai_gateway}} evaluates ACLs after it identifies the caller:
@@ -225,15 +225,29 @@ To control access per resource instead, set an ACL on the resource itself. You d
 
 ## Spend limit
 
-An agent identity's spend limit caps what the agent spends on {{site.ai_gateway}} resources.
-To set it, click **Set spend limit** on the identity's page.
-The lowest limit set on the agent or on its groups applies.
+An agent identity's spend limit is a [budget](/ai-cost-management/budgets/) scoped to the agent.
+It tracks what the agent spends through {{site.ai_gateway}} and sends [notifications](/ai-cost-management/budgets/#notification-rules) as spend grows, but it doesn't block the agent's requests.
+
+The limit counts only requests made with the agent's own credentials, not requests from the users who manage the agent.
+Limits on the agent's [groups](/ai-access-management/concepts/#groups) and organization-wide budgets also track the agent's spend.
+
+Agents aren't part of the [org chart](/ai-cost-management/org-chart/), so you set an agent's spend limit on its identity settings.
+To change the limit's period, remove the limit and set a new one.
+To create the limit with the API, [scope the budget](/ai-cost-management/budgets/#budget-scope) to the `subject` field with the reference `principal/$AGENT_ID`.
 
 ## Deactivation
 
-An agent can't authenticate with a deactivated agent identity's credentials until you reactivate the identity, and the credentials are kept.
-A gateway that has cached the agent's credentials may keep allowing access until the cache expires.
-To deactivate an agent identity, click the identity's **Actions** dropdown menu, then select **Deactivate**.
+Deactivating an agent identity stops the agent from calling {{site.ai_gateway}} without deleting the identity.
+{{site.identity}} keeps its credentials, identity sources, groups, access rules, and spend limit, and you can reactivate it at any time.
+
+After you deactivate an agent identity:
+
+* {{site.ai_gateway}} rejects the agent's requests with a `401`, whatever identity source the agent uses. A token that the agent already holds still passes token verification, but the lookup of the agent identity fails.
+* A gateway that has cached the agent identity keeps accepting its credentials until its cached copy expires. To customize the cache, set [the directory's `ttl_secs`](/identity/directories/#lookup-caching).
+* If the auth strategy is set to continue without a principal when the lookup fails, the request continues without the agent identity instead of failing.
+* The agent identity stays in **Access Management** > **Agents** with an **Inactive** badge.
+
+To deactivate an agent identity, click the identity's **Actions** dropdown menu, then select **Deactivate**. To reactivate it, select **Reactivate**.
 
 ## Users vs agents
 
@@ -502,8 +516,7 @@ Replace the following with your actual values:
 
 ### Deactivate an agent identity
 
-An agent can't authenticate with a deactivated agent identity's credentials until you reactivate the identity, and the credentials are kept.
-A gateway that has cached the agent's credentials may keep allowing access until the cache expires.
+See [Deactivation](#deactivation) for the effects.
 
 {% navtabs "deactivate-agent-identity" %}
 {% navtab "UI" %}
