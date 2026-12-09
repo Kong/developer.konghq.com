@@ -2,6 +2,7 @@ import { test as base, expect, type APIRequestContext, type Page } from "@playwr
 import { seedAuthStorage, signedInDefaults, type SignedInOptions } from "./signed-in.js";
 import { baseURL } from "../support/base-url.js";
 import { INDEX_PATH, type SkillsIndex } from "../support/agent-skills.js";
+import { MANIFEST_PATH, type ArdManifest } from "../support/ard.js";
 import { HowToPage } from "../pages/how-to.page.js";
 import { SeoPage } from "../pages/seo.page.js";
 import { SnippetPage } from "../pages/snippet.page.js";
@@ -23,6 +24,7 @@ export type Fixtures = {
 export type WorkerFixtures = {
   apiContext: APIRequestContext;
   skillsIndex: SkillsIndex;
+  ardManifest: ArdManifest;
 };
 
 export const test = base.extend<Fixtures, WorkerFixtures>({
@@ -63,6 +65,15 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       const response = await apiContext.get(INDEX_PATH);
       await expect(response).toBeOK();
       await use((await response.json()) as SkillsIndex);
+    },
+    { scope: "worker" },
+  ],
+
+  ardManifest: [
+    async ({ apiContext }, use) => {
+      const response = await apiContext.get(MANIFEST_PATH);
+      await expect(response).toBeOK();
+      await use((await response.json()) as ArdManifest);
     },
     { scope: "worker" },
   ],
