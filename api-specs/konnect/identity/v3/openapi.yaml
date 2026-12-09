@@ -1,13 +1,13 @@
 openapi: 3.0.2
 info:
   title: Konnect Identity
-  version: 3.12.1
+  version: 3.14.0
   description: The management API for Kong Konnect Identity resources.
   contact:
     name: Kong
     url: 'https://konghq.com'
-  x-oas-source: kong/platform-api@3c0128f9d2eee5758e0a84bb5778b69272a41843
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/3c0128f9d2eee5758e0a84bb5778b69272a41843'
+  x-oas-source: kong/platform-api@7df6d10de4fa0e4fd67239bd83541b989746ffca
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/7df6d10de4fa0e4fd67239bd83541b989746ffca'
 servers:
   - url: 'https://global.api.konghq.com/v3'
     description: Global Base URL
@@ -4136,6 +4136,9 @@ components:
                 example: Viewer
                 enum:
                   - Admin
+                  - AI Gateways Admin
+                  - AI Gateways Creator
+                  - AI Gateways Viewer
                   - Appearance Maintainer
                   - Application Registration
                   - Certificate Admin
@@ -4154,6 +4157,9 @@ components:
                   - Integration Viewer
                   - Key Admin
                   - Maintainer
+                  - Model Admin
+                  - Model Creator
+                  - Model Viewer
                   - Network Admin
                   - Network Creator
                   - Network Viewer
@@ -4171,6 +4177,19 @@ components:
                   - Upstream Admin
                   - Vault Admin
                   - Viewer
+                  - Workspace Admin
+                  - Workspace Certificate Admin
+                  - Workspace Consumer Admin
+                  - Workspace Creator
+                  - Workspace Deployer
+                  - Workspace Gateway Service Admin
+                  - Workspace Key Admin
+                  - Workspace Plugin Admin
+                  - Workspace Route Admin
+                  - Workspace SNI Admin
+                  - Workspace Upstream Admin
+                  - Workspace Vault Admin
+                  - Workspace Viewer
                   - Registration Approver
                   - Content Editor
                   - Add On Admin
@@ -4188,6 +4207,8 @@ components:
                 example: Control Planes
                 enum:
                   - Add Ons
+                  - AI Gateways
+                  - AI Models
                   - APIs
                   - API Products
                   - Application Auth Strategies
@@ -4195,6 +4216,8 @@ components:
                   - Control Planes
                   - Dashboards
                   - DCR Providers
+                  - Event Gateway
+                  - MCP Servers
                   - Mesh Control Planes
                   - Networks
                   - Portals
