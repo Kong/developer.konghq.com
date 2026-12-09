@@ -9,8 +9,10 @@ columns:
     key: arm
   - title: FIPS 140-3
     key: fips
+{% if include.release.stable %}
   - title: EOL
     key: eol
+{% endif %}
 rows:
 {% for d in include.release.distributions %}
   - os: {{ d.os }}
@@ -19,8 +21,6 @@ rows:
     fips: {{ d.fips }}
 {% if include.release.stable %}
     eol: "{{ d.eol | default: include.release.eol }}"
-{% else %}
-    eol: "{{ d.eol | default: include.release.eol | append: ' or later' }}"
 {% endif %}
 {% endfor %}
 {% endtable %}

@@ -108,7 +108,7 @@ Kong supports the following versions of {{site.ai_gateway_name}}:
 {{site.ai_gateway_name}} {{release.release}} was released on {{release_date}}.
 
 {% if release.latest %}
-{{site.ai_gateway_name}} {{release.release}} supports the following deployment targets until at least {{release.eol | date: '%Y-%m-%d'}} or until the next rolling release is available (whichever is later), unless otherwise noted by an earlier OS vendor end of life (EOL) date.
+{{site.ai_gateway_name}} {{release.release}} supports the following deployment targets until at least {{release.eol | date: '%Y-%m-%d'}} or until the next rolling release is available (whichever is later).
 {% else %}
 {{site.ai_gateway_name}} {{release.release}} supports the following deployment targets until {{release.eol | date: '%Y-%m-%d'}}, unless otherwise noted by an earlier OS vendor end of life (EOL) date.
 {% endif %}
