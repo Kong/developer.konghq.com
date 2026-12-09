@@ -15,6 +15,9 @@ works_on:
 tools:
   - kong-harnesses
 
+min_version:
+  ai-gateway: '2.2'
+
 tags:
   - cli
   - troubleshooting
@@ -63,14 +66,14 @@ Run `kong-harnesses profile list` to see your installed profile names, and repla
 A profile marked `installed for every user by your administrator` is machine-wide.
 Sign out of it before your administrator removes the {{ site.claude_code }} fleet build, so that `logout` can still read the profile.
 
-1. Sign out of the profile and remove its saved sign-in and gateway MCP server keys:
+Sign out of the profile and remove its saved sign-in and gateway MCP server keys:
 
-   ```sh
-   kong-harnesses logout --profile PROFILE_NAME
-   ```
+```sh
+kong-harnesses logout --profile PROFILE_NAME
+```
 
-   When the profile has a saved sign-in or static key on this computer, `logout` asks you to type the profile name to confirm.
-   For what `logout` revokes at the identity provider, see [Sign out](/kong-harnesses/sign-in/#sign-out).
+When the profile has a saved sign-in or static key on this computer, `logout` asks you to type the profile name to confirm.
+For what `logout` revokes at the identity provider, see [Sign out](/kong-harnesses/sign-in/#sign-out).
 
 If `logout` fails, complete the step that its message names, then run `logout` again.
 For an invalid user profile or gateway MCP server keys that stay after `logout`, follow [Delete invalid profiles and leftover gateway MCP server keys](/kong-harnesses/delete-invalid-profiles-and-leftover-keys/).
@@ -109,11 +112,11 @@ Delete each user profile after `logout` and `profile cleanup` finish, because th
 [`kong-harnesses profile delete`](/kong-harnesses/profile/delete/) removes only user profiles that you installed.
 Only an administrator can remove a machine-wide profile.
 
-1. Delete the stored profile document, and type the profile name when prompted to confirm:
+Delete the stored profile document, and type the profile name when prompted to confirm:
 
-   ```sh
-   kong-harnesses profile delete PROFILE_NAME
-   ```
+```sh
+kong-harnesses profile delete PROFILE_NAME
+```
 
 If a coding harness still uses the profile, `profile delete` names the next step, such as running `kong-harnesses profile cleanup --client CLIENT_NAME`.
 If managed settings run the profile, ask your administrator to remove the fleet build.

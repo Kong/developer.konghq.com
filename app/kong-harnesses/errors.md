@@ -13,6 +13,9 @@ works_on:
 tools:
   - kong-harnesses
 
+min_version:
+  ai-gateway: '2.2'
+
 tags:
   - cli
   - troubleshooting

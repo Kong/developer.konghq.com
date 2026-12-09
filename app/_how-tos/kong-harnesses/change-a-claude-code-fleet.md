@@ -172,6 +172,7 @@ Create one, and an API key for it.
 
 1. Create the AI Consumer:
 
+   {% capture developer_consumer %}
    {% entity_examples %}
    ai_gateway_consumers:
      - ref: developer
@@ -181,6 +182,8 @@ Create one, and an API key for it.
        type: api-key
        policies: []
    {% endentity_examples %}
+   {% endcapture %}
+   {{ developer_consumer | indent }}
 
 1. Get the ID of the `developer` AI Consumer:
 
@@ -194,6 +197,7 @@ Create one, and an API key for it.
 
 1. Create an API key for the AI Consumer, and save it in `KONG_HARNESSES_STATIC_KEY`, the variable that an `environment-key` profile reads:
 
+   {% capture developer_credential %}
    <!--vale off-->
    {% konnect_api_request %}
    url: /v1/ai-gateways/$AI_GATEWAY_ID/consumers/$CONSUMER_ID/credentials
@@ -214,6 +218,8 @@ Create one, and an API key for it.
        command: "jq -er '.api_key | strings'"
    {% endkonnect_api_request %}
    <!--vale on-->
+   {% endcapture %}
+   {{ developer_credential | indent }}
 
 ## Create the kong-harnesses profile
 
