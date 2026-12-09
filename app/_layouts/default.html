@@ -31,6 +31,7 @@
     {%- for feed in site.data.feeds %}
     <link rel="alternate" type="application/rss+xml" href="{{ site.links.web }}/feeds/{{ feed[0] }}.xml" title="{{ feed[1].title | escape }}" />
     {%- endfor %}
+    <link rel="ard" href="/.well-known/ard.json" />
 
     {% include search_tags.html %}
 
