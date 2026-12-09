@@ -80,8 +80,6 @@ related_resources:
     url: /ai-cost-management/analytics-and-debugging/
   - text: Set up a budget with email alerts
     url: /ai-cost-management/set-up-a-budget-with-email-alerts/
-  - text: Block AI requests at a budget limit
-    url: /ai-cost-management/block-requests-at-a-budget-limit/
   - text: AI Model Provider entity
     url: /ai-gateway/entities/ai-model-provider/
   - text: AI Model entity
