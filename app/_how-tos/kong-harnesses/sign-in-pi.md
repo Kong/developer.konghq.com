@@ -34,10 +34,10 @@ tldr:
   a: |
     Send pi requests through {{site.ai_gateway}} with a short-lived Okta sign-in instead of a long-lived API key.
     Remove any saved `kong` entry from the pi `auth.json` first, because pi sends a saved key instead of a kong-harnesses token.
-    Then create an AI Model and a kong-harnesses profile, sign in, activate the profile, and validate the setup with `kong-harnesses doctor`.
+    Then create an AI Model and a kong-harnesses profile, sign in, apply the profile, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
-  - text: Sign in with kong-harnesses
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses errors and exit codes
     url: /kong-harnesses/errors/
@@ -106,7 +106,7 @@ kong-harnesses profile create \
   --model claude-sonnet-5-5
 ```
 
-This guide sets up only pi, so you can ignore warnings about other agent CLIs.
+This guide sets up only pi, so you can ignore warnings about other coding harnesses.
 
 ## Clear any saved kong key in pi
 
@@ -117,12 +117,12 @@ Open `auth.json` in pi's agent directory, which is `~/.pi/agent/auth.json` by de
 
 {% include kong-harnesses/sign-in-login-steps.md cli_name="pi" profile="quickstart" %}
 
-## Activate the profile
+## Apply the profile
 
-Configure pi to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+Configure pi to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
 ```sh
-kong-harnesses profile activate quickstart --client pi
+kong-harnesses profile apply quickstart --client pi
 ```
 
 ## Validate

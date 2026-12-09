@@ -33,10 +33,10 @@ tldr:
   q: How do I sign in to omp with kong-harnesses?
   a: |
     Send omp requests through {{site.ai_gateway}} with a short-lived Okta sign-in instead of a long-lived API key.
-    Create an AI Model and a kong-harnesses profile, sign in, activate the profile, and validate the setup with `kong-harnesses doctor`.
+    Create an AI Model and a kong-harnesses profile, sign in, apply the profile, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
-  - text: Sign in with kong-harnesses
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses errors and exit codes
     url: /kong-harnesses/errors/
@@ -107,18 +107,18 @@ kong-harnesses profile create \
   --model claude-sonnet-5-5
 ```
 
-This guide sets up only omp, so you can ignore warnings about other agent CLIs.
+This guide sets up only omp, so you can ignore warnings about other coding harnesses.
 
 ## Sign in to the profile
 
 {% include kong-harnesses/sign-in-login-steps.md cli_name="omp" profile="quickstart" %}
 
-## Activate the profile
+## Apply the profile
 
-Configure omp to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+Configure omp to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
 ```sh
-kong-harnesses profile activate quickstart --client omp
+kong-harnesses profile apply quickstart --client omp
 ```
 
 ## Validate

@@ -1,6 +1,6 @@
 ---
 title: Remove kong-harnesses
-description: Sign out of profiles, clean up agent CLI settings, delete installed profiles, and uninstall kong-harnesses on macOS, Linux, and Windows.
+description: Sign out of profiles, clean up coding harness settings, delete installed profiles, and uninstall kong-harnesses on macOS, Linux, and Windows.
 content_type: how_to
 permalink: /kong-harnesses/remove-kong-harnesses/
 breadcrumbs:
@@ -22,10 +22,10 @@ tags:
 automated_tests: false
 
 tldr:
-  q: How do I remove kong-harnesses and undo its agent CLI setup?
+  q: How do I remove kong-harnesses and undo its coding harness setup?
   a: |
     Run `kong-harnesses logout --profile PROFILE_NAME` for each profile.
-    Then run `kong-harnesses profile cleanup` to restore agent CLI settings, and run `kong-harnesses profile delete PROFILE_NAME` to delete each user profile.
+    Then run `kong-harnesses profile cleanup` to restore coding harness settings, and run `kong-harnesses profile delete PROFILE_NAME` to delete each user profile.
     Finally, uninstall kong-harnesses with the package manager or installer that installed it.
 
 related_resources:
@@ -33,9 +33,9 @@ related_resources:
     url: /kong-harnesses/delete-invalid-profiles-and-leftover-keys/
   - text: kong-harnesses
     url: /kong-harnesses/
-  - text: Install kong-harnesses for every user of a computer
-    url: /kong-harnesses/install/
-  - text: Sign in with kong-harnesses
+  - text: Install for every user of a computer
+    url: /kong-harnesses/install/#install-for-every-user-of-a-computer
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses profile cleanup
     url: /kong-harnesses/profile/cleanup/
@@ -52,12 +52,12 @@ prereqs:
         To list your installed profiles, run [`kong-harnesses profile list`](/kong-harnesses/profile/list/).
 ---
 
-Uninstalling kong-harnesses leaves behind your saved sign-ins, installed profiles, and agent CLI settings, so remove them first.
+Uninstalling kong-harnesses leaves behind your saved sign-ins, installed profiles, and coding harness settings, so remove them first.
 Run these steps in order, in your own user account, in a desktop session that can reach your system password store.
 
 ## Sign out of each profile
 
-Sign out of each installed profile before you clean up agent CLI settings or delete profiles, because `logout` needs the stored profile to revoke the sign-in.
+Sign out of each installed profile before you clean up coding harness settings or delete profiles, because `logout` needs the stored profile to revoke the sign-in.
 Run `kong-harnesses profile list` to see your installed profile names, and replace `PROFILE_NAME` with each name.
 
 A profile marked `installed for every user by your administrator` is machine-wide.
@@ -75,15 +75,15 @@ Sign out of it before your administrator removes the {{ site.claude_code }} flee
 If `logout` fails, complete the step that its message names, then run `logout` again.
 For an invalid user profile or gateway MCP server keys that stay after `logout`, follow [Delete invalid profiles and leftover gateway MCP server keys](/kong-harnesses/delete-invalid-profiles-and-leftover-keys/).
 
-## Clean up agent CLI settings
+## Clean up coding harness settings
 
-`kong-harnesses setup` and `kong-harnesses profile activate` change the settings of each agent CLI that they configure.
-[`kong-harnesses profile cleanup`](/kong-harnesses/profile/cleanup/) restores the values that those settings held before activation and removes anything that kong-harnesses added.
+`kong-harnesses setup` and `kong-harnesses profile apply` change the settings of each coding harness that they configure.
+[`kong-harnesses profile cleanup`](/kong-harnesses/profile/cleanup/) restores the values that those settings held before `profile apply` and removes anything that kong-harnesses added.
 It doesn't take a profile name, sign you out, or delete a profile.
 
-Without `--client`, `profile cleanup` works on every supported agent CLI.
-To clean up one agent CLI, add `--client CLIENT_NAME`, for example `--client claude-code`.
-On a computer with a {{ site.claude_code }} fleet build, activating a profile at the user level also changes user-level settings.
+Without `--client`, `profile cleanup` works on every supported coding harness.
+To clean up one coding harness, add `--client CLIENT_NAME`, for example `--client claude-code`.
+On a computer with a {{ site.claude_code }} fleet build, applying a profile at the user level also changes user-level settings.
 Managed fleet settings don't clear those changes, so run `profile cleanup`.
 
 1. Preview the changes that `profile cleanup` would make:
@@ -98,7 +98,7 @@ Managed fleet settings don't clear those changes, so run `profile cleanup`.
    kong-harnesses profile cleanup
    ```
 
-`profile cleanup` changes only the values that kong-harnesses owns, and leaves the values that you edited after activation.
+`profile cleanup` changes only the values that kong-harnesses owns, and leaves the values that you edited after `profile apply`.
 Its output names the settings that hold your edits.
 
 If `profile cleanup` can't finish, complete the step that its message names, then run `profile cleanup` again.
@@ -115,7 +115,7 @@ Only an administrator can remove a machine-wide profile.
    kong-harnesses profile delete PROFILE_NAME
    ```
 
-If an agent CLI still uses the profile, `profile delete` names the next step, such as running `kong-harnesses profile cleanup --client CLIENT_NAME`.
+If a coding harness still uses the profile, `profile delete` names the next step, such as running `kong-harnesses profile cleanup --client CLIENT_NAME`.
 If managed settings run the profile, ask your administrator to remove the fleet build.
 For any other step in the message, complete it.
 Then run `profile delete` again.
@@ -132,7 +132,7 @@ Confirm the cleanup before you uninstall kong-harnesses, because these commands 
    kong-harnesses profile list
    ```
 
-1. With `KONG_HARNESSES_PROFILE` unset, confirm that cleaned agent CLIs show no active kong-harnesses settings:
+1. With `KONG_HARNESSES_PROFILE` unset, confirm that cleaned coding harnesses don't show active kong-harnesses settings:
 
    ```sh
    kong-harnesses status

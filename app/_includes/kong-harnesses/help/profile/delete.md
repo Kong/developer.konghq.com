@@ -22,11 +22,13 @@ Examples:
   kong-harnesses profile delete work
 
 Flags:
-      --auto-approve   delete the profile without asking you to type its name
-  -h, --help           help for delete
+      --auto-approve               delete the profile without asking you to type its name
+      --claude-config-dir folder   the Claude Code folder to use
+  -h, --help                       help for delete
 
 Global Flags:
       --client client     the one agent client to work on: claude-code
       --log-file path     write the debug log to this path instead of stderr
       --log-level level   the log level: trace, debug, info, warn, error; debug and trace also write the debug log (default error)
+      --verbose           print every row of a report on a terminal, also the rows that say nothing changed, and every field of a profile to import
 ```

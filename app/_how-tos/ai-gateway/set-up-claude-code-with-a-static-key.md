@@ -36,15 +36,15 @@ tags:
 related_resources:
   - text: Proxy AI CLI tools through {{site.ai_gateway}}
     url: /ai-gateway/ai-clis/
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
   - text: AI Auth Strategy entity
     url: /ai-gateway/entities/ai-auth-strategy/
   - text: AI Consumer entity
     url: /ai-gateway/entities/ai-consumer/
   - text: kong-harnesses login
     url: /kong-harnesses/login/
-  - text: "{{ site.claude_code }} features behind the gateway"
+  - text: "{{ site.claude_code }} behind the gateway"
     url: /kong-harnesses/claude-code-features-behind-the-gateway/
 
 prereqs:
@@ -82,7 +82,7 @@ tldr:
   a: |
     Create an AI Consumer with an API key, and protect an AI Model with a `key-auth` AI Auth Strategy.
     Create a kong-harnesses profile with `kong-harnesses profile create --sign-in static-key`.
-    Run `kong-harnesses login --profile <profile>` to save the key, and `kong-harnesses profile activate <profile> --client claude-code` to configure {{ site.claude_code }}.
+    Run `kong-harnesses login --profile <profile>` to save the key, and `kong-harnesses profile apply <profile> --client claude-code` to configure {{ site.claude_code }}.
 
 cleanup:
   inline:
@@ -267,8 +267,6 @@ kong-harnesses profile create --name quickstart --sign-in static-key --gateway-o
 ```
 
 kong-harnesses saves the profile and installs it on this computer.
-It also sends a test request without the key to the gateway route of each agent CLI that the profile sets up.
-This guide sets up only {{ site.claude_code }}, so you can ignore warnings about other agent CLIs.
 
 {:.info}
 > For production, use an `https://` gateway origin and publish the profile as [Profile hosting](/kong-harnesses/profiles-for-administrators/#profile-hosting) describes.
@@ -377,16 +375,16 @@ Each time the Keychain asks whether kong-harnesses can use the saved key, click 
 
 If your computer keeps a clipboard history, delete the key from it too.
 
-Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/):
+Configure {{ site.claude_code }} to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/):
 
 ```sh
-kong-harnesses profile activate quickstart --client claude-code
+kong-harnesses profile apply quickstart --client claude-code
 ```
 
-`profile activate` sends a test request with the key to the gateway, writes the {{ site.claude_code }} settings, and then runs the `doctor` checks.
+`profile apply` reads the gateway model list with the key, writes the {{ site.claude_code }} settings, and then runs the `doctor` checks.
 It shows each problem that it finds with a fix.
 Fix the problems and run the same command again.
-If `profile activate` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
+If `profile apply` asks to install the gateway prices for `/cost`, you can decline, because the install needs administrator rights.
 
 ## Validate
 

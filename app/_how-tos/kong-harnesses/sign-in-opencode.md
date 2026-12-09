@@ -33,15 +33,15 @@ tldr:
   q: How do I sign in to OpenCode with kong-harnesses?
   a: |
     Send OpenCode requests through {{site.ai_gateway}} with a short-lived Okta sign-in from the OpenCode gateway plugin instead of a long-lived API key.
-    Create an AI Model and a kong-harnesses profile, activate the profile, sign in with `opencode auth login`, and validate the setup with `kong-harnesses doctor`.
+    Create an AI Model and a kong-harnesses profile, apply the profile, sign in with `opencode auth login`, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
-  - text: Sign in with kong-harnesses
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses errors and exit codes
     url: /kong-harnesses/errors/
-  - text: kong-harnesses profile activate
-    url: /kong-harnesses/profile/activate/
+  - text: kong-harnesses profile apply
+    url: /kong-harnesses/profile/apply/
   - text: kong-harnesses doctor
     url: /kong-harnesses/doctor/
 
@@ -116,10 +116,10 @@ faqs:
     a: |
       Run `kong-harnesses doctor --profile quickstart --client opencode` and apply the findings in the report:
 
-      * **Profile doesn't configure OpenCode:** Run [`kong-harnesses profile get quickstart`](/kong-harnesses/profile/get/) to see which agent CLIs the profile configures.
-        Recreate the profile with [`kong-harnesses profile create`](/kong-harnesses/profile/create/), or import an updated profile from your administrator with [`kong-harnesses profile import`](/kong-harnesses/profile/import/), then run `kong-harnesses profile activate quickstart --client opencode`.
+      * **Profile doesn't configure OpenCode:** Run [`kong-harnesses profile get quickstart`](/kong-harnesses/profile/get/) to see which coding harnesses the profile configures.
+        Recreate the profile with [`kong-harnesses profile create`](/kong-harnesses/profile/create/), or import an updated profile from your administrator with [`kong-harnesses profile import`](/kong-harnesses/profile/import/), then run `kong-harnesses profile apply quickstart --client opencode`.
       * **`npm` or `plugin` check fails:** Follow the `fix:` lines in the report to restore registry access or remove a stale cached plugin.
-      * **`redirect_uri` mismatch at sign-in:** Set `"redirectURI"` in the plugin options to the callback URL named by `doctor`, or remove the manual plugin entry and run `kong-harnesses profile activate quickstart --client opencode` again.
+      * **`redirect_uri` mismatch at sign-in:** Set `"redirectURI"` in the plugin options to the callback URL named by `doctor`, or remove the manual plugin entry and run `kong-harnesses profile apply quickstart --client opencode` again.
 
       Start `opencode` once to install the plugin, exit it, and run the OpenCode sign-in command again.
 ---
@@ -147,14 +147,14 @@ kong-harnesses profile create \
   --model claude-sonnet-5-5
 ```
 
-This guide sets up only OpenCode, so you can ignore warnings about other agent CLIs.
+This guide sets up only OpenCode, so you can ignore warnings about other coding harnesses.
 
-## Activate the profile
+## Apply the profile
 
-Configure OpenCode to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/), so the OpenCode configuration names the gateway plugin:
+Configure OpenCode to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/), so the OpenCode configuration names the gateway plugin:
 
 ```sh
-kong-harnesses profile activate quickstart --client opencode
+kong-harnesses profile apply quickstart --client opencode
 ```
 
 Start OpenCode once to download and cache the gateway plugin, then exit:

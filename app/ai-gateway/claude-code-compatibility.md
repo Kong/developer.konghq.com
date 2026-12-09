@@ -37,6 +37,7 @@ Kong runs automated compatibility tests on each new {{ site.claude_code }} relea
 These tests verify that {{site.ai_gateway}} forwards {{ site.claude_code }} requests to model providers without breaking tool calls, sub-agents, or required protocol fields.
 
 When a release fails in a tested mode, Kong lists the affected release, what breaks, and how to avoid it in [{{ site.claude_code }} release known issues](/ai-gateway/claude-code-known-issues/).
+For the kong-harnesses features on each {{site.ai_gateway}} version, see [kong-harnesses compatibility](/kong-harnesses/install/#compatibility).
 
 ## Provider modes
 

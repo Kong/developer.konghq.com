@@ -33,15 +33,15 @@ tldr:
   q: How do I sign in to Hermes Agent with kong-harnesses?
   a: |
     Send Hermes Agent requests through {{site.ai_gateway}} with a short-lived Okta sign-in from the Hermes Agent gateway plugin instead of a long-lived API key.
-    Create an AI Model and a kong-harnesses profile, activate the profile, sign in with `hermes auth add kong-ai-gateway`, and validate the setup with `kong-harnesses doctor`.
+    Create an AI Model and a kong-harnesses profile, apply the profile, sign in with `hermes auth add kong-ai-gateway`, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
-  - text: Sign in with kong-harnesses
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses errors and exit codes
     url: /kong-harnesses/errors/
-  - text: kong-harnesses profile activate
-    url: /kong-harnesses/profile/activate/
+  - text: kong-harnesses profile apply
+    url: /kong-harnesses/profile/apply/
   - text: kong-harnesses doctor
     url: /kong-harnesses/doctor/
 
@@ -116,10 +116,10 @@ cleanup:
       include_content: cleanup/products/ai-gateway
 
 faqs:
-  - q: What happens if I activate a Hermes Agent profile with a different gateway or issuer?
+  - q: What happens if I apply a Hermes Agent profile with a different gateway or issuer?
     a: |
       Each Hermes Agent sign-in applies only to the gateway and issuer configured when you sign in.
-      If you activate a profile with a different gateway or issuer, run `hermes auth add kong-ai-gateway` again and restart Hermes Agent.
+      If you apply a profile with a different gateway or issuer, run `hermes auth add kong-ai-gateway` again and restart Hermes Agent.
 ---
 
 Hermes Agent manages its own authentication through the {{ site.ai_gateway_name }} model-provider plugin.
@@ -147,14 +147,14 @@ kong-harnesses profile create \
   --audience-parameter audience
 ```
 
-This guide sets up only Hermes Agent, so you can ignore warnings about other agent CLIs.
+This guide sets up only Hermes Agent, so you can ignore warnings about other coding harnesses.
 
-## Activate the profile
+## Apply the profile
 
-Configure Hermes Agent to use the profile with [`kong-harnesses profile activate`](/kong-harnesses/profile/activate/), so kong-harnesses writes the gateway and OIDC settings to `~/.hermes/config.yaml`:
+Configure Hermes Agent to use the profile with [`kong-harnesses profile apply`](/kong-harnesses/profile/apply/), so kong-harnesses writes the gateway and OIDC settings to `~/.hermes/config.yaml`:
 
 ```sh
-kong-harnesses profile activate quickstart --client hermes
+kong-harnesses profile apply quickstart --client hermes
 ```
 
 ## Sign in through Hermes Agent
@@ -167,7 +167,7 @@ Sign in to the `kong-ai-gateway` provider so the plugin saves your gateway crede
    hermes auth add kong-ai-gateway
    ```
 
-   The plugin reads the settings that `profile activate` wrote, so the command doesn't need extra flags.
+   The plugin reads the settings that `profile apply` wrote, so the command doesn't need extra flags.
 1. Complete the sign-in in your browser, then restart Hermes Agent.
 
 ## Validate
