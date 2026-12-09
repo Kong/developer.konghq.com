@@ -1,8 +1,10 @@
 import { test, expect } from "../fixtures/index.js";
 import { canonicalUrl } from "../support/canonical.js";
+import { llmsPaths, sitemapPaths } from "../support/discovery.js";
 
 const INDEXED = "follow,index";
 const NOT_INDEXED = "nofollow,noindex";
+const PREVIOUS_MAJOR_PATHS = ["/ai-gateway/v1/", "/mesh/v2/"];
 
 const evergreenPages = [
   {
@@ -135,9 +137,8 @@ test.describe("sitemap", () => {
     const response = await request.get("/sitemap.xml");
 
     await expect(response).toBeOK();
-    const body = await response.text();
 
-    expect(body).not.toContain("/ai-gateway/v1/");
+    expect(previousMajorPaths(sitemapPaths(await response.text()))).toEqual([]);
   });
 });
 
@@ -146,8 +147,11 @@ test.describe("llms.txt", () => {
     const response = await request.get("/llms.txt");
 
     await expect(response).toBeOK();
-    const body = await response.text();
 
-    expect(body).not.toContain("/ai-gateway/v1/");
+    expect(previousMajorPaths(llmsPaths(await response.text()))).toEqual([]);
   });
 });
+
+function previousMajorPaths(paths: string[]): string[] {
+  return paths.filter((path) => PREVIOUS_MAJOR_PATHS.some((root) => path.startsWith(root)));
+}
