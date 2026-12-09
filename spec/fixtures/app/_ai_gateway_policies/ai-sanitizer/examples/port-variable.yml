@@ -5,10 +5,14 @@ name: pii-sanitizer-port
 display_name: PII Sanitizer Port
 type: ai-sanitizer
 variables:
+  host:
+    description: The sanitizer service's host
+    value: $SANITIZER_SERVICE_HOST
   port:
     description: The sanitizer service's port
     value: $SANITIZER_SERVICE_PORT
 config:
+  host: ${host}
   port: ${port}
 tools:
   - konnect-api

@@ -58,14 +58,14 @@ Unsupported product {{include.presenter.product}}
 {% endcase %}
 {% endif %}
 
-{% if include.presenter.variable_names.size > 0 %}
+{% if include.presenter.variable_declarations.size > 0 %}
 
 This example requires the following variables to be added to your manifest. You can specify values at runtime by setting `TF_VAR_name=value`.
 
 ```
-{% for variable in include.presenter.variable_names -%}
-variable "{{ variable }}" {
-  type = string
+{% for declaration in include.presenter.variable_declarations -%}
+variable "{{ declaration.name }}" {
+  type = {{ declaration.type }}
 }
 {% endfor -%}
 ```
