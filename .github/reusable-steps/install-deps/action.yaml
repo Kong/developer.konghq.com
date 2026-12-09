@@ -5,7 +5,7 @@ runs:
   steps:
     # Configure Ruby to build Jekyll site
     - name: Set up Ruby
-      uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+      uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
       with:
         ruby-version: .ruby-version
 
@@ -30,7 +30,7 @@ runs:
       shell: bash
       run: |
         # Corepack is no longer bundled with Node.js 25 and later, so install it first
-        npm install -g corepack@0.36.0
+        npm install -g corepack@0.37.0
         corepack enable
 
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
