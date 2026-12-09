@@ -25,7 +25,7 @@ tags:
   - governance
   - cost-management
 
-description: "Reference for budgets in {{site.ai_cost_management}}. Covers the usage a budget tracks, how its limit and budget window work, and how notification rules and channels alert you as spend grows."
+description: "Reference for budgets in {{site.ai_cost_management}}. Covers the usage a budget tracks, how its limit and budget window work, how a budget can block requests at its limit, and how notification rules and channels alert you as spend grows."
 
 schema:
   api: konnect/ai-cost-management
@@ -49,6 +49,8 @@ related_resources:
     url: /ai-cost-management/set-up-a-budget-with-email-alerts/
   - text: Set up a budget with Slack alerts
     url: /ai-cost-management/set-up-a-budget-with-slack-alerts/
+  - text: Block AI requests at a budget limit
+    url: /ai-cost-management/block-requests-at-a-budget-limit/
 ---
 
 ## What is a budget?
@@ -56,7 +58,8 @@ related_resources:
 A budget in {{site.ai_cost_management}} tracks AI spend against a limit and sends alerts as spend approaches it.
 If a team's AI usage can run past what your organization planned to spend, budgets give you an early signal while there's still time to react.
 
-Budgets only observe spend and send alerts, so requests continue after spend reaches the limit.
+By default, a budget only observes spend and sends alerts, so requests continue after spend reaches the limit.
+A budget can also [block requests at the limit](#block-requests-at-the-limit) on the {{site.ai_gateway}} instances where blocking is enabled.
 
 You can send budget alerts to [notification channels](/ai-cost-management/notification-channels/).
 
@@ -87,6 +90,9 @@ rows:
   - use_case: Get an early warning
     description: |
       Add notification thresholds below the limit, like 50 and 80 percent, to alert people while there's time to react. A threshold above 100 percent alerts on spend beyond the limit. 
+  - use_case: Stop spend at the limit
+    description: |
+      Set a budget to block requests, so {{site.ai_gateway}} refuses the requests it covers once spend reaches the limit.
 {% endtable %}
 <!--vale on-->
 
@@ -205,6 +211,184 @@ Consecutive windows have the same length and align to an anchor.
 Windows start a whole number of intervals before or after the anchor, in the local time of the anchor's time zone.
 Calendar units like months therefore stay aligned to the calendar.
 A window that would start on a day its month doesn't have, like the 31st, starts on the last day of that month.
+
+## Block requests at the limit
+
+You can choose between two behaviors when spend reaches the limit:
+
+* **Observe only** (`posture: advisory`): {{site.ai_cost_management}} records the spend, and requests continue. This is the default.
+* **Block requests** (`posture: enforce`): Each {{site.ai_gateway}} with blocking enabled refuses the requests that the budget covers until the budget window ends or you lift the block.
+
+### Enable blocking for a gateway
+
+Budget blocking happens only on the {{site.ai_gateway}} instances where an administrator has enabled it.
+A budget set to block requests doesn't block anything until at least one gateway has blocking enabled.
+
+Before you enable blocking for a gateway, make sure you have the following:
+* The AI Gateways Admin role on the gateway.
+* Self-managed data planes started with `KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on`, because {{site.ai_cost_management}} installs the blocker as a [streamed custom policy](/ai-gateway/entities/ai-custom-policy/#streaming-mode).
+  If a data plane of the gateway reports this setting as off, or doesn't report it, enabling blocking fails.
+
+To enable blocking for a gateway:
+1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
+1. In the Cost Management sidebar, click **Attribution**.
+1. Click the **Gateways** tab.
+1. In the row of the gateway, enable **Budget blocking**.
+
+When you enable blocking, {{site.ai_cost_management}} also installs the [attribution plugin](/ai-cost-management/attribution/) on the gateway if it doesn't have it, or updates the plugin if its version is older.
+The blocker reads each request's cost tags from that plugin.
+From then on, the gateway's usage includes the OIDC groups of each request's bearer token, so budgets scoped by those groups start counting that gateway's usage.
+
+To disable blocking for a gateway, disable **Budget blocking** in the gateway's row.
+Disabling blocking lifts every block on that gateway at once, and leaves the attribution plugin installed.
+
+### Create a blocking budget
+
+To create a budget that blocks requests in the {{site.konnect_short_name}} UI, select **Block requests** under **At the limit** when you [set up a budget](#set-up-a-budget).
+
+To create a blocking budget with the API, set `posture` to `enforce`.
+For a complete walkthrough, see [Block AI requests at a budget limit](/ai-cost-management/block-requests-at-a-budget-limit/).
+The following budget gives every user their own limit of 50 US dollars each calendar month, and blocks each user's requests once they reach it:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/budgets
+status_code: 201
+method: POST
+headers:
+  - 'Content-Type: application/json'
+  - 'Accept: application/json, application/problem+json'
+body:
+  name: per-user-monthly-cap
+  effect: limit
+  posture: enforce
+  scope:
+    filters: []
+    each: subject
+  limit:
+    currency: USD
+    value: "50"
+  window:
+    type: fixed
+    interval: P1M
+    anchored_at: "2026-01-01T00:00:00+00:00[UTC]"
+{% endkonnect_api_request %}
+<!--vale on-->
+
+A blocking budget's window can be at most 12 months.
+
+### Blocked requests
+
+If a request is in the scope of a blocking budget that has reached its limit, {{site.ai_gateway}} rejects the request.
+The request never reaches the model provider.
+The following example is the response to a blocked request, with a problem document that names the budget:
+
+```json
+{
+  "type": "https://iana.org/assignments/http-problem-types#quota-exceeded",
+  "title": "Request cannot be satisfied as assigned quota has been exceeded",
+  "status": 429,
+  "detail": "A budget that covers this request has reached its limit.",
+  "violated-policies": ["0198c5b6-b000-7000-8000-000000000201"]
+}
+```
+{:.no-copy-code}
+
+AI Policies that run earlier in the request, like the [AI Semantic Cache Policy](/ai-gateway/policies/ai-semantic-cache/) or a guardrail that calls a model, still run on a blocked request, so any model calls they make still cost money.
+
+### Which requests a budget can block
+
+{{site.ai_gateway}} blocks a request only when the request matches the budget's scope.
+To match the scope, {{site.ai_gateway}} reads the following values from each request:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Field
+    key: field
+  - title: Value read from the request
+    key: reads
+rows:
+  - field: "`subject`, `subject_type`, `subject_id`"
+    reads: "The {{site.identity}} principal. If there's no principal, the [AI Consumer](/ai-gateway/entities/ai-consumer/). If there's no AI Consumer, the OIDC subject."
+  - field: "`team`"
+    reads: The principal's teams.
+  - field: "`group`"
+    reads: "The principal's groups, the AI Consumer's [AI Consumer Groups](/ai-gateway/entities/ai-consumer-group/), and the OIDC groups in the bearer token."
+  - field: "`tags.KEY`"
+    reads: "The tags that the [attribution plugin](/ai-cost-management/attribution/#tags-and-headers) builds from the request headers, the bearer token claims, and the operator tags."
+  - field: "`model`, `provider`, `request_mode`"
+    reads: "The model, provider, and request mode of the target. Only on model calls."
+  - field: "`cost_center`"
+    reads: None. A filter on cost center never blocks requests.
+{% endtable %}
+<!--vale on-->
+
+Keep the following rules in mind when you scope a blocking budget:
+* To make sure callers can't avoid the limit, scope the budget by subject, group, or team.
+* A tag from a request header depends on what the caller sends. A budget scoped by that tag blocks only the callers that send the header.
+* A budget scoped only by cost center never blocks requests. The same applies to a budget with an individual limit split by cost center.
+* If the scope uses a field that {{site.ai_gateway}} can't read on every request, the budget blocks only part of the usage it counts. The budget lists that field in [`enforcement.unread_fields`](/api/konnect/ai-cost-management/v1/#/operations/get-cost-budget).
+* An organization-wide blocking budget that reaches its limit blocks every caller, including unauthenticated callers.
+
+### Priority and exemptions
+
+When several budgets cover a request, priority sets which budgets can block it.
+Priority 1 is the highest, and 100 is the default and the lowest.
+Blocking applies priority with the following rules:
+* Only the matching budgets with the highest priority apply, and a request must pass each of them.
+* A higher-priority limit replaces lower-priority limits for the usage in its scope. To apply two limits together, give them the same priority.
+* An exemption excludes the usage in its scope from lower-priority limits until its end time. An exemption doesn't set a limit.
+* An exemption can't exclude a priority 1 limit. Use priority 1 for limits that must always apply.
+* Balances and notification rules ignore priority. A budget that a higher-priority budget excludes still counts spend and sends alerts.
+
+When the gateway can't tell whether a higher-priority budget covers a request, the lower-priority budget doesn't block the request.
+
+An exemption is a budget with `effect` set to `exempt` and an end time in `validity.ends_at`.
+For example, the following exemption lets one person keep working through an incident, past any lower-priority cap, until January 1, 2027.
+Replace `PRINCIPAL_ID` with the ID of the person's principal:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/budgets
+status_code: 201
+method: POST
+headers:
+  - 'Content-Type: application/json'
+  - 'Accept: application/json, application/problem+json'
+body:
+  name: incident-override
+  effect: exempt
+  priority: 50
+  scope:
+    filters:
+      - field: subject
+        op: eq
+        value: principal/$PRINCIPAL_ID
+  validity:
+    ends_at: "2027-01-01T00:00:00Z"
+{% endkonnect_api_request %}
+<!--vale on-->
+
+### Lift a block
+
+A block lifts on the data plane as soon as the budget window ends.
+To lift a block earlier, do one of the following:
+* Raise the budget's limit.
+* Set the budget back to observe only, with `posture` set to `advisory`.
+* Delete the budget.
+* Add a higher-priority [exemption](#priority-and-exemptions) that covers the blocked requests.
+* Disable blocking for the gateway.
+
+Disabling blocking lifts every block on that gateway at once.
+The other changes take effect after the next recomputation and configuration delivery, usually within a minute or two.
+
+### When blocking fails
+
+A failure lets requests through, or keeps the blocking rules that a gateway already has:
+* A gateway that can't run the blocking rules, like a gateway earlier than version 2.4, lets every request through.
+* If someone removes or disables the attribution plugin's policy, budgets scoped by a tag or an OIDC group stop blocking on that gateway until the plugin is back.
+* If {{site.ai_cost_management}} stops recomputing blocks, existing blocks stay until each budget window ends. Raising a limit or adding an exemption doesn't lift them until then, but disabling blocking does.
 
 ## Budget balance
 
@@ -440,6 +624,7 @@ To create a sample budget:
 1. From the **Budget type** dropdown menu, select "Organization-wide".
 1. In the **Spend limit** field, enter a number in USD.
 1. From the **Resets** dropdown menu, select a time frame.
+1. *(Optional)* To [block requests at the limit](#block-requests-at-the-limit), under **At the limit**, select **Block requests**.
 1. *(Optional)* From the **Notification threshold** dropdown menu, select the thresholds that send alerts.
 1. *(Optional)* From the **Notify** dropdown menu, select the channels that receive alerts.
 1. In the **Name** field, enter `organization-monthly-budget`.
@@ -479,6 +664,10 @@ body:
     anchor: "2026-01-01T00:00:00+00:00[UTC]"
 {% endkonnect_api_request %}
 <!--vale on-->
+
+This budget observes spend only.
+To block requests at the limit, add `posture: enforce` to the request.
+See [Create a blocking budget](#create-a-blocking-budget).
 
 To alert a channel as spend grows, send a `PUT` request to the [`/v1/ai-cost-management/budgets/{budgetId}/notification-rule` endpoint](/api/konnect/ai-cost-management/v1/#/operations/replace-notification-rule). 
 Replace `BUDGET_ID` with the `id` of the budget and `CHANNEL_ID` with the `id` of the channel, both from the create responses:
@@ -535,7 +724,7 @@ To change either one, delete the budget and create a new one.
 
 ## Limitations
 
-* Budgets observe spend and send alerts. Requests continue after spend reaches the limit.
+* {{site.ai_gateway}} can't read a request's cost center, so a budget scoped only by cost center can't block requests.
 * Budget windows are fixed and aligned to an anchor.
 * Limits use USD.
 * A budget's scope and budget window can't change after you create it.
