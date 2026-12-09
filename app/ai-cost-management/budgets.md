@@ -161,43 +161,41 @@ The [subject and group fields](#schema-aicost-limit-budget-input-scope-filters-a
 A filter group combines several filters with `and` or `or`, and a group can contain further groups.
 A scope allows at most 15 conditions in total, nested at most 4 groups deep.
 
-### Pooled and individual limits
+### Pooled and individual caps
 
 Budgets can apply their spend limits in one of the following ways:
 
 <!--vale off-->
 {% table %}
 columns:
-  - title: Limit type
-    key: limit_type
+  - title: Cap type
+    key: cap_type
   - title: Description
     key: description
   - title: When to use
     key: when_to_use
 rows:
-  - limit_type: "Pooled limit"
+  - cap_type: "Pooled cap"
     description: |
-      In a pooled limit, one limit applies to all the usage in scope.
+      With a pooled cap, one limit applies to all the usage in scope.
       A budget pools its usage by default.
       <br><br>
-      A pooled limit can cover the usage that matches a set of filters, or all usage in your organization.
+      A pooled cap can cover the usage that matches a set of filters, or all usage in your organization.
     when_to_use: |
-      Choose a pooled limit when the usage in scope shares one allowance, like a team with a single monthly allowance.
-  - limit_type: "Individual limit"
+      Choose a pooled cap when the usage in scope shares one allowance, like a team with a single monthly allowance.
+  - cap_type: "Individual cap"
     description: |
-      With an individual limit, you choose a field to split the budget by, and every value of that field gets its own limit.
+      With an individual cap, you choose a field to split the budget by, and every value of that field gets its own limit.
       Each value gets a derived budget with the same limit.
       Usage with no value for that field doesn't count toward any derived budget.
       One budget covers all of its values, so you don't create a budget for each one.
     when_to_use: |
-      Choose an individual limit when every value needs the same cap, like every user or every model.
+      Choose an individual cap when every value needs the same limit, like every user or every model.
 {% endtable %}
 <!--vale on-->
 
-In the {{site.konnect_short_name}} UI, a pooled limit is a **Pooled cap**, and an individual limit is an **Individual cap**.
-
-Either limit works with any scope, including a scope with no filters, which covers all usage in your organization.
-For example, a pooled limit on an empty scope is one limit for your whole organization, and an individual limit on an empty scope gives every user, provider, or model the same cap.
+Either cap works with any scope, including a scope with no filters, which covers all usage in your organization.
+For example, a pooled cap on an empty scope is one limit for your whole organization, and an individual cap on an empty scope gives every user, provider, or model the same limit.
 
 ## Limit and budget window
 
@@ -255,7 +253,7 @@ rows:
 
 To see a budget's balance in the {{site.konnect_short_name}} UI, open the budget from **Cost Management** > **Budgets**.
 For a budget with an individual cap, the **Entity consumption** table lists the spend and remaining limit of each user or group.
-The table includes users and groups that you selected, even if they have no usage yet.
+The table includes users and groups that you selected, even if they don't have any usage yet.
 
 ## Notification rules
 
@@ -285,69 +283,10 @@ A threshold that spend has already reached in the current budget window sends an
 ### Recipients
 
 Recipients are people that a notification rule emails directly, in addition to its channels.
-A rule can turn on the following recipients:
+You cna select the following recipients:
 
 * **Affected user**: The person whose spend reached the threshold.
-* **Team manager**: The manager of the person's team, or the manager of the team whose spend reached the threshold. The rule can also alert the managers above them, up to [10 levels](#team-manager-levels).
-
-{:.info}
-> Recipients are available only to some organizations.
-> When recipients aren't available, the {{site.konnect_short_name}} UI hides them, and the API rejects a rule that turns one on.
-
-Recipients get alerts by email only.
-{{site.ai_cost_management}} uses each person's current email address in {{site.identity}}, so an address change applies to the next alert.
-To set the addresses, use the [org structure upload](/ai-cost-management/org-chart/#org-structure-file) or your identity provider.
-
-Each address gets one email per alert, even when a channel of the same rule also lists it.
-Recipients get the same wording as channels, including a [custom message](#custom-message).
-A team manager's email also says why they get the alert.
-
-#### Budgets that can have recipients
-
-Which recipients a rule can have depends on the budget's scope:
-
-<!--vale off-->
-{% table %}
-columns:
-  - title: Budget for
-    key: budget
-  - title: Affected user
-    key: subject
-  - title: Team manager
-    key: team_manager
-rows:
-  - budget: |
-      A person: a budget with `"each": "subject"`, or a budget that filters on one user with `subject eq principal/UUID`.
-      A [spend limit](/ai-cost-management/org-chart/#set-a-spend-limit-on-a-team-or-user) on a user is this kind of budget.
-    subject: "Yes"
-    team_manager: "Yes"
-  - budget: |
-      A team: a budget with `"each": "team"`, or a budget that filters on one team with `team eq principal/UUID`.
-      A spend limit on a team is this kind of budget.
-    subject: "No"
-    team_manager: "Yes"
-  - budget: Any other budget
-    subject: "No"
-    team_manager: "No"
-{% endtable %}
-<!--vale on-->
-
-To make a filtered budget eligible for recipients, use the `eq` operator, even for a single value, with the same reference in every `or` branch.
-
-#### Team manager levels
-
-The team manager recipient has a `levels` setting from 0 to 10:
-
-* When `levels` is `0`, only the team manager gets the alert.
-* When `levels` is `1`, the team manager and the manager above them get the alert.
-* Each further level adds the next manager up.
-
-For a person, the team manager is the manager of each team that the person is a direct member of.
-For a team, it's the manager of the team.
-If the org chart has fewer manager levels than `levels`, {{site.ai_cost_management}} emails each manager up to the top of the org chart.
-
-{{site.ai_cost_management}} skips inactive managers and emails the next active manager above them instead.
-Only active managers count toward `levels`.
+* **Team manager**: The manager of the person's team, or the manager of the team whose spend reached the threshold. The rule can also alert the managers above them, up to 10 levels.
 
 #### Add recipients to a rule
 
@@ -365,11 +304,6 @@ To add recipients when you [create a budget](#set-up-a-budget) for a person or a
 1. Click **Create budget**.
 
 This rule emails each user at 80% of their limit, and emails their team manager and the manager above.
-To alert only the team manager, keep **Levels above** at "0".
-
-To add recipients to an existing budget, open the budget, and in the **Notifications** section, click **Edit notifications**.
-
-On a budget that can't have a recipient, the recipient is disabled and shows the reason.
 
 {% endnavtab %}
 {% navtab "Konnect API" %}
@@ -401,12 +335,8 @@ This rule emails each user at 80% and 100% of their limit, and emails their team
 
 The `recipients` field has the following settings:
 
-* `subject`: `true` turns on the affected user.
-* `team_manager`: `null` turns off the team manager. To turn it on, set `levels` from 0 to 10.
-
-The `PUT` request replaces the whole rule.
-If you leave out `recipients`, both recipients turn off.
-If the budget [can't have a recipient](#budgets-that-can-have-recipients) that you turn on, the request returns a `400` error.
+* `subject`: `true` alerts the affected user.
+* `team_manager`: `null` doesn't alert the team manager. Set `team_manager.levels` from 0 to 10 to enable alerts for managers.
 
 {% endnavtab %}
 {% endnavtabs %}
@@ -427,10 +357,6 @@ The body is plain text of 1 to 2000 characters, and a blank line starts a new pa
 Both fields can contain placeholders in double curly braces, for example {% raw %}`{{budget.name}}`{% endraw %}.
 {{site.ai_cost_management}} replaces each placeholder with the value for that alert. 
 Monetary amounts appear in US dollars, for example `$4,125.50`.
-
-In the {{site.konnect_short_name}} UI, enable **Customize the message** in the **Message** section to edit the subject and body.
-To list the placeholders, click **Show variables**.
-The preview shows the alert with sample values.
 
 The custom message accepts any of the following placeholders:
 
@@ -578,7 +504,7 @@ A lower threshold that didn't send an alert has the same shape, with empty `deli
 
 #### Recipient deliveries
 
-The `recipient_deliveries` array lists one delivery for each [recipient](#recipients) that the rule turns on.
+The `recipient_deliveries` array lists one delivery for each [recipient](#recipients) that the rule alerts.
 The following example shows a delivered alert to the affected user and a failed alert to the team manager:
 
 ```json
@@ -603,39 +529,6 @@ The following example shows a delivered alert to the affected user and a failed 
 ```
 {:.no-copy-code}
 
-A recipient delivery has the following fields:
-
-* `recipient`: `subject` for the affected user, or `team_manager`.
-* `status`: `pending`, `delivered`, or `failed`.
-* `addresses_published`: The number of addresses that {{site.ai_cost_management}} sent the alert to. It's `null` until the delivery is `delivered`.
-* `managers_truncated`: `true` when {{site.ai_cost_management}} stopped before it reached every level of managers. It's `null` until the delivery is `delivered`.
-* `error`: The reason a delivery failed.
-
-A recipient delivery can fail with the following errors:
-
-<!--vale off-->
-{% table %}
-columns:
-  - title: Error
-    key: error
-  - title: Description
-    key: description
-rows:
-  - error: "`not_a_user`"
-    description: |
-      The person isn't an active user in {{site.identity}}.
-      For example, the subject is a `consumer/UUID` or an `oidc/...` reference.
-  - error: "`no_email_address`"
-    description: The person doesn't have an email address, and neither do any of their managers.
-  - error: "`no_team_manager`"
-    description: |
-      The person isn't a direct member of a team with a manager, or the team doesn't have a manager.
-      This error also applies when all of the person's managers are inactive.
-  - error: "`recipient_lookup_failed`"
-    description: "{{site.ai_cost_management}} couldn't read the recipients from {{site.identity}}."
-{% endtable %}
-<!--vale on-->
-
 ## Set up a budget
 
 {% navtabs "set-up-budget" %}
@@ -659,7 +552,7 @@ To create a sample budget:
 
 An Express budget resets at the start of each calendar period in UTC.
 To give each selected user or group its own limit, select "Individual cap" from the **Budget type** dropdown menu instead.
-With a group scope, the **Cap per** dropdown menu sets the field that splits the limit.
+When the scope is a group, the **Cap per** dropdown menu sets the field that splits the limit.
 
 To set the scope with filters, add labels, choose a reset anchor and time zone, set the priority, or customize the alert message, click **Advanced** instead.
 
