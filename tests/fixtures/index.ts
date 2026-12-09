@@ -2,9 +2,12 @@ import { test as base, expect, type APIRequestContext, type Page } from "@playwr
 import { seedAuthStorage, signedInDefaults, type SignedInOptions } from "./signed-in.js";
 import { baseURL } from "../support/base-url.js";
 import { INDEX_PATH, type SkillsIndex } from "../support/agent-skills.js";
+import { ConfigurationMenuComponent } from "../components/configuration-menu.component.js";
+import { RegionMarkingComponent } from "../components/region-marking.component.js";
+import { SnippetsComponent } from "../components/snippets.component.js";
 import { HowToPage } from "../pages/how-to.page.js";
+import { PolicyExamplePage } from "../pages/policy-example.page.js";
 import { SeoPage } from "../pages/seo.page.js";
-import { SnippetPage } from "../pages/snippet.page.js";
 import { VersionsPage } from "../pages/versions.page.js";
 
 export { expect };
@@ -14,9 +17,12 @@ export type { ControlPlane, SignedInOptions } from "./signed-in.js";
 export type Fixtures = {
   signedIn: SignedInOptions;
   signedInPage: Page;
+  configMenu: ConfigurationMenuComponent;
   howTo: HowToPage;
+  policyExample: PolicyExamplePage;
+  regions: RegionMarkingComponent;
   seo: SeoPage;
-  snippets: SnippetPage;
+  snippets: SnippetsComponent;
   versions: VersionsPage;
 };
 
@@ -37,12 +43,24 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     await use(new HowToPage(page));
   },
 
+  configMenu: async ({ page }, use) => {
+    await use(new ConfigurationMenuComponent(page));
+  },
+
   seo: async ({ page }, use) => {
     await use(new SeoPage(page));
   },
 
+  policyExample: async ({ page }, use) => {
+    await use(new PolicyExamplePage(page));
+  },
+
+  regions: async ({ page }, use) => {
+    await use(new RegionMarkingComponent(page));
+  },
+
   snippets: async ({ page }, use) => {
-    await use(new SnippetPage(page));
+    await use(new SnippetsComponent(page));
   },
 
   versions: async ({ page }, use) => {
