@@ -22,8 +22,13 @@ rows:
         - type: text
           config: |
             kong-harnesses sets up and manages coding harnesses to work with {{site.ai_gateway_name}}.
-            A developer signs in once, and every session after that goes through the gateway.
-            The organization provides access to its models and MCP servers, and governs that access with policy enforcement, spend tracking, and observability.
+
+            A [profile](/kong-harnesses/profile-file/) holds the gateway's address, how developers sign in, and the settings for each coding harness.
+            Developers import one from their administrator or create their own.
+
+            Each developer signs in once, with the sign-in method that the profile sets.
+            Every session after that goes through the gateway, where the organization governs access to its models and MCP servers with policy enforcement, spend tracking, and observability.
+
             For the harnesses and platforms it supports, see the [install requirements](/kong-harnesses/install/#requirements).
 
       - header:
@@ -36,6 +41,16 @@ rows:
             - You want every model request from your coding harnesses to go through {{site.ai_gateway_name}}, under each developer's own identity instead of a shared key
             - You want each coding harness's base URL, credentials, model names, and defaults set for the gateway, which can be error-prone when done manually
             - You want to set up the connection once for all developers, including company computers that you manage with an MDM tool
+
+  - columns:
+      - blocks:
+          - type: structured_text
+            config:
+              blocks:
+                - type: text
+                  text: |
+                    <img src="/assets/images/kong-harnesses/kong-harnesses-overview-light.svg" alt="Diagram of how kong-harnesses works. You import a profile shared by your admin, or create your own by answering a few questions. kong-harnesses setup loads the profile, signs you in once, keeps the sign-in in the OS secret store, and writes the coding harness settings. On your machine, the coding harness gets its token from kong-harnesses, which refreshes the token and reads and writes the sign-in in the OS secret store. With one sign-in, {{site.ai_gateway_name}} connects the coding harness to the models from your model providers and to your approved MCP servers." class="expandable-image flex dark:hidden">
+                    <img src="/assets/images/kong-harnesses/kong-harnesses-overview-dark.svg" alt="Diagram of how kong-harnesses works. You import a profile shared by your admin, or create your own by answering a few questions. kong-harnesses setup loads the profile, signs you in once, keeps the sign-in in the OS secret store, and writes the coding harness settings. On your machine, the coding harness gets its token from kong-harnesses, which refreshes the token and reads and writes the sign-in in the OS secret store. With one sign-in, {{site.ai_gateway_name}} connects the coding harness to the models from your model providers and to your approved MCP servers." class="expandable-image hidden dark:flex">
 
   - header:
       type: h2
@@ -237,20 +252,21 @@ rows:
     - blocks:
       - type: card
         config:
-          title: Pin a version range
-          description: Limit managed computers to the {{site.claude_code}} versions that you tested through {{site.ai_gateway}}.
+          title: Serve settings from the gateway
+          description: "Serve the harness settings that change often from a gateway settings route, so a change doesn't need a new deployment."
           cta:
             text: Read the guide
-            url: /kong-harnesses/pin-a-claude-code-fleet/
+            url: /kong-harnesses/gateway-settings-route/
             align: end
+
     - blocks:
       - type: card
         config:
-          title: Move to a new model
-          description: Move managed computers to a new Claude model without interrupting active sessions.
+          title: Change a fleet
+          description: "Change the harness versions or the model of a deployed fleet build, test it on one computer, and deploy it to the rest."
           cta:
             text: Read the guide
-            url: /kong-harnesses/move-a-claude-code-fleet-to-a-new-model/
+            url: /kong-harnesses/change-a-claude-code-fleet/
             align: end
 
   - header:

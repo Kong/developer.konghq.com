@@ -1,33 +1,61 @@
 title: kong-harnesses Documentation
 groups:
-  - title: About kong-harnesses
+  - title: Get Started
     sections:
       - items:
           - path: /kong-harnesses/
           - path: /kong-harnesses/install/
-          - path: /kong-harnesses/deploy-with-intune/
-          - path: /kong-harnesses/upgrade-with-intune/
-          - path: /kong-harnesses/remove-kong-harnesses/
-          - path: /kong-harnesses/delete-invalid-profiles-and-leftover-keys/
-          - path: /kong-harnesses/support/
-          - path: /kong-harnesses/profiles-for-administrators/
-          - path: /kong-harnesses/changelog/
-
-  - title: Sign In Guides
-    sections:
-      - items:
-          - path: /kong-harnesses/sign-in/
           - path: /kong-harnesses/sign-in/claude-code/
+          - path: /kong-harnesses/sign-in/
           # - path: /kong-harnesses/sign-in/codex/
           # - path: /kong-harnesses/sign-in/opencode/
           # - path: /kong-harnesses/sign-in/hermes/
           # - path: /kong-harnesses/sign-in/omp/
           # - path: /kong-harnesses/sign-in/pi/
+          - path: /kong-harnesses/remove-kong-harnesses/
 
-  - title: CLI References
+  - title: Set Up Developers
+    sections:
+      - items:
+          - path: /kong-harnesses/profiles-for-administrators/
+          - path: /kong-harnesses/identity-provider/
+          - path: /kong-harnesses/identity-provider/providers/
+          - path: /kong-harnesses/identity-provider/checks/
+          - path: /ai-gateway/set-up-claude-code-with-a-static-key/
+          - path: /ai-gateway/use-claude-subscriptions-with-ai-gateway/
+
+  - title: Roll Out to a Fleet
+    sections:
+      - items:
+          - path: /kong-harnesses/fleet-build-options/
+          - path: /kong-harnesses/deploy-with-intune/
+          - path: /kong-harnesses/upgrade-with-intune/
+          - path: /kong-harnesses/roll-out-claude-code-through-mdm/
+          - path: /kong-harnesses/gateway-settings-route/
+          - path: /kong-harnesses/change-a-claude-code-fleet/
+          - path: /kong-harnesses/remove-a-claude-code-fleet-build/
+
+  - title: Claude Code
+    sections:
+      - items:
+          - path: /kong-harnesses/claude-code-features-behind-the-gateway/
+          - path: /ai-gateway/claude-code-compatibility/
+          - path: /ai-gateway/claude-code-known-issues/
+
+  - title: Troubleshoot
+    sections:
+      - items:
+          - path: /kong-harnesses/troubleshooting/
+          - path: /kong-harnesses/errors/
+          - path: /kong-harnesses/support/
+          - path: /kong-harnesses/delete-invalid-profiles-and-leftover-keys/
+
+  - title: Reference
     sections:
       - items:
           - path: /kong-harnesses/commands/
+          - path: /kong-harnesses/profile-file/
+          - path: /kong-harnesses/changelog/
       - title: Get Started
         items:
           - path: /kong-harnesses/setup/
@@ -38,11 +66,7 @@ groups:
       - title: Manage Profiles
         items:
           - path: /kong-harnesses/profile/
-          - path: /kong-harnesses/identity-provider/
-          - path: /kong-harnesses/identity-provider/providers/
-          - path: /kong-harnesses/identity-provider/checks/
           - path: /kong-harnesses/profile/*/**
-          - path: /kong-harnesses/profile-file/
       - title: Get Access Tokens
         items:
           - path: /kong-harnesses/credential/
@@ -66,15 +90,3 @@ groups:
       - title: Diagnose Problems
         items:
           - path: /kong-harnesses/doctor/
-          - path: /kong-harnesses/troubleshooting/
-          - path: /kong-harnesses/errors/
-
-  - title: Claude Code
-    sections:
-      - items:
-          - path: /kong-harnesses/claude-code-features-behind-the-gateway/
-          - path: /kong-harnesses/claude-code-outside-traffic/
-          - path: /kong-harnesses/claude-code-web-and-slack/
-          - path: /kong-harnesses/fleet-build-options/
-          - path: /kong-harnesses/roll-out-claude-code-through-mdm/
-          - path: /kong-harnesses/remove-a-claude-code-fleet-build/

@@ -36,7 +36,7 @@ tldr:
     Create an AI Model and a kong-harnesses profile, apply the profile, sign in with `opencode auth login`, and validate the setup with `kong-harnesses doctor`.
 
 related_resources:
-  - text: Sign in with kong-harnesses
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses errors and exit codes
     url: /kong-harnesses/errors/

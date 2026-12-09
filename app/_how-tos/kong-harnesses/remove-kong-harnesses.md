@@ -35,7 +35,7 @@ related_resources:
     url: /kong-harnesses/
   - text: Install for every user of a computer
     url: /kong-harnesses/install/#install-for-every-user-of-a-computer
-  - text: Sign in with kong-harnesses
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: kong-harnesses profile cleanup
     url: /kong-harnesses/profile/cleanup/

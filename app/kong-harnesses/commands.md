@@ -20,7 +20,7 @@ breadcrumbs:
   - /kong-harnesses/
 
 related_resources:
-  - text: "Sign in with {{site.kong_harnesses}}"
+  - text: Connect to your company's gateway with kong-harnesses
     url: /kong-harnesses/sign-in/
   - text: "Troubleshoot {{site.kong_harnesses}}"
     url: /kong-harnesses/troubleshooting/

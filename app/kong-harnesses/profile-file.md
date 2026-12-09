@@ -24,8 +24,8 @@ related_resources:
     url: /kong-harnesses/profile/create/
   - text: "kong-harnesses profile import"
     url: /kong-harnesses/profile/import/
-  - text: "Set up {{ site.claude_code }} with kong-harnesses"
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
 ---
 
 A profile is a JSON document that sets where [{{site.ai_gateway}}](/ai-gateway/) is, how developers sign in, and how {{site.kong_harnesses}} sets up each coding harness.
@@ -129,7 +129,7 @@ rows:
     required: false
     description: >-
       The gateway settings route that serves {{ site.claude_code }} managed settings to a fleet build.
-      See [Use a gateway settings route](/kong-harnesses/fleet-build-options/#use-a-gateway-settings-route).
+      See [Serve fleet settings from a gateway settings route](/kong-harnesses/gateway-settings-route/).
   - field: "`attribution`"
     required: false
     description: >-
@@ -237,7 +237,7 @@ rows:
 ### Security identity
 
 A saved sign-in belongs to one security identity: the identity provider fields, `gateway_origin`, and `sign_in`.
-When a replacement profile changes any of them, developers sign in again, as [Sign in to a profile](/kong-harnesses/sign-in/#sign-in-to-a-profile) describes.
+When a replacement profile changes any of them, developers sign in again, as [Connect to your company's gateway](/kong-harnesses/sign-in/#set-up-with-the-profile) describes.
 An `environment_key` profile doesn't save a sign-in, and a change to other fields keeps it.
 You can't change the security identity while a coding harness uses the profile.
 Run `profile cleanup` for that client or apply another profile there, replace the profile, then apply it again.
@@ -341,7 +341,7 @@ rows:
   - setting: "Tool search, the advisor tool, artifacts"
     rule: "`profile import` refuses a setting that turns one on when the route doesn't serve that feature."
   - setting: "Traffic outside the gateway"
-    rule: "See [{{ site.claude_code }} traffic outside {{site.ai_gateway}}](/kong-harnesses/claude-code-outside-traffic/) for the settings that turn it off."
+    rule: "See [Traffic that goes outside the gateway](/kong-harnesses/claude-code-features-behind-the-gateway/#traffic-that-goes-outside-the-gateway) for the settings that turn it off."
 {% endtable %}
 
 {:.warning}

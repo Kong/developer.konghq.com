@@ -28,8 +28,8 @@ related_resources:
     url: /ai-gateway/claude-code-compatibility/
   - text: "Proxy AI CLI tools through {{site.ai_gateway}}"
     url: /ai-gateway/ai-clis/
-  - text: "Set up {{ site.claude_code }} with {{site.kong_harnesses}}"
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
   - text: "{{site.kong_harnesses}} profile create"
     url: /kong-harnesses/profile/create/
   - text: "{{ site.claude_code }} setup"
@@ -85,7 +85,7 @@ A {{site.kong_harnesses}} profile that leaves auto-updates on doesn't set `DISAB
 
 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` also turns off auto-updates, but some profile settings make `profile apply` write a blank variable.
 Set `DISABLE_AUTOUPDATER` instead.
-For the full rules, see [Claude Code traffic outside the gateway](/kong-harnesses/claude-code-outside-traffic/).
+For the full rules, see [Traffic that goes outside the gateway](/kong-harnesses/claude-code-features-behind-the-gateway/#traffic-that-goes-outside-the-gateway).
 
 On a native or npm install, run `claude doctor` to confirm that auto-updates are off:
 

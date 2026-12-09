@@ -21,8 +21,8 @@ breadcrumbs:
 related_resources:
   - text: kong-harnesses doctor
     url: /kong-harnesses/doctor/
-  - text: Set up {{ site.claude_code }} with kong-harnesses
-    url: /ai-gateway/set-up-claude-code-with-kong-harnesses/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
 ---
 
 ## kong-harnesses versions
