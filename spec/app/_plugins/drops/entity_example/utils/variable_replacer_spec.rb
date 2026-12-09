@@ -39,7 +39,7 @@ RSpec.describe Jekyll::Drops::EntityExample::Utils::VariableReplacer::KongctlDat
       let(:data) { ['$FIRST_KEY', 'plain-value', '$SECOND_KEY'] }
 
       it 'transforms env var entries' do
-        expect(result).to eq(['__kongctl_env_FIRST_KEY__', 'plain-value', '__kongctl_env_SECOND_KEY__'])
+        expect(result).to eq(%w[__kongctl_env_FIRST_KEY__ plain-value __kongctl_env_SECOND_KEY__])
       end
     end
 
@@ -124,6 +124,66 @@ RSpec.describe Jekyll::Drops::EntityExample::Utils::VariableReplacer::KongctlDat
   describe '.ref_sentinel' do
     it 'wraps the policy name in the ref sentinel markers' do
       expect(described_class.ref_sentinel('my-ai-sanitizer-policy')).to eq('__kongctl_ref_my-ai-sanitizer-policy__')
+    end
+  end
+end
+
+RSpec.describe Jekyll::Drops::EntityExample::Utils::VariableReplacer::TerraformData do
+  describe '.run' do
+    subject(:result) { described_class.run(data: { 'value' => '${literal}' }, variables:) }
+
+    context 'with a literal URL' do
+      let(:variables) { { 'literal' => { 'value' => 'https://api.noma.security' } } }
+
+      it { is_expected.to eq('value' => 'https://api.noma.security') }
+    end
+
+    context 'with a literal vault reference' do
+      let(:variables) { { 'literal' => { 'value' => '{vault://veriknox/VERIKNOX_IDENTITY_PASSPHRASE}' } } }
+
+      it { is_expected.to eq('value' => '{vault://veriknox/VERIKNOX_IDENTITY_PASSPHRASE}') }
+    end
+
+    context 'with a literal bare word' do
+      let(:variables) { { 'literal' => { 'value' => 'openai' } } }
+
+      it { is_expected.to eq('value' => 'openai') }
+    end
+
+    context 'with an environment variable reference' do
+      let(:variables) { { 'literal' => { 'value' => '$SANITIZER_SERVICE_HOST' } } }
+
+      it { is_expected.to eq('value' => 'var.sanitizer_service_host') }
+    end
+  end
+end
+
+RSpec.describe Jekyll::Drops::EntityExample::Utils::VariableReplacer::DeckData do
+  describe '.run' do
+    subject(:result) { described_class.run(data: { 'value' => '${literal}' }, variables:) }
+
+    context 'with a literal URL' do
+      let(:variables) { { 'literal' => { 'value' => 'https://api.noma.security' } } }
+
+      it { is_expected.to eq('value' => 'https://api.noma.security') }
+    end
+
+    context 'with a literal vault reference' do
+      let(:variables) { { 'literal' => { 'value' => '{vault://veriknox/VERIKNOX_IDENTITY_PASSPHRASE}' } } }
+
+      it { is_expected.to eq('value' => '{vault://veriknox/VERIKNOX_IDENTITY_PASSPHRASE}') }
+    end
+
+    context 'with a literal bare word' do
+      let(:variables) { { 'literal' => { 'value' => 'openai' } } }
+
+      it { is_expected.to eq('value' => 'openai') }
+    end
+
+    context 'with an environment variable reference' do
+      let(:variables) { { 'literal' => { 'value' => '$SANITIZER_SERVICE_HOST' } } }
+
+      it { is_expected.to eq('value' => '${{ env "DECK_SANITIZER_SERVICE_HOST" }}') }
     end
   end
 end
