@@ -595,6 +595,35 @@ RSpec.describe 'components/entity_example/format/snippets/terraform.md' do
     end
   end
 
+  context 'plugin type, global scope, with a literal variable value' do
+    let(:product) { 'gateway' }
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: veriknox
+          config:
+            agent_passphrase: "${passphrase}"
+            hub_base_url: "${hub}"
+        variables:
+          passphrase:
+            value: "{vault://veriknox/VERIKNOX_IDENTITY_PASSPHRASE}"
+          hub:
+            value: https://hub.veriknox.ai
+        formats:
+          - terraform
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::Terraform::Plugin.new(example_drop: drop) }
+
+    it 'renders the literal values verbatim and declares no variable block' do
+      expect(rendered).to include('agent_passphrase = "{vault://veriknox/VERIKNOX_IDENTITY_PASSPHRASE}"')
+      expect(rendered).to include('hub_base_url = "https://hub.veriknox.ai"')
+      expect(rendered).not_to include('variable "')
+      expect(rendered).not_to include('var.')
+    end
+  end
+
   context 'plugin type, global scope, with a schema-inferred number field' do
     let(:product) { 'gateway' }
     let(:schema) do
