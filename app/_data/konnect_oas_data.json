@@ -517,6 +517,27 @@
     ]
   },
   {
+    "id": "23e48d32-710e-4b01-b124-26dcf5cb97a8",
+    "title": "Konnect bot detector",
+    "latestVersion": {
+      "name": "v1",
+      "id": "7e0968b9-613d-43d2-82cf-34c04de23fea"
+    },
+    "description": "Manages bot detection rules and settings for a control plane.",
+    "documentCount": 0,
+    "versionCount": 1,
+    "versions": [
+      {
+        "id": "7e0968b9-613d-43d2-82cf-34c04de23fea",
+        "created_at": "2026-12-08T15:08:23.330Z",
+        "updated_at": "2026-12-08T15:08:37.827Z",
+        "name": "v1",
+        "deprecated": false,
+        "registration_configs": []
+      }
+    ]
+  },
+  {
     "id": "6f558eef-bc41-466b-9a2b-eb0cf409a6f3",
     "title": "Konnect CMEK",
     "latestVersion": {
