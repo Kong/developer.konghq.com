@@ -1,4 +1,244 @@
 {
+  "1.0.1": {
+    "kong-harnesses": [
+      {
+        "message": "**policyhelper:** stderr trace race, skipReset doc",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** pull a model pin apply writes as its 1M row",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "1.0.0": {
+    "kong-harnesses": [
+      {
+        "message": "**release:** release pending changes as 1.0.0",
+        "type": "chore"
+      },
+      {
+        "message": "**ci:** fail a hung Windows installer check with its log",
+        "type": "bugfix"
+      },
+      {
+        "message": "**claudesettings:** read a settings file that starts with a BOM",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** let a signal end a typed confirmation",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** name the damaged profile in its delete command",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** show the reason in the route check hint",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** check the gateway on Claude Code 2.1.332",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** check the gateway on Claude Code 2.1.340",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** check the gateway with the shell's client certificate",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** fail a subscription profile with no claude.ai sign-in",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** fail when the gateway does not serve its model list",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** keep the checks when Claude Code writes its own settings",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** send the model request with a client certificate",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** skip the issuer check on a relay remote",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** suggest profile apply when it repairs the settings",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** take --model without --client for a one-client profile",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** tell the project settings from the user settings",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** warn when the Desktop policy runs another profile",
+        "type": "bugfix"
+      },
+      {
+        "message": "**e2e:** keep the subscription token in the K-SUB Kong config",
+        "type": "bugfix"
+      },
+      {
+        "message": "**e2e:** match FLEET-07 and keep the PROFILE-07 proxy test",
+        "type": "bugfix"
+      },
+      {
+        "message": "**e2e:** match the doctor and build output of the 1.0 run",
+        "type": "bugfix"
+      },
+      {
+        "message": "**e2e:** update scenario text to the 1.0 behavior",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** build from the own profile on an installed computer",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** keep each fleet build detail row on one line",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** keep the Windows install step quiet",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** name the path that fleet check cannot read",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** put the profile's model first for Claude Desktop",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** say a build without a sign-in skipped the model list",
+        "type": "bugfix"
+      },
+      {
+        "message": "**fleet:** stop listing the build's own hooks as egress",
+        "type": "bugfix"
+      },
+      {
+        "message": "**login:** name oidc when the issuer times out",
+        "type": "bugfix"
+      },
+      {
+        "message": "**login:** name the computer clock when the ID token time is off",
+        "type": "bugfix"
+      },
+      {
+        "message": "**logout:** revoke a sign-in whose profile was removed",
+        "type": "bugfix"
+      },
+      {
+        "message": "**logout:** warn on stderr that a local-only grant may remain",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** ask for public client evidence in the guided create",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** show the rate files an apply removes in a dry run",
+        "type": "bugfix"
+      },
+      {
+        "message": "**setup:** name --approve-native-settings when the input ends",
+        "type": "bugfix"
+      },
+      {
+        "message": "**vault:** drop autolaunch from a session bus address list",
+        "type": "bugfix"
+      },
+      {
+        "message": "**vault:** never autolaunch a session bus on Linux",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.28.0": {
+    "kong-harnesses": [
+      {
+        "message": "**profile:** ask about settings and harnesses in one prompt",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** edit a profile in your own editor",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** let a profile give each Claude model family its own model",
+        "type": "feature"
+      },
+      {
+        "message": "**claudesettings:** qualify Claude Code 2.1.340's environment names",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** diff against what apply writes",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** reset what a pull says it resets",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** suggest an env name only for a likely typo",
+        "type": "bugfix"
+      },
+      {
+        "message": "**profile:** undo a pull whose apply refuses a change",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.27.1": {
+    "kong-harnesses": [
+      {
+        "message": "**cli:** show the helper sign-in URL on the terminal",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "0.27.0": {
+    "kong-harnesses": [
+      {
+        "message": "**cli:** say coding harness in help text and messages",
+        "type": "feature"
+      },
+      {
+        "message": "**fleet:** ship fleet builds for subscription profiles",
+        "type": "feature"
+      },
+      {
+        "message": "**claude:** handle the 2.1.339 gateway protocol and source-free builds",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** drop the earlier-hooks help note",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** fix defects from the 0.26.0 live test",
+        "type": "bugfix"
+      },
+      {
+        "message": "**cli:** fix defects from the live tests",
+        "type": "bugfix"
+      }
+    ]
+  },
   "0.26.0": {
     "kong-harnesses": [
       {
@@ -10,12 +250,32 @@
         "type": "feature"
       },
       {
+        "message": "**cli:** ask once in setup and approve settings by flag",
+        "type": "feature"
+      },
+      {
+        "message": "**cli:** remember each profile's Claude Code folder",
+        "type": "feature"
+      },
+      {
+        "message": "**cli:** show Claude settings and egress as readable lists",
+        "type": "feature"
+      },
+      {
+        "message": "**fleet:** build managed settings for subscriptions",
+        "type": "feature"
+      },
+      {
         "message": "**profile:** help keep edits to owned settings",
         "type": "feature"
       },
       {
         "message": "**statusline:** show the model that served the turn",
         "type": "feature"
+      },
+      {
+        "message": "**cli:** explain and fix refused Claude settings",
+        "type": "bugfix"
       },
       {
         "message": "**doctor:** skip Desktop checks when it has no gateway",
