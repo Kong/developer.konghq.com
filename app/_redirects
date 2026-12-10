@@ -261,6 +261,8 @@
 /docs/:version/policies/*   /mesh/policies/:splat
 /docs/:version/*    /mesh/:splat
 
+/docs/  /sitemap/  301
+
 # Mesh don't migrate ever
 /mesh/reference/http-api       /mesh/kubernetes-gateway-api/
 /mesh/networking/non-mesh-traffic/  /mesh/policies/meshtrafficpermission/
