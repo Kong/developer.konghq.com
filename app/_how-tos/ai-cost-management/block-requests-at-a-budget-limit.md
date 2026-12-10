@@ -153,6 +153,7 @@ ai:
 {{ budget | indent }}
 
    {:.info}
+   > In production, set a limit that matches the spend you expect, and add alerts so users know they're close to the limit before requests are blocked.
    > For example, a budget with a separate limit for each user can alert the user and their team manager at 80% and 100%, and block at 100%.
    > To add alerts, see [Set up a budget with email alerts](/ai-cost-management/set-up-a-budget-with-email-alerts/).
 
