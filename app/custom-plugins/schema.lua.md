@@ -300,7 +300,7 @@ You don't define it yourself, and you don't need any additional code in `handler
 
 {:.warning}
 > **Konnect limitation:** {{site.konnect_short_name}} doesn't support CEL expressions in custom plugin configuration.
-> You can still register a schema that uses `expressible = true`, but {{site.konnect_short_name}} rejects any plugin configuration that sets an expression.
+> You can still register a schema that uses `expressible = true`, but {{site.konnect_short_name}} rejects any custom plugin configuration that sets an expression.
 > Expressible fields work in custom plugins on self-managed {{site.base_gateway}}.
 
 `record` fields can't be marked expressible, and neither can an `array` or `map` of them. Kong rejects this when your plugin's schema loads.
