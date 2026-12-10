@@ -6,6 +6,7 @@ description: "Learn about private Dedicated Cloud Gateway network architecture, 
 
 products:
     - gateway
+    - ai-gateway
 breadcrumbs:
   - /dedicated-cloud-gateways/
 works_on:
