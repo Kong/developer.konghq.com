@@ -31,6 +31,6 @@ Documentation: {{ how_to.url }}
       </div>
     </div>
 
-  <div id="search-index-app" data-content-type="how_to"></div>
+  <div id="search-index-app" data-content-type="how_to" data-agent-urls='{{ site.data.agent_ready_how_tos | jsonify }}'></div>
 </div>
 {% endif %}
