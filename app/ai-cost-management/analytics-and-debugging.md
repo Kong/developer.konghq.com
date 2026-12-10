@@ -147,8 +147,9 @@ rows:
   - topic: "**Where is it going?**"
     shows: |
       Spend broken down by a primary dimension, with an optional secondary dimension.
-      You can group by users, groups, teams, providers, models, harnesses, or tags.
-      Usage with no user appears as **Unattributed**. 
+      You can group by users, groups, teams, providers, models, harnesses, [cost centers](/ai-cost-management/org-chart/#cost-centers), or tags.
+      Usage with no user appears as **Unattributed**.
+      Usage without a cost center appears as **None**.
       <br><br>
       When you group by Groups, shares can add up to more than 100% because an event counts under each of its groups.
   - topic: "**Which budgets are at risk?**"
@@ -313,6 +314,10 @@ rows:
     field: "`teams`"
     matches: "The teams the usage belongs to."
     operators: "`eq`, `oeq`"
+  - filter: "Cost center"
+    field: "`cost_center`"
+    matches: "The user's [cost center](/ai-cost-management/org-chart/#cost-centers) when they sent the request. To find usage without a cost center, use `nexists`."
+    operators: "`eq`, `neq`, `oeq`, `contains`, `ocontains`, `exists`, `nexists`"
   - filter: "Tag"
     field: "`tags.<key>`"
     matches: "The value of one tag on the event. The tag key is part of the field name, as `tags.<key>`."
@@ -372,6 +377,9 @@ rows:
   - symptom: "A user shows as unattributed"
     cause: "{{site.ai_gateway}} recorded no accepted identity for the request."
     check: "Check that the request used a supported credential, for example a consumer, a principal, or an OIDC token. New requests are attributed, and earlier events stay unattributed. See [Attribution](/ai-cost-management/attribution/) to set up identity."
+  - symptom: "Spend appears under **None** when you group by cost centers"
+    cause: "The user didn't have a cost center when they sent the request, or the request didn't come from a {{site.identity}} principal."
+    check: "Set the user's [cost center](/ai-cost-management/org-chart/#cost-centers) in the org structure file or in the user's details. New requests get the cost center after up to an hour. Earlier spend stays under **None**."
   - symptom: "A total changed after you viewed it"
     cause: "A late event arrived for a period that you already viewed."
     check: "In the Events debugger, filter by [**Arrival**](#filters-and-dimensions) to find late events."
