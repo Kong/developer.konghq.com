@@ -16,7 +16,7 @@ related_resources:
   - text: "{{site.base_gateway}} software bill of materials"
     url: /gateway/sbom/
   - text: Kong vulnerability patching process
-    url: /gateway/vulnerabilities/
+    url: /support/vulnerability-patching/
 
 works_on:
   - on-prem

@@ -86,7 +86,7 @@ sections:
     items:
       - path: /mesh/cli/
       - path: /mesh/sbom/
-      - path: /mesh/vulnerability-patching-process/
+      - path: /support/vulnerability-patching/
       - path: /mesh/support-policy/
 
   - title: Hidden paths

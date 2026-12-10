@@ -256,4 +256,4 @@ rows:
       - blocks:
           - type: text
             config: |
-              [Changelog](/mesh/changelog/) · [Version support policy](/mesh/support-policy/) · [Vulnerability patching](/mesh/vulnerability-patching-process/) · [Software bill of materials](/mesh/sbom/)
+              [Changelog](/mesh/changelog/) · [Version support policy](/mesh/support-policy/) · [Vulnerability patching](/support/vulnerability-patching/) · [Software bill of materials](/mesh/sbom/)

@@ -217,7 +217,7 @@ rows:
             icon: /assets/icons/file.svg
             cta:
               text: See reference 
-              url: "/gateway/vulnerabilities/"
+              url: "/support/vulnerability-patching/"
       - blocks:
         - type: card
           config:

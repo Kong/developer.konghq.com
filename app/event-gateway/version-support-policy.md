@@ -28,7 +28,7 @@ related_resources:
   - text: "{{site.konnect_short_name}} compatibility and support policy"
     url: /konnect-platform/compatibility/
   - text: "Kong vulnerability patching process"
-    url: /gateway/vulnerabilities/
+    url: /support/vulnerability-patching/
   - text: "Verify {{site.event_gateway_short}} image signatures and attestations"
     url: /event-gateway/verify-image-signatures-and-attestations/
 
@@ -101,7 +101,7 @@ Kong follows a structured process for addressing bugs:
 
 * **Security vulnerabilities:**  
   Treated with highest priority.  
-  See the [security vulnerability policy](/gateway/vulnerabilities/) for reporting and resolution procedures.
+  See the [security vulnerability policy](/support/vulnerability-patching/) for reporting and resolution procedures.
 
 * **Critical bugs (e.g. production outages or catastrophic degradation):**  
   Fixed with **high-priority patches** to the latest major/minor release of all currently supported versions.  

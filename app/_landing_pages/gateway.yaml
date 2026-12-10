@@ -355,7 +355,7 @@ rows:
                 third-party code, and how to report any security issues.
               cta:
                 text: View the vulnerability policy
-                url: /gateway/vulnerabilities/
+                url: /support/vulnerability-patching/
                 align: end
   - header:
       type: h2

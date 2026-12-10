@@ -12,7 +12,7 @@ sections:
       - path: /gateway/breaking-changes/
       - path: /gateway/version-support-policy/
       - path: /gateway/third-party-support/
-      - path: /gateway/vulnerabilities/
+      - path: /support/vulnerability-patching/
   - title: Get Started with Gateway
     allow_duplicates: true
     items:
