@@ -427,7 +427,7 @@ end
 return CustomHandler
 ```
 
-The above example uses the [kong.log.inspect](/gateway/pdk/reference/kong.log/#kong-log-inspect)
+This example uses the [kong.log.inspect](/gateway/pdk/reference/kong.log/#kong-log-inspect)
 function of the [Plugin Development Kit](/gateway/pdk/reference/) to print out those values to the {{site.base_gateway}}
 logs.
 
