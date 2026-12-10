@@ -108,11 +108,25 @@ The following creates a new agent. Suggested values are shown in backticks:
 1. Optional: In **Access**, select an **Auth strategy** and enable **Restrict access with an ACL**.
 1. Click **Create**.
 {% when 'mcp_server' %}
-{% case include.presenter.data['type'] %}
+{% assign mcp_type = include.presenter.data['type'] %}
+{% assign connection = '' %}
+{% assign source = '' %}
+{% case mcp_type %}
 {% when 'passthrough-listener' %}{% assign connection = 'Passthrough' %}
 {% when 'listener' %}{% assign connection = 'Interface' %}
-{% else %}{% assign connection = 'From API' %}
+{% when 'conversion-listener' %}{% assign connection = 'From API' %}
+{% when 'upstream-server' %}{% assign source = 'MCP server' %}
+{% when 'conversion-only' %}{% assign source = 'API' %}
 {% endcase %}
+{% if source != '' %}
+The following creates a new tool source. Suggested values are shown in backticks:
+
+1. In the {{site.konnect_short_name}} sidebar, click **MCP Servers**.
+1. From the **Gateway** dropdown menu, select your {{site.ai_gateway}}.
+1. From the **New** dropdown menu, select "Tool source".
+1. In the **Display name** field, enter `{{ include.presenter.data['display_name'] }}`.
+1. In **Source**, select **{{ source }}**.
+{% else %}
 The following creates a new AI MCP Server. Suggested values are shown in backticks:
 
 1. In the {{site.konnect_short_name}} sidebar, click **MCP Servers**.
@@ -120,9 +134,11 @@ The following creates a new AI MCP Server. Suggested values are shown in backtic
 1. From the **New** dropdown menu, select "MCP server".
 1. In the **Display name** field, enter `{{ include.presenter.data['display_name'] }}`.
 1. In **Connection**, select **{{ connection }}**.
+{% endif %}
 {% if connection == 'Interface' %}
-1. In **Configuration**, from the **Sources** dropdown menu, select the sources to expose.
-{% elsif connection == 'Passthrough' %}
+1. In **Configuration**, from the **Sources** dropdown menu, select the tool sources to expose.
+{% else %}
+{% if connection == 'From API' or source == 'API' %}{% assign default_url = 'https://api.example.com' %}{% else %}{% assign default_url = 'https://mcp.example.com' %}{% endif %}
 {% if include.presenter.data['config']['targets'] %}
 1. In **Upstream**, select **Multiple targets**.
 {% for target in include.presenter.data['config']['targets'] %}
@@ -143,17 +159,51 @@ The following creates a new AI MCP Server. Suggested values are shown in backtic
 {% endif %}
 {% else %}
 1. In **Upstream**, select **Single URL**.
-1. In the **Upstream URL** field, enter `{{ include.presenter.data['config']['url'] | default: 'https://mcp.example.com' }}`.
+1. In the **Upstream URL** field, enter `{{ include.presenter.data['config']['url'] | default: default_url }}`.
+{% if connection == 'Passthrough' or source == 'MCP server' %}
 1. Optional: To connect a third-party MCP server such as GitHub or Slack, click **Browse library** instead.
 1. Optional: In the **Choose an MCP server** dialog, click the MCP server. {{site.konnect_short_name}} fills in the display name and the upstream URL, which you can change afterwards.
 {% endif %}
-{% else %}
-1. In the **Upstream URL** field, enter `{{ include.presenter.data['config']['url'] | default: 'https://api.example.com' }}`.
+{% endif %}
 {% endif %}
 1. In **Routing config**, in the **Base path** field, enter `{{ include.presenter.data['config']['route']['paths'][0] | default: '/' }}`.
-1. Optional: In **Tools**, click **Add tool** to define or restrict the tools.
+{% if connection == 'From API' or source == 'API' %}
+{% assign tools = include.presenter.data['tools'] %}
+{% if tools %}
+{% for tool in tools %}
+1. In **Tools**, click **Add tool**.
+1. In the **Name** field, enter `{{ tool['name'] }}`.
+1. In the **Description** field, enter `{{ tool['description'] }}`.
+1. From the **Method** dropdown menu, select "{{ tool['method'] }}".
+{% if tool['path'] %}
+1. In the **Path** field, enter `{{ tool['path'] }}`.
+{% endif %}
+{% for parameter in tool['parameters'] %}
+1. In **Parameters**, click **Add parameter** and add the `{{ parameter['name'] }}` parameter.
+{% endfor %}
+1. Click **Add tool**.
+{% endfor %}
+{% else %}
+1. In **Tools**, click **Add tool** and define at least one tool for an API operation.
+{% endif %}
+{% elsif connection == 'Passthrough' %}
+1. Optional: In **Tools**, click **Add tool** to allow or deny specific upstream tools.
+{% elsif source == 'MCP server' %}
+1. Optional: In **Tools**, click **Add tool** to override how an upstream tool is described, validated, or accessed.
+{% endif %}
+{% if connection == 'Passthrough' or connection == 'From API' %}
+1. Optional: In **Rate limits**, click **Add rate limit** to limit calls to an MCP method or a tool.
+{% endif %}
+{% if source != '' %}
+1. Optional: In **Authentication**, configure outbound authentication to the upstream service.
+{% elsif connection == 'Interface' %}
+1. Optional: In **Authentication**, select an inbound auth strategy.
+{% else %}
 1. Optional: In **Authentication**, select an inbound auth strategy and configure outbound authentication.
+{% endif %}
+{% if source == '' %}
 1. Optional: In **Access control**, enable **Restrict access with an ACL** and add default tool ACLs.
+{% endif %}
 1. Click **Create**.
 {% when 'vault' %}
 The following creates a new AI Vault. Suggested values are shown in backticks:
