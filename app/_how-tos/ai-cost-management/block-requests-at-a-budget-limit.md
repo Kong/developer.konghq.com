@@ -109,9 +109,12 @@ When spend past the limit isn't acceptable, a budget can [block requests at the 
 
 ## Enable budget blocking for the gateway
 
-Budget blocking happens only on the {{site.ai_gateway}} instances where it's enabled.
-When you enable it, {{site.ai_cost_management}} installs the blocker on the gateway as a [streamed custom policy](/ai-gateway/entities/ai-custom-policy/#streaming-mode).
-It also installs the [attribution plugin](/ai-cost-management/attribution/) if the gateway doesn't have it.
+A budget blocks requests only on the {{site.ai_gateway}} instances where blocking is enabled.
+Enable blocking before you create the budget, because a request that sets `posture: enforce` fails with a `400` error until at least one gateway has blocking enabled.
+
+When you enable blocking, {{site.ai_cost_management}} installs an enforcement plugin on the gateway as a [streamed custom policy](/ai-gateway/entities/ai-custom-policy/#streaming-mode).
+It also installs the [attribution plugin](/ai-cost-management/attribution/) if the gateway doesn't have it, or updates it if its version is older.
+Blocking reads each request's tags from that plugin.
 
 To enable budget blocking for the quickstart gateway:
 1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
@@ -229,5 +232,6 @@ method: GET
 1. In the {{site.konnect_short_name}} sidebar, click **Policies**, then click **Cost**.
 
    The **Enforcements** table lists the block, with `openai-blocking-budget` in the **Enforced by** column and the limit that was reached in the **Why** column.
+   For more information, see [See who's blocked](/ai-cost-management/budgets/#see-who-s-blocked).
 
 To unblock the requests, raise the budget's limit or use one of the other ways to [lift a block](/ai-cost-management/budgets/#lift-a-block).
