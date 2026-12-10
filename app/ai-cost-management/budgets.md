@@ -389,6 +389,20 @@ body:
 {% endkonnect_api_request %}
 <!--vale on-->
 
+### See who's blocked
+
+To see the users and tags that budgets currently block:
+1. In the {{site.konnect_short_name}} sidebar, click **Policies**.
+1. In the Policies sidebar, click **Cost**.
+
+The **Enforcements** table lists one row for each block, with the following information:
+* **Scope**: The user or tag value that's blocked, and the models the block applies to.
+* **Enforced by**: The budget that sets the block.
+* **Why**: The limit that was reached.
+* **Lifts**: When the block lifts, at the end of the budget window.
+
+To download the list, click **Export**.
+
 ### Lift a block
 
 A block lifts on the data plane as soon as the budget window ends.
