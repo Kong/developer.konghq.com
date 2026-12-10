@@ -248,7 +248,7 @@ When you enable blocking, {{site.ai_cost_management}} also installs the [attribu
 Blocking reads each request's tags from that plugin.
 From then on, the gateway's usage includes the OIDC groups of each request's bearer token, so budgets scoped by those groups start counting that gateway's usage.
 
-To disable blocking for a gateway, disable **Budget blocking** in the gateway's row.
+To disable blocking for a gateway, disable **Budget blocking** in the gateway's row, then click **Turn off blocking**.
 Disabling blocking lifts every block on that gateway at once, and leaves the attribution plugin installed.
 
 ### Create a blocking budget
@@ -300,7 +300,8 @@ To check whether a blocking budget can block requests, [get the budget](/api/kon
 
 If a request is in the scope of a blocking budget that has reached its limit, {{site.ai_gateway}} rejects the request.
 The request never reaches the model provider.
-The following example is the response to a blocked request, with a problem document that names the budget:
+The response has a `429` status code and a `Retry-After: 60` header.
+The following example is the body of the response, a problem document that names the budget:
 
 ```json
 {
@@ -758,7 +759,6 @@ To create a sample budget:
 1. Click **New budget**.
 1. Click **Express** for common presets, or **Advanced** for full customization. We'll use **Express** for this example.
 1. In the **Name** field, enter `per-user-monthly-budget`.
-1. In the **Name** field, enter `per-user-monthly-budget`.
 1. From the **Budget type** dropdown menu, select "Individual cap".
 1. From the **Scope** dropdown menu, select "User".
 1. From the **User** dropdown menu, select the users that the budget tracks.
@@ -771,7 +771,7 @@ To create a sample budget:
 1. Click **Create budget**.
 
 An Express budget resets at the start of each calendar period in UTC.
-To give each selected user or group its own limit, select "Individual cap" from the **Budget type** dropdown menu instead.
+To share one limit across all the selected users or groups, select "Pooled cap" from the **Budget type** dropdown menu instead.
 When the scope is a group, the **Cap per** dropdown menu sets the field that splits the limit.
 
 To set the scope with filters, add labels, choose a reset anchor and time zone, set the priority, or customize the alert message, click **Advanced** instead.
