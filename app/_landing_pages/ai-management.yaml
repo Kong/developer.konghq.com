@@ -317,7 +317,7 @@ rows:
               icon: /assets/icons/team.svg
               cta:
                 text: Groups in access management
-                url: /ai-access-management/concepts/#groups
+                url: /identity/groups/
       - blocks:
           - type: card
             config:
@@ -344,7 +344,7 @@ rows:
               icon: /assets/icons/key.svg
               cta:
                 text: Virtual keys in access management
-                url: /ai-access-management/concepts/#virtual-keys
+                url: /ai-access-management/virtual-keys/
       - blocks:
           - type: card
             config:
