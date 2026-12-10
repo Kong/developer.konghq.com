@@ -136,19 +136,35 @@ rows:
       type: h2
       text: "Data loss prevention"
       description: "You can use {{site.ai_gateway}} features to protect personally identifiable information and prevent data loss."
-    column_count: 1
+    column_count: 3
     columns:
       - blocks:
         - type: aigw_policy
           config:
             slug: ai-sanitizer
             icon: ai-sanitizer.png
- 
+
+  - header:
+      type: h2
+      text: "Bot protection"
+      description: "You can identify and block automated traffic before it reaches your {{site.ai_gateway}} upstreams."
+    column_count: 3
+    columns:
+      - blocks:
+        - type: card
+          config:
+            title: Bot Detector
+            description: Identify bot traffic by user agent, path, IP, and JA4 fingerprint, in monitoring or block mode. Available on {{site.ai_gateway}} control planes that run on Dedicated Cloud Gateways.
+            icon: /assets/icons/security.svg
+            cta:
+              url: /dedicated-cloud-gateways/bot-detector/
+              align: end
+
   - header:
       type: h2
       text: "RAG security"
       description: "You can secure RAG pipelines by applying robust access controls."
-    column_count: 1
+    column_count: 3
     columns:
       - blocks:
         - type: aigw_policy
