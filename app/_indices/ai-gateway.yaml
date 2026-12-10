@@ -23,6 +23,7 @@ sections:
         url: /dedicated-cloud-gateways/reference/#ai-gateway-2-0-on-dedicated-cloud-gateways
       - path: /ai-gateway/architecture/
       - path: /ai-access-management/
+      - path: /ai-access-management/agents/
       - title: "{{site.ai_gateway}} capabilities"
         description: Learn about the core capabilities of {{site.ai_gateway}}.
         url: /ai-gateway/#ai-gateway-capabilities

@@ -68,7 +68,7 @@ rows:
             icon: /assets/icons/ai.svg
             cta:
               text: Learn about agents
-              url: /ai-access-management/concepts/#agents
+              url: /ai-access-management/agents/
               align: end
       - blocks:
         - type: card
@@ -112,7 +112,7 @@ rows:
             icon: /assets/icons/key.svg
             cta:
               text: Learn about virtual keys
-              url: /ai-access-management/virtual-keys/
+              url: /ai-access-management/concepts/#virtual-keys
               align: end
 
   - header:
@@ -131,7 +131,7 @@ rows:
               - text: Users
                 url: /ai-access-management/concepts/#users
               - text: Agents
-                url: /ai-access-management/concepts/#agents
+                url: /ai-access-management/agents/
               - text: Groups
                 url: /ai-access-management/concepts/#groups
               - text: Identity providers
@@ -145,7 +145,7 @@ rows:
             icon: /assets/icons/lock.svg
             ctas:
               - text: Virtual keys
-                url: /ai-access-management/virtual-keys/
+                url: /ai-access-management/concepts/#virtual-keys
               - text: Token Vault
                 url: /identity/token-vault/
               - text: Roles and permissions
