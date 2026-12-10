@@ -61,7 +61,7 @@ Use a group when you want to apply these actions to a set of principals:
 Group membership works in the following ways:
 
 * **Manual membership:** You add and remove each member explicitly, and a principal must already exist in the directory before you can add it to a group.
-* **Automatic mapping from an IdP:** When you enable the [Token Vault](/identity/token-vault/) on a directory, {{site.identity}} can provision principals from a trusted IdP and add them to groups based on the group names your IdP sends in its tokens. If a group doesn't exist, {{site.identity}} creates it. Automatic mapping only adds principals to groups of type `group`. Groups of types `teams` and `project` don't support automatic mapping.
+* **Automatic mapping from an IdP:** When you enable the [Token Vault](/identity/token-vault/) on a directory, {{site.identity}} can provision principals from a trusted IdP and add them to groups based on the group names your IdP sends in its tokens. If a group doesn't exist, {{site.identity}} creates it. Automatic mapping only adds principals to groups of kind `group`. Groups of kind `team` and `project` don't support automatic mapping.
 
 {{site.identity}} doesn't cache group membership. When membership changes, the new groups apply the next time the gateway authenticates the principal.
 
@@ -109,15 +109,15 @@ rows:
     project: "A set of users and agents that work together on a specific effort, such as a hackathon."
   - feature: "Members"
     group: "Principals."
-    team: "Principals of type `user` and other teams."
-    project: "Principals of type `user` and `agent`."
+    team: "Principals of kind `user` and other teams."
+    project: "Principals of kind `user` and `agent`."
   - feature: "Nesting"
     group: "A group can't contain other groups."
     team: "A team can contain other teams."
     project: "A project can't contain groups, teams, or other projects, and can't be a member of a group or team."
   - feature: "Owner"
     group: "No owner"
-    team: "A team can have an owner, which is a principal of type `user` in the same directory. The owner can't be a member of the team, and you can't delete a user who owns a team."
+    team: "A team can have an owner, which is a principal of kind `user` in the same directory. The owner can't be a member of the team, and you can't delete a user who owns a team."
     project: "No owner"
   - feature: "API key"
     group: "Yes"
@@ -139,7 +139,7 @@ A project is a type of group that represents a temporary or special-purpose effo
 
 A project is a membership list. It doesn't grant access by itself: ACLs control access, and they target models and MCP servers. Projects don't support inheritance, and an administrator must add each member explicitly.
 
-To create a project, set `type` to `project` when you [create a group](#create-a-group-and-add-members). Then add members in the same way as for any group.
+To create a project, set `kind` to `project` when you [create a group](#create-a-group-and-add-members). Then add members in the same way as for any group.
 
 ## Group API keys
 
@@ -150,7 +150,7 @@ Use a group key when the tool making requests doesn't belong to one person, for 
 Keep the following in mind:
 
 * The request doesn't carry the identity of a member.
-* Only groups of type `group` and `project` can have an API key. Groups of type `team` can't.
+* Only groups of kind `group` and `project` can have an API key. Groups of kind `team` can't.
 
 ## Create a group and add members
 
@@ -189,7 +189,7 @@ To add members to an existing group or project:
 {% navtab "API" %}
 
 Create the group by sending a `POST` request to the `/v2/directories/{directoryId}/groups` endpoint. 
-If you omit `type`, {{site.identity}} creates a group of type `group`. To create a project, set `type` to `project`:
+If you omit `kind`, {{site.identity}} creates a group of kind `group`. To create a project, set `kind` to `project`:
 
 <!--vale off-->
 {% konnect_api_request %}
@@ -199,7 +199,7 @@ method: POST
 body:
   name: PlatformEngineers
   description: Members of the platform engineering team
-  type: group
+  kind: group
 {% endkonnect_api_request %}
 <!--vale on-->
 
