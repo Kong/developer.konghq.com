@@ -112,7 +112,15 @@ rows:
   - field: "`schema`"
     rule: "Can't contain `custom_validator` or `custom_entity_check`, in either mode."
     error: "`400`"
+  - field: "`schema`"
+    rule: "Can't mark a field `expressible`, because AI Custom Policies don't support expressions."
+    error: "`400`"
 {% endtable %}
+
+{:.warning}
+> **Expressions aren't supported:** AI Custom Policies don't support [CEL expressions](/gateway/plugins/expressible-fields/).
+Setting `expressions` on an AI Policy whose `type` is an AI Custom Policy returns a `400` error.
+Built-in AI Policies support expressions.
 
 {:.warning}
 > You can't delete an AI Custom Policy while any AI Policy uses it as its `type`. The request returns a `400` error until you delete or change those AI Policies.
