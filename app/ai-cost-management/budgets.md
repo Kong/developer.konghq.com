@@ -54,7 +54,7 @@ faqs:
   - q: Why doesn't a user or group appear in the list when I create a budget?
     a: |
       When you create a budget, the user and group lists show only users and groups that have AI usage.
-      A user or group you just created appears there after it sends requests through {{site.ai_gateway}}.
+      A user or group appears in the list after {{site.ai_gateway}} records usage for it.
 
       To set a limit on a user or group that has no usage yet, set a spend limit from the details page of the [user](/ai-access-management/concepts/#users) or [group](/ai-access-management/concepts/#groups).
 ---
@@ -282,28 +282,32 @@ A threshold that spend has already reached in the current budget window sends an
 
 ### Recipients
 
-Recipients are people that a notification rule emails directly, in addition to its channels.
+Recipients are people who a notification rule emails directly, in addition to its channels.
 You can select the following recipients:
 
 * **Affected user**: The person whose spend reached the threshold.
-* **Team manager**: The manager of the person's team, or the manager of the team whose spend reached the threshold. The rule can also alert the managers above them, up to 10 levels.
+* **Team manager**: On a budget for a person, the manager of each team that the person is a direct member of. On a budget for a team, the team's own manager. The rule can also alert up to 10 levels of managers above them.
 
 #### Add recipients to a rule
 
 {% navtabs "add-recipients" %}
 {% navtab "Konnect UI" %}
 
-To add recipients when you [create a budget](#set-up-a-budget) for a person or a team:
+To add recipients, open a new Express budget as in [Set up a budget](#set-up-a-budget), then:
 
+1. In the **Name** field, enter `per-user-budget`.
+1. From the **Budget type** dropdown menu, select "Individual cap".
+1. From the **Scope** dropdown menu, select "User".
+1. From the **User** dropdown menu, select the users that the budget tracks.
+1. In the **Spend limit** field, enter `50`.
 1. In the **Budget actions** section, from the **Choose an action** dropdown menu, select "Notification".
 1. In the **Thresholds** field, enter `80`.
-1. From the **Choose recipients or channels** dropdown menu, under **Built in**, select "Affected user".
-1. From the **Choose recipients or channels** dropdown menu, under **Built in**, select "Team manager".
-1. Next to the action, click the settings icon.
-1. From the **Levels above** dropdown menu, select "1".
+1. From the **Choose recipients or channels** dropdown menu, select "Affected user" and "Team manager".
+1. Click the settings icon next to the action.
+1. From the **Notify levels above the team manager** dropdown menu, select "1 level above".
 1. Click **Create budget**.
 
-This rule emails each user at 80% of their limit, and emails their team manager and the manager above.
+This rule emails each user at 80% of their limit, and emails their team manager and the next manager up.
 
 {% endnavtab %}
 {% navtab "Konnect API" %}
@@ -331,7 +335,7 @@ body:
 {% endkonnect_api_request %}
 <!--vale on-->
 
-This rule emails each user at 80% and 100% of their limit, and emails their team manager and the manager above.
+This rule emails each user at 80% and 100% of their limit, and emails their team manager and the next manager up.
 
 The `recipients` field has the following settings:
 
@@ -528,6 +532,9 @@ The following example shows a delivered alert to the affected user and a failed 
 ]
 ```
 {:.no-copy-code}
+
+The `no_team_manager` error means that {{site.ai_cost_management}} found no active manager to alert.
+For example, the person isn't a direct member of any team that has a manager, or every manager up the [org chart](/ai-cost-management/org-chart/) is inactive.
 
 ## Set up a budget
 
