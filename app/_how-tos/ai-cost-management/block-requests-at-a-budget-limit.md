@@ -82,6 +82,7 @@ cleanup:
         1. In the Cost Management sidebar, click **Attribution**.
         1. Click the **Gateways** tab.
         1. In the row of the `ai-quickstart` gateway, disable **Budget blocking**.
+        1. Click **Turn off blocking**.
     - title: Clean up {{site.ai_gateway}} resources
       icon_url: /assets/icons/ai-gateway.svg
       include_content: cleanup/products/ai-gateway
@@ -117,6 +118,7 @@ To enable budget blocking for the quickstart gateway:
 1. In the Cost Management sidebar, click **Attribution**.
 1. Click the **Gateways** tab.
 1. In the row of the `ai-quickstart` gateway, enable **Budget blocking**.
+1. Click **Turn on blocking**.
 
 ## Create a blocking budget
 
@@ -149,6 +151,10 @@ ai:
 {% endentity_examples %}
 {% endcapture %}
 {{ budget | indent }}
+
+   {:.info}
+   > For example, a budget with a separate limit for each user can alert the user and their team manager at 80% and 100%, and block at 100%.
+   > To add alerts, see [Set up a budget with email alerts](/ai-cost-management/set-up-a-budget-with-email-alerts/).
 
 1. Export the budget's ID, which you need to check the budget's enforcement state:
 
@@ -186,7 +192,7 @@ body:
 {% endcapture %}
 {{ blocked_request | indent }}
 
-   {{site.ai_gateway}} refuses the request with a `429` response.
+   {{site.ai_gateway}} refuses the request with a `429` response and a `Retry-After: 60` header.
    The `violated-policies` field contains the ID of the budget:
 
    ```json
@@ -218,5 +224,9 @@ method: GET
 
    In the response, `enforcement.state` is `blocking`.
    In the {{site.konnect_short_name}} UI, the budget shows **Blocking** in the **Enforcement** column of **Cost Management** > **Budgets**.
+
+1. In the {{site.konnect_short_name}} sidebar, click **Policies**, then click **Cost**.
+
+   The **Enforcements** table lists the block, with `openai-blocking-budget` in the **Enforced by** column and the limit that was reached in the **Why** column.
 
 To unblock the requests, raise the budget's limit or use one of the other ways to [lift a block](/ai-cost-management/budgets/#lift-a-block).
