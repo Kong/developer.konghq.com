@@ -6,6 +6,7 @@ description: "Learn how Bot Detector identifies and manages automated bot traffi
 
 products:
     - gateway
+    - ai-gateway
 breadcrumbs:
   - /dedicated-cloud-gateways/
 works_on:
@@ -104,14 +105,23 @@ body:
 
 Setting `block_mode` to `false` starts the control plane in monitoring mode.
 {% endnavtab %}
-{% navtab "UI" %}
-1. In the {{site.konnect_short_name}} sidebar, click **API Gateway**.
-1. Click **Control planes**.
+{% navtab "{{site.base_gateway}} UI" %}
+1. In the {{site.konnect_short_name}} sidebar, click **API**.
+1. Click **API Gateway** > **Control planes**.
 1. Click the Dedicated Cloud Gateway control plane you want to enable Bot Detector for.
 1. Click the **Bot Detector** tab.
 1. Click **Enable bot detector**.
 
 Once enabled, a control plane's Bot Detector starts in monitoring mode.
+{% endnavtab %}
+{% navtab "{{site.ai_gateway}} UI" %}
+1. In the {{site.konnect_short_name}} sidebar, click **AI**.
+1. Click **Gateways**.
+1. Click the Dedicated Cloud {{site.ai_gateway}} you want to enable Bot detector for.
+1. Click the **Bot detector** tab.
+1. Click **Enable bot detector**.
+
+Once enabled, Bot detector starts in monitoring mode.
 {% endnavtab %}
 {% endnavtabs %}
 
@@ -170,6 +180,27 @@ rows:
 Path, user agent, and JA4 conditions also have an Operator setting to choose whether the value should match exactly or by regular expression. 
 IP address and CIDR range conditions only support exact matches.
 
+{% capture rule_settings %}
+1. For the General settings, do the following:
+   1. In the **Name** field, enter a name for the rule.
+   1. In the **Priority** field, enter a priority. Higher-priority rules are evaluated first, and the first matching rule takes precedence. For example, a rule with a priority of `100` will run before a rule with a priority of `50`. Kong-managed rules always run after your rules.
+1. For the Action settings, select one of the following:
+   * **Block**: Denies requests that match the conditions.
+   * **Monitor**: Records matching requests for analytics without blocking them.
+   * **Passthrough**: Allows requests that match the conditions.
+1. For the Match conditions settings, select one of the following:
+   * **Basic**: Build conditions using IP, CIDR, user agent, path, and JA4 matches. Do the following:
+     1. From the **Match type** dropdown menu, select a match type.
+     1. From the **Operator** dropdown menu, select whether to match the value exactly or by regular expression. This option isn't available for IP address or CIDR range match types.
+     1. In the **Value** field, enter the value you want to match.
+     1. (Optional) To add more match conditions to a rule, click **Add another condition** and repeat the previous three steps.
+
+        {:.warning}
+        > When multiple conditions are configured on a rule, **all conditions** must match for a rule to apply.
+   * **Advanced**: Write a custom expression using [ATC expression syntax](/gateway/plugins/expressions-314/) in the **Rule expression** field. For example, `http.path == "/health"` matches a specific path.
+1. Click **Save**.
+{% endcapture %}
+
 {% navtabs "rules" %}
 {% navtab "API" %}
 1. List your existing rules by sending a `GET` request to the `/waap/{cpId}/rules` endpoint:
@@ -216,31 +247,23 @@ IP address and CIDR range conditions only support exact matches.
    * `"priority"` determines the order your rules are evaluated in relative to each other (higher integers runs sooner). It doesn't affect the position of Kong-managed rules, which always run after all your rules.
    * To write an advanced rule instead of `application_rules`/`network_rules`, set `expression` to a raw [ATC expression](/gateway/plugins/expressions-314/). For example, `http.path == "/health"`.
 {% endnavtab %}
-{% navtab "UI" %}
-1. In the {{site.konnect_short_name}} sidebar, click **API Gateway**.
-1. Click **Control planes**.
+{% navtab "{{site.base_gateway}} UI" %}
+1. In the {{site.konnect_short_name}} sidebar, click **API**.
+1. Click **API Gateway** > **Control planes**.
 1. Click the Dedicated Cloud Gateway control with Bot Detector enabled.
 1. Click the **Bot Detector** tab.
 1. Click the **Rules** tab.
 1. Click **New rule**.
-1. For the General settings, do the following:
-   1. In the **Name** field, enter a name for the rule.
-   1. In the **Priority** field, enter a priority. Higher-priority rules are evaluated first, and the first matching rule takes precedence. For example, a rule with a priority of `100` will run before a rule with a priority of `50`. Kong-managed rules always run after your rules.
-1. For the Action settings, select one of the following:
-   * **Block**: Denies requests that match the conditions.
-   * **Monitor**: Records matching requests for analytics without blocking them.
-   * **Passthrough**: Allows requests that match the conditions.
-1. For the Match conditions settings, select one of the following:
-   * **Basic**: Build conditions using IP, CIDR, user agent, path, and JA4 matches. Do the following:
-     1. From the **Match type** dropdown menu, select a match type.
-     1. From the **Operator** dropdown menu, select whether to match the value exactly or by regular expression. This option isn't available for IP address or CIDR range match types.
-     1. In the **Value** field, enter the value you want to match.
-     1. (Optional) To add more match conditions to a rule, click **Add another condition** and repeat the previous three steps.
-
-        {:.warning}
-        > When multiple conditions are configured on a rule, **all conditions** must match for a rule to apply.
-   * **Advanced**: Write a custom expression using [ATC expression syntax](/gateway/plugins/expressions-314/) in the **Rule expression** field. For example, `http.path == "/health"` matches a specific path.
-1. Click **Save**.
+{{ rule_settings }}
+{% endnavtab %}
+{% navtab "{{site.ai_gateway}} UI" %}
+1. In the {{site.konnect_short_name}} sidebar, click **AI**.
+1. Click **Gateways**.
+1. Click the {{site.ai_gateway}} that has Bot detector enabled.
+1. Click the **Bot detector** tab.
+1. Click the **Rules** tab.
+1. Click **New rule**.
+{{ rule_settings }}
 {% endnavtab %}
 {% endnavtabs %}
 
