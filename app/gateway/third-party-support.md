@@ -26,7 +26,7 @@ related_resources:
   - text: "{{site.base_gateway}} version support policy"
     url: /gateway/version-support-policy/
   - text: Kong vulnerability patching process
-    url: /support/vulnerability-patching/
+    url: /support/security/vulnerability-patching/
   - text: "{{site.base_gateway}} breaking changes"
     url: /gateway/breaking-changes/
   - text: "{{site.konnect_short_name}} compatibility"

@@ -1,7 +1,7 @@
 ## Bug fix guidelines
 Unfortunately, all software is susceptible to bugs. Kong seeks to remedy bugs through a structured protocol as follows:
 
-* Serious security vulnerabilities are treated with the utmost priority. See our [security vulnerability reporting and remedy policy](/support/vulnerability-patching/), including how to report a vulnerability.
+* Serious security vulnerabilities are treated with the utmost priority. See our [security vulnerability reporting and remedy policy](/support/security/vulnerability-patching/), including how to report a vulnerability.
 
 * Bugs which result in production outages or effective non-operation (such as catastrophic performance degradation) will be remedied through high priority bug fixes and provided in patch releases to the Latest Major/Minor Version Release of all currently supported Major Versions of the software and optionally ported to other versions at Kong’s discretion based on the severity and impact of the bug.
 

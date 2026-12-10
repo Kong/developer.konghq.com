@@ -22,7 +22,7 @@ related_resources:
   - text: "{{site.konnect_short_name}} compatibility and support policy"
     url: /konnect-platform/compatibility/
   - text: Kong vulnerability patching process
-    url: /support/vulnerability-patching/
+    url: /support/security/vulnerability-patching/
   - text: "{{site.ai_gateway}} changelog"
     url: /ai-gateway/changelog/
   - text: "Data plane version compatibility"
@@ -141,7 +141,7 @@ Kong follows a structured process for addressing bugs:
 
 * **Security vulnerabilities:** 
   
-  Treated with highest priority. See the [security vulnerability policy](/support/vulnerability-patching/) for reporting and resolution procedures.  
+  Treated with highest priority. See the [security vulnerability policy](/support/security/vulnerability-patching/) for reporting and resolution procedures.  
     
 * **Critical bugs:** 
   

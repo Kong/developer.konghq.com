@@ -737,5 +737,5 @@
 /support/kong-ingress-controller-is-not-affected-by-ingressnightmare/  /support/security/security-advisory-ingressnightmare/
 
 # Vulnerability patching SLA moved to a product-neutral page
-/gateway/vulnerabilities/ /support/vulnerability-patching/
-/mesh/vulnerability-patching-process/ /support/vulnerability-patching/
+/gateway/vulnerabilities/ /support/security/vulnerability-patching/
+/mesh/vulnerability-patching-process/ /support/security/vulnerability-patching/

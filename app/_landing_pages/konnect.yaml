@@ -351,7 +351,7 @@ rows:
                 third-party code, and how to report any security issues.
               cta:
                 text: View the vulnerability policy
-                url: /support/vulnerability-patching/
+                url: /support/security/vulnerability-patching/
                 align: end
       - blocks:
           - type: card
