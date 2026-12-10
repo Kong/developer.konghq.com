@@ -98,7 +98,7 @@ rows:
     use: "To check your own spend."
     access: "Individual, Team manager, Admin"
   - view: "[**Dashboard**](#dashboard)"
-    shows: "Organization-wide spend, projected spend, budget status, and spend grouped by user, group, team, provider, model, harness, or tag."
+    shows: "Organization-wide spend, projected spend, budget status, and spend grouped by user, group, team, provider, model, harness, cost center, or tag."
     use: "To check overall spend, find where it goes, and see which budgets are close to their limits."
     access: "Team manager, Admin"
   - view: "[**Explorer**](#explorer)"

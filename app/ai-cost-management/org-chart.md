@@ -313,4 +313,4 @@ The org chart has the following limitations:
 * You can't create teams or change team membership manually. Teams change only when you upload a file.
 * The file supports only the columns listed in [Org structure file](#org-structure-file).
 * An organization has one org chart.
-* The org chart doesn't roll up spend or member counts from sub-teams into a parent team.
+* The org chart doesn't roll up member counts from sub-teams into a parent team.
