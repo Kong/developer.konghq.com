@@ -8,6 +8,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - helm
+  - migration
 tldr:
   q: How can I enable or disable the migrations bootstrap job when installing Kong with Helm?
   a: |

@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: a custom nginx template
     url: /gateway/configuration/#custom-nginx-templates--embedding-kong
+tags:
+  - nginx
 tldr:
   q: Why does Kong fail to start with a "conflicts with already declared size" shared memory zone error?
   a: |

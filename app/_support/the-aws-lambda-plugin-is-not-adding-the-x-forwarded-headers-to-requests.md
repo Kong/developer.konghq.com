@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - headers
 tldr:
   q: Why doesn't the AWS Lambda plugin add `X-Forwarded-*` headers to requests?
   a: |

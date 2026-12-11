@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: dumb-init
     url: https://github.com/Yelp/dumb-init
+tags:
+  - ecs
 tldr:
   q: Why doesn't {{site.base_gateway}} shut down gracefully when ECS scales down a task?
   a: |

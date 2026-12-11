@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - caching
+  - openid-connect
 tldr:
   q: When using the `openid-connect` plugin with client credential auth method the tokens are not cached
   a: |

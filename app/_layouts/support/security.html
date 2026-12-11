@@ -4,7 +4,7 @@ layout: default
 
 <div class="flex flex-col gap-6 w-full py-12">
   <div class="flex flex-col gap-2">
-    <div class="flex items-center gap-3"><h1 class="font-extrabold text-[40px] leading-[60px]">{{page.title | liquify }}</h1>{% include components/llm_dropdown.html url=page.url %}</div>
+    <div class="flex items-center gap-3"><h1 class="font-extrabold text-[40px] leading-[60px]">{{page.title | liquify }}</h1>{% include components/llm_dropdown.html url=page.url %}<a href="/feeds/security-advisories.xml" class="flex items-center gap-1.5 shrink-0 text-sm font-medium text-primary hover:underline" title="{{ site.data.feeds['security-advisories'].title | escape }}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>RSS</a></div>
     <span class="leading-7">{{page.description | liquify}}</span>
   </div>
 

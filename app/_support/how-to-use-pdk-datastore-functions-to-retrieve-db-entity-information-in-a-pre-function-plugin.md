@@ -12,6 +12,8 @@ related_resources:
     url: /plugin-development/access-the-datastore/
   - text: Kong JWT plugin handler.lua (GitHub)
     url: https://github.com/Kong/kong/blob/master/kong/plugins/jwt/handler.lua#L101-L107
+tags:
+  - pdk
 tldr:
   q: How do I use PDK Datastore functions to retrieve DB entity information in a `pre-function` plugin?
   a: |

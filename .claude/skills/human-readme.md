@@ -1,4 +1,31 @@
-# AI Gateway docs skills — quick reference
+# Docs skills: quick reference
+
+## kong-harnesses docs, and AI-written docs PRs
+
+If you write kong-harnesses docs with an AI agent, use `kong-harnesses-docs`. Your agent loads it when you work on kong-harnesses pages. You can also name it in your prompt ("use the kong-harnesses-docs skill").
+
+The skill has four stages:
+
+1. Page inventory. Before any prose, the agent lists each page it will add or change, the page type, and the reader task. If the change adds, merges, or splits pages, a docs writer approves the list first.
+2. Draft against the approved page shapes. These are the kong-harnesses pages as the docs team left them after the first review round (`references/page-shapes.md`).
+3. Trim and source check before every push. The agent cuts what changes nothing for the reader, reports word counts, and lists every claim it cannot trace to the generated CLI help. Put that list in the PR description.
+4. Answer review comments with the smallest fix, without growing the page, in one push.
+
+Why it exists: in the first round (PR #8158), pages doubled during review because each comment was answered with more text. The writers then cut most pages by a third to two thirds, and they merged, split, and retyped pages.
+
+KSAI review rules that back up the skill:
+
+| Rule file | What it adds |
+|---|---|
+| `.ksai/review-rules/overload.md` | Size and edge-case signals for how-tos, and an implementation-detail signal for references. Raised as a question. |
+| `.ksai/review-rules/how-to.md` | A how-to that needs state its prereqs do not create, and inline install steps where a shared tool prereq exists. |
+| `.ksai/review-rules/cli-help-claims.md` | Pilot, kong-harnesses paths only. Flags, arguments, exit codes, and warnings checked against `app/_includes/kong-harnesses/help/`. |
+
+KSAI reads rules from `main`, so a rule change takes effect after it merges.
+
+To change the guard rails after the next submission: look at what the writers still had to fix, and add it to the skill's `references/` file for that stage. If KSAI could have caught it on the diff, add it to the matching rule file instead. Keep each fix as one rule with one real example. For another product team, copy `kong-harnesses-docs`, and replace `references/page-shapes.md` with that product's approved pages.
+
+## AI Gateway docs skills
 
 ## Which one do I want?
 

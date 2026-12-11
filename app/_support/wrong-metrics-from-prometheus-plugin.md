@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - metrics
+  - monitoring
+  - prometheus
 tldr:
   q: Why are metrics from the Prometheus plugin missing or incomplete in {{site.base_gateway}}?
   a: |

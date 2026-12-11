@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - timeouts
 tldr:
   q: How can I increase the connect timeout using the Serverless Functions Plugin?
   a: |

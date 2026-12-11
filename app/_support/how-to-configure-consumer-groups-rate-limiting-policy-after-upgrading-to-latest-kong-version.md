@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - rate-limiting
 tldr:
   q: How do I configure rate limiting on Consumer Groups after upgrading?
   a: |

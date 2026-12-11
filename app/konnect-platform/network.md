@@ -134,7 +134,8 @@ The following [geographic regions](/konnect-platform/geos/) and their hostname r
 * AU (Australia): `au`
 * EU (Europe): `eu`
 * IN (India): `in`
-* SG (Singapore) (beta): `sg`
+* SG (Singapore): `sg`
+* UK (United Kingdom): `uk`
 * US (United States): `us`
 
 {:.warning}

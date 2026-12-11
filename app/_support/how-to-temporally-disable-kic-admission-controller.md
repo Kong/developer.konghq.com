@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: "Admission Controller documentation"
     url: "/kubernetes-ingress-controller/admission-webhook/"
+tags:
+  - kubernetes
+  - webhook
 tldr:
   q: How do I temporarily disable the KIC Admission Controller for testing?
   a: |

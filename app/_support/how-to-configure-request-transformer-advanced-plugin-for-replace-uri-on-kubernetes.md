@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - kubernetes
 tldr:
   q: How do I configure the Request Transformer Advanced plugin's `config.replace.uri` parameter in Kubernetes?
   a: |

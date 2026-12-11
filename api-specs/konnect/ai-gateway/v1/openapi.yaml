@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Konnect AI Gateway
-  version: 2.4.6
+  version: 2.4.21
   description: The API for configuring AI Gateways in Konnect.
   x-extensions-note: |
     Entities and properties may be annotated with `x-min-runtime-version`, the
@@ -18,8 +18,8 @@ info:
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@3ef6c283cf47d1f600a1e650ec69df79d314353b
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/3ef6c283cf47d1f600a1e650ec69df79d314353b'
+  x-oas-source: kong/platform-api@9518a3e62670c1a46d5e4c27a9fc16656cd62d0f
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/9518a3e62670c1a46d5e4c27a9fc16656cd62d0f'
 servers:
   - url: 'https://us.api.konghq.com/v1'
     description: United-States Production region
@@ -1225,6 +1225,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       tags:
@@ -1338,6 +1340,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       tags:
@@ -1897,6 +1901,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       tags:
@@ -4339,7 +4345,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayModelRouteConfig'
+          description: The route of the model.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayModelRouteConfig'
         logging:
           $ref: '#/components/schemas/AIGatewayLoggingConfig'
         response_streaming:
@@ -4380,7 +4388,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayModelRouteConfig'
+          description: The route of the model.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayModelRouteConfig'
         logging:
           $ref: '#/components/schemas/AIGatewayLoggingConfig'
         response_streaming:
@@ -4598,9 +4608,13 @@ components:
           **`http_529` requires a minimum runtime version of `2.3`**.
 
           **`http_5xx` requires a minimum runtime version of `2.3`**.
+    AIGatewayModelFailoverCriteria:
+      description: 'Specifies in which cases an upstream response should be failover to the next target. Each option in the array is equivalent to the function of https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream'
       default:
         - error
         - timeout
+      allOf:
+        - $ref: '#/components/schemas/AIGatewayFailoverCriteria'
     AIGatewayModelBalancerConsistentHashingConfig:
       type: object
       properties:
@@ -4616,7 +4630,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
+          $ref: '#/components/schemas/AIGatewayModelFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -4671,7 +4685,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
+          $ref: '#/components/schemas/AIGatewayModelFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -4722,7 +4736,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
+          $ref: '#/components/schemas/AIGatewayModelFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -4781,7 +4795,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
+          $ref: '#/components/schemas/AIGatewayModelFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -4843,7 +4857,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
+          $ref: '#/components/schemas/AIGatewayModelFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -4894,7 +4908,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
+          $ref: '#/components/schemas/AIGatewayModelFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -4945,7 +4959,7 @@ components:
           maximum: 2147483646
           minimum: 1
         failover_criteria:
-          $ref: '#/components/schemas/AIGatewayFailoverCriteria'
+          $ref: '#/components/schemas/AIGatewayModelFailoverCriteria'
         max_fails:
           description: 'Number of unsuccessful attempts to communicate with a target that should occur in the duration defined by `fail_timeout` before the target is considered unavailable. The zero value disables the circuit breaker. What is considered an unsuccessful attempt is defined by `failover_criteria`. Note the cases of `error`, `timeout` and `invalid_header` are always considered unsuccessful attempts, while the cases of `http_403` and `http_404` are never considered unsuccessful attempts.'
           type: integer
@@ -6560,7 +6574,6 @@ components:
           minLength: 1
       required:
         - type
-        - workspace_instance_id
     AIGatewayTargetDeepseekConfig:
       description: Deepseek-specific configuration for a model.
       type: object
@@ -7087,7 +7100,6 @@ components:
       required:
         - type
         - format
-        - upstream_url
     AIGatewayTargetMistralConfig:
       description: Mistral-specific configuration for a model.
       type: object
@@ -7188,6 +7200,7 @@ components:
         format:
           description: The request format to use when communicating with the Mistral model.
           type: string
+          default: openai
           enum:
             - ollama
             - openai
@@ -7591,7 +7604,6 @@ components:
             - vllm
       required:
         - type
-        - upstream_url
     AIGatewayTargetXaiConfig:
       description: Xai-specific configuration for a model.
       type: object
@@ -7852,7 +7864,13 @@ components:
       type: object
       properties:
         api_endpoint:
-          description: The custom API endpoint for the Gemini model.
+          description: |
+            The Vertex AI API endpoint (hostname) for the Gemini model.
+            When unset, it is derived from `location_id` as `aiplatform.googleapis.com`
+            when the location is `global`, `aiplatform.{us,eu}.rep.googleapis.com`
+            when the location is `us` or `eu`, and `{location_id}-aiplatform.googleapis.com`
+            otherwise.
+            An explicitly set value always takes precedence over the derived endpoint.
           type: string
           minLength: 1
         location_id:
@@ -7864,7 +7882,6 @@ components:
           type: string
           minLength: 1
       required:
-        - api_endpoint
         - location_id
         - project_id
     AIGatewayAllowACL:
@@ -10798,7 +10815,9 @@ components:
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
-              $ref: '#/components/schemas/AIGatewayRouteConfig'
+              description: The route of the agent.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayRouteConfig'
             proxy:
               $ref: '#/components/schemas/AIGatewayProxyConfig'
             max_request_body_size:
@@ -10908,7 +10927,9 @@ components:
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
-              $ref: '#/components/schemas/AIGatewayRouteConfig'
+              description: The route of the agent.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayRouteConfig'
             proxy:
               $ref: '#/components/schemas/AIGatewayProxyConfig'
             max_request_body_size:
@@ -11018,7 +11039,9 @@ components:
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
-              $ref: '#/components/schemas/AIGatewayRouteConfig'
+              description: The route of the agent.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayRouteConfig'
             proxy:
               $ref: '#/components/schemas/AIGatewayProxyConfig'
             max_request_body_size:
@@ -11482,7 +11505,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -11632,7 +11657,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -12737,7 +12764,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+          description: The route of the MCP server.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
         logging:
           description: Configuration for AI Gateway logging.
           type: object
@@ -12795,7 +12824,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+          description: The route of the MCP server.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
         logging:
           description: Configuration for AI Gateway logging.
           type: object
@@ -12947,7 +12978,9 @@ components:
       type: object
       properties:
         route:
-          $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+          description: The route of the MCP server.
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
         logging:
           description: Configuration for AI Gateway logging.
           type: object
@@ -13387,7 +13420,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -13547,7 +13582,9 @@ components:
           additionalProperties: false
           properties:
             route:
-              $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
+              description: The route of the MCP server.
+              oneOf:
+                - $ref: '#/components/schemas/AIGatewayMCPServerRouteWithMatcher'
             logging:
               description: Configuration for AI Gateway logging.
               type: object
@@ -15944,6 +15981,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
@@ -18160,6 +18198,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
@@ -21918,6 +21957,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string
@@ -24175,6 +24215,7 @@ components:
               description: The upstream access token header.
               type: string
               default: 'authorization:bearer'
+              nullable: true
             upstream_access_token_jwk_header:
               description: The upstream access token JWK header.
               type: string

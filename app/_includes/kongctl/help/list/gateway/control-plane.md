@@ -23,6 +23,7 @@ Available Commands:
   data-plane-certificates List or get Konnect Kong Gateway data plane certificates
   route                   List or get Konnect Kong Gateway Routes
   service                 List or get Konnect Kong Gateway Services
+  workspaces              List workspaces in a Konnect Gateway control plane
 
 
 Flags:

@@ -8,6 +8,11 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - okta
+  - openid-connect
+  - troubleshooting
 tldr:
   q: Why does the OpenID Connect plugin return "Cannot request 'openid' scopes using client credentials" with Okta?
   a: |

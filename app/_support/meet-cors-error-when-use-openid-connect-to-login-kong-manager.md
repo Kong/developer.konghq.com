@@ -10,6 +10,11 @@ works_on:
 related_resources:
   - text: "more detail on the `login_action` config"
     url: "/plugins/openid-connect/reference/#schema--config-login_action"
+tags:
+  - authentication
+  - kong-manager
+  - openid-connect
+  - troubleshooting
 tldr:
   q: Why do I get a CORS error when logging in to Kong Manager with OpenID Connect?
   a: |

@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - key-auth
 tldr:
   q: Why doesn't referencing a Vault secret work for the `key-auth` plugin's `key` field on a Consumer?
   a: |

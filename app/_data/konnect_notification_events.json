@@ -18,6 +18,12 @@
     "event_namespace": "gateway-manager"
   },
   {
+    "event_type": "ai_cost_management.budget_threshold_reached",
+    "event_title": "AI Cost Budget Threshold Reached",
+    "event_description": "Sent when an AI cost budget crosses a notification rule threshold",
+    "event_namespace": "organization"
+  },
+  {
     "event_type": "kai.feature.enablement",
     "event_title": "KAI Feature Enablement",
     "event_description": "Notification when KAI is enabled",
