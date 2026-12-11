@@ -59,7 +59,7 @@ Access management features define:
 * Which limits apply to them.
 * How your organization is structured.
 
-Callers are [users](#users) or [agents](#agents). A [group](#groups) can hold a [virtual key](#virtual-keys). You can apply rules to each caller individually, or in bulk using groups.
+Callers are [users](#users) or [agents](#agents). A [group](#groups) or project can hold a [virtual key](#virtual-keys). You can apply rules to each caller individually, or in bulk using groups.
 
 ## What access management controls
 
@@ -85,7 +85,7 @@ rows:
     applies: "AI Models and AI MCP Servers, through access rules."
   - goal: "Access rules, spend limits, or virtual keys shared by many users and agents"
     section: "[Groups](/identity/groups/)"
-    applies: "AI Models and AI MCP Servers, through access rules on the group."
+    applies: "AI Models and AI MCP Servers, through access rules, spend limits, and virtual keys on the group."
   - goal: "Which identity providers users sign in with, and whether users are created on first sign-in"
     section: "[Identity providers](#identity-providers)"
     applies: "Users and Token Vault."
@@ -170,7 +170,7 @@ The following table compares agent identities and AI Agents:
 <!--vale off-->
 {% table %}
 columns:
-  - title: ""
+  - title: Aspect
     key: aspect
   - title: Agent identity
     key: identity
@@ -217,13 +217,13 @@ features:
   - title: "Created manually by an admin"
     user: true
     agent: true
-  - title: "[Imported from an org structure](/ai-access-management/concepts/#import-an-org-structure)"
+  - title: "[Imported from an org structure](#import-an-org-structure)"
     user: true
     agent: false
   - title: "[Provisioned automatically](/ai-access-management/concepts/#identity-providers) on first sign-in"
     user: true
     agent: false
-  - title: "Signs in through an [identity provider](/ai-access-management/concepts/#identity-providers)"
+  - title: "Signs in through an [identity provider](#identity-providers)"
     user: true
     agent: false
   - title: "Authenticates with a [virtual key](/ai-access-management/virtual-keys/)"
@@ -235,7 +235,7 @@ features:
   - title: "Belongs to one or more [groups](/identity/groups/)"
     user: true
     agent: true
-  - title: "Belongs to a [team](/ai-access-management/concepts/#teams)"
+  - title: "Belongs to a [team](#teams)"
     user: true
     agent: false
   - title: "Has its own access rules"
@@ -249,13 +249,13 @@ features:
 
 ## Groups
 
-A group is a named list of users and agents that share the same rules. Instead of setting an access rule, a spend limit, or a virtual key on each member, you set it once on the group, and it applies to every member.
+ A group is a named list of users and agents. Instead of setting an access rule on each member, you set it once on the group, and it applies to every member. A spend limit set on a group is shared: it caps what all members spend together. A group can also hold a virtual key. Requests made with that key authenticate as the group.
 
 There are three types of groups:
 
 * **Group:** Shares rules, spend limits, or keys across a set of users and agents.
 * **[Team](#teams):** Reflects your org structure. Created only by [importing an org structure](#import-an-org-structure).
-* **Project:** Gives a set of users and agents shared access for a specific effort, such as a hackathon.
+* **Project:** Groups the users and agents that work on a specific effort, such as a hackathon. A project doesn't grant access by itself.
 
 See [Groups](/identity/groups/) for a comparison of the group types and how to add members.
 
