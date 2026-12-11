@@ -110,9 +110,11 @@ For this example, the path is `/decisions/v1/decisions`.
 
 ### Request and response shape
 
-{{site.ai_gateway}} forwards the request body to OpenAI unchanged.
+Clients send the AI Model's `name` as the `model` value, not the upstream model ID.
+{{site.ai_gateway}} replaces it with the target's `name`, so the example AI Model sends `gpt-6-luna` to OpenAI.
+The target's `name` can be any Decisions model ID, including `gpt-6-luna` and later models.
+{{site.ai_gateway}} forwards the rest of the request body to OpenAI unchanged.
 See the [OpenAI Decisions guide](https://developers.openai.com/api/docs/guides/decisions) for the full schema.
-{{site.ai_gateway}} accepts any Decisions model ID as-is, including `gpt-6-luna` and later models.
 
 Note the following about requests:
 
@@ -121,6 +123,8 @@ Note the following about requests:
 * {{site.ai_gateway}} forwards `prompt_cache_key`, `prompt_cache_breakpoint`, and `prompt_cache_options` as-is.
 
 If the model declines to answer a question, {{site.ai_gateway}} returns the `refusal` answer to the client unchanged.
+
+For a worked example, see [Route support tickets with OpenAI Decisions](/ai-gateway/route-support-tickets-with-openai-decisions/).
 
 ### Token usage and cost
 
@@ -133,4 +137,5 @@ To send Decisions requests to a Private Link or regional endpoint, set `upstream
 
 ### Decisions limitations
 
-* Streaming isn't supported for the `decisions` capability.
+* The `decisions` capability doesn't support streaming.
+  {{site.ai_gateway}} ignores `stream: true` and returns a regular response.
