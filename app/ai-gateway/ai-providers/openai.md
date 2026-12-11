@@ -37,6 +37,8 @@ related_resources:
     url: /ai-gateway/entities/ai-model-provider/
   - text: AI Model entity
     url: /ai-gateway/entities/ai-model/
+  - text: Model list
+    url: /ai-gateway/model-list/
 
 ---
 
