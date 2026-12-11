@@ -26,7 +26,7 @@ faqs:
       If authentication fails, check that Git is installed, that a credential helper is configured, and that you have access to the repository. For more information, see [System Git Credentials](/insomnia/storage/#system-git-credentials).
   - q: How do I use Git Sync with Azure DevOps?
     a: |
-      Use the HTTPS clone URL of the repository, for example `https://dev.azure.com/ORG/PROJECT/_git/REPO`. To authenticate, we recommend **System Git Credentials** with Git Credential Manager. You can also use an Azure DevOps personal access token with the **Code (Read & Write)** scope as an **Access Token** credential. For more information, see [Azure DevOps](/insomnia/storage/#azure-devops).
+      Use the HTTPS clone URL of the repository, for example `https://dev.azure.com/ORG/PROJECT/_git/REPO`. To authenticate, **System Git Credentials** with Git Credential Manager is recommended. You can also use an Azure DevOps personal access token with the **Code (Read & Write)** scope as an **Access Token** credential. For more information, see [Azure DevOps](/insomnia/storage/#azure-devops).
   - q: Why don’t my private repositories appear when configuring Git credentials?
     a: |
       Repository visibility depends on how you authenticate with GitHub.
