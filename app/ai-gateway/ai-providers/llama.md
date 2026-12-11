@@ -43,6 +43,12 @@ related_resources:
 
 {% include md/ai-gateway/v2/providers.md providers=site.data.ai-gateway.v2.providers provider_name="Llama2" %}
 
+{:.warning}
+> The `llama2` provider type is deprecated in {{site.ai_gateway}} 2.4 and will be removed in 3.0.
+> If your provider uses `format: ollama`, switch to the [Ollama](/ai-gateway/ai-providers/ollama/) provider.
+> If it uses `format: openai`, switch to the [vLLM](/ai-gateway/ai-providers/vllm/) provider, or to the [OpenAI](/ai-gateway/ai-providers/openai/) provider with `upstream_url` set.
+> The `raw` format has no replacement.
+
 ## Configure {{ provider.name }}
 
 To use {{ provider.name }} with {{site.ai_gateway}}, configure a new [AI Model Provider](/ai-gateway/entities/ai-model-provider/). You can then access supported [AI Models](/ai-gateway/entities/ai-model/) from  {{ provider.name }}.

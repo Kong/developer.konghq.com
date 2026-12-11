@@ -448,6 +448,15 @@
 # AIGW policies overview -> reference for now
 /ai-gateway/policies/:slug/  /ai-gateway/policies/:slug/reference 301
 
+# AI Rate Limiting Advanced request prompt examples removed, request_prompt_count_function deprecated in 2.4
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-function/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-aws-cluster/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-aws-instance/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-azure-cluster/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-azure-instance/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-gcp-cluster/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-gcp-instance/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+
 # Vertex AI consolidated into the Gemini provider (Gemini Standard / Gemini Enterprise)
 /ai-gateway/ai-providers/vertex/  /ai-gateway/ai-providers/gemini/  301
 /ai-gateway/use-claude-code-with-ai-gateway-vertex/  /ai-gateway/use-claude-code-with-ai-gateway-gemini/  301
