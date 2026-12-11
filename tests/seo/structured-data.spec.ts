@@ -1,5 +1,6 @@
 import { test, expect } from "../fixtures/index.js";
 import { canonicalUrl } from "../support/canonical.js";
+import { PRODUCTS } from "./structured-data/data.js";
 
 const CONTENT_TYPES = ["TechArticle", "APIReference"];
 const ORGANIZATION_ID = "https://konghq.com/#organization";
@@ -7,7 +8,16 @@ const WEBSITE_ID = "https://developer.konghq.com/#website";
 
 const pages = [
   { name: "homepage", path: "/", types: ["Organization", "WebSite"] },
-  { name: "landing page", path: "/ai-gateway/", types: ["Organization", "WebSite", "TechArticle"] },
+  { name: "landing page", path: "/deck/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
+  { name: "Gateway product page", path: "/gateway/", types: ["Organization", "WebSite", "WebPage", "SoftwareApplication"] },
+  { name: "Konnect product page", path: "/konnect/", types: ["Organization", "WebSite", "WebPage", "SoftwareApplication"] },
+  { name: "AI Gateway product page", path: "/ai-gateway/", types: ["Organization", "WebSite", "WebPage", "SoftwareApplication"] },
+  { name: "Insomnia product page", path: "/insomnia/", types: ["Organization", "WebSite", "WebPage", "SoftwareApplication"] },
+  {
+    name: "page under a product page",
+    path: "/gateway/install/",
+    types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"],
+  },
   { name: "how-to", path: "/ai-gateway/get-started/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
   { name: "reference", path: "/ai-cost-management/budgets/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
   { name: "plugin", path: "/plugins/rate-limiting/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
@@ -79,6 +89,25 @@ test.describe("JSON-LD structured data", () => {
       });
     });
   }
+
+  test.describe("product pages", () => {
+    for (const { path, webPage, software } of PRODUCTS) {
+      test(`${path} publishes the product nodes`, async ({ seo }) => {
+        await seo.goto(path);
+
+        expect(await seo.jsonLdBlock("WebPage")).toEqual(webPage);
+        expect(await seo.jsonLdBlock("SoftwareApplication")).toEqual(software);
+      });
+    }
+
+    test("/gateway/install/ publishes no product nodes", async ({ seo }) => {
+      await seo.goto("/gateway/install/");
+      const types = (await seo.jsonLdNodes()).map((node) => node["@type"]);
+
+      expect(types).not.toContain("WebPage");
+      expect(types).not.toContain("SoftwareApplication");
+    });
+  });
 
   test.describe("homepage", () => {
     test.beforeEach(async ({ seo }) => {

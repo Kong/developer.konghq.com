@@ -44,7 +44,13 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
     rendered_head.all('head script[type="application/ld+json"]', visible: :all).map { |node| JSON.parse(node.text) }
   end
 
-  let(:site_wide_blocks) { json_ld_blocks.select { |block| block.key?('@graph') } }
+  let(:site_wide_blocks) do
+    json_ld_blocks.select { |block| block['@graph']&.any? { |node| node['@type'] == 'Organization' } }
+  end
+
+  let(:product_blocks) do
+    json_ld_blocks.select { |block| block['@graph']&.any? { |node| node['@type'] == 'WebPage' } }
+  end
 
   let(:content_blocks) do
     json_ld_blocks.reject { |block| block.key?('@graph') || block['@type'] == 'BreadcrumbList' }
@@ -315,6 +321,147 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
       expect(reference_ids.uniq).to contain_exactly('https://konghq.com/#organization',
                                                      'https://developer.konghq.com/#website')
       expect(graph_ids).to include(*reference_ids)
+    end
+  end
+
+  describe 'product block' do
+    let(:extra_page_data) { { 'content_type' => 'landing_page' } }
+    let(:product_graph) { product_blocks.first['@graph'] }
+    let(:web_page) { product_graph.find { |node| node['@type'] == 'WebPage' } }
+    let(:software) { product_graph.find { |node| node['@type'] == 'SoftwareApplication' } }
+    let(:block_texts) do
+      rendered_head.all('head script[type="application/ld+json"]', visible: :all).map(&:text)
+    end
+
+    shared_examples 'a product landing page' do |url:, name:, software_id:, offers:|
+      it 'renders one product block with one WebPage node and one SoftwareApplication node' do
+        expect(product_blocks.size).to eq(1)
+        expect(product_blocks.first['@context']).to eq('https://schema.org')
+        expect(product_graph.map { |node| node['@type'] }).to eq(%w[WebPage SoftwareApplication])
+      end
+
+      it 'renders the site-wide block and no TechArticle or APIReference block' do
+        expect(site_wide_blocks.size).to eq(1)
+        expect(json_ld_blocks.map { |block| block['@type'] }).not_to include('TechArticle', 'APIReference')
+      end
+
+      it 'points the WebPage node at the product' do
+        expect(web_page).to eq(
+          '@type' => 'WebPage',
+          '@id' => "#{url}#webpage",
+          'url' => url,
+          'name' => name,
+          'isPartOf' => { '@id' => 'https://developer.konghq.com/#website' },
+          'publisher' => { '@id' => 'https://konghq.com/#organization' },
+          'about' => { '@id' => software_id }
+        )
+        expect(web_page).not_to have_key('mainEntity')
+      end
+
+      it 'reuses the marketing identity on the SoftwareApplication node' do
+        expect(software['@id']).to eq(software_id)
+        expect(software['name']).to eq(name)
+        expect(software['publisher']).to eq('@id' => 'https://konghq.com/#organization')
+      end
+
+      it 'states offers only where supplied' do
+        if offers
+          expect(software['offers']).to include('price' => '0', 'priceCurrency' => 'USD')
+        else
+          expect(software).not_to have_key('offers')
+        end
+      end
+
+      it 'states no rating, review, or version' do
+        expect(software).not_to have_key('aggregateRating')
+        expect(software).not_to have_key('review')
+        expect(software).not_to have_key('softwareVersion')
+      end
+
+      it 'uses no en dash or em dash in the site-wide or product blocks' do
+        expect(block_texts.join).not_to match(/[\u2013\u2014]/)
+      end
+
+      it 'resolves every shared reference to the site-wide block' do
+        reference_ids = json_objects(product_graph).select { |object| object.keys == ['@id'] }.map { |object| object['@id'] }
+        graph_ids = site_wide_blocks.first['@graph'].map { |node| node['@id'] }
+
+        expect(reference_ids - [software_id]).to all(satisfy { |id| graph_ids.include?(id) })
+      end
+    end
+
+    context 'on gateway' do
+      let(:page_dir) { 'gateway' }
+
+      it_behaves_like 'a product landing page',
+                      url: 'https://developer.konghq.com/gateway/',
+                      name: 'Kong Gateway',
+                      software_id: 'https://konghq.com/products/kong-gateway#software',
+                      offers: true
+
+      it 'keeps the marketing apostrophe in the description' do
+        expect(software['description']).to start_with("The world\u2019s most adopted open source API gateway.")
+      end
+    end
+
+    context 'on konnect' do
+      let(:page_dir) { 'konnect' }
+
+      it_behaves_like 'a product landing page',
+                      url: 'https://developer.konghq.com/konnect/',
+                      name: 'Kong Konnect',
+                      software_id: 'https://konghq.com/products/kong-konnect#software',
+                      offers: false
+    end
+
+    context 'on ai-gateway' do
+      let(:page_dir) { 'ai-gateway' }
+
+      it_behaves_like 'a product landing page',
+                      url: 'https://developer.konghq.com/ai-gateway/',
+                      name: 'Kong AI Gateway',
+                      software_id: 'https://konghq.com/products/kong-ai-gateway#software',
+                      offers: false
+    end
+
+    context 'on insomnia' do
+      let(:page_dir) { 'insomnia' }
+
+      it_behaves_like 'a product landing page',
+                      url: 'https://developer.konghq.com/insomnia/',
+                      name: 'Kong Insomnia',
+                      software_id: 'https://konghq.com/products/kong-insomnia#software',
+                      offers: true
+    end
+
+    context 'on a noindex product page' do
+      let(:page_dir) { 'gateway' }
+      let(:extra_page_data) { { 'content_type' => 'landing_page', 'seo_noindex' => true } }
+
+      it 'renders no product block' do
+        expect(product_blocks).to be_empty
+      end
+    end
+
+    {
+      'another landing page' => 'deck',
+      'a page under a product landing page' => 'gateway/install',
+      'a name that continues with a letter' => 'gatewayx',
+      'a name that continues with a digit' => 'gateway1',
+      'a name that continues with a hyphen' => 'gateway-x',
+      'a name that continues with an underscore' => 'gateway_x',
+      'a name that continues with a dot' => 'gateway.x',
+      'a name that continues with a comma then text' => 'gateway,x',
+      'a name that continues with a space then text' => 'gateway x'
+    }.each do |description, dir|
+      context "on #{description} (#{dir})" do
+        let(:page_dir) { dir }
+
+        it 'renders no product block and keeps the TechArticle' do
+          expect(product_blocks).to be_empty
+          expect(content_blocks.map { |block| block['@type'] }).to eq(['TechArticle'])
+        end
+      end
     end
   end
 
