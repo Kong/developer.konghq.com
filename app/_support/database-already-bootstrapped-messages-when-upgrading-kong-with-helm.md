@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - helm
+  - migration
+  - upgrade
 tldr:
   q: Why does Kong's Helm upgrade report "Database already bootstrapped"?
   a: |

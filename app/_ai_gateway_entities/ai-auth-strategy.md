@@ -42,6 +42,8 @@ related_resources:
     url: /ai-gateway/enforce-tiered-ai-budgets-with-kong-identity/
   - text: OpenID Connect authentication with {{site.ai_gateway}} 2.0
     url: /ai-gateway/openid-connect/
+  - text: Migrate {{site.ai_gateway}} Consumers to users
+    url: /ai-gateway/consumer-to-user-migration/
 faqs:
   - q: What is the difference between an AI Auth Strategy and an AI Model Provider?
     a: |
@@ -201,6 +203,15 @@ rows:
   - option: "`hide_credentials`"
     default: "`true`"
     description: "Strip the key from the request before forwarding upstream."
+  - option: "`header_auth_schemes`"
+    default: "None"
+    description: >-
+      When a header value starts with one of these schemes, such as `Bearer`, followed by a space, the rest of the value is the key.
+      The scheme match ignores case.
+      A header value without one of these schemes is used as it is.
+      Applies to headers only.
+      Requires {{site.ai_gateway}} 2.4 or later.
+      For example, set `config.key_names: [Authorization]` and `config.header_auth_schemes: [Bearer]` to read the key from `Authorization: Bearer <key>`.
 {% endtable %}
 
 ### OIDC token authentication
@@ -216,7 +227,9 @@ To map the token to an existing AI Consumer, set `config.consumer_claims` to an 
 `config.cache_tokens_salt` is required for `openid-connect` AI Auth Strategies. It's a string used to generate the cache key for token endpoint request caching; set it to any unique value for this provider instance.
 
 {:.warning}
-> All AI Models in the same {{site.ai_gateway}} that use OIDC authentication must reference the same `openid-connect` AI Auth Strategy. Using different OIDC providers across models in the same {{site.ai_gateway}} is not supported.
+> AI Models that use OIDC and have the same route match conditions must reference the same `openid-connect` AI Auth Strategy.
+> To use different `openid-connect` AI Auth Strategies on one base path, add a route rule, such as [`config.route.headers`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-route-headers).
+> For an example, see [Serve Claude subscriptions and company Claude models on one {{site.ai_gateway}} base URL](/ai-gateway/use-claude-subscriptions-with-ai-gateway/).
 
 ## Identity mapping
 

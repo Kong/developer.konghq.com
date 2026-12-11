@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - rate-limiting
+  - troubleshooting
 tldr:
   q: Why does the Rate Limiting Advanced plugin allow more requests than the configured limit when using an AWS ElastiCache cluster?
   a: |

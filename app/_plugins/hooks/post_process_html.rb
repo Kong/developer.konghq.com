@@ -12,8 +12,8 @@ class AddLinksToHeadings # rubocop:disable Style/Documentation
   HTML
 
   MESH_FLATTEN_URLS = ['/mesh/changelog/'].freeze
-  COMPOUND_ID_URLS = ['/gateway/changelog/', '/ai-gateway/changelog/',
-                      '/operator/reference/custom-resources/'].freeze
+  COMPOUND_ID_URLS = ['/gateway/changelog/', '/ai-gateway/changelog/', '/kong-harnesses/changelog/',
+                      '/operator/reference/custom-resources/', '/operator/changelog/'].freeze
   HEADING_XPATH = './/*[self::h2 or self::h3 or self::h4 or self::h5 or self::h6]'
 
   ANCHOR_CLASS = 'flex items-center gap-2 link-anchor group w-full hover:no-underline text-primary'

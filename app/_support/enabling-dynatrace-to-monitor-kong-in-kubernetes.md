@@ -12,6 +12,9 @@ related_resources:
     url: https://docs.dynatrace.com/docs/technology-support/application-software/nginx/manual-runtime-instrumentation
   - text: Kong's Helm chart values.yaml
     url: https://github.com/Kong/charts/blob/main/charts/kong/values.yaml
+tags:
+  - dynatrace
+  - monitoring
 tldr:
   q: How do I enable Dynatrace runtime instrumentation for Kong when Kong is deployed via Helm?
   a: |

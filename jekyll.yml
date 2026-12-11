@@ -31,6 +31,7 @@ plugins:
 
 include:
   - _headers
+  - .well-known
 
 # Collections
 collections:
@@ -187,6 +188,7 @@ dev_portal: Dev Portal
 identity: Kong Identity
 insomnia: Insomnia
 ai_cost_management: AI Cost Management
+kong_harnesses: kong-harnesses
 
 # Company names
 openai: OpenAI
@@ -283,4 +285,4 @@ llm_copy:
 
 
 well-known:
-  skills: .well-known/skills
+  skills: .well-known/agent-skills

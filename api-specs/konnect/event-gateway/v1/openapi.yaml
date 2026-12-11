@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Konnect Control Planes Configuration for Event Gateways
-  version: 1.3.18
+  version: 1.4.1
   description: |
     The API for configuring Event Gateways in Konnect.
   x-extensions-note: |
@@ -24,8 +24,8 @@ info:
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@9abb04daa3e64c8faa408700160f3f087f3d3c95
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/9abb04daa3e64c8faa408700160f3f087f3d3c95'
+  x-oas-source: kong/platform-api@f119bbd1c74b037b97da3377beb5c27d10cde418
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/f119bbd1c74b037b97da3377beb5c27d10cde418'
 servers:
   - url: 'https://us.api.konghq.com/v1'
     description: United-States Production region
@@ -3399,9 +3399,11 @@ components:
           $ref: '#/components/schemas/TLSVersionRange'
         allow_plaintext:
           description: |
-            If false, only TLS connections are allowed. If true, both TLS and plaintext connections are allowed.
+            Deprecated. This property has no effect and will be removed in a future version.
+            Setting it does not change which connections the listener accepts.
           type: boolean
           default: false
+          deprecated: true
         client_authentication:
           description: |-
             Configures mutual TLS (mTLS) client certificate verification. When set, the gateway
@@ -3491,9 +3493,11 @@ components:
           $ref: '#/components/schemas/TLSVersionRange'
         allow_plaintext:
           description: |
-            If false, only TLS connections are allowed. If true, both TLS and plaintext connections are allowed.
+            Deprecated. This property has no effect and will be removed in a future version.
+            Setting it does not change which connections the listener accepts.
           type: boolean
           default: false
+          deprecated: true
         client_authentication:
           description: |-
             Configures mutual TLS (mTLS) client certificate verification. When set, the gateway
@@ -4105,10 +4109,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -4124,6 +4128,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -4140,6 +4152,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
       required:
         - type
         - config
@@ -4236,10 +4256,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -4255,6 +4275,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -4271,6 +4299,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
         parent_policy_id:
           description: The unique identifier of the parent schema validation policy.
           type: string
@@ -4550,10 +4586,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -4569,6 +4605,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -4585,6 +4629,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
       required:
         - type
         - config
@@ -4681,10 +4733,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -4700,6 +4752,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -4716,6 +4776,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
         parent_policy_id:
           description: The unique identifier of the parent schema validation policy.
           type: string
@@ -4857,10 +4925,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -4876,6 +4944,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -4892,6 +4968,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
       required:
         - type
         - config
@@ -4986,10 +5070,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -5005,6 +5089,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -5021,6 +5113,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
         parent_policy_id:
           description: The unique identifier of the parent schema validation policy.
           type: string
@@ -5049,13 +5149,13 @@ components:
           $ref: '#/components/schemas/ProduceFailureMode'
         on_unknown_field:
           $ref: '#/components/schemas/TranscodeOnUnknownField'
-        schema_source:
-          $ref: '#/components/schemas/EventGatewayParsedRecordTranscodeSchemaSource'
         output_format:
           description: The serialization format to convert the record value into.
           type: string
           enum:
             - avro
+        schema_source:
+          $ref: '#/components/schemas/EventGatewayParsedRecordTranscodeSchemaSource'
       required:
         - failure_mode
         - output_format
@@ -5150,10 +5250,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -5169,6 +5269,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -5185,6 +5293,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
       required:
         - type
         - config
@@ -5279,10 +5395,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -5298,6 +5414,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -5314,6 +5438,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
         parent_policy_id:
           description: The unique identifier of the parent schema validation policy.
           type: string
@@ -5342,13 +5474,13 @@ components:
           $ref: '#/components/schemas/ConsumeFailureMode'
         on_unknown_field:
           $ref: '#/components/schemas/TranscodeOnUnknownField'
-        schema_source:
-          $ref: '#/components/schemas/EventGatewayParsedRecordTranscodeSchemaSource'
         output_format:
           description: The serialization format to convert the record value into.
           type: string
           enum:
             - json
+        schema_source:
+          $ref: '#/components/schemas/EventGatewayParsedRecordTranscodeSchemaSource'
       required:
         - failure_mode
         - output_format
@@ -5363,13 +5495,13 @@ components:
           $ref: '#/components/schemas/ConsumeFailureMode'
         on_unknown_field:
           $ref: '#/components/schemas/TranscodeOnUnknownField'
-        schema_source:
-          $ref: '#/components/schemas/EventGatewayParsedRecordTranscodeSchemaSource'
         output_format:
           description: The serialization format to convert the record value into.
           type: string
           enum:
             - avro
+        schema_source:
+          $ref: '#/components/schemas/EventGatewayParsedRecordTranscodeSchemaSource'
       required:
         - failure_mode
         - output_format
@@ -5592,10 +5724,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -5611,6 +5743,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -5627,6 +5767,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
       required:
         - type
         - config
@@ -5723,10 +5871,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -5742,6 +5890,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -5758,6 +5914,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
         parent_policy_id:
           description: The unique identifier of the parent schema validation policy.
           type: string
@@ -5875,10 +6039,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -5894,6 +6058,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -5910,6 +6082,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
       required:
         - type
         - config
@@ -6006,10 +6186,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -6025,6 +6205,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -6041,6 +6229,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
         parent_policy_id:
           description: The unique identifier of the parent schema validation policy.
           type: string
@@ -6274,10 +6470,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -6293,6 +6489,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -6309,6 +6513,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
       required:
         - type
         - config
@@ -6402,10 +6614,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -6421,6 +6633,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -6437,6 +6657,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
         parent_policy_id:
           description: 'The unique identifier of the parent schema validation policy, if any.'
           type: string
@@ -6524,10 +6752,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -6543,6 +6771,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -6559,6 +6795,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
       required:
         - type
     EventGatewaySkipRecordPolicyCreate:
@@ -6640,10 +6884,10 @@ components:
                 description: |-
                   Registry-supplied schema metadata for the record value. Populated when the value
                   was validated by a Confluent schema registry. Fields: `id` (uint), `version` (uint,
-                  when returned by the registry), `format` ("avro"|"json"), and either
-                  `avro.{name, namespace}` or `json.{title, id}`. Sub-fields are absent when not
-                  applicable; use `has()` to test presence. Registry `metadata` (tags and properties)
-                  is available from runtime 1.3 via `record.value.schema.metadata`.
+                  when returned by the registry), `format` ("avro"|"json"|"protobuf"), and one of
+                  `avro.{name, namespace}`, `json.{title, id}`, or `protobuf.message_name`. Sub-fields
+                  are absent when not applicable; use `has()` to test presence. Registry `metadata`
+                  (tags and properties) is available from runtime 1.3 via `record.value.schema.metadata`.
 
                   **Requires a minimum runtime version of `1.2`**.
               - name: record.value.schema.metadata
@@ -6659,6 +6903,14 @@ components:
                     empty map when the registry omits it.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.value.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Fully-qualified protobuf message name for the record value. Present when
+                  `record.value.schema.format` is `protobuf`.
+
+                  **Requires a minimum runtime version of `1.4`**.
               - name: record.key.schema
                 type: object
                 x-min-runtime-version: '1.2'
@@ -6675,6 +6927,14 @@ components:
                   schema_validation configured.
 
                   **Requires a minimum runtime version of `1.3`**.
+              - name: record.key.schema.protobuf.message_name
+                type: string
+                x-min-runtime-version: '1.4'
+                description: |-
+                  Same shape as `record.value.schema.protobuf.message_name`, populated when the
+                  record key has schema_validation configured.
+
+                  **Requires a minimum runtime version of `1.4`**.
         parent_policy_id:
           description: 'The unique identifier of the parent schema validation policy, if any.'
           type: string

@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - observability
+  - tracing
 tldr:
   q: How do I add a status code attribute to OpenTelemetry tracing spans in Kong?
   a: |

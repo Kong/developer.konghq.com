@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - api-products
+  - konnect
 tldr:
   q: How do I publish or unpublish an API Product using the Admin API instead of the UI?
   a: |

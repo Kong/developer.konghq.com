@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - validation
 tldr:
   q: How do I enforce strict JSON body schemas when using the OAS Validation plugin?
   a: |

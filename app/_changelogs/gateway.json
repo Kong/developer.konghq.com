@@ -16672,7 +16672,7 @@
         "scope": "Plugin"
       },
       {
-        "message": "**key-auth, key-auth-enc, basic-auth, hmac-auth, ldap-auth, oauth2, oauth2-introspection, vault-auth, ldap-auth-advanced**: Changed the default value of `hide_credentials` from `false` to `true` to enhance security. Users should verify their configurations if relying on the previous default.",
+        "message": "**key-auth, key-auth-enc, basic-auth, hmac-auth, ldap-auth, oauth2, oauth2-introspection, vault-auth, ldap-auth-advanced, openid-connect**: Changed the default value of `hide_credentials` from `false` to `true` to enhance security. Users should verify their configurations if relying on the previous default.",
         "type": "Breaking Change",
         "scope": "Plugin"
       },
@@ -30472,6 +30472,810 @@
         "message": "Fixed an issue where a service host containing an underscore was rejected.",
         "type": "bugfix",
         "scope": "Default"
+      }
+    ]
+  },
+  "3.10.0.22": {
+    "kong-ee": [
+      {
+        "message": "Bumped libexpat to 2.10.0.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-123640.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-118899.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed CVE-2026-125089 by no longer caching GraphQL mutations, preventing later callers from receiving the first caller's response instead of running their own mutation when an identical mutation request is sent within `cache_ttl`. The plugin also no longer caches requests with a GraphQL document that it cannot parse, JSON bodies without a `query` string, or request bodies larger than 64 KB.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth-advanced**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by setting an invited admin to `APPROVED` when it registers through `POST /admins/register`, preventing the admin from remaining in the `INVITED` state after registration.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by requiring permission to create admins and full ownership of the target admin's roles for `GET /admins/:admin?generate_register_url=true`, preventing a caller without those privileges from obtaining a registration token and URL for another admin.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by verifying that the caller holds every role they assign to or remove from another principal on the `/admins/:admin/roles` and `/rbac/users/:user/roles` endpoints, preventing a delegated caller from granting or revoking roles beyond its own privileges. Callers with full access can still delegate any role.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by rejecting the `status` field in `PATCH /admins/:admin` and checking the caller's privileges against the target admin, preventing a delegated caller from changing the status or identity fields (`username`, `custom_id`, `email`, `rbac_token_enabled`) of a more-privileged admin. `DELETE /admins/:admin` and `PATCH /admins/:admin/workspaces/:workspace` are subject to the same check.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by always allowing an admin to be retrieved from the workspace where the admin's record lives, preventing `GET /{workspace}/admins/:id` from returning `404` and blocking registration URL generation when all of the admin's roles are in other workspaces.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by only accepting changes to an admin in the workspace where the admin's record lives, preventing the admin from being modified from another workspace through identity `PATCH` and `DELETE` requests, workspace moves, or registration token generation. Read requests are unchanged. Changes to an admin whose record lives in another workspace must use that workspace's prefixed path. Unprefixed requests that change the admin now return `404`.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125092 in request path handling by omitting the fragment (`#`) from the request target, preventing the fragment from affecting routing and plugin selection. `kong.request.get_path()`, `kong.request.get_raw_path()`, `kong.request.get_path_with_query()`, and the `X-Forwarded-Path` header now omit the fragment. Clients that need a literal `#` in the path must send it as `%23`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-92440 in the router configuration by logging a warning when `route_match_calculation` is set to `original`, preventing route-scoped security plugins from being bypassed unnoticed in deployments that use that setting.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "**vault-auth**: Fixed CVE-2026-125083 by honoring credential rotation, revocation, and consumer reassignment, preventing rotated, revoked, or reassigned credentials from remaining usable on Vault KV v2 mounts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Fixed an issue where, on the Teams page, admins whose record lives in another workspace could not be edited, deleted, moved, or sent a registration link.",
+        "type": "bugfix",
+        "scope": "Default"
+      }
+    ]
+  },
+  "3.13.0.14": {
+    "kong-ee": [
+      {
+        "message": "Bumped libexpat to 2.10.0.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-123640.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-118899.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed CVE-2026-125089 by no longer caching GraphQL mutations, preventing later callers from receiving the first caller's response instead of running their own mutation when an identical mutation request is sent within `cache_ttl`. The plugin also no longer caches requests with a GraphQL document that it cannot parse, JSON bodies without a `query` string, or request bodies larger than 64 KB.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth-advanced**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by setting an invited admin to `APPROVED` when it registers through `POST /admins/register`, preventing the admin from remaining in the `INVITED` state after registration.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by requiring permission to create admins and full ownership of the target admin's roles for `GET /admins/:admin?generate_register_url=true`, preventing a caller without those privileges from obtaining a registration token and URL for another admin.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by verifying that the caller holds every role they assign to or remove from another principal on the `/admins/:admin/roles` and `/rbac/users/:user/roles` endpoints, preventing a delegated caller from granting or revoking roles beyond its own privileges. Callers with full access can still delegate any role.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by rejecting the `status` field in `PATCH /admins/:admin` and checking the caller's privileges against the target admin, preventing a delegated caller from changing the status or identity fields (`username`, `custom_id`, `email`, `rbac_token_enabled`) of a more-privileged admin. `DELETE /admins/:admin` and `PATCH /admins/:admin/workspaces/:workspace` are subject to the same check.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by always allowing an admin to be retrieved from the workspace where the admin's record lives, preventing `GET /{workspace}/admins/:id` from returning `404` and blocking registration URL generation when all of the admin's roles are in other workspaces.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by only accepting changes to an admin in the workspace where the admin's record lives, preventing the admin from being modified from another workspace through identity `PATCH` and `DELETE` requests, workspace moves, or registration token generation. Read requests are unchanged. Changes to an admin whose record lives in another workspace must use that workspace's prefixed path. Unprefixed requests that change the admin now return `404`.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125092 in request path handling by omitting the fragment (`#`) from the request target, preventing the fragment from affecting routing and plugin selection. `kong.request.get_path()`, `kong.request.get_raw_path()`, `kong.request.get_path_with_query()`, and the `X-Forwarded-Path` header now omit the fragment. Clients that need a literal `#` in the path must send it as `%23`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-92440 in the router configuration by logging a warning when `route_match_calculation` is set to `original`, preventing route-scoped security plugins from being bypassed unnoticed in deployments that use that setting.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "**vault-auth**: Fixed CVE-2026-125083 by honoring credential rotation, revocation, and consumer reassignment, preventing rotated, revoked, or reassigned credentials from remaining usable on Vault KV v2 mounts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Fixed an issue where, on the Teams page, admins whose record lives in another workspace could not be edited, deleted, moved, or sent a registration link.",
+        "type": "bugfix",
+        "scope": "Default"
+      }
+    ]
+  },
+  "3.14.0.20": {
+    "kong-ee": [
+      {
+        "message": "Bumped libexpat to 2.10.0.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-123640.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-118899.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed CVE-2026-125089 by no longer caching GraphQL mutations, preventing later callers from receiving the first caller's response instead of running their own mutation when an identical mutation request is sent within `cache_ttl`. The plugin also no longer caches requests with a GraphQL document that it cannot parse, JSON bodies without a `query` string, or request bodies larger than 64 KB.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth-advanced**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by setting an invited admin to `APPROVED` when it registers through `POST /admins/register`, preventing the admin from remaining in the `INVITED` state after registration.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by requiring permission to create admins and full ownership of the target admin's roles for `GET /admins/:admin?generate_register_url=true`, preventing a caller without those privileges from obtaining a registration token and URL for another admin.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by verifying that the caller holds every role they assign to or remove from another principal on the `/admins/:admin/roles` and `/rbac/users/:user/roles` endpoints, preventing a delegated caller from granting or revoking roles beyond its own privileges. Callers with full access can still delegate any role.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by rejecting the `status` field in `PATCH /admins/:admin` and checking the caller's privileges against the target admin, preventing a delegated caller from changing the status or identity fields (`username`, `custom_id`, `email`, `rbac_token_enabled`) of a more-privileged admin. `DELETE /admins/:admin` and `PATCH /admins/:admin/workspaces/:workspace` are subject to the same check.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by always allowing an admin to be retrieved from the workspace where the admin's record lives, preventing `GET /{workspace}/admins/:id` from returning `404` and blocking registration URL generation when all of the admin's roles are in other workspaces.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by only accepting changes to an admin in the workspace where the admin's record lives, preventing the admin from being modified from another workspace through identity `PATCH` and `DELETE` requests, workspace moves, or registration token generation. Read requests are unchanged. Changes to an admin whose record lives in another workspace must use that workspace's prefixed path. Unprefixed requests that change the admin now return `404`.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125092 in request path handling by omitting the fragment (`#`) from the request target, preventing the fragment from affecting routing and plugin selection. `kong.request.get_path()`, `kong.request.get_raw_path()`, `kong.request.get_path_with_query()`, and the `X-Forwarded-Path` header now omit the fragment. Clients that need a literal `#` in the path must send it as `%23`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-92440 in the router configuration by logging a warning when `route_match_calculation` is set to `original`, preventing route-scoped security plugins from being bypassed unnoticed in deployments that use that setting.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "**vault-auth**: Fixed CVE-2026-125083 by honoring credential rotation, revocation, and consumer reassignment, preventing rotated, revoked, or reassigned credentials from remaining usable on Vault KV v2 mounts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Fixed an issue where, on the Teams page, admins whose record lives in another workspace could not be edited, deleted, moved, or sent a registration link.",
+        "type": "bugfix",
+        "scope": "Default"
+      }
+    ]
+  },
+  "3.15.0.10": {
+    "kong-ee": [
+      {
+        "message": "Bumped libexpat to 2.10.0.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-123640.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-118899.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed CVE-2026-125089 by no longer caching GraphQL mutations, preventing later callers from receiving the first caller's response instead of running their own mutation when an identical mutation request is sent within `cache_ttl`. The plugin also no longer caches requests with a GraphQL document that it cannot parse, JSON bodies without a `query` string, or request bodies larger than 64 KB.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth-advanced**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by setting an invited admin to `APPROVED` when it registers through `POST /admins/register`, preventing the admin from remaining in the `INVITED` state after registration.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by requiring permission to create admins and full ownership of the target admin's roles for `GET /admins/:admin?generate_register_url=true`, preventing a caller without those privileges from obtaining a registration token and URL for another admin.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by verifying that the caller holds every role they assign to or remove from another principal on the `/admins/:admin/roles` and `/rbac/users/:user/roles` endpoints, preventing a delegated caller from granting or revoking roles beyond its own privileges. Callers with full access can still delegate any role.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by rejecting the `status` field in `PATCH /admins/:admin` and checking the caller's privileges against the target admin, preventing a delegated caller from changing the status or identity fields (`username`, `custom_id`, `email`, `rbac_token_enabled`) of a more-privileged admin. `DELETE /admins/:admin` and `PATCH /admins/:admin/workspaces/:workspace` are subject to the same check.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by always allowing an admin to be retrieved from the workspace where the admin's record lives, preventing `GET /{workspace}/admins/:id` from returning `404` and blocking registration URL generation when all of the admin's roles are in other workspaces.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by only accepting changes to an admin in the workspace where the admin's record lives, preventing the admin from being modified from another workspace through identity `PATCH` and `DELETE` requests, workspace moves, or registration token generation. Read requests are unchanged. Changes to an admin whose record lives in another workspace must use that workspace's prefixed path. Unprefixed requests that change the admin now return `404`.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125092 in request path handling by omitting the fragment (`#`) from the request target, preventing the fragment from affecting routing and plugin selection. `kong.request.get_path()`, `kong.request.get_raw_path()`, `kong.request.get_path_with_query()`, and the `X-Forwarded-Path` header now omit the fragment. Clients that need a literal `#` in the path must send it as `%23`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-92440 in the router configuration by logging a warning when `route_match_calculation` is set to `original`, preventing route-scoped security plugins from being bypassed unnoticed in deployments that use that setting.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "**vault-auth**: Fixed CVE-2026-125083 by honoring credential rotation, revocation, and consumer reassignment, preventing rotated, revoked, or reassigned credentials from remaining usable on Vault KV v2 mounts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Fixed an issue where, on the Teams page, admins whose record lives in another workspace could not be edited, deleted, moved, or sent a registration link.",
+        "type": "bugfix",
+        "scope": "Default"
+      }
+    ]
+  },
+  "3.16.0.4": {
+    "kong-ee": [
+      {
+        "message": "Bumped libexpat to 2.10.0.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-123640.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-118899.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed CVE-2026-125089 by no longer caching GraphQL mutations, preventing later callers from receiving the first caller's response instead of running their own mutation when an identical mutation request is sent within `cache_ttl`. The plugin also no longer caches requests with a GraphQL document that it cannot parse, JSON bodies without a `query` string, or request bodies larger than 64 KB.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth-advanced**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth**: Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by setting an invited admin to `APPROVED` when it registers through `POST /admins/register`, preventing the admin from remaining in the `INVITED` state after registration.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by requiring permission to create admins and full ownership of the target admin's roles for `GET /admins/:admin?generate_register_url=true`, preventing a caller without those privileges from obtaining a registration token and URL for another admin.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by verifying that the caller holds every role they assign to or remove from another principal on the `/admins/:admin/roles` and `/rbac/users/:user/roles` endpoints, preventing a delegated caller from granting or revoking roles beyond its own privileges. Callers with full access can still delegate any role.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125019 in the Admin API by rejecting the `status` field in `PATCH /admins/:admin` and checking the caller's privileges against the target admin, preventing a delegated caller from changing the status or identity fields (`username`, `custom_id`, `email`, `rbac_token_enabled`) of a more-privileged admin. `DELETE /admins/:admin` and `PATCH /admins/:admin/workspaces/:workspace` are subject to the same check.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by always allowing an admin to be retrieved from the workspace where the admin's record lives, preventing `GET /{workspace}/admins/:id` from returning `404` and blocking registration URL generation when all of the admin's roles are in other workspaces.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125088 in the Admin API by only accepting changes to an admin in the workspace where the admin's record lives, preventing the admin from being modified from another workspace through identity `PATCH` and `DELETE` requests, workspace moves, or registration token generation. Read requests are unchanged. Changes to an admin whose record lives in another workspace must use that workspace's prefixed path. Unprefixed requests that change the admin now return `404`.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-125092 in request path handling by omitting the fragment (`#`) from the request target, preventing the fragment from affecting routing and plugin selection. `kong.request.get_path()`, `kong.request.get_raw_path()`, `kong.request.get_path_with_query()`, and the `X-Forwarded-Path` header now omit the fragment. Clients that need a literal `#` in the path must send it as `%23`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Security: Fixed CVE-2026-92440 in the router configuration by logging a warning when `route_match_calculation` is set to `original`, preventing route-scoped security plugins from being bypassed unnoticed in deployments that use that setting.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "**vault-auth**: Fixed CVE-2026-125083 by honoring credential rotation, revocation, and consumer reassignment, preventing rotated, revoked, or reassigned credentials from remaining usable on Vault KV v2 mounts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Fixed an issue where, on the Teams page, admins whose record lives in another workspace could not be edited, deleted, moved, or sent a registration link.",
+        "type": "bugfix",
+        "scope": "Default"
+      }
+    ]
+  },
+  "3.14.0.21": {
+    "kong-aigw": [
+      {
+        "message": "**AI Plugins**: Fixed an issue where AI plugins using AWS authentication with temporary credentials from environment variables didn't pick up the session token.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-ee": [
+      {
+        "message": "Fixed an issue where a migration failed with the error `column healthchecks# does not exist` on EDB Postgres Advanced Server in Oracle-compatible mode. The migration wrote the JSONB `#>` and `#>>` operators without a leading space, so the server read `healthchecks#` as a column name. The migration now separates the column from the operator with a space.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where an update to a Route or to an ACE operation could be ignored, so requests were matched with stale criteria. A failed incremental rebuild now falls back to a full rebuild.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where `kong.log.serialize()` returned the `upstream_status` field inconsistently: as a number when a plugin buffered the response body, as a string when it did not, and always as a number with the `forward-proxy` plugin. Added the `upstream_status_type` option to control the type. The default value `legacy` keeps the current behavior. Setting it to `integer` returns a number for both buffered and non-buffered requests and, on a retry, reports the status of the last try. When no status code exists, `integer` omits the field. Setting it to `string` always returns a string.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where logging plugins failed to log an HTTP/2 request that NGINX rejected while reading the headers, for example a request without the `:scheme` header.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where stacked auth plugins could resolve different Consumers. Added the opt-in `authenticated_consumer_consistency` option to detect it, off by default to keep current behavior.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "Fixed an issue where the Consumer groups of an anonymous Consumer stayed on the request after a later authentication plugin bound a different Consumer. `kong.client.authenticate()` now derives the groups of the new Consumer and replaces the old ones, so `acl` with `include_consumer_groups` uses the groups of the last authenticated Consumer. A binding made without a credential, such as `authenticate(consumer)`, or without a Consumer, such as `authenticate(nil, credential)`, can be replaced. A custom plugin that must keep its groups can set them with `set_authenticated_consumer_groups` in its default `write` mode.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where streamed responses arrived in large batches. The plugin now flushes each chunk of `text/event-stream` responses, and of chunked responses when `response_buffering` is `false`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where the plugin returned an upstream connection to the pool after it could not forward the whole response.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**oauth2-introspection**: Fixed an issue where a request that fell back to the anonymous consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where a request that fell back to the anonymous Consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where DPoP proof validation accepted a private key in the `jwk` header and failed on an unsupported key type.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache-advanced**: Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache**: Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Fixed an issue where roles selected while inviting or editing an admin were not assigned when `admin_gui_auth` was disabled, so the admin was created without the expected permissions.",
+        "type": "bugfix",
+        "scope": "Default"
+      }
+    ]
+  },
+  "3.13.0.15": {
+    "kong-aigw": [
+      {
+        "message": "**ai-prompt-guard**: Fixed an issue where a request body that carried both an\nempty `messages` array and a `prompt` was inspected as an empty string, so no\n`allow_patterns` or `deny_patterns` rule applied to the prompt that the\nupstream service received.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**, **ai-semantic-cache**: Fixed quadratic\nmemory allocation when decoding an AWS Bedrock response stream\n(`application/vnd.amazon.eventstream`). `Stream:next_utf_8` built its result\none byte at a time, so an N-byte message body allocated about N^2/2 bytes:\na 48 KiB body allocated 1.1 GiB. A large streamed event could make a single\nworker allocate gigabytes in under a second, block the other requests on\nthat worker, and keep the memory resident, which could push a data plane\nnode into an out-of-memory kill. The decoder now runs in one linear pass and\nreturns the same bytes.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-ee": [
+      {
+        "message": "Bumped lua-resty-jq from 0.2.0 to 0.2.2.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped lua-resty-simdjson from 1.2.0 to 1.3.1 (updates simdjson to 4.6.11).",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Added a FIPS-compliant variant of the distroless image.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "**acl**: Fixed an issue where an anonymous consumer without groups got a 403 response instead of a 401 response when `include_consumer_groups` was enabled. Users who rely on the previous `403` status code in tests or client code should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**AI Plugins**: Fixed an issue that when AI plugins were using AWS authentication with temporary credentials from environment variables, the session token was not correctly picked up.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**basic-auth**: Changed `brute_force_protection` to rate-limit each `Proxy-Authorization` and `Authorization` credential independently.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**Clustering**: Fixed an issue where slow response handling in the data plane could prevent a recovery connection with the control plane.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "**datakit**: Fixed high memory use and long `configure()` times in the Datakit plugin. Each plugins iterator rebuild compiled the jq filter again for every `jq` node of every plugin instance. Now the nodes of one worker share one compiled jq state for each filter text.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**degraphql**: Fixed an issue where DeGraphQL route changes applied to only one worker process, and a failed route load left the router with a partial set of routes.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Fixed an issue where a DB-less node looked for CA certificate references only\nin the default workspace. The node kept a stale CA store for plugins and\nservices in other workspaces.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a DB-less node did not find the plugins that\nreference a changed CA certificate. The node kept a stale CA store\nuntil the next full reconfigure.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a malformed JSON document could corrupt the shared JSON\ndecoder of a worker. Later requests that decoded valid JSON on the same worker\nthen failed until the node restarted. Failed decodes are now also logged at\nDEBUG level to make a recurrence of this bug class visible.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a migration failed with `\"column healthchecks# does not exist\"` on EDB Postgres Advanced Server in Oracle-compatible mode. The migration wrote the JSONB `#>` and `#>>` operators without a leading space, and the server read `healthchecks#` as a column name. The migration now separates the column from the operator with a space.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a Postgres connection whose setup statements timed out was returned to the pool, causing subsequent queries on that connection to fail with an internal server error.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where an update to a Route or to an ACE operation could be ignored, so requests were matched with stale criteria. A failed incremental rebuild now falls back to a full rebuild.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where failed `kong.balancer` tracing spans did not include the failure reason.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where hybrid data planes stopped configuration retries after a\ncertificate verification failure during control plane rotation. Retries now use\ncycling backoff; Konnect data planes keep stopping retries.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where logging plugins failed to log an HTTP/2 request that nginx rejected while it read the headers, for example a request without the `:scheme` header.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where plugin server processes were left running after the\nworker managing them was killed, allowing unused processes to accumulate and\nincrease memory usage.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where stacked auth plugins could resolve different Consumers. Added the opt-in `authenticated_consumer_consistency` option to detect it, off by default to keep current behavior.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "Fixed an issue where sync validation rejected valid configurations when a referenced entity was in a non-default workspace.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the Admin API endpoint `POST /event-hooks/:event_hooks/test` always returned HTTP 500 and did not run the event hook.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Fixed an issue where the balancer's health checker was not properly cleaned up when the configuration changed in hybrid mode.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the control plane returned HTTP 500 when users created or updated an entity that contained `$$` in a value while `incremental_sync` was enabled.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the control plane sent incremental sync v2 notifications to a data plane that had fallen back to legacy sync v1, logging a misleading error.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the control plane could fail to update a data plane's status if that data plane reconnected or disconnected while the update was in progress.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the expressions router could return inconsistent results for routes matching `net.dst.port` when requests used different `Host` header ports.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where the `SameSite` attribute of the `Set-Cookie` header was incorrectly set to `Same-Site` by session-affinity (sticky-session) balancing.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where the size of every clustering payload was logged, including small ones. The size is now logged only when it exceeds `30%` of the configured `cluster_max_payload` limit.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the `/status/ready` API responded with HTTP `500` or `200` instead of `503` when some workers failed to initialize. Users whose health checks, such as Kubernetes readiness probes, rely on the previous status codes should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**graphql-rate-limiting-advanced**: Fixed an issue where `pass_all_downstream_headers` forwarded stale `Content-Length`, `Content-Encoding`, and `Transfer-Encoding` headers, breaking schema introspection.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-rate-limiting-advanced**: Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**json-threat-protection**: Fixed an issue where the plugin returned the generic `\"Bad request\"` message instead of `\"Invalid JSON\"` for a request body that is not valid JSON. Users who rely on the previous `Bad request` message in tests or client code should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**mtls-auth**: Fixed an issue where a missing CA certificate aborted the TLS handshake. The handshake now completes without a client certificate request until the CA exists.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**oauth2-introspection**: Fixed an issue where the credential ID could expose sensitive information.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opa**: Fixed an issue where Kong Gateway did not send an SNI to the OPA server. It now sends `opa_host` as the SNI when that is a hostname; with `ssl_verify = true`, the certificate must include `opa_host`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where a callback with an invalid JARM response returned a 500 error. The plugin now rejects such callbacks with a 401 authentication failure. Users who rely on the previous `500` status code in tests or client code should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where an invalid JSON response from the JWKS discovery endpoint caused an unhandled error instead of a proper error message. Users who rely on the previous error in tests or client code should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where user info requests always failed when the issuer was `https://www.paypal.com`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where a key from the previous JWKS could replace the current key with the same `x5t` during key rotation.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where DPoP proof validation accepted a private key in the `jwk` header and failed on an unsupported key type.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed `proof_of_possession_mtls: optional` to verify only tokens with the certificate hash claim. Cert-bound tokens now require a valid cert, others are not mTLS-verified.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where multi-valued HTTP headers in access logs were exported as numbered attributes instead of an array, which caused Elasticsearch mapping conflicts and dropped records.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where the `kong.shared_dict.size` metric reused the same datapoint timestamp across exports, causing monitoring systems to treat the series as stale.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where the trace header pointed to a span that was never exported when a plugin such as `aws-lambda` ended the request before the balancer ran.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where the plugin removed existing metric\nseries when the `otel_metrics` shared dictionary was full. The plugin now\ndrops the new series and keeps the existing ones.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where unchanged metrics kept stale timestamps, which caused Prometheus remote write requests to reject metrics batches.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache-advanced**: Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache**: Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**: Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**, **service-protection**, **ai-rate-limiting-advanced**, **graphql-rate-limiting-advanced**, **ace**: Fixed an issue where rate limiting failed after a Redis password rotation until Kong Gateway restarted.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**RBAC**: Fixed an issue where a temporary database outage during an RBAC\nuser's group lookup cached a wrong value, breaking every later Admin API\nrequest from that user.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**service-protection**: Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**tls-handshake-modifier**: Fixed an issue where an SNI list build failure aborted the TLS handshake. The handshake now completes without a client certificate request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**Vaults**: Fixed an issue where a secret that Kong Gateway resolved during startup expired from the secrets cache before its TTL.\nThe secret could then drop out of rotation and keep its old value.",
+        "type": "bugfix",
+        "scope": "Core"
       }
     ]
   }

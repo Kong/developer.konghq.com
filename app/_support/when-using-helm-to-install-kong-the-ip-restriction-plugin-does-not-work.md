@@ -12,6 +12,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - helm
 tldr:
   q: Why does the IP Restriction plugin not work when Kong is installed via Helm?
   a: |

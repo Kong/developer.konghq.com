@@ -8,6 +8,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - control-plane
 tldr:
   q: Why can we not turn off `cluster_telemetry_listen` after turning off vitals?
   a: |

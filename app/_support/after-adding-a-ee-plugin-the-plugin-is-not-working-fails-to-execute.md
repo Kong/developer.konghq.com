@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - data-plane
+  - license
 tldr:
   q: Why does an Enterprise plugin (for example `mtls-auth` or `rate-limiting-advanced`) silently no-op instead of running?
   a: |

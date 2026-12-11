@@ -105,9 +105,7 @@ kubectl create namespace kong
 
 ## Install {{site.operator_product_name}}
 
-{% include operator/rapid-release.md %}
-
-{% include prereqs/products/operator.md raw=true v_maj=2 chart_version=site.data.products.operator.rapid.chart %}
+{% include prereqs/products/operator.md raw=true v_maj=2 %}
 
 ## Verify {{ site.ai_gateway }} CRDs
 

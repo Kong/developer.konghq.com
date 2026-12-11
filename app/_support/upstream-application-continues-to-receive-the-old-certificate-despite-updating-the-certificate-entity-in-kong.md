@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - certificates
 tldr:
   q: Why does an upstream continue to receive the old certificate after I update the certificate entity in Kong?
   a: |

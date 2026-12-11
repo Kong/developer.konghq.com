@@ -7,13 +7,13 @@ Flags:
                                                             for related entities (usually for Cassandra deployments).
                                                             See db_update_propagation in kong.conf.
   -W, --errors-as-warnings string                           Treat the given comma-separated diagnostic codes as warnings.
-  -h, --help                                                help for apply
-      --include-plugin-definitions                          allow deck to apply plugin definitions.
+  -h, --help[=true|false]                                   help for apply
+      --include-plugin-definitions[=true|false]             allow deck to apply plugin definitions.
                                                             Plugin definitions work with Konnect and Gateway versions >= 3.15.
-      --json-output                                         generate command execution report in a JSON format
+      --json-output[=true|false]                            generate command execution report in a JSON format
       --parallelism int                                     Maximum number of concurrent operations. (default 10)
-      --silence-events                                      disable printing events to stdout
-      --skip-hash-for-basic-auth                            do not sync hash for basic auth credentials.
+      --silence-events[=true|false]                         disable printing events to stdout
+      --skip-hash-for-basic-auth[=true|false]               do not sync hash for basic auth credentials.
                                                             This flag is only valid with Konnect.
   -E, --warnings-as-errors string                           Treat the given comma-separated diagnostic codes as errors.
   -w, --workspace string                                    Apply configuration to a specific workspace (Kong Enterprise only).

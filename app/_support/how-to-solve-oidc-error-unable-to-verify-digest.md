@@ -10,6 +10,11 @@ works_on:
 related_resources:
   - text: OpenID Connect plugin
     url: /plugins/openid-connect/
+tags:
+  - authentication
+  - azure
+  - openid-connect
+  - troubleshooting
 tldr:
   q: Why do I get an `unable to RSA SHA256 verify digest` error when logging in to Kong Manager with OIDC?
   a: |

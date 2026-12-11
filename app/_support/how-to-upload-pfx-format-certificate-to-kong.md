@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: Certificate entity - set up a certificate
     url: /gateway/entities/certificate/#set-up-a-certificate
+tags:
+  - certificates
 tldr:
   q: How do I upload a PFX-format certificate to Kong?
   a: |
