@@ -560,6 +560,15 @@ rows:
                 text: View data plane version compatibility
                 url: /ai-gateway/data-plane-version-compatibility/
                 align: end
+      - blocks:
+          - type: card
+            config:
+              title: "{{site.ai_gateway}} breaking changes and deprecations"
+              description: Review breaking changes and deprecations before upgrading {{site.ai_gateway}}.
+              cta:
+                text: View breaking changes
+                url: /ai-gateway/breaking-changes/
+                align: end
   - header:
       type: h2
       text: "{{site.ai_gateway}} guides"

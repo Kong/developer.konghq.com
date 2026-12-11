@@ -27,6 +27,8 @@ related_resources:
     url: /ai-gateway/changelog/
   - text: "Data plane version compatibility"
     url: /ai-gateway/data-plane-version-compatibility/
+  - text: "{{site.ai_gateway}} breaking changes and deprecations"
+    url: /ai-gateway/breaking-changes/
 
 works_on:
   - on-prem
