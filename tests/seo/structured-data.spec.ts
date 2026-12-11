@@ -2,6 +2,8 @@ import { test, expect } from "../fixtures/index.js";
 import { canonicalUrl } from "../support/canonical.js";
 
 const CONTENT_TYPES = ["TechArticle", "APIReference"];
+const ORGANIZATION_ID = "https://konghq.com/#organization";
+const WEBSITE_ID = "https://developer.konghq.com/#website";
 
 const pages = [
   { name: "homepage", path: "/", types: ["Organization", "WebSite"] },
@@ -53,12 +55,27 @@ test.describe("JSON-LD structured data", () => {
           new Set(["https://schema.org"]),
         );
         expect.soft(blocks.filter((block) => block.text.includes("{{"))).toEqual([]);
-        expect.soft(blocks.map((block) => block.data["@id"]).filter(Boolean)).toEqual([]);
 
         for (const block of blocks.filter((candidate) => CONTENT_TYPES.includes(candidate.data["@type"] ?? ""))) {
           expect.soft(block.data).not.toHaveProperty("image");
           expect.soft(block.data.inLanguage).toBe("en");
+          expect.soft(block.data.publisher).toEqual({ "@id": ORGANIZATION_ID });
+          expect.soft(block.data.isPartOf).toEqual({ "@id": WEBSITE_ID });
         }
+      });
+
+      test("references resolve on the page", async ({ seo }) => {
+        const nodes = await seo.jsonLdNodes();
+        const nodeIds = nodes.map((node) => node["@id"]).filter(Boolean);
+        const referencedIds = nodes.flatMap((node) =>
+          Object.values(node)
+            .filter((value): value is { "@id": string } => typeof value === "object" && value !== null && Object.keys(value).join() === "@id")
+            .map((reference) => reference["@id"]),
+        );
+
+        expect(nodes.filter((node) => node["@type"] === "Organization")).toHaveLength(1);
+        expect(nodeIds).toEqual(expect.arrayContaining([ORGANIZATION_ID, WEBSITE_ID]));
+        for (const id of referencedIds) expect.soft(nodeIds).toContain(id);
       });
     });
   }

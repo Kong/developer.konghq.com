@@ -45,12 +45,8 @@
   {% if page.description %}"description": {{ page.description | liquify | jsonify }},{% endif %}
   "url": {{ site.links.web | append: content_url | liquify | jsonify }},
   "inLanguage": "en",
-  "publisher": {
-{% include structured_data/organization.html %}
-  },
-  "isPartOf": {
-{% include structured_data/web_site.html %}
-  }
+  "publisher": { "@id": {{ structured_data.organization["@id"] | jsonify }} },
+  "isPartOf": { "@id": {{ structured_data.web_site["@id"] | jsonify }} }
 }
 </script>
 {% endunless %}

@@ -54,6 +54,14 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
     site_wide_blocks.flat_map { |block| block['@graph'] }.select { |node| node['@type'] == type }
   end
 
+  def json_objects(value)
+    case value
+    when Hash then [value] + value.values.flat_map { |nested| json_objects(nested) }
+    when Array then value.flat_map { |nested| json_objects(nested) }
+    else []
+    end
+  end
+
   describe 'site-wide block' do
     let(:organization) { graph_nodes('Organization').first }
     let(:web_site) { graph_nodes('WebSite').first }
@@ -167,6 +175,11 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
       it 'uses APIReference' do
         expect(content_blocks.map { |block| block['@type'] }).to eq(['APIReference'])
       end
+
+      it 'references the publisher and the site by @id only' do
+        expect(content_blocks.first['publisher']).to eq('@id' => 'https://konghq.com/#organization')
+        expect(content_blocks.first['isPartOf']).to eq('@id' => 'https://developer.konghq.com/#website')
+      end
     end
 
     context 'on a how-to page' do
@@ -251,22 +264,13 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
         expect(article).not_to have_key('image')
       end
 
-      it 'inlines the publisher and the site' do
-        expect(article['publisher']).to include('@type' => 'Organization', 'name' => 'Kong Inc.')
-        expect(article['isPartOf']).to include('@type' => 'WebSite', 'name' => 'Kong Docs')
+      it 'references the publisher and the site by @id only' do
+        expect(article['publisher']).to eq('@id' => 'https://konghq.com/#organization')
+        expect(article['isPartOf']).to eq('@id' => 'https://developer.konghq.com/#website')
       end
 
-      it 'states no @id on the article or its nested objects' do
+      it 'states no @id of its own' do
         expect(article).not_to have_key('@id')
-        expect(article['publisher']).not_to have_key('@id')
-        expect(article['isPartOf']).not_to have_key('@id')
-      end
-
-      it 'states no @context or image on the nested objects' do
-        expect(article['publisher']).not_to have_key('@context')
-        expect(article['publisher']).not_to have_key('image')
-        expect(article['isPartOf']).not_to have_key('@context')
-        expect(article['isPartOf']).not_to have_key('image')
       end
     end
 
@@ -287,6 +291,30 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
         expect(content_blocks.size).to eq(1)
         expect(content_blocks.first).not_to have_key('description')
       end
+    end
+  end
+
+  describe 'shared node references' do
+    let(:extra_page_data) { { 'content_type' => 'how_to' } }
+    let(:objects) { json_objects(json_ld_blocks) }
+    let(:graph_ids) { site_wide_blocks.flat_map { |block| block['@graph'] }.map { |node| node['@id'] } }
+
+    it 'renders exactly one Organization object on the page' do
+      expect(objects.count { |object| object['@type'] == 'Organization' }).to eq(1)
+    end
+
+    it 'names the Organization elsewhere only by @id reference' do
+      references = objects.select { |object| object['@id'] == 'https://konghq.com/#organization' && object.size == 1 }
+
+      expect(references.size).to eq(2)
+    end
+
+    it 'resolves every reference to a node in the site-wide block' do
+      reference_ids = objects.select { |object| object.keys == ['@id'] }.map { |object| object['@id'] }
+
+      expect(reference_ids.uniq).to contain_exactly('https://konghq.com/#organization',
+                                                     'https://developer.konghq.com/#website')
+      expect(graph_ids).to include(*reference_ids)
     end
   end
 
