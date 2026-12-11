@@ -58,6 +58,10 @@ An AI Custom Policy has two parts:
 
 Plugin development works the same way for {{site.ai_gateway}} and {{site.base_gateway}}, so you can reuse custom plugins you've already written.
 
+{:.warning}
+> If your Lua schema uses the `classification` field attribute, upgrade all data planes to {{site.ai_gateway}} 2.4 or later first.
+> Earlier data planes cannot load a schema that uses `classification`.
+
 Once registered, the AI Custom Policy's [`name`](#schema-aigateway-custom-policy-name) becomes a valid AI Policy `type`. You then attach it like any other AI Policy. Built-in policies each support a fixed set of scopes, but an AI Custom Policy has no scope restriction, so you can attach it at any scope, including to AI Consumers and AI Consumer Groups.
 
 ## Manage AI Custom Policies
@@ -207,6 +211,7 @@ Updates replace the whole definition, so send every required field:
 
 Send a `PUT` request to the `/v1/ai-gateways/{aiGatewayId}/custom-policies/{name|id}` endpoint:
 
+<!-- vale off -->
 {% konnect_api_request %}
 url: /v1/ai-gateways/$AI_GATEWAY_ID/custom-policies/my-streaming-custom-policy
 status_code: 200
@@ -221,6 +226,7 @@ body:
   schema: $LUA_SCHEMA
   handler: $LUA_HANDLER
 {% endkonnect_api_request %}
+<!-- vale on -->
 
 {% endnavtab %}
 {% navtab "kongctl" %}
