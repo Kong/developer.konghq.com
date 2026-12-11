@@ -338,7 +338,6 @@ Making a field expressible just lets an operator express an unsafe choice as a f
 ## Classify sensitive fields {% new_in 3.17 %}
 
 Classification tiers describe the sensitivity level of plugin field values.
-{{site.konnect_short_name}} uses the tiers to decide which values to mask in API responses.
 {{site.base_gateway}} doesn't act on the tiers.
 
 Use the `classification` attribute to declare one of the following tiers, either with the constant or with its string value:
@@ -361,9 +360,14 @@ rows:
     use: Values that aren't secret but shouldn't leave {{site.konnect_short_name}}, such as hosts, URLs, and endpoints.
   - tier: "`CONFIDENTIAL`"
     value: "`confidential`"
-    use: Secrets, such as passwords, API keys, client secrets, and private keys. Also free-form value maps that can carry tokens, such as header values. {{site.konnect_short_name}} masks these values by default.
+    use: Secrets, such as passwords, API keys, client secrets, and private keys. Also free-form value maps that can carry tokens, such as header values.
 {% endtable %}
 <!--vale on-->
+
+{:.warning}
+> The string values are lowercase only.
+> If a schema uses any other value, such as `"CONFIDENTIAL"`, {{site.base_gateway}} fails to load the plugin schema and does not start.
+> An unknown constant, such as `classification.SECRET`, causes the same error.
 
 The following `schema.lua` fragment classifies a secret field as `CONFIDENTIAL` and a hostname field as `INTERNAL`, using the constants in `typedefs.classification`:
 
@@ -420,20 +424,20 @@ curl -s "http://localhost:8001/schemas/plugins/{pluginName}"
 ### Fields without a tier
 
 {{site.base_gateway}} doesn't require a tier for any field in a custom plugin.
-{{site.konnect_short_name}} treats a field without a tier as public, so it doesn't mask the value.
 Set `classification` to `CONFIDENTIAL` on every field that holds a credential or other secret value, including every field that uses `encrypted`.
 
 ### Data plane compatibility
 
 {:.warning}
-> Data planes that run a {{site.base_gateway}} version earlier than 3.17 cannot load a plugin schema that uses the `classification` attribute, and {{site.konnect_short_name}} doesn't remove the attribute for them.
+> Data planes that run a {{site.base_gateway}} version earlier than 3.17, or an {{site.ai_gateway}} version earlier than 2.4, cannot load a plugin schema that uses the `classification` attribute, and {{site.konnect_short_name}} doesn't remove the attribute for them.
 > If you [stream](/custom-plugins/streaming-plugins/) the plugin, an earlier data plane rejects the whole configuration update that contains the schema, including changes to other entities.
 > The data plane keeps its last configuration until you upgrade it or remove the attribute from the schema.
 >
 > For plugin schemas that you upload to {{site.konnect_short_name}} with the `/plugin-schemas` endpoint, `schema.lua` cannot use `require()`, so you cannot use the `typedefs.classification` constants.
 > Set the tier as a string instead: `public`, `internal`, or `confidential`. See [Custom plugins in {{site.konnect_short_name}} hybrid mode](/custom-plugins/konnect-hybrid-mode/#requirements).
 >
-> Upgrade all data planes to 3.17 or later before adding `classification` to a custom plugin.
+> Upgrade all data planes to {{site.base_gateway}} 3.17 or later, or {{site.ai_gateway}} 2.4 or later, before adding `classification` to a custom plugin.
+> This also applies to plugins that you reuse as [AI Custom Policies](/ai-gateway/entities/ai-custom-policy/).
 
 The following example sets the tier of a secret field as a string, which doesn't need `require()`:
 
