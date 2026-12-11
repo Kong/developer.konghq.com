@@ -84,6 +84,9 @@ rows:
     clouds: AWS
 {% endtable %}
 
+{:.info}
+> **Note:** GCP network peering is available for {{site.base_gateway}} Dedicated Cloud Gateways only.
+
 Your team is responsible for the following components regardless of which connectivity type you use:
 
 {% table %}
