@@ -769,7 +769,7 @@ providers:
         supported: true
         streaming: true
         upstream_path: 'Uses the `interactions` API. Supports native Interactions requests only, with the `gemini` or `passthrough` format.'
-        model_example: 'gemini-3-flash-preview'
+        model_example: 'gemini-3.5-flash'
         min_version: '2.4'
       audio_speech:
         supported: false
