@@ -131,6 +131,8 @@ rows:
     requirements: "An [identity provider](#identity-providers) with **Automatic user provisioning** enabled."
 {% endtable %}
 
+When you create a new user, you can invite them to see their usage and request Models: in the **New User** creation form, toggle the **Invite this user to view their usage on {{site.konnect_short_name}}** option. 
+
 To stop a user from signing in while keeping their history, deactivate the user instead of deleting them.
 
 Users imported from an org structure file are managed by that file:
