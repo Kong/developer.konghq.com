@@ -560,24 +560,6 @@ rows:
                 text: View data plane version compatibility
                 url: /ai-gateway/data-plane-version-compatibility/
                 align: end
-      - blocks:
-          - type: card
-            config:
-              title: AI MCP Server references
-              description: Configuration references for AI MCP Servers, split by topic.
-              icon: /assets/icons/mcp.svg
-              ctas:
-                - text: Traffic, tools, and sessions
-                  url: /ai-gateway/mcp-servers/traffic-tools-and-sessions/
-                - text: Tool aggregation
-                  url: /ai-gateway/mcp-servers/tool-aggregation/
-                - text: Access control
-                  url: /ai-gateway/mcp-servers/access-control/
-                - text: Upstream authentication and TLS
-                  url: /ai-gateway/mcp-servers/upstream-authentication-and-tls/
-                - text: Load balancing and failover
-                  url: /ai-gateway/mcp-servers/load-balancing-and-failover/
-
   - header:
       type: h2
       text: "{{site.ai_gateway}} guides"
