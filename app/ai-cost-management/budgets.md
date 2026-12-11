@@ -49,6 +49,14 @@ related_resources:
     url: /ai-cost-management/set-up-a-budget-with-email-alerts/
   - text: Set up a budget with Slack alerts
     url: /ai-cost-management/set-up-a-budget-with-slack-alerts/
+
+faqs:
+  - q: Why doesn't a user or group appear in the list when I create a budget?
+    a: |
+      When you create a budget, the user and group lists show only users and groups that have AI usage.
+      A user or group appears in the list after {{site.ai_gateway}} records usage for it.
+
+      To set a limit on a user or group that has no usage yet, set a spend limit from the details page of the [user](/ai-access-management/concepts/#users) or [group](/ai-access-management/concepts/#groups).
 ---
 
 ## What is a budget?
@@ -200,7 +208,7 @@ Set the limit as an amount in US dollars, for example `500` or `0.2`.
 The size of a budget window is fixed.
 Consecutive windows have the same length and align to an anchor.
 * The [interval](#schema-aicost-limit-budget-input-window-interval) sets the length of each window, like one month or one day.
-* The [anchor](#schema-aicost-limit-budget-input-window-anchor) sets a time when a window starts, in a specific time zone.
+* The [anchor](#schema-aicost-limit-budget-input-window-anchored_at) sets a time when a window starts, in a specific time zone.
 
 Windows start a whole number of intervals before or after the anchor, in the local time of the anchor's time zone.
 Calendar units like months therefore stay aligned to the calendar.
@@ -243,13 +251,18 @@ rows:
 {% endtable %}
 <!--vale on-->
 
+To see a budget's balance in the {{site.konnect_short_name}} UI, open the budget from **Cost Management** > **Budgets**.
+For a budget with an individual limit, the **Entity consumption** table lists the spend and remaining limit of each user or group.
+The table includes users and groups that you selected, even if they don't have any usage yet.
+
 ## Notification rules
 
-A notification rule alerts channels as a budget's spend reaches thresholds.
+A notification rule sends alerts as a budget's spend reaches thresholds.
 Each limit budget can have one rule.
-A rule has thresholds, channels, and an optional custom message.
+A rule has thresholds, channels, recipients, and an optional custom message.
 The rule sends alerts to [notification channels](/ai-cost-management/notification-channels/), which you create once and list in the rules of any budget.
 A rule can list up to 10 channels.
+On a budget for a person or a team, the rule can also email the [affected user or their team manager](#recipients).
 
 ### Thresholds
 
@@ -266,6 +279,71 @@ When you change the limit, the thresholds can trigger alerts again.
 
 When you create or replace a rule, {{site.ai_cost_management}} evaluates it right away.
 A threshold that spend has already reached in the current budget window sends an alert, unless a higher threshold has already sent one.
+
+### Recipients
+
+Recipients are people who a notification rule emails directly, in addition to its channels.
+You can select the following recipients:
+
+* **Affected user**: The person whose spend reached the threshold.
+* **Team manager**: On a budget for a person, the manager of each team that the person is a direct member of. On a budget for a team, the team's own manager. The rule can also alert up to 10 levels of managers above them.
+
+#### Add recipients to a rule
+
+{% navtabs "add-recipients" %}
+{% navtab "Konnect UI" %}
+
+To add recipients, open a new Express budget as in [Set up a budget](#set-up-a-budget), then:
+
+1. In the **Name** field, enter `per-user-budget`.
+1. From the **Budget type** dropdown menu, select "Individual cap".
+1. From the **Scope** dropdown menu, select "User".
+1. From the **User** dropdown menu, select the users that the budget tracks.
+1. In the **Spend limit** field, enter `50`.
+1. In the **Budget actions** section, from the **Choose an action** dropdown menu, select "Notification".
+1. In the **Thresholds** field, enter `80`.
+1. From the **Choose recipients or channels** dropdown menu, select "Affected user" and "Team manager".
+1. Click the settings icon next to the action.
+1. From the **Notify levels above the team manager** dropdown menu, select "1 level above".
+1. Click **Create budget**.
+
+This rule emails each user at 80% of their limit, and emails their team manager and the next manager up.
+
+{% endnavtab %}
+{% navtab "Konnect API" %}
+
+To add recipients, send a `PUT` request to the [`/v1/ai-cost-management/budgets/{budgetId}/notification-rule` endpoint](/api/konnect/ai-cost-management/v1/#/operations/upsert-cost-notification-rule) with the `recipients` field.
+Replace `BUDGET_ID` with the `id` of a budget with `"each": "subject"`:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/budgets/$BUDGET_ID/notification-rule
+status_code: 201
+method: PUT
+headers:
+  - 'Content-Type: application/json'
+  - 'Accept: application/json, application/problem+json'
+body:
+  thresholds:
+    - percent: 80
+    - percent: 100
+  channels: []
+  recipients:
+    subject: true
+    team_manager:
+      levels: 1
+{% endkonnect_api_request %}
+<!--vale on-->
+
+This rule emails each user at 80% and 100% of their limit, and emails their team manager and the next manager up.
+
+The `recipients` field has the following settings:
+
+* `subject`: `true` alerts the affected user.
+* `team_manager`: `null` doesn't alert the team manager. Set `team_manager.levels` from 0 to 10 to enable alerts for managers.
+
+{% endnavtab %}
+{% endnavtabs %}
 
 ### Custom message
 
@@ -385,7 +463,7 @@ The following sample event shows an 80% threshold reached by a pooled budget, wi
     "window": {
       "type": "fixed",
       "interval": "P1M",
-      "anchor": "2026-01-01T00:00:00+00:00[UTC]"
+      "anchored_at": "2026-01-01T00:00:00+00:00[UTC]"
     },
     "created_at": "2026-06-01T09:00:00Z",
     "updated_at": "2026-06-01T09:00:00Z"
@@ -418,14 +496,45 @@ The following sample event shows an 80% threshold reached by a pooled budget, wi
       "error": null,
       "updated_at": "2026-07-27T14:05:02Z"
     }
-  ]
+  ],
+  "recipient_deliveries": []
 }
 ```
 {:.no-copy-code.collapsible}
 
 The `value` field is `null` because the budget is pooled.
 For a budget with `each`, `value` holds the value whose derived budget reached the threshold.
-A lower threshold that didn't send an alert has the same shape, with an empty `deliveries` array.
+A lower threshold that didn't send an alert has the same shape, with empty `deliveries` and `recipient_deliveries` arrays.
+
+#### Recipient deliveries
+
+The `recipient_deliveries` array lists one delivery for each [recipient](#recipients) that the rule alerts.
+The following example shows a delivered alert to the affected user and a failed alert to the team manager:
+
+```json
+"recipient_deliveries": [
+  {
+    "recipient": "subject",
+    "status": "delivered",
+    "error": null,
+    "addresses_published": 1,
+    "managers_truncated": false,
+    "updated_at": "2026-07-27T14:05:01Z"
+  },
+  {
+    "recipient": "team_manager",
+    "status": "failed",
+    "error": "no_team_manager",
+    "addresses_published": null,
+    "managers_truncated": null,
+    "updated_at": "2026-07-27T14:05:02Z"
+  }
+]
+```
+{:.no-copy-code}
+
+The `no_team_manager` error means that {{site.ai_cost_management}} found no active manager to alert.
+For example, the person isn't a direct member of any team that has a manager, or every manager up the [org chart](/ai-cost-management/org-chart/) is inactive.
 
 ## Set up a budget
 
@@ -437,13 +546,20 @@ To create a sample budget:
 1. In the Cost Management sidebar, click **Budgets**.
 1. Click **New budget**.
 1. Click **Express** for common presets, or **Advanced** for full customization. We'll use **Express** for this example.
-1. From the **Budget type** dropdown menu, select "Organization-wide".
-1. In the **Spend limit** field, enter a number in USD.
-1. From the **Resets** dropdown menu, select a time frame.
-1. *(Optional)* From the **Notification threshold** dropdown menu, select the thresholds that send alerts.
-1. *(Optional)* From the **Notify** dropdown menu, select the channels that receive alerts.
-1. In the **Name** field, enter `organization-monthly-budget`.
+1. In the **Name** field, enter `group-monthly-budget`.
+1. From the **Budget type** dropdown menu, select "Pooled cap".
+1. From the **Scope** dropdown menu, select "Group".
+1. From the **Group** dropdown menu, select the group whose usage the budget tracks.
+1. In the **Spend limit** field, enter `500`.
+1. From the **Resets** dropdown menu, select "Monthly".
+1. *(Optional)* In the **Budget actions** section, from the **Choose an action** dropdown menu, select "Notification".
+1. *(Optional)* In the **Thresholds** field, enter `80`.
+1. *(Optional)* From the **Choose recipients or channels** dropdown menu, select the channel that receives alerts.
 1. Click **Create budget**.
+
+An Express budget resets at the start of each calendar period in UTC.
+To give each selected user or group its own limit, select "Individual cap" from the **Budget type** dropdown menu instead.
+When the scope is a group, the **Cap per** dropdown menu sets the field that splits the limit.
 
 To set the scope with filters, add labels, choose a reset anchor and time zone, set the priority, or customize the alert message, click **Advanced** instead.
 
@@ -476,11 +592,11 @@ body:
   window:
     type: fixed
     interval: P1M
-    anchor: "2026-01-01T00:00:00+00:00[UTC]"
+    anchored_at: "2026-01-01T00:00:00+00:00[UTC]"
 {% endkonnect_api_request %}
 <!--vale on-->
 
-To alert a channel as spend grows, send a `PUT` request to the [`/v1/ai-cost-management/budgets/{budgetId}/notification-rule` endpoint](/api/konnect/ai-cost-management/v1/#/operations/replace-notification-rule). 
+To alert a channel as spend grows, send a `PUT` request to the [`/v1/ai-cost-management/budgets/{budgetId}/notification-rule` endpoint](/api/konnect/ai-cost-management/v1/#/operations/upsert-cost-notification-rule). 
 Replace `BUDGET_ID` with the `id` of the budget and `CHANNEL_ID` with the `id` of the channel, both from the create responses:
 
 <!--vale off-->

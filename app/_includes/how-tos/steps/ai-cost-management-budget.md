@@ -25,7 +25,7 @@ body:
   window:
     type: fixed
     interval: P1M
-    anchor: "2026-01-01T00:00:00+00:00[UTC]"
+    anchored_at: "2026-01-01T00:00:00+00:00[UTC]"
 extract_body:
   - name: 'id'
     variable: BUDGET_ID

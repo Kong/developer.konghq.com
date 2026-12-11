@@ -60,6 +60,8 @@ One channel can serve many budgets, and a rule can list up to 10 channels.
 A channel has a name of 1 to 100 characters and optional labels.
 Several channels can share a name.
 
+On a budget for a person or a team, a notification rule can also [email the affected user or their team manager](/ai-cost-management/budgets/#recipients) without a channel.
+
 ## Channel types
 
 {{site.ai_cost_management}} supports the following channel types:
