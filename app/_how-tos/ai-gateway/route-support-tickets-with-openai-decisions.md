@@ -135,13 +135,19 @@ status_code: 200
 The answers are typed, so your code can branch on them without parsing text.
 For example, escalate a ticket when the probability of urgency is 0.7 or higher, and send it to the chosen queue:
 
-```bash
-if jq -ne --argjson p "$URGENT" '$p >= 0.7' > /dev/null; then
-  echo "Escalate to the $QUEUE queue (urgency: $URGENT)"
-else
-  echo "Add to the $QUEUE queue (urgency: $URGENT)"
-fi
-```
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  if jq -ne --argjson p "$URGENT" '$p >= 0.7' > /dev/null; then
+    echo "Escalate to the $QUEUE queue (urgency: $URGENT)"
+  else
+    echo "Add to the $QUEUE queue (urgency: $URGENT)"
+  fi
+expected:
+  return_code: 0
+render_output: false
+{% endvalidation %}
+<!--vale on-->
 
 For the first ticket, the output is similar to:
 
@@ -183,13 +189,19 @@ status_code: 200
 
 Run the same check on the new answers:
 
-```bash
-if jq -ne --argjson p "$URGENT" '$p >= 0.7' > /dev/null; then
-  echo "Escalate to the $QUEUE queue (urgency: $URGENT)"
-else
-  echo "Add to the $QUEUE queue (urgency: $URGENT)"
-fi
-```
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  if jq -ne --argjson p "$URGENT" '$p >= 0.7' > /dev/null; then
+    echo "Escalate to the $QUEUE queue (urgency: $URGENT)"
+  else
+    echo "Add to the $QUEUE queue (urgency: $URGENT)"
+  fi
+expected:
+  return_code: 0
+render_output: false
+{% endvalidation %}
+<!--vale on-->
 
 The probability is close to 0, so the ticket stays out of escalation and goes to the `general` queue:
 
