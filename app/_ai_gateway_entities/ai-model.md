@@ -426,6 +426,12 @@ To control how consumers authenticate before their access is evaluated, configur
 
 {% include md/ai-gateway/v2/cel-acls.md entity="AI Model" anchor="#schema-aigateway-model-access" %}
 
+## Model list
+
+The model list shows coding harnesses such as Claude Code which AI Models they can use through {{site.ai_gateway}}.
+Set `config.model.listed` to `false` to keep an AI Model off the list while it keeps serving requests.
+For the paths, contents, and access behavior, see [Model list](/ai-gateway/model-list/).
+
 ## Attach AI Policies
 
 Attach an AI Policy to an AI Model to add security, observability, governance, rate limiting, and cost optimization to all requests through that model. For example, you can add guardrails ([AI Prompt Guard](/ai-gateway/policies/ai-prompt-guard/), [AI Lakera Guard](/ai-gateway/policies/ai-lakera-guard/)), enable [logging and metrics](/ai-gateway/policies/?category=logging), audit and [compliance controls](/ai-gateway/policies/ai-sanitizer/), cache responses, or [rate-limit](/ai-gateway/policies/ai-rate-limiting-advanced/) LLM traffic.

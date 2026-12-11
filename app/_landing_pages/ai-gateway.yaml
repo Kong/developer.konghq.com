@@ -515,6 +515,15 @@ rows:
             cta:
               url: /ai-gateway/model-cost-management/
               align: end
+      - blocks:
+        - type: card
+          config:
+            title: Model list
+            description: Show coding harnesses such as Claude Code the AI Models they can use, and control which AI Models appear.
+            icon: /assets/icons/model.svg
+            cta:
+              url: /ai-gateway/model-list/
+              align: end
 
   - header:
       type: h2

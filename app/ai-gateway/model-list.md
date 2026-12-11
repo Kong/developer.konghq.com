@@ -22,7 +22,7 @@ tools:
 min_version:
   ai-gateway: '2.4'
 
-description: How {{site.ai_gateway}} serves a list of available AI Models to coding tools such as Claude Code. Covers the lists {{site.konnect_short_name}} creates, the response format, and how access rules and the `listed` setting control what appears.
+description: "The model list tells coding harnesses such as Claude Code which AI Models they can use through {{site.ai_gateway}}. Covers where the list is served, what it contains, and how to hide an AI Model."
 
 related_resources:
   - text: "{{site.ai_gateway}}"
@@ -31,88 +31,81 @@ related_resources:
     url: /ai-gateway/entities/ai-model/
   - text: AI Agent entity
     url: /ai-gateway/entities/ai-agent/
-  - text: AI MCP Server entity
-    url: /ai-gateway/entities/ai-mcp-server/
   - text: Passthrough format
     url: /ai-gateway/passthrough/
 ---
 
-The model list tells a coding tool such as Claude Code which [AI Models](/ai-gateway/entities/ai-model/) it can call through {{site.ai_gateway}}.
-When the tool starts, it requests the list from the {{site.ai_gateway}} and shows these models in its model picker.
-The picker updates when you add or remove an AI Model, so developers don't maintain model names by hand.
+A coding harness such as Claude Code requests a list of the [AI Models](/ai-gateway/entities/ai-model/) it can use and shows it in its model picker.
+{{site.ai_gateway}} builds this model list from your AI Models, so developers don't maintain model names manually.
+The list is on by default and updates when you add or remove an AI Model.
 
-{{site.konnect_short_name}} creates the lists from your AI Models and keeps them current.
+## Where the list is served
 
-Each list contains only the AI Models the caller is allowed to use. It gives you control over what a list contains through the path each AI Model is declared on, the AI Model's [access rules](/ai-gateway/entities/ai-model/#access-control), and the `listed` setting on its targets.
-
-## Where lists are served
-
-Each path that has AI Models declared on it gets its own list, including the root path:
-
-* The root list is at `/v1/models`. It lists the AI Models declared on the root path.
-* A list for any other path is at that path followed by `/v1/models`. The list at `/claude-code/v1/models` lists the AI Models declared on `/claude-code`.
-* An AI Model declared on several paths appears on the list for each of those paths.
-
-A tool requests the list at its own base address, so where you declare an AI Model decides which tools see it.
-To show Claude Code one set of models and OpenCode another, declare them on different paths and point each tool at its path.
-
-## Response format
-
-Every list can be served in Anthropic's format or OpenAI's format.
-{{site.ai_gateway}} picks the format for each request, and you can't change it:
+The model list is served at the path the harness requests from its base URL.
+The path depends on the API format the harness uses:
 
 {% table %}
 columns:
-  - title: Request
-    key: request
   - title: Format
     key: format
+  - title: Path
+    key: path
 rows:
-  - request: Has the `anthropic-version` header, as Claude Code sends
-    format: Anthropic
-  - request: Doesn't have the `anthropic-version` header, as OpenCode and Cursor send
-    format: OpenAI
+  - format: Anthropic
+    path: "`<base>/v1/models`"
+  - format: OpenAI
+    path: "`<base>/models`"
 {% endtable %}
 
-Each response lists only the AI Models that a tool using that format can call.
-AI Models in other formats, such as Bedrock or Gemini, don't appear in either response.
-The tools that use those formats don't request this list.
+`<base>` is the path the AI Model is declared on, or `/` if it has none.
+The list at `/` shows only the AI Models declared on `/`, not every AI Model on the gateway.
+For example, an Anthropic-format AI Model declared on `/claude-code` appears at `/claude-code/v1/models`.
+An AI Model with both formats appears on both lists, and an AI Model declared on several paths appears on each of them.
 
-Each entry contains only the model alias.
+To show Claude Code one set of models and OpenCode another, declare them on different paths and point each harness at its path.
 
-### Passthrough models
+The response format follows the request.
+A request with an `anthropic-version` header gets the Anthropic format, and any other request gets the OpenAI format.
+When both formats share a path, each harness sees only the AI Models in its own format.
 
-AI Models that use the [passthrough format](/ai-gateway/passthrough/) don't appear on the list.
-On a path where every AI Model uses the passthrough format, {{site.konnect_short_name}} doesn't create a list.
-The request goes to the provider's own model list instead.
+## What the list contains
 
-## Access and authentication
+The model list has one entry for each model alias, which is the name a client sends as `model`.
+The aliases are the values in [`config.route.model.values`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-route-model), or the AI Model name if you don't set any.
+Entries contain only the alias, so they don't include display names or prices.
 
-A request to a list needs a valid credential, whichever sign-in method the gateway uses.
-A request without one gets a `401` response instead of a list.
+The list shows a caller only the AI Models that caller can use:
 
-The access rules you set on an AI Model apply to the list too, so a caller sees only the AI Models they can call.
-For the rules themselves, see the AI Model entity page.
+* The list matches the same hosts and headers and uses the same authentication as the AI Model's routes, so an AI Model on an internal host doesn't appear on the list of a public host. If none of the AI Models on a path require authentication, the list is public.
+* [Access rules](/ai-gateway/entities/ai-model/#access-control) apply to the list. A public list shows only AI Models without access rules.
+* {{site.ai_gateway}} can't evaluate an access rule that depends on the request, such as one that reads `route.*` or `http.*`, for a list, so it shows that AI Model to every caller. To keep it off the list, [hide it](#hide-an-ai-model-from-the-list).
 
-## Hide a model from the lists
+AI Models that use the [passthrough format](/ai-gateway/passthrough/) don't appear.
+If every AI Model on a path uses the passthrough format, {{site.ai_gateway}} serves no list there and forwards the request to the provider's own model list.
+AI Models in formats other than Anthropic and OpenAI, such as Gemini or Bedrock, don't appear either.
 
-All AI Models are listed by default.
-To hide one while it keeps serving requests, set `listed` to `false` in the `config` of its [`targets`](/ai-gateway/entities/ai-model/#schema-aigateway-model-targets).
+## Hide an AI Model from the list
+
+To keep an AI Model off every list while it keeps serving requests, set `listed` to `false` in its `config.model`:
+
+```yaml
+config:
+  model:
+    listed: false
+```
+
+If every AI Model on a path is hidden, the path has no list.
 You can't turn off lists for a whole gateway.
 
-## Conflicts with an AI Agent or AI MCP Server
+## Conflicts with an AI Agent
 
-If an [AI Agent](/ai-gateway/entities/ai-agent/) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) answers `GET` at exactly the address of a list, {{site.konnect_short_name}} leaves it in place and doesn't create the list there.
-A path pattern that matches the address has the same effect.
-{{site.konnect_short_name}} shows a warning on the AI Agent or AI MCP Server that names the address.
-The warning doesn't mark the data plane node as incompatible.
+If an enabled [AI Agent](/ai-gateway/entities/ai-agent/) already serves `GET` requests at a list path, {{site.ai_gateway}} keeps the AI Agent and serves no list there.
+{{site.konnect_short_name}} shows a warning on the AI Agent that names the path.
+To remove the warning, hide every AI Model on that path.
 
-A broader path, such as an AI Agent at `/`, doesn't count as a conflict.
-{{site.konnect_short_name}} still creates the list.
-Requests to the list address reach the list and not the AI Agent at `/`, as with any more specific route.
+An AI Agent on a broader path, such as `/`, isn't a conflict.
+The list's more specific path takes precedence.
 
 ## Limitations
 
-* Claude Code drops any model whose name doesn't contain `claude` or `anthropic`. The list still includes such models for other tools.
-* The list doesn't use Codex's own model catalog format. Codex reads its own catalog and not an OpenAI-format list.
-* Entries don't include prices. An AI Model can route to several upstream models at different prices, so it doesn't have a single price.
+* Claude Code ignores any model whose name doesn't contain `claude` or `anthropic`, even though the list includes it.
