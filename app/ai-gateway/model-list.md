@@ -77,7 +77,7 @@ Entries contain only the alias, so they don't include display names or prices.
 The list shows a caller only the AI Models that caller can use:
 
 * The list matches the same hosts and headers and uses the same authentication as the AI Model's routes, so an AI Model on an internal host doesn't appear on the list of a public host. If none of the AI Models on a path require authentication, the list is public.
-* [Access rules](/ai-gateway/entities/ai-model/#access-control) apply to the list. A public list shows only AI Models without access rules.
+* [Access rules](/ai-gateway/entities/ai-model/#access-control) and [Access Policy Engine](/ai-gateway/access-policy-engine/) rules apply to the list. A public list shows only AI Models without access rules.
 * {{site.ai_gateway}} can't evaluate an access rule that depends on the request, such as one that reads `route.*` or `http.*`, for a list, so it shows that AI Model to every caller. To keep it off the list, [hide it](#hide-an-ai-model-from-the-list).
 
 AI Models that use the [passthrough format](/ai-gateway/passthrough/) don't appear.
