@@ -311,7 +311,12 @@ rows:
 {% endtable %}
 <!-- vale on -->
 
-When you create a passthrough AI MCP Server in the {{site.konnect_short_name}} UI, you can click **Browse library** next to the **Upstream URL** field to connect a third-party MCP server.
+In the {{site.konnect_short_name}} UI, the **New** dropdown menu on the **MCP Servers** page has two options:
+
+* **MCP server** creates a server that clients connect to. Its **Connection** sets the mode: **Passthrough** for `passthrough-listener`, **Interface** for `listener`, and **From API** for `conversion-listener`.
+* **Tool source** creates a server that provides tools to an **Interface** server. Its **Source** sets the mode: **MCP server** for `upstream-server`, and **API** for `conversion-only`.
+
+When you create a **Passthrough** server or an **MCP server** tool source, you can click **Browse library** next to the **Upstream URL** field to connect a third-party MCP server.
 {{site.konnect_short_name}} fills in the display name and the upstream URL, and you can change both afterwards.
 
 {:.info}
