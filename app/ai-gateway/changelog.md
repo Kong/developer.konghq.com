@@ -11,6 +11,12 @@ products:
 tags:
   - changelog
 
+related_resources:
+  - text: "{{site.ai_gateway}} breaking changes and deprecations"
+    url: /ai-gateway/breaking-changes/
+  - text: "{{site.ai_gateway}} version support policy"
+    url: /ai-gateway/version-support-policy/
+
 search_aliases:
   - release notes
   - ai-gateway release notes
