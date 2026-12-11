@@ -16,7 +16,7 @@ tags:
   - authentication
 
 min_version:
-  ai-gateway: '2.3'
+  ai-gateway: '2.4'
 
 description: "How to add users and agents, create teams and groups, and manage access to {{site.ai_gateway}} resources."
 
@@ -222,7 +222,7 @@ features:
   - title: "[Imported from an org structure](#import-an-org-structure)"
     user: true
     agent: false
-  - title: "[Provisioned automatically](/ai-access-management/concepts/#identity-providers) on first sign-in"
+  - title: "[Provisioned automatically](#identity-providers) on first sign-in"
     user: true
     agent: false
   - title: "Signs in through an [identity provider](#identity-providers)"
@@ -260,6 +260,27 @@ There are three types of groups:
 * **Project:** Groups the users and agents that work on a specific effort, such as a hackathon. A project doesn't grant access by itself.
 
 See [Groups](/identity/groups/) for a comparison of the group types and how to add members.
+
+## Access rules
+
+Access rules define what a caller (a user, an agent, or a group) can call in {{site.ai_gateway}}. When {{site.ai_gateway}} identifies the caller in {{site.identity}}, it only allows the call if an allow rule matches the caller.
+
+You can create access rules in **Access Management**, so all of the caller's rules live in one place. For the rules to apply, you need the following requirements: 
+
+* **On {{site.ai_gateway}}:** In **Policies** > **Access**, opt your gateway in to the [Access Policy Engine](/ai-gateway/policies/access-policy-engine/). Without it, {{site.ai_gateway}} doesn't enforce access rules, and any caller that passes the auth strategy of a model or MCP server can call that model or MCP server. The AI Access Policy Engine checks calls to both models and MCP servers.
+* **On Models or MCP servers:** An [auth strategy](/ai-access-management/agents/#authorize-an-agent-to-call-ai-gateway-resources) that identifies the caller in {{site.identity}} (**{{site.identity}}** mode, or **External auth server** mode with **Use principal lookup** enabled). Without one, {{site.ai_gateway}} can't identify the caller, so it doesn't check the caller's rules.
+
+You can apply rules to a single user or agent, or to a group. Rules can also apply to all users, all agents, or the whole organization. If there are no rules or one rule allows a call while another denies it, {{site.ai_gateway}} denies the call.
+
+When you create or change an access rule, {{site.ai_gateway}} applies it as follows:
+
+* **Rules on a user or an agent:** {{site.ai_gateway}} applies them when its cached copy of the [principal](/identity/principals/) expires. By default, this takes up to 10 minutes. To change it, set the directory's [`ttl_secs`](/identity/directories/#lookup-caching).
+* **Rules on a group, on all users or agents, or on the organization:** {{site.ai_gateway}} applies them within about 30 seconds.
+
+To control access per resource instead, set an ACL on the resource itself. You don't need the AI Access Policy Engine for this, but you still need an auth strategy on the resource, because {{site.ai_gateway}} evaluates ACLs after it identifies the caller:
+
+* **Models and MCP servers:** See [Restrict a model to an agent](/ai-access-management/agents/#restrict-a-model-to-an-agent) for an example.
+* **[AI Agents](/ai-gateway/entities/ai-agent/):** Access rules don't cover AI Agents. Use an ACL on the AI Agent, or the [ACL AI Policy](/ai-gateway/policies/acl/). See [AI Agent access control](/ai-gateway/entities/ai-agent/#access-control).
 
 ## Identity providers
 
