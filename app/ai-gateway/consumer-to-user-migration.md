@@ -201,7 +201,7 @@ Create one principal per AI Consumer, import its keys, and link the two.
 Traffic still authenticates through the AI Consumer until step 5, so this step can't break anything.
 To roll back, delete the principals.
 
-All calls go to the {{site.identity}} API in your directory's region and use the `$DIRECTORY_ID` from the prerequisites.
+All calls go to the {{site.identity}} API in your directory's region, where `$DIRECTORY_ID` is the ID of the directory you're migrating into.
 
 ### Determine if you need to create users or agents
 
