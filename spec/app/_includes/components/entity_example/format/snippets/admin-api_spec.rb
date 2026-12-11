@@ -126,6 +126,48 @@ RSpec.describe 'components/entity_example/format/snippets/admin-api.md' do
     end
   end
 
+  context 'with a plugin type and an integer field declared as a variable' do
+    let(:product) { 'gateway' }
+    let(:schema) do
+      {
+        'properties' => {
+          'config' => {
+            'type' => 'object',
+            'properties' => {
+              'brute_force_protection' => {
+                'type' => 'object',
+                'properties' => {
+                  'redis' => { 'type' => 'object', 'properties' => { 'port' => { 'type' => 'integer' } } }
+                }
+              }
+            }
+          }
+        }
+      }
+    end
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: basic-auth
+          config:
+            brute_force_protection:
+              redis:
+                port: "${port}"
+        variables:
+          port:
+            value: $REDIS_PORT
+        formats:
+          - admin-api
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::AdminAPI::Plugin.new(example_drop: drop) }
+
+    it 'renders the integer field without JSON double quotes' do
+      expect(rendered).to include(%("port": '$REDIS_PORT'))
+    end
+  end
+
   context 'with a plugin type and declared variables' do
     let(:product) { 'gateway' }
     let(:example) do
