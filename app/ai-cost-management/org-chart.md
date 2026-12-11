@@ -191,10 +191,7 @@ The org chart shows your teams and users in two views:
 To switch views, click **Chart** or **List** above the org chart.
 
 In the **List** view, expand a team to see its manager, its users, and its sub-teams.
-Each row shows the name, email, manager, cost center, spend, and spend limit, with the following details:
-* **Cost center**: The user's [cost center](#cost-centers). This column is empty on team rows.
-* **Spent**: The team's spend in the current calendar month, including the spend of its sub-teams. This column is empty on user rows.
-* **Spend limit**: The [spend limit](#set-a-spend-limit-on-a-team-or-user) set directly on the team or user.
+A team's **Spent** value is its spend in the current calendar month, including the spend of its sub-teams.
 
 To hide the **Spend limit** column, disable **Spend limits**.
 Deactivated users have an **Inactive** badge.
@@ -205,13 +202,11 @@ Select a team or user to see its details:
 
 ### Cost centers
 
-A cost center is the code that your finance team charges a user's AI spend to, for example `4100`.
+A cost center is where a user's spend is charged, for example `4100`.
 {{site.ai_cost_management}} adds each user's cost center to their AI usage, so you can see spend by cost center in the [Dashboard](/ai-cost-management/analytics-and-debugging/#dashboard) and filter by it in the [Explorer](/ai-cost-management/analytics-and-debugging/#explorer).
 
 You set a cost center for each user, either with the optional `cost_center` column in the org structure file or in the [user's details](/ai-access-management/concepts/#users).
 Until a user has one, the org chart shows **Unattributed** as the user's cost center.
-
-The org structure file sets cost centers on users only.
 
 The `cost_center` column works as follows:
 * If a row matches an existing user, the upload replaces that user's cost center with the value in the file.
@@ -227,9 +222,9 @@ Don't put sensitive information in a cost center.
 
 #### How usage gets a cost center
 
-A usage event gets a cost center when the request comes from a {{site.identity}} principal that has one.
+A usage event gets a cost center when the request comes from a {{site.identity}} principal that has one, through {{site.ai_gateway}} 2.4 or later.
 The event keeps the cost center that the user had when they sent the request:
-* When you change a user's cost center, new requests get the new value after the data plane's cached copy of the principal expires, one hour by default.
+* When you change a user's cost center, new requests get the new value after the data plane's cached copy of the principal expires, 10 minutes by default.
 * Earlier spend keeps its old cost center.
 * Requests from AI Consumers and from OIDC callers that aren't linked to a principal don't get a cost center.
 
@@ -261,6 +256,7 @@ The following rules apply to limits set from the org chart:
 ### Set a limit for each member of a team
 
 The **Set a limit for each member** option gives every direct member of a team their own monthly spend limit, with the same amount for each member.
+The direct members include the managers of the team's sub-teams, even though the org chart shows each of them in their own sub-team.
 Use it when each person on a team needs the same allowance, instead of one limit that the whole team shares.
 
 To set a limit for each member of a team:
@@ -270,7 +266,7 @@ To set a limit for each member of a team:
 1. In the **Monthly spend limit for each member** field, enter an amount in US dollars.
 1. Click **Continue**.
    The details show how many members get a new limit, and how many existing limits change to the new amount.
-1. Click **Set limits**.
+1. Click **Set _N_ limits**, where _N_ is the number of members that get a limit.
 
 The following rules apply to limits set for each member:
 * Each member gets a spend limit on their own user, which you can edit or remove like any other limit.

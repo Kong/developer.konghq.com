@@ -379,7 +379,7 @@ rows:
     check: "Check that the request used a supported credential, for example a consumer, a principal, or an OIDC token. New requests are attributed, and earlier events stay unattributed. See [Attribution](/ai-cost-management/attribution/) to set up identity."
   - symptom: "Spend appears under **None** when you group by cost centers"
     cause: "The user didn't have a cost center when they sent the request, or the request didn't come from a {{site.identity}} principal."
-    check: "Set the user's [cost center](/ai-cost-management/org-chart/#cost-centers) in the org structure file or in the user's details. New requests get the cost center after up to an hour. Earlier spend stays under **None**."
+    check: "Set the user's [cost center](/ai-cost-management/org-chart/#cost-centers) in the org structure file or in the user's details. New requests get the cost center after the data plane's cached copy of the principal expires, 10 minutes by default. Earlier spend stays under **None**."
   - symptom: "A total changed after you viewed it"
     cause: "A late event arrived for a period that you already viewed."
     check: "In the Events debugger, filter by [**Arrival**](#filters-and-dimensions) to find late events."
