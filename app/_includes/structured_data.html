@@ -34,8 +34,20 @@
 }
 </script>
 {% endif %}
+{%- assign product = structured_data.products[page.url] -%}
 {% if page.content_type %}
 {% unless page.seo_noindex %}
+{% if product %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {{ product.webpage | jsonify }},
+    {{ product.software | jsonify }}
+  ]
+}
+</script>
+{% else %}
 {%- assign content_url = page.canonical_url | default: page.url -%}
 <script type="application/ld+json">
 {
@@ -49,5 +61,6 @@
   "isPartOf": { "@id": {{ structured_data.web_site["@id"] | jsonify }} }
 }
 </script>
+{% endif %}
 {% endunless %}
 {% endif %}
