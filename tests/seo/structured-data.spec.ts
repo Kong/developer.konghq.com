@@ -95,8 +95,8 @@ test.describe("JSON-LD structured data", () => {
       test(`${path} publishes the product nodes`, async ({ seo }) => {
         await seo.goto(path);
 
-        expect(await seo.jsonLdBlock("WebPage")).toEqual(webPage);
-        expect(await seo.jsonLdBlock("SoftwareApplication")).toEqual(software);
+        await expect.poll(() => seo.jsonLdBlock("WebPage")).toEqual(webPage);
+        await expect.poll(() => seo.jsonLdBlock("SoftwareApplication")).toEqual(software);
       });
     }
 
