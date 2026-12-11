@@ -272,6 +272,9 @@ You can create access rules in **Access Management**, so all of the caller's rul
 
 You can apply rules to a single user or agent, or to a group. Rules can also apply to all users, all agents, or the whole organization. If there are no rules or one rule allows a call while another denies it, {{site.ai_gateway}} denies the call.
 
+{:.warning}
+> Access rules match a model by its [alias](/ai-gateway/entities/ai-model/#request-routing-rules), or by its name if it has no alias. If you change a model's alias, add or remove one, or rename a model that has no alias, update the access rules that reference the model in **Access Management**. Otherwise, the rules no longer match the model: allow rules stop granting access to it, and deny rules stop blocking it.
+
 When you create or change an access rule, {{site.ai_gateway}} applies it as follows:
 
 * **Rules on a user or an agent:** {{site.ai_gateway}} applies them when its cached copy of the [principal](/identity/principals/) expires. By default, this takes up to 10 minutes. To change it, set the directory's [`ttl_secs`](/identity/directories/#lookup-caching).

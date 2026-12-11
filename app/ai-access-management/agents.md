@@ -343,6 +343,9 @@ To deny access instead, set `effect` to `deny`.
 {% endnavtab %}
 {% endnavtabs %}
 
+{:.warning}
+> If you change a model's alias, add or remove one, or rename a model that has no alias, update the agent's access rules for that model. Otherwise, the rules no longer match the model. See [Access rules](/ai-access-management/concepts/#access-rules).
+
 ### Restrict a model to an agent
 
 Access rules decide what an agent can call. To decide who can call a model, add an ACL to the [AI Model](/ai-gateway/entities/ai-model/) instead.
