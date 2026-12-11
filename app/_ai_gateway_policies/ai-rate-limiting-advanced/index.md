@@ -28,7 +28,6 @@ LLM providers. See [Model cost management](/ai-gateway/model-cost-management/) f
 
 A common pattern to protect your AI API is to analyze and assign costs to incoming queries, then rate limit the consumer's
 cost for a given time window and provider or policy.
-You can also create a generic prompt rate limit using the [request prompt provider](#request-prompt-function).
 
 ## Strategies
 
@@ -188,12 +187,6 @@ X-AI-RateLimit-Retry-After-30-azure: 1500
 X-AI-RateLimit-Reset-30-azure: 1500
 ```
 
-If using the request prompt provider, the AI Rate Limiting Advanced Policy will send the query cost:
-
-```plaintext
-X-AI-RateLimit-Query-Cost: 100
-```
-
 The `Retry-After` headers will be present on `429` errors to indicate how long the service is
 expected to be unavailable to the client. When using `window_type=sliding` and `RateLimit-Reset`, `Retry-After`
 may increase due to the rate calculation for the sliding window.
@@ -231,13 +224,6 @@ rows:
       > This strategy requires `input_cost` and `output_cost` configured on the [AI Model](/ai-gateway/entities/ai-model/) target's `config`. See [Model cost configuration](/ai-gateway/model-cost-management/#model-cost-configuration) for these and the optional cache, context-window, and service-tier fields.
 {% endtable %}
 
-### Request prompt function
-
-You can decide to use a custom function to count the tokens for a requests.
-To configure it, specify the function in [`config.request_prompt_count_function`](./reference/#schema--config-request-prompt-count-function).
-
-When using the request prompt provider, it will call the function to get the token count at the request level and implement a limit.
-
 ## Known limitations
 
 The cost is only reflected during the next request.
@@ -245,8 +231,6 @@ The cost is only reflected during the next request.
 For example, if a request is made and returns a token cost of `100` for the `OpenAI` provider:
 * The request is made to the OpenAI provider and the response is returned to the user
 * If the rate limit is reached, the next request will be blocked
-
-Additionally, [`config.disable_penalty`](./reference/#schema--config-disable-penalty) only works for the `requestPrompt` function.
 
 Because token usage is only known after the model responds, concurrent requests can exceed the configured limit.
 
