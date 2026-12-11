@@ -298,6 +298,11 @@ This lets an operator pair the field with a [CEL expression](/gateway/plugins/ex
 {{site.base_gateway}} derives the paired `expressions.FIELD` entry from this attribute automatically. 
 You don't define it yourself, and you don't need any additional code in `handler.lua` to support it.
 
+{:.warning}
+> **Konnect limitation:** {{site.konnect_short_name}} doesn't support CEL expressions in custom plugin configuration.
+> You can still register a schema that uses `expressible = true`, but {{site.konnect_short_name}} rejects any custom plugin configuration that sets an expression.
+> Expressible fields work in custom plugins on self-managed {{site.base_gateway}}.
+
 `record` fields can't be marked expressible, and neither can an `array` or `map` of them. Kong rejects this when your plugin's schema loads.
 
 For the full mechanism, including how the static value acts as a fallback and how array fields work, see [Dynamic plugin config with CEL](/gateway/plugins/expressible-fields/).
@@ -422,7 +427,7 @@ end
 return CustomHandler
 ```
 
-The above example uses the [kong.log.inspect](/gateway/pdk/reference/kong.log/#kong-log-inspect)
+This example uses the [kong.log.inspect](/gateway/pdk/reference/kong.log/#kong-log-inspect)
 function of the [Plugin Development Kit](/gateway/pdk/reference/) to print out those values to the {{site.base_gateway}}
 logs.
 
