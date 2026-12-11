@@ -33,7 +33,7 @@ rows:
                   - Already collaborate using Git.
                   - Need their API workflow to align with existing Git processes.
 
-                  Supported providers include GitHub, GitLab, and Bitbucket. Other providers work with manual credential configuration.
+                  Supported providers include GitHub, GitLab, Bitbucket, and Azure DevOps.
     - blocks:
         - type: text
           config: |
@@ -93,7 +93,7 @@ rows:
             config: |
               **Authentication**
 
-              Git credentials can be configured through Git Sync project settings, {{ site.insomnia }} preferences, or your local Git configuration. For the full setup and security guidance, see [Git Sync credentials](/insomnia/storage/#git-sync).
+              Configure Git credentials through Git Sync project settings or {{ site.insomnia }} preferences. You can also use **System Git Credentials** to get credentials from the Git credential helper on your computer, such as Git Credential Manager. For the full setup and security guidance, see [Git Sync credentials](/insomnia/storage/#git-sync).
       - blocks:
           - type: text
             config: |
