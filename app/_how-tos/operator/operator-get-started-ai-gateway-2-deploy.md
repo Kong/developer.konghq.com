@@ -41,7 +41,7 @@ tldr:
   q: How do I deploy {{ site.ai_gateway_name }} with {{site.operator_product_name}}?
   a: |
     With {{site.konnect_short_name}}, create a `KonnectAIGateway`, store your provider API key in a Kubernetes Secret, add an `AIGatewayModelProvider` and `AIGatewayModel`, then deploy an `AIGatewayDataPlane`. {{site.operator_product_name}} provisions the mTLS certificate automatically.
-    For on-prem (Tech Preview), create an `OnPremAIGateway` and an `AIGatewayDataPlane` that references it, then add the same provider and model resources with `spec.aiGatewayRef.kind: OnPremAIGateway`. {{site.operator_product_name}} pushes the configuration to the data plane directly.
+    For on-prem, create an `OnPremAIGateway` and an `AIGatewayDataPlane` that references it, then add the same provider and model resources with `spec.aiGatewayRef.kind: OnPremAIGateway`. {{site.operator_product_name}} pushes the configuration to the data plane directly.
 
 next_steps:
   - text: Apply AI policies
@@ -61,11 +61,6 @@ related_resources:
 ---
 
 This guide deploys a full {{ site.ai_gateway }} stack on Kubernetes using {{site.operator_product_name}}.
-
-{% on_prem %}
-content: |
-  {% include operator/ai-gateway-on-prem-tech-preview.md %}
-{% endon_prem %}
 
 {% konnect %}
 title: Create the `KonnectAIGateway`
