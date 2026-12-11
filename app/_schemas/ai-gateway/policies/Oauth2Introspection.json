@@ -1,5 +1,24 @@
 {
   "properties": {
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https"
+        ]
+      },
+      "description": "A set of strings representing HTTP protocols.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
+      ]
+    },
     "model": {
       "type": "object",
       "properties": {
@@ -13,6 +32,26 @@
     "config": {
       "type": "object",
       "properties": {
+        "introspection_url": {
+          "type": "string",
+          "description": "A string representing a URL, such as https://example.com/path/to/resource?q=search."
+        },
+        "authorization_value": {
+          "type": "string",
+          "description": "The value to set as the `Authorization` header when querying the introspection endpoint. This depends on the OAuth 2.0 server, but usually is the `client_id` and `client_secret` as a Base64-encoded Basic Auth string (`Basic MG9hNWl...`).",
+          "x-referenceable": true,
+          "x-encrypted": true
+        },
+        "keepalive": {
+          "type": "integer",
+          "description": "An optional value in milliseconds that defines how long an idle connection lives before being closed.",
+          "default": 60000
+        },
+        "hide_credentials": {
+          "type": "boolean",
+          "description": "An optional boolean value telling the policy to hide the credential to the upstream API server. It will be removed by Kong before proxying the request.",
+          "default": true
+        },
         "run_on_preflight": {
           "type": "boolean",
           "description": "A boolean value that indicates whether the policy should run (and try to authenticate) on `OPTIONS` preflight requests. If set to `false`, then `OPTIONS` requests will always be allowed.",
@@ -40,17 +79,10 @@
           "description": "A list of custom headers to be added in the introspection request.",
           "default": {}
         },
-        "custom_claims_forward": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "A list of custom claims to be forwarded from the introspection response to the upstream request. Claims are forwarded in headers with prefix `X-Credential-{claim-name}`.",
-          "default": []
-        },
-        "introspection_url": {
-          "type": "string",
-          "description": "A string representing a URL, such as https://example.com/path/to/resource?q=search."
+        "ttl": {
+          "type": "number",
+          "description": "The TTL in seconds for the introspection response. Set to 0 to disable the expiration.",
+          "default": 30
         },
         "token_type_hint": {
           "type": "string",
@@ -61,55 +93,23 @@
           "description": "An optional timeout in milliseconds when sending data to the upstream server.",
           "default": 10000
         },
-        "keepalive": {
-          "type": "integer",
-          "description": "An optional value in milliseconds that defines how long an idle connection lives before being closed.",
-          "default": 60000
-        },
         "introspect_request": {
           "type": "boolean",
           "description": "A boolean indicating whether to forward information about the current downstream request to the introspect endpoint. If true, headers `X-Request-Path` and `X-Request-Http-Method` will be inserted into the introspect request.",
           "default": false
         },
-        "hide_credentials": {
-          "type": "boolean",
-          "description": "An optional boolean value telling the policy to hide the credential to the upstream API server. It will be removed by Kong before proxying the request.",
-          "default": true
-        },
-        "ttl": {
-          "type": "number",
-          "description": "The TTL in seconds for the introspection response. Set to 0 to disable the expiration.",
-          "default": 30
-        },
-        "authorization_value": {
-          "type": "string",
-          "description": "The value to set as the `Authorization` header when querying the introspection endpoint. This depends on the OAuth 2.0 server, but usually is the `client_id` and `client_secret` as a Base64-encoded Basic Auth string (`Basic MG9hNWl...`).",
-          "x-referenceable": true,
-          "x-encrypted": true
+        "custom_claims_forward": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of custom claims to be forwarded from the introspection response to the upstream request. Claims are forwarded in headers with prefix `X-Credential-{claim-name}`.",
+          "default": []
         }
       },
       "required": [
         "authorization_value",
         "introspection_url"
-      ]
-    },
-    "protocols": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "grpc",
-          "grpcs",
-          "http",
-          "https"
-        ]
-      },
-      "description": "A set of strings representing HTTP protocols.",
-      "default": [
-        "grpc",
-        "grpcs",
-        "http",
-        "https"
       ]
     },
     "route": {
