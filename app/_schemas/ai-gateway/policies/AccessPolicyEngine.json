@@ -1,5 +1,15 @@
 {
   "properties": {
+    "model": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "description": "Custom type for representing a foreign key with a null value allowed.",
+      "x-foreign": true
+    },
     "protocols": {
       "type": "array",
       "items": {
@@ -26,16 +36,6 @@
     "config": {
       "type": "object",
       "additionalProperties": true
-    },
-    "model": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "description": "Custom type for representing a foreign key with a null value allowed.",
-      "x-foreign": true
     }
   }
 }

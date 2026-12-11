@@ -22,20 +22,6 @@
     "config": {
       "type": "object",
       "properties": {
-        "response_if_status_code": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "maximum": 599,
-            "minimum": 100
-          },
-          "default": [
-            200
-          ]
-        },
-        "request_jq_program": {
-          "type": "string"
-        },
         "request_jq_program_options": {
           "type": "object",
           "properties": {
@@ -77,6 +63,14 @@
         "response_jq_program_options": {
           "type": "object",
           "properties": {
+            "sort_keys": {
+              "type": "boolean",
+              "default": false
+            },
+            "compact_output": {
+              "type": "boolean",
+              "default": true
+            },
             "raw_output": {
               "type": "boolean",
               "default": false
@@ -88,14 +82,6 @@
             "ascii_output": {
               "type": "boolean",
               "default": false
-            },
-            "sort_keys": {
-              "type": "boolean",
-              "default": false
-            },
-            "compact_output": {
-              "type": "boolean",
-              "default": true
             }
           },
           "default": {}
@@ -108,6 +94,20 @@
           "default": [
             "application/json"
           ]
+        },
+        "response_if_status_code": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "maximum": 599,
+            "minimum": 100
+          },
+          "default": [
+            200
+          ]
+        },
+        "request_jq_program": {
+          "type": "string"
         }
       }
     },

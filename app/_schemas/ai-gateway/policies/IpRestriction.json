@@ -31,6 +31,10 @@
     "config": {
       "type": "object",
       "properties": {
+        "message": {
+          "type": "string",
+          "description": "The message to send as a response body to rejected requests."
+        },
         "allow": {
           "type": "array",
           "items": {
@@ -50,12 +54,18 @@
         "status": {
           "type": "number",
           "description": "The HTTP status of the requests that will be rejected by the policy."
-        },
-        "message": {
-          "type": "string",
-          "description": "The message to send as a response body to rejected requests."
         }
       }
+    },
+    "consumer_group": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "If set, the policy will activate only for requests where the specified consumer group has been authenticated. (Note that some policies can not be restricted to consumers groups this way.). Leave unset for the policy to activate regardless of the authenticated Consumer Groups"
     },
     "route": {
       "type": "object",
@@ -86,16 +96,6 @@
       },
       "additionalProperties": false,
       "description": "If set, the policy will activate only for requests where the specified has been authenticated. (Note that some policies can not be restricted to consumers this way.). Leave unset for the policy to activate regardless of the authenticated Consumer."
-    },
-    "consumer_group": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false,
-      "description": "If set, the policy will activate only for requests where the specified consumer group has been authenticated. (Note that some policies can not be restricted to consumers groups this way.). Leave unset for the policy to activate regardless of the authenticated Consumer Groups"
     }
   }
 }

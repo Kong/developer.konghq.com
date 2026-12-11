@@ -29,6 +29,11 @@
     "config": {
       "type": "object",
       "properties": {
+        "service_name_tag": {
+          "type": "string",
+          "description": "String to be attached as the name of the service.",
+          "default": "name"
+        },
         "status_tag": {
           "type": "string",
           "description": "String to be attached as the tag of the HTTP status.",
@@ -39,33 +44,13 @@
           "description": "String to be attached as tag of the consumer.",
           "default": "consumer"
         },
-        "route_name_tag": {
-          "type": "string",
-          "description": "String to be attached as tag of the route name or ID."
-        },
-        "queue_size": {
+        "retry_count": {
           "type": "integer",
-          "description": "Maximum number of log entries to be sent on each message to the upstream server."
+          "description": "Number of times to retry when sending data to the upstream server."
         },
         "queue": {
           "type": "object",
           "properties": {
-            "max_retry_delay": {
-              "type": "number",
-              "maximum": 1000000,
-              "minimum": 0.001,
-              "description": "Maximum time in seconds between retries, caps exponential backoff.",
-              "default": 60
-            },
-            "concurrency_limit": {
-              "type": "integer",
-              "enum": [
-                -1,
-                1
-              ],
-              "description": "The number of of queue delivery timers. -1 indicates unlimited.",
-              "default": 1
-            },
             "max_batch_size": {
               "type": "integer",
               "maximum": 1000000,
@@ -102,22 +87,38 @@
               "minimum": 0.001,
               "description": "Time in seconds before the initial retry is made for a failing batch.",
               "default": 0.01
+            },
+            "max_retry_delay": {
+              "type": "number",
+              "maximum": 1000000,
+              "minimum": 0.001,
+              "description": "Maximum time in seconds between retries, caps exponential backoff.",
+              "default": 60
+            },
+            "concurrency_limit": {
+              "type": "integer",
+              "enum": [
+                -1,
+                1
+              ],
+              "description": "The number of of queue delivery timers. -1 indicates unlimited.",
+              "default": 1
             }
           }
         },
-        "prefix": {
+        "host": {
           "type": "string",
-          "description": "String to be attached as a prefix to a metric's name.",
-          "default": "kong"
+          "description": "A string representing a host name, such as example.com.",
+          "default": "localhost",
+          "x-referenceable": true
         },
-        "service_name_tag": {
+        "route_name_tag": {
           "type": "string",
-          "description": "String to be attached as the name of the service.",
-          "default": "name"
+          "description": "String to be attached as tag of the route name or ID."
         },
-        "retry_count": {
+        "queue_size": {
           "type": "integer",
-          "description": "Number of times to retry when sending data to the upstream server."
+          "description": "Maximum number of log entries to be sent on each message to the upstream server."
         },
         "flush_timeout": {
           "type": "number",
@@ -128,6 +129,26 @@
           "items": {
             "type": "object",
             "properties": {
+              "stat_type": {
+                "type": "string",
+                "enum": [
+                  "counter",
+                  "distribution",
+                  "gauge",
+                  "histogram",
+                  "meter",
+                  "set",
+                  "timer"
+                ],
+                "description": "Determines what sort of event the metric represents"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of tags"
+              },
               "sample_rate": {
                 "type": "number",
                 "maximum": 1,
@@ -154,26 +175,6 @@
                   "upstream_latency"
                 ],
                 "description": "Datadog metric’s name"
-              },
-              "stat_type": {
-                "type": "string",
-                "enum": [
-                  "counter",
-                  "distribution",
-                  "gauge",
-                  "histogram",
-                  "meter",
-                  "set",
-                  "timer"
-                ],
-                "description": "Determines what sort of event the metric represents"
-              },
-              "tags": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "List of tags"
               }
             },
             "required": [
@@ -183,18 +184,17 @@
           },
           "description": "List of metrics to be logged."
         },
-        "host": {
-          "type": "string",
-          "description": "A string representing a host name, such as example.com.",
-          "default": "localhost",
-          "x-referenceable": true
-        },
         "port": {
           "type": "integer",
           "maximum": 65535,
           "minimum": 0,
           "description": "An integer representing a port number between 0 and 65535, inclusive.",
           "default": 8125
+        },
+        "prefix": {
+          "type": "string",
+          "description": "String to be attached as a prefix to a metric's name.",
+          "default": "kong"
         }
       }
     },
