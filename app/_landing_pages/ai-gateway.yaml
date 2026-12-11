@@ -373,6 +373,8 @@ rows:
       text: Proxy AI CLI tools
       description: |
         {{site.ai_gateway}} can proxy requests from AI command-line tools to LLM providers. This gives you centralized control over AI traffic, including authentication, governance, and observability.
+
+        To manage sign-in and configuration for Claude Code, use [kong-harnesses](/ai-gateway/ai-clis/#kong-harnesses).
     column_count: 4
     columns:
       - blocks:
