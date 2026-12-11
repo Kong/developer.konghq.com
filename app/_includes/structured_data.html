@@ -1,18 +1,13 @@
+{%- assign structured_data = site.data.structured_data -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-{% include structured_data/organization.html %}
+  "@graph": [
+    {{ structured_data.organization | jsonify }},
+    {{ structured_data.web_site | jsonify }}
+  ]
 }
 </script>
-{% if page.url == '/' %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-{% include structured_data/web_site.html %},
-  "image": {{ site.links.web | append: '/assets/logos/kong.png' | liquify | jsonify }}
-}
-</script>
-{% endif %}
 {% if page.breadcrumbs %}
 {% assign breadcrumbs_length = page.breadcrumbs.size %}
 <script type="application/ld+json">

@@ -44,109 +44,113 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
     rendered_head.all('head script[type="application/ld+json"]', visible: :all).map { |node| JSON.parse(node.text) }
   end
 
+  let(:site_wide_blocks) { json_ld_blocks.select { |block| block.key?('@graph') } }
+
   let(:content_blocks) do
-    json_ld_blocks.reject { |block| %w[Organization WebSite BreadcrumbList].include?(block['@type']) }
+    json_ld_blocks.reject { |block| block.key?('@graph') || block['@type'] == 'BreadcrumbList' }
   end
 
-  describe 'Organization block' do
-    let(:organization_blocks) { json_ld_blocks.select { |block| block['@type'] == 'Organization' } }
-    let(:organization) { organization_blocks.first }
+  def graph_nodes(type)
+    site_wide_blocks.flat_map { |block| block['@graph'] }.select { |node| node['@type'] == type }
+  end
+
+  describe 'site-wide block' do
+    let(:organization) { graph_nodes('Organization').first }
+    let(:web_site) { graph_nodes('WebSite').first }
+    let(:location_streets) do
+      organization['location'].to_h { |place| [place['name'], place['address']['streetAddress']] }
+    end
+
+    shared_examples 'a page with one site-wide block' do
+      it 'renders one block with one Organization node and one WebSite node' do
+        expect(site_wide_blocks.size).to eq(1)
+        expect(site_wide_blocks.first['@context']).to eq('https://schema.org')
+        expect(site_wide_blocks.first['@graph'].map { |node| node['@type'] }).to eq(%w[Organization WebSite])
+      end
+    end
 
     context 'on a page with a content type' do
       let(:extra_page_data) { { 'content_type' => 'how_to' } }
 
-      it 'renders exactly one Organization block' do
-        expect(organization_blocks.size).to eq(1)
-      end
-
-      it 'opens with the schema.org context' do
-        expect(organization['@context']).to eq('https://schema.org')
-      end
+      it_behaves_like 'a page with one site-wide block'
     end
 
     context 'on the homepage' do
       let(:page_dir) { '' }
 
-      it 'renders exactly one Organization block' do
-        expect(organization_blocks.size).to eq(1)
-      end
-    end
-
-    context 'on a page without a content type' do
-      it 'renders exactly one Organization block' do
-        expect(organization_blocks.size).to eq(1)
-      end
-    end
-
-    it 'states the publisher identity' do
-      expect(organization['name']).to eq('Kong Inc.')
-      expect(organization['alternateName']).to eq('Kong')
-      expect(organization['url']).to eq('https://konghq.com/')
-      expect(organization['logo']).to eq('https://developer.konghq.com/assets/logos/kong.png')
-    end
-
-    it 'does not state an email' do
-      expect(organization).not_to have_key('email')
-    end
-
-    it 'does not state an @id' do
-      expect(organization).not_to have_key('@id')
-    end
-
-    it 'lists the five marketing profiles in order' do
-      expect(organization['sameAs']).to eq([
-                                             'https://x.com/kong',
-                                             'https://www.instagram.com/thekonghq/',
-                                             'https://www.youtube.com/@KongInc',
-                                             'https://www.linkedin.com/company/konghq',
-                                             'https://github.com/Kong'
-                                           ])
-    end
-
-    it 'does not list the footer-only meetup profile' do
-      expect(organization['sameAs']).not_to include('https://www.meetup.com/topics/kong/all')
-    end
-  end
-
-  describe 'WebSite block' do
-    let(:web_site_blocks) { json_ld_blocks.select { |block| block['@type'] == 'WebSite' } }
-    let(:web_site) { web_site_blocks.first }
-
-    context 'on the homepage' do
-      let(:page_dir) { '' }
-
-      it 'renders exactly one WebSite block' do
-        expect(web_site_blocks.size).to eq(1)
-      end
-
-      it 'opens with the schema.org context' do
-        expect(web_site['@context']).to eq('https://schema.org')
-      end
-
-      it 'states the site values' do
-        expect(web_site['name']).to eq('Kong Docs')
-        expect(web_site['url']).to eq('https://developer.konghq.com')
-        expect(web_site['description'])
-          .to eq('Documentation for Kong, the Cloud Connectivity Company for APIs and Microservices.')
-        expect(web_site['image']).to eq('https://developer.konghq.com/assets/logos/kong.png')
-        expect(web_site['inLanguage']).to eq('en')
-      end
-
-      it 'does not state an @id' do
-        expect(web_site).not_to have_key('@id')
-      end
+      it_behaves_like 'a page with one site-wide block'
 
       it 'renders no BreadcrumbList block' do
         expect(json_ld_blocks.none? { |block| block['@type'] == 'BreadcrumbList' }).to be(true)
       end
     end
 
-    context 'on a how-to page' do
-      let(:extra_page_data) { { 'content_type' => 'how_to' } }
+    context 'on a page without a content type' do
+      it_behaves_like 'a page with one site-wide block'
+    end
 
-      it 'renders no WebSite block' do
-        expect(web_site_blocks).to be_empty
-      end
+    it 'states the publisher identity' do
+      expect(organization['@id']).to eq('https://konghq.com/#organization')
+      expect(organization['name']).to eq('Kong')
+      expect(organization['legalName']).to eq('Kong Inc.')
+      expect(organization['url']).to eq('https://konghq.com')
+    end
+
+    it 'states the marketing logo' do
+      expect(organization['logo']).to eq(
+        '@type' => 'ImageObject',
+        'url' => 'https://assets.prd.mktg.konghq.com/images/2026/03/69c44d0c-kong-logo-headshot.png',
+        'caption' => 'Kong logo'
+      )
+    end
+
+    it 'does not state an email or an alternate name' do
+      expect(organization).not_to have_key('email')
+      expect(organization).not_to have_key('alternateName')
+    end
+
+    it 'lists the five marketing profiles in order' do
+      expect(organization['sameAs']).to eq([
+                                             'https://github.com/kong',
+                                             'https://www.linkedin.com/company/konghq',
+                                             'https://x.com/kong',
+                                             'https://www.youtube.com/@KongInc',
+                                             'https://www.facebook.com/konginc/'
+                                           ])
+    end
+
+    it 'does not list the footer-only profiles' do
+      expect(organization['sameAs']).not_to include('https://www.instagram.com/thekonghq/')
+      expect(organization['sameAs']).not_to include('https://www.meetup.com/topics/kong/all')
+    end
+
+    it 'keeps the accented place names' do
+      expect(location_streets['Kong Milan']).to eq('Piazza Città di Lombardia 1')
+      expect(location_streets['Kong Budapest']).to eq('Király utca 26, District VI')
+    end
+
+    it 'contains no mis-encoded text' do
+      block_text = rendered_head.all('head script[type="application/ld+json"]', visible: :all).first.text
+
+      expect(block_text).not_to include('Ã')
+      expect(block_text).not_to include('â€')
+    end
+
+    it 'renders the Organization node from the data file unchanged' do
+      expect(organization).to eq(site.data['structured_data']['organization'])
+    end
+
+    it 'states the WebSite values' do
+      expect(web_site['@id']).to eq('https://developer.konghq.com/#website')
+      expect(web_site['name']).to eq('Kong Developer')
+      expect(web_site['url']).to eq('https://developer.konghq.com/')
+      expect(web_site['inLanguage']).to eq('en')
+      expect(web_site['publisher']).to eq('@id' => 'https://konghq.com/#organization')
+    end
+
+    it 'states no description or image on the WebSite' do
+      expect(web_site).not_to have_key('description')
+      expect(web_site).not_to have_key('image')
     end
   end
 
@@ -202,8 +206,8 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
         expect(content_blocks).to be_empty
       end
 
-      it 'still renders the Organization block' do
-        expect(json_ld_blocks.count { |block| block['@type'] == 'Organization' }).to eq(1)
+      it 'still renders the site-wide block' do
+        expect(site_wide_blocks.size).to eq(1)
       end
     end
 
@@ -218,7 +222,8 @@ RSpec.describe 'app/_layouts/default.html' do # rubocop:disable RSpec/DescribeCl
 
       it 'emits three separate script elements, each with the schema.org context' do
         expect(json_ld_blocks.map { |block| block['@type'] })
-          .to contain_exactly('Organization', 'BreadcrumbList', 'TechArticle')
+          .to contain_exactly(nil, 'BreadcrumbList', 'TechArticle')
+        expect(site_wide_blocks.size).to eq(1)
         expect(rendered_head.all('head script[type="application/ld+json"]', visible: :all).size).to eq(3)
         expect(json_ld_blocks.map { |block| block['@context'] }.uniq).to eq(['https://schema.org'])
       end
