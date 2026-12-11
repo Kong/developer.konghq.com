@@ -675,6 +675,52 @@ RSpec.describe 'components/entity_example/format/snippets/terraform.md' do
     end
   end
 
+  context 'plugin type, global scope, with a schema-inferred integer field' do
+    let(:product) { 'gateway' }
+    let(:schema) do
+      {
+        'properties' => {
+          'config' => {
+            'type' => 'object',
+            'properties' => {
+              'brute_force_protection' => {
+                'type' => 'object',
+                'properties' => {
+                  'redis' => { 'type' => 'object', 'properties' => { 'port' => { 'type' => 'integer' } } }
+                }
+              }
+            }
+          }
+        }
+      }
+    end
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: basic-auth
+          config:
+            brute_force_protection:
+              redis:
+                port: "${port}"
+        variables:
+          port:
+            value: $REDIS_PORT
+        formats:
+          - terraform
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::Terraform::Plugin.new(example_drop: drop) }
+
+    it 'declares the number type for the variable feeding the integer field' do
+      expect(rendered).to include(<<~HCL)
+        variable "redis_port" {
+          type = number
+        }
+      HCL
+    end
+  end
+
   context 'plugin type, global scope, with a schema-inferred boolean field' do
     let(:product) { 'gateway' }
     let(:schema) do

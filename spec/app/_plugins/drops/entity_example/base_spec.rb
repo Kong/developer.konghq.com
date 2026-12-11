@@ -14,6 +14,7 @@ RSpec.describe Jekyll::Drops::EntityExample::Base do
           'type' => 'object',
           'properties' => {
             'port' => { 'type' => 'number' },
+            'timeout' => { 'type' => 'integer' },
             'host' => { 'type' => 'string' },
             'url' => { 'type' => 'string' }
           }
@@ -42,6 +43,12 @@ RSpec.describe Jekyll::Drops::EntityExample::Base do
       drop = drop_for(block({ 'host' => '${host}' }, { 'host' => { 'value' => '$HOST' } }), schema:)
 
       expect(drop.variable_types['host']).to eq('string')
+    end
+
+    it 'gives a whole-value placeholder on an integer field the number type' do
+      drop = drop_for(block({ 'timeout' => '${timeout}' }, { 'timeout' => { 'value' => '$TIMEOUT' } }), schema:)
+
+      expect(drop.variable_types['timeout']).to eq('number')
     end
 
     it 'gives every placeholder inside a longer string the string type' do

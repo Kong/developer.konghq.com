@@ -28,6 +28,44 @@ RSpec.describe Jekyll::Drops::EntityExample::Utils::SchemaType do
       it { is_expected.to eq('string') }
     end
 
+    context 'with a named property declared as integer' do
+      let(:schema) { { 'type' => 'object', 'properties' => { 'port' => { 'type' => 'integer' } } } }
+      let(:path) { %w[port] }
+
+      it { is_expected.to eq('number') }
+    end
+
+    context 'with an integer property below another named property' do
+      let(:schema) do
+        {
+          'type' => 'object',
+          'properties' => {
+            'redis' => { 'type' => 'object', 'properties' => { 'port' => { 'type' => 'integer' } } }
+          }
+        }
+      end
+      let(:path) { %w[redis port] }
+
+      it { is_expected.to eq('number') }
+    end
+
+    context 'with an integer property inside an array item' do
+      let(:schema) do
+        {
+          'type' => 'object',
+          'properties' => {
+            'targets' => {
+              'type' => 'array',
+              'items' => { 'type' => 'object', 'properties' => { 'weight' => { 'type' => 'integer' } } }
+            }
+          }
+        }
+      end
+      let(:path) { ['targets', 0, 'weight'] }
+
+      it { is_expected.to eq('number') }
+    end
+
     context 'with a property inside an array item' do
       let(:schema) do
         {
@@ -133,6 +171,21 @@ RSpec.describe Jekyll::Drops::EntityExample::Utils::SchemaType do
       let(:path) { %w[port] }
 
       it { is_expected.to eq('unknown') }
+    end
+
+    context 'with a oneOf branch declaring a field as integer and another as number' do
+      let(:schema) do
+        {
+          'type' => 'object',
+          'oneOf' => [
+            { 'type' => 'object', 'properties' => { 'port' => { 'type' => 'integer' } } },
+            { 'type' => 'object', 'properties' => { 'port' => { 'type' => 'number' } } }
+          ]
+        }
+      end
+      let(:path) { %w[port] }
+
+      it { is_expected.to eq('number') }
     end
 
     context 'with an empty path' do

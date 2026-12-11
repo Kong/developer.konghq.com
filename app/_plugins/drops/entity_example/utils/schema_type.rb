@@ -7,10 +7,11 @@ module Jekyll
         module SchemaType
           COMPOSITION_KEYWORDS = %w[oneOf anyOf allOf].freeze
           UNKNOWN = 'unknown'
+          TYPE_ALIASES = { 'integer' => 'number' }.freeze
 
           def self.resolve(schema, path)
             return UNKNOWN unless schema.is_a?(Hash)
-            return schema['type'] || UNKNOWN if path.empty?
+            return normalize(schema['type']) if path.empty?
 
             COMPOSITION_KEYWORDS.each do |keyword|
               result = resolve_composition(schema[keyword], path)
@@ -18,6 +19,10 @@ module Jekyll
             end
 
             resolve_segment(schema, path)
+          end
+
+          def self.normalize(type)
+            TYPE_ALIASES.fetch(type, type) || UNKNOWN
           end
 
           def self.resolve_composition(branches, path)
@@ -40,7 +45,7 @@ module Jekyll
             UNKNOWN
           end
 
-          private_class_method :resolve_composition, :resolve_segment
+          private_class_method :resolve_composition, :resolve_segment, :normalize
         end
       end
     end
