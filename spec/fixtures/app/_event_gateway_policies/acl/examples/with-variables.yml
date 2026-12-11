@@ -1,0 +1,21 @@
+title: Allow read-only topic access with a variable principal
+description: Allow the principal read access to a topic, naming the principal through a variable.
+weight: 90
+name: acl_variable_policy
+type: acls
+variables:
+  principal:
+    description: The principal name to allow
+    value: $ACL_PRINCIPAL
+config:
+  rules:
+    - resource_type: topic
+      action: allow
+      principals:
+        - ${principal}
+      operations:
+        - name: read
+tools:
+  - konnect-api
+  - terraform
+  - kongctl

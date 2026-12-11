@@ -92,6 +92,7 @@ module Jekyll
             def replace_variable(_data, variable)
               value = variables.dig(variable, 'value')
               return nil unless value
+              return value unless value.start_with?('$')
 
               env_variable = value.gsub('$', 'DECK_')
               "${{ env \"#{env_variable}\" }}"
@@ -103,6 +104,7 @@ module Jekyll
               value = super
 
               return nil unless value
+              return value unless value.start_with?('$')
 
               env_variable = value.gsub('$', '').downcase
               "var.#{env_variable}"

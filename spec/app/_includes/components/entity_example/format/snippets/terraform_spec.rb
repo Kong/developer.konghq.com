@@ -3,7 +3,8 @@
 RSpec.describe 'components/entity_example/format/snippets/terraform.md' do
   before { stub_entity_examples_config! }
 
-  let(:drop) { Jekyll::EntityExampleBlock::Base.make_for(example: example, product: product).to_drop }
+  let(:drop) { Jekyll::EntityExampleBlock::Base.make_for(example: example, product: product, schema: schema).to_drop }
+  let(:schema) { nil }
 
   subject(:rendered) do
     render_liquid(
@@ -594,6 +595,171 @@ RSpec.describe 'components/entity_example/format/snippets/terraform.md' do
     end
   end
 
+  context 'plugin type, global scope, with a literal variable value' do
+    let(:product) { 'gateway' }
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: veriknox
+          config:
+            agent_passphrase: "${passphrase}"
+            hub_base_url: "${hub}"
+        variables:
+          passphrase:
+            value: "{vault://veriknox/VERIKNOX_IDENTITY_PASSPHRASE}"
+          hub:
+            value: https://hub.veriknox.ai
+        formats:
+          - terraform
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::Terraform::Plugin.new(example_drop: drop) }
+
+    it 'renders the literal values verbatim and declares no variable block' do
+      expect(rendered).to include('agent_passphrase = "{vault://veriknox/VERIKNOX_IDENTITY_PASSPHRASE}"')
+      expect(rendered).to include('hub_base_url = "https://hub.veriknox.ai"')
+      expect(rendered).not_to include('variable "')
+      expect(rendered).not_to include('var.')
+    end
+  end
+
+  context 'plugin type, global scope, with a schema-inferred number field' do
+    let(:product) { 'gateway' }
+    let(:schema) do
+      {
+        'properties' => {
+          'config' => {
+            'type' => 'object',
+            'properties' => {
+              'host' => { 'type' => 'string' },
+              'port' => { 'type' => 'number' }
+            }
+          }
+        }
+      }
+    end
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: ai-sanitizer
+          config:
+            host: "${host}"
+            port: "${port}"
+        variables:
+          host:
+            value: $SANITIZER_SERVICE_HOST
+          port:
+            value: $SANITIZER_SERVICE_PORT
+        formats:
+          - terraform
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::Terraform::Plugin.new(example_drop: drop) }
+
+    it 'declares the number type for the variable feeding the numeric field' do
+      expect(rendered).to include(<<~HCL)
+        variable "sanitizer_service_port" {
+          type = number
+        }
+      HCL
+    end
+
+    it 'declares the string type for the variable feeding the string field' do
+      expect(rendered).to include(<<~HCL)
+        variable "sanitizer_service_host" {
+          type = string
+        }
+      HCL
+    end
+  end
+
+  context 'plugin type, global scope, with a schema-inferred integer field' do
+    let(:product) { 'gateway' }
+    let(:schema) do
+      {
+        'properties' => {
+          'config' => {
+            'type' => 'object',
+            'properties' => {
+              'brute_force_protection' => {
+                'type' => 'object',
+                'properties' => {
+                  'redis' => { 'type' => 'object', 'properties' => { 'port' => { 'type' => 'integer' } } }
+                }
+              }
+            }
+          }
+        }
+      }
+    end
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: basic-auth
+          config:
+            brute_force_protection:
+              redis:
+                port: "${port}"
+        variables:
+          port:
+            value: $REDIS_PORT
+        formats:
+          - terraform
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::Terraform::Plugin.new(example_drop: drop) }
+
+    it 'declares the number type for the variable feeding the integer field' do
+      expect(rendered).to include(<<~HCL)
+        variable "redis_port" {
+          type = number
+        }
+      HCL
+    end
+  end
+
+  context 'plugin type, global scope, with a schema-inferred boolean field' do
+    let(:product) { 'gateway' }
+    let(:schema) do
+      {
+        'properties' => {
+          'config' => {
+            'type' => 'object',
+            'properties' => {
+              'fail_on_error' => { 'type' => 'boolean' }
+            }
+          }
+        }
+      }
+    end
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: ai-sanitizer
+          config:
+            fail_on_error: "${fail}"
+        variables:
+          fail:
+            value: $FAIL_ON_ERROR
+        formats:
+          - terraform
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::Terraform::Plugin.new(example_drop: drop) }
+
+    it 'declares the string type for a boolean field' do
+      expect(rendered).to include(<<~HCL)
+        variable "fail_on_error" {
+          type = string
+        }
+      HCL
+    end
+  end
+
   context 'ai-gateway product, policy type' do
     let(:example_file) do
       File.join(PROJECT_ROOT, 'spec/fixtures/app/_ai_gateway_policies/ai-sanitizer/examples/sanitize-pii.yml')
@@ -646,6 +812,26 @@ RSpec.describe 'components/entity_example/format/snippets/terraform.md' do
 
 
       MD
+    end
+  end
+
+  context 'ai-gateway product, policy attachment with declared variables' do
+    before { allow(Jekyll).to receive(:sites).and_return([JekyllSite.instance]) }
+
+    let(:example_file) do
+      File.join(PROJECT_ROOT, 'spec/fixtures/app/_ai_gateway_policies/ai-sanitizer/examples/port-variable.yml')
+    end
+
+    let(:config_example) { ai_gateway_policy_config_example(file: example_file) }
+
+    let(:presenter) do
+      example = config_example.examples.detect { |e| e.target.key == 'ai-model' }
+      example.attach_example.formatted_examples.detect { |fe| fe.format == 'terraform' }.presenter
+    end
+
+    it 'declares no Terraform variable block, because the attachment body holds no placeholder' do
+      expect(rendered).not_to include('variable "')
+      expect(rendered).not_to include('This example requires the following variables')
     end
   end
 

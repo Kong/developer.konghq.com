@@ -54,7 +54,7 @@ config:
   - route_type: llm/v1/chat
     auth:
       header_name: "api-key"
-      header_value: ${azure_key}
+      header_value: ${azure}
     logging:
       log_statistics: true
       log_payloads: false
@@ -67,7 +67,7 @@ config:
   - route_type: llm/v1/chat
     auth:
       header_name: "api-key"
-      header_value: ${azure_key}
+      header_value: ${azure}
     logging:
       log_statistics: true
       log_payloads: false

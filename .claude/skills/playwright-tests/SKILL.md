@@ -37,7 +37,6 @@ tests/
   pages/*.page.ts      one page object per kind of page, shared by every area
   support/*.ts         plain functions and data, they never take `page`
   <area>/*.spec.ts     specs, grouped by what the test checks
-  <area>/<subject>/data.ts   large data that one spec owns
   policies/<product>/<page-type>.spec.ts   one spec per policy page type
 ```
 
@@ -51,18 +50,19 @@ Policy pages live under `policies/<product>/`, with one spec per page type:
 policies/
   mesh/
     examples.spec.ts
-    examples/data.ts
     overview.spec.ts
     reference.spec.ts
   event-gateway/
     examples.spec.ts
   gateway/
+    examples.spec.ts
   ai-gateway/
+    examples.spec.ts
 ```
 
 - `<product>` is `mesh`, `event-gateway`, `gateway`, or `ai-gateway`. Every product follows this layout, even when it has only one spec today.
 - The spec name is the page type: `overview.spec.ts`, `examples.spec.ts`, `reference.spec.ts`. Do not put several page types in one spec, and do not name a spec after a single policy.
-- Data that one of these specs owns goes in `policies/<product>/<page-type>/data.ts`, next to the spec.
+- A policy spec asserts each rendered command itself: one test per snippet the panel shows, with the expected command inline in the test. Keep the expected commands inline even when they are long, such as the Kuma config snippets in `policies/mesh/examples.spec.ts`. A policy spec has no `data.ts`.
 - A new product gets its own folder here, not a new top-level area.
 
 ## Rules
@@ -93,8 +93,9 @@ policies/
 - **Never hardcode a version list that the site generates.** Read it from `app/_data/products/*.yml` with `support/releases.ts` (`readReleases`, `releasePaths`, `dropdownPaths`, `compareVersions`). The latest release is the base page in a dropdown, and the other releases follow, newest first.
 - **Mesh values** come from `support/mesh-releases.ts`: `latestVersion` (the release flagged `latest`), `latestV2Version`, and `v2ReleaseNames`.
 - **Canonical URLs** use `canonicalUrl(path)` from `support/canonical.ts`. The origin is `http://localhost:4000` on purpose: `jekyll-dev.yml` sets `links.web` to it, and the canonical tag renders that value. The dev proxy on 8888 is not the canonical origin.
-- **Large inline data** (YAML snippets, expected payloads) goes in `<area>/<subject>/data.ts`, as template literals. Do not move it to `.yaml` files read from disk: a file read adds a trailing newline, and the tests compare exact bytes. Do not make it a fixture. A fixture is for values fetched at run time or setup that needs teardown.
-- **Many pages with one shape** become a table of cases and one test body, not copied tests. Put the real expected values in the table rows, not in a derived fixture. See `versions/reference/` and `policies/mesh/examples.spec.ts`.
+- **Keep the test state in the spec.** URLs, expected commands, variable names, and the rest of the values a test compares go inline in the spec. A reader must see what a test expects next to the test, not in a second file. Write an expected command, however long, as a template literal inline in the test. Do not put it in a `data.ts`, and do not read it from a `.yaml` file: a file read adds a trailing newline, and the tests compare exact bytes. Do not make it a fixture. A fixture is for values fetched at run time or setup that needs teardown.
+- **A spec has no `data.ts`.** Every expected value lives in the spec that checks it, even when the spec is long. Delete a spec's `data.ts` when you change that spec, and move its values inline.
+- **Many pages with one shape** become a table of cases and one test body, not copied tests. Put the real expected values in the table rows, inline in the spec. See `versions/reference/`.
 - **Page-level data that depends on the dev server's content** (a release list, an example slug) is the first thing to go stale. Before you call a failing test a product bug, curl the page and compare. In this suite, stale tests were more common than app bugs.
 
 ## Recipe: add a spec

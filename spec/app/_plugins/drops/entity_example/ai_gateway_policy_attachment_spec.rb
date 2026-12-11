@@ -50,6 +50,12 @@ RSpec.describe Jekyll::Drops::EntityExample::AIGatewayPolicyAttachment do
     end
   end
 
+  describe '#variable_declarations' do
+    it 'declares no Terraform variable, even when the policy example declares variables' do
+      expect(attach_example(file: 'port-variable.yml').variable_declarations).to eq([])
+    end
+  end
+
   describe '#entity_type' do
     it 'derives the entity type from each non-global target' do
       scopes = %w[ai-model ai-agent ai-mcp-server ai-consumer ai-consumer-group]

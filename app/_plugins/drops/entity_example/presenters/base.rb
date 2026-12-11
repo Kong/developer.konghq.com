@@ -19,7 +19,24 @@ module Jekyll
             @variables ||= @example_drop.variables
           end
 
+          def numeric_env_names
+            @numeric_env_names ||= numeric_variable_values
+          end
+
           private
+
+          def numeric_variable_values
+            variables.group_by { |_, definition| variable_value(definition) }.filter_map do |value, entries|
+              next unless value.start_with?('$')
+              next unless entries.map { |name, _| @example_drop.variable_types[name] }.uniq == ['number']
+
+              value.delete_prefix('$')
+            end
+          end
+
+          def variable_value(definition)
+            definition.is_a?(Hash) ? definition['value'].to_s : ''
+          end
 
           def site
             @site ||= Jekyll.sites.first

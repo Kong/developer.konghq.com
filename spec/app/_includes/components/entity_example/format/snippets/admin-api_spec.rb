@@ -3,7 +3,8 @@
 RSpec.describe 'components/entity_example/format/snippets/admin-api.md' do
   before { stub_entity_examples_config! }
 
-  let(:drop) { Jekyll::EntityExampleBlock::Base.make_for(example: example, product: product).to_drop }
+  let(:drop) { Jekyll::EntityExampleBlock::Base.make_for(example: example, product: product, schema: schema).to_drop }
+  let(:schema) { nil }
 
   subject(:rendered) do
     render_liquid(
@@ -82,6 +83,88 @@ RSpec.describe 'components/entity_example/format/snippets/admin-api.md' do
             '
         ```
       MD
+    end
+  end
+
+  context 'with a plugin type and a numeric field declared as a variable' do
+    let(:product) { 'gateway' }
+    let(:schema) do
+      {
+        'properties' => {
+          'config' => {
+            'type' => 'object',
+            'properties' => {
+              'host' => { 'type' => 'string' },
+              'port' => { 'type' => 'number' }
+            }
+          }
+        }
+      }
+    end
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: ai-sanitizer
+          config:
+            port: "${port}"
+            host: "${host}"
+        variables:
+          port:
+            value: $SANITIZER_SERVICE_PORT
+          host:
+            value: $SANITIZER_SERVICE_HOST
+        formats:
+          - admin-api
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::AdminAPI::Plugin.new(example_drop: drop) }
+
+    it 'renders the numeric field without JSON double quotes and the string field with them' do
+      expect(rendered).to include(%("port": '$SANITIZER_SERVICE_PORT'))
+      expect(rendered).to include(%("host": "'$SANITIZER_SERVICE_HOST'"))
+    end
+  end
+
+  context 'with a plugin type and an integer field declared as a variable' do
+    let(:product) { 'gateway' }
+    let(:schema) do
+      {
+        'properties' => {
+          'config' => {
+            'type' => 'object',
+            'properties' => {
+              'brute_force_protection' => {
+                'type' => 'object',
+                'properties' => {
+                  'redis' => { 'type' => 'object', 'properties' => { 'port' => { 'type' => 'integer' } } }
+                }
+              }
+            }
+          }
+        }
+      }
+    end
+    let(:example) do
+      YAML.load(<<~YAML)
+        type: plugin
+        data:
+          name: basic-auth
+          config:
+            brute_force_protection:
+              redis:
+                port: "${port}"
+        variables:
+          port:
+            value: $REDIS_PORT
+        formats:
+          - admin-api
+      YAML
+    end
+    let(:presenter) { Jekyll::Drops::EntityExample::Presenters::AdminAPI::Plugin.new(example_drop: drop) }
+
+    it 'renders the integer field without JSON double quotes' do
+      expect(rendered).to include(%("port": '$REDIS_PORT'))
     end
   end
 

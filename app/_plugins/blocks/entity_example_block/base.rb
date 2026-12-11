@@ -3,23 +3,24 @@
 module Jekyll
   module EntityExampleBlock
     class Base
-      attr_reader :example, :product
+      attr_reader :example, :product, :schema
 
-      def self.make_for(example:, product:)
+      def self.make_for(example:, product:, schema: nil)
         raise ArgumentError, 'Missing `type` for entity_example.' unless example['type']
 
         if example['type'] == 'plugin'
-          Plugin.new(example:, product:)
+          Plugin.new(example:, product:, schema:)
         elsif example['type'] == 'event_gateway_policy'
-          EventGatewayPolicy.new(example:, product:)
+          EventGatewayPolicy.new(example:, product:, schema:)
         else
-          new(example:, product:)
+          new(example:, product:, schema:)
         end
       end
 
-      def initialize(example:, product:)
+      def initialize(example:, product:, schema: nil)
         @example = example
         @product = product
+        @schema = schema
 
         validate!
       end
