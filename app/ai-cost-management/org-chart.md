@@ -222,7 +222,7 @@ To change the amount later, click **Edit spend limit**, then click **Save limit*
 The following rules apply to limits set from the org chart:
 * The limit uses a monthly [budget window](/ai-cost-management/budgets/#limit-and-budget-window).
 * The org chart can't remove a limit or change its period.
-  Use the details page of the user or [group](/ai-access-management/concepts/#groups) instead.
+  Use the details page of the user or [group](/identity/groups/) instead.
   Both pages offer daily, weekly, and monthly periods and **Remove limit**.
 * The org chart shows only the limit set directly on the selected team or user. It doesn't show limits that apply through a parent team, a group, or an organization-wide budget.
 * If several limits apply to a user, the lowest limit applies.
