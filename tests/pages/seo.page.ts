@@ -30,10 +30,16 @@ export class SeoPage {
     return texts.map((text) => ({ text, data: JSON.parse(text) as JsonLd }));
   }
 
-  async jsonLdBlock(type: string): Promise<JsonLd> {
-    const block = (await this.jsonLdBlocks()).find((candidate) => candidate.data["@type"] === type);
-    if (!block) throw new Error(`No ${type} JSON-LD block on ${this.page.url()}`);
+  async jsonLdNodes(): Promise<JsonLd[]> {
+    const blocks = await this.jsonLdBlocks();
 
-    return block.data;
+    return blocks.flatMap((block) => (Array.isArray(block.data["@graph"]) ? (block.data["@graph"] as JsonLd[]) : [block.data]));
+  }
+
+  async jsonLdBlock(type: string): Promise<JsonLd> {
+    const node = (await this.jsonLdNodes()).find((candidate) => candidate["@type"] === type);
+    if (!node) throw new Error(`No ${type} JSON-LD node on ${this.page.url()}`);
+
+    return node;
   }
 }

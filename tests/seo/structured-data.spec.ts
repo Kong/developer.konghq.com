@@ -1,36 +1,36 @@
 import { test, expect } from "../fixtures/index.js";
-import { CANONICAL_ORIGIN, canonicalUrl } from "../support/canonical.js";
+import { canonicalUrl } from "../support/canonical.js";
 
 const CONTENT_TYPES = ["TechArticle", "APIReference"];
 
 const pages = [
   { name: "homepage", path: "/", types: ["Organization", "WebSite"] },
-  { name: "landing page", path: "/ai-gateway/", types: ["Organization", "TechArticle"] },
-  { name: "how-to", path: "/ai-gateway/get-started/", types: ["Organization", "BreadcrumbList", "TechArticle"] },
-  { name: "reference", path: "/ai-cost-management/budgets/", types: ["Organization", "BreadcrumbList", "TechArticle"] },
-  { name: "plugin", path: "/plugins/rate-limiting/", types: ["Organization", "BreadcrumbList", "TechArticle"] },
+  { name: "landing page", path: "/ai-gateway/", types: ["Organization", "WebSite", "TechArticle"] },
+  { name: "how-to", path: "/ai-gateway/get-started/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
+  { name: "reference", path: "/ai-cost-management/budgets/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
+  { name: "plugin", path: "/plugins/rate-limiting/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
   {
     name: "plugin example",
     path: "/plugins/rate-limiting/examples/rate-limit-with-local-policy/",
-    types: ["Organization", "BreadcrumbList", "TechArticle"],
+    types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"],
   },
-  { name: "api", path: "/api/konnect/ai-builder/v1/", types: ["Organization", "BreadcrumbList", "APIReference"] },
-  { name: "policy", path: "/gateway/fips-140-2-support/", types: ["Organization", "BreadcrumbList", "TechArticle"] },
+  { name: "api", path: "/api/konnect/ai-builder/v1/", types: ["Organization", "WebSite", "BreadcrumbList", "APIReference"] },
+  { name: "policy", path: "/gateway/fips-140-2-support/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
   {
     name: "support",
     path: "/support/error-configuration-does-not-fit-in-kong-cache/",
-    types: ["Organization", "BreadcrumbList", "TechArticle"],
+    types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"],
   },
-  { name: "cookbook", path: "/cookbooks/basic-llm-routing/", types: ["Organization", "BreadcrumbList", "TechArticle"] },
-  { name: "skill", path: "/skills/deck-gateway/", types: ["Organization", "BreadcrumbList", "TechArticle"] },
+  { name: "cookbook", path: "/cookbooks/basic-llm-routing/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
+  { name: "skill", path: "/skills/deck-gateway/", types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"] },
   {
     name: "page without a description",
     path: "/how-to/configure-datastore/",
-    types: ["Organization", "BreadcrumbList", "TechArticle"],
+    types: ["Organization", "WebSite", "BreadcrumbList", "TechArticle"],
   },
-  { name: "page without a content type", path: "/api/", types: ["Organization"] },
-  { name: "index page without a content type", path: "/cookbooks/", types: ["Organization"] },
-  { name: "noindex page", path: "/ai-gateway/v1/get-started/", types: ["Organization", "BreadcrumbList"] },
+  { name: "page without a content type", path: "/api/", types: ["Organization", "WebSite"] },
+  { name: "index page without a content type", path: "/cookbooks/", types: ["Organization", "WebSite"] },
+  { name: "noindex page", path: "/ai-gateway/v1/get-started/", types: ["Organization", "WebSite", "BreadcrumbList"] },
 ];
 
 test.describe("JSON-LD structured data", () => {
@@ -41,9 +41,9 @@ test.describe("JSON-LD structured data", () => {
       });
 
       test("publishes the expected block types", async ({ seo }) => {
-        const blocks = await seo.jsonLdBlocks();
+        const nodes = await seo.jsonLdNodes();
 
-        expect(blocks.map((block) => block.data["@type"]).sort()).toEqual([...types].sort());
+        expect(nodes.map((node) => node["@type"]).sort()).toEqual([...types].sort());
       });
 
       test("publishes well-formed blocks", async ({ seo }) => {
@@ -71,9 +71,11 @@ test.describe("JSON-LD structured data", () => {
     test("WebSite block describes the site", async ({ seo }) => {
       const webSite = await seo.jsonLdBlock("WebSite");
 
-      expect(webSite.name).toBe("Kong Docs");
-      expect(webSite.url).toBe(CANONICAL_ORIGIN);
-      expect(webSite.image).toBe(canonicalUrl("/assets/logos/kong.png"));
+      expect(webSite["@id"]).toBe("https://developer.konghq.com/#website");
+      expect(webSite.name).toBe("Kong Developer");
+      expect(webSite.url).toBe("https://developer.konghq.com/");
+      expect(webSite).not.toHaveProperty("description");
+      expect(webSite).not.toHaveProperty("image");
     });
   });
 

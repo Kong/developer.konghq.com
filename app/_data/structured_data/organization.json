@@ -1,0 +1,209 @@
+{
+  "@type": "Organization",
+  "@id": "https://konghq.com/#organization",
+  "name": "Kong",
+  "legalName": "Kong Inc.",
+  "url": "https://konghq.com",
+  "logo": {
+    "@type": "ImageObject",
+    "url": "https://assets.prd.mktg.konghq.com/images/2026/03/69c44d0c-kong-logo-headshot.png",
+    "caption": "Kong logo"
+  },
+  "slogan": "The AI Connectivity Company",
+  "description": "Kong builds the connectivity layer for the agentic era: securely connecting, governing, and monetizing APIs and AI tokens across any model or cloud.",
+  "foundingDate": "2009",
+  "foundingLocation": {
+    "@type": "Place",
+    "name": "Milan, Italy"
+  },
+  "founder": [
+    {
+      "@type": "Person",
+      "@id": "https://konghq.com/company/team/augusto-marietti#person",
+      "name": "Augusto Marietti",
+      "jobTitle": "Chief Executive Officer & Co-founder",
+      "url": "https://konghq.com/company/team/augusto-marietti"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://konghq.com/company/team/marco-palladino#person",
+      "name": "Marco Palladino",
+      "jobTitle": "Chief Technology Officer & Co-founder",
+      "url": "https://konghq.com/company/team/marco-palladino"
+    }
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "44 Montgomery Street",
+    "addressLocality": "San Francisco",
+    "addressRegion": "CA",
+    "postalCode": "94104",
+    "addressCountry": "US"
+  },
+  "location": [
+    {
+      "@type": "Place",
+      "name": "Kong Chicago",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "445 N Wells St., Suite 301",
+        "addressLocality": "Chicago",
+        "addressRegion": "IL",
+        "addressCountry": "US"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Beijing",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "6th Floor, 56 East 4th Ring Road Middle, Chaoyang",
+        "addressLocality": "Beijing",
+        "addressCountry": "CN"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Shanghai",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Room 1001-10/F, Tower A, 838 S. Huangpi Road",
+        "addressLocality": "Shanghai",
+        "addressCountry": "CN"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Tokyo",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "18F Midtown Tower, 9-7-1 Akasaka, Minato-ku",
+        "addressLocality": "Tokyo",
+        "addressCountry": "JP"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Milan",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Piazza Città di Lombardia 1",
+        "postalCode": "20124",
+        "addressLocality": "Milan",
+        "addressCountry": "IT"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Bangalore",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "TS Towers Camelia, 7th Floor, Plot No. 6, Devasandra Industrial Area",
+        "addressLocality": "Bangalore",
+        "addressCountry": "IN"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Pune",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "12th Floor, Panchshil Avenue, Survey No. 210, Plot No. 71, Kalyani Nagar, Wadgaon Sheri Road",
+        "addressLocality": "Pune",
+        "addressCountry": "IN"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Budapest",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Király utca 26, District VI",
+        "postalCode": "1061",
+        "addressLocality": "Budapest",
+        "addressCountry": "HU"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Paris",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "179 Av. Charles de Gaulle, Suite 501",
+        "postalCode": "92200",
+        "addressLocality": "Neuilly-sur-Seine",
+        "addressCountry": "FR"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong London",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "10 Lower Thames St., 4th Floor",
+        "addressLocality": "London",
+        "addressCountry": "GB"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Singapore",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "5 Temasek Boulevard, Floor 17, Unit 139",
+        "addressLocality": "Singapore",
+        "addressCountry": "SG"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Kong Sydney",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "The Commons, Level 3, 388 George St",
+        "addressLocality": "Sydney",
+        "addressRegion": "NSW",
+        "addressCountry": "AU"
+      }
+    }
+  ],
+  "contactPoint": [
+    {
+      "@type": "ContactPoint",
+      "contactType": "sales",
+      "url": "https://konghq.com/contact-sales",
+      "availableLanguage": [
+        "English",
+        "Japanese"
+      ]
+    },
+    {
+      "@type": "ContactPoint",
+      "contactType": "technical support",
+      "url": "https://support.konghq.com/s/",
+      "availableLanguage": "English"
+    },
+    {
+      "@type": "ContactPoint",
+      "contactType": "customer service",
+      "url": "https://konghq.com/company/contact-us",
+      "availableLanguage": "English"
+    }
+  ],
+  "knowsAbout": [
+    "API management",
+    "API gateways",
+    "AI gateways",
+    "Model Context Protocol (MCP)",
+    "Service mesh",
+    "Event streaming and Apache Kafka",
+    "Usage-based metering and billing"
+  ],
+  "sameAs": [
+    "https://github.com/kong",
+    "https://www.linkedin.com/company/konghq",
+    "https://x.com/kong",
+    "https://www.youtube.com/@KongInc",
+    "https://www.facebook.com/konginc/"
+  ]
+}
