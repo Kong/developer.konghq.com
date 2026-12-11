@@ -184,26 +184,51 @@ You can't delete the whole org chart.
 
 ## Browse the org chart
 
-The org chart shows each team and user in a table.
-Expand a team to see its people and sub-teams.
+The org chart shows your teams and users in two views:
+* **Chart**: A diagram of your teams, starting from the top of your organization. This is the default view.
+* **List**: A table of your teams and users.
+
+To switch views, click **Chart** or **List** above the org chart.
+
+In the **List** view, expand a team to see its manager, its users, and its sub-teams.
+A team's **Spent** value is its spend in the current calendar month, including the spend of its sub-teams.
+
+To hide the **Spend limit** column, disable **Spend limits**.
 Deactivated users have an **Inactive** badge.
 
 Select a team or user to see its details:
 * For a team, the direct users and sub-teams. The counts don't include members of sub-teams.
-* For a user, their ID and cost center, and a link to the user's details.
+* For a user, their ID, email, and cost center, and a link to the user's details.
 
 ### Cost centers
 
-A cost center is where a user's spend is charged.
-You set it per user, either with the optional `cost_center` column in the org structure file or in the [user's details](/ai-access-management/concepts/#users).
-Until a user has one, the user's spend shows as **Unattributed**.
-Teams don't have cost centers, only individual users.
+A cost center is where a user's spend is charged, for example `4100`.
+{{site.ai_cost_management}} adds each user's cost center to their AI usage, so you can see spend by cost center in the [Dashboard](/ai-cost-management/analytics-and-debugging/#dashboard) and filter by it in the [Explorer](/ai-cost-management/analytics-and-debugging/#explorer).
+
+You set a cost center for each user, either with the optional `cost_center` column in the org structure file or in the [user's details](/ai-access-management/concepts/#users).
+Until a user has one, the org chart shows **Unattributed** as the user's cost center.
 
 The `cost_center` column works as follows:
 * If a row matches an existing user, the upload replaces that user's cost center with the value in the file.
   This includes a cost center you set in the user's details.
 * If the cell is blank, the upload clears the user's cost center.
 * If the file has no `cost_center` column, the upload leaves every cost center as it is.
+
+{{site.ai_cost_management}} compares cost centers as text, including case, so `4100 R&D` and `4100 r&d` are two different cost centers.
+Use the same spelling for every user in the file.
+
+Anyone who can view usage in {{site.ai_cost_management}} can see the cost centers on that usage.
+Don't put sensitive information in a cost center.
+
+#### How usage gets a cost center
+
+A usage event gets a cost center when the request comes from a {{site.identity}} principal that has one, through {{site.ai_gateway}} 2.4 or later.
+The event keeps the cost center that the user had when they sent the request:
+* When you change a user's cost center, new requests get the new value after the data plane's cached copy of the principal expires, 10 minutes by default.
+* Earlier spend keeps its old cost center.
+* Requests from AI Consumers and from OIDC callers that aren't linked to a principal don't get a cost center.
+
+When you group spend by cost center, usage without a cost center appears as **None**.
 
 ## Set a spend limit on a team or user
 
@@ -228,6 +253,28 @@ The following rules apply to limits set from the org chart:
 * If several limits apply to a user, the lowest limit applies.
 * Like any budget, a spend limit tracks spend and sends notifications, but it doesn't block requests. See [Budgets in {{site.ai_cost_management}}](/ai-cost-management/budgets/).
 * A spend limit's notification rule can email the user or their team manager when spend reaches a threshold. See [Recipients](/ai-cost-management/budgets/#recipients).
+
+### Set a limit for each member of a team
+
+The **Set a limit for each member** option gives every direct member of a team their own monthly spend limit, with the same amount for each member.
+The direct members include the managers of the team's sub-teams, even though the org chart shows each of them in their own sub-team.
+Use it when each person on a team needs the same allowance, instead of one limit that the whole team shares.
+
+To set a limit for each member of a team:
+
+1. Select a team in the org chart.
+1. In the details, click **Set a limit for each member**.
+1. In the **Monthly spend limit for each member** field, enter an amount in US dollars.
+1. Click **Continue**.
+   The details show how many members get a new limit, and how many existing limits change to the new amount.
+1. Click **Set _N_ limits**, where _N_ is the number of members that get a limit.
+
+The following rules apply to limits set for each member:
+* Each member gets a spend limit on their own user, which you can edit or remove like any other limit.
+* A member who already has a limit keeps it, with the new amount.
+* The team's manager doesn't get a limit. Set the manager's limit on their own row.
+* The limits apply to the people who are members when you set them. A user who joins the team later doesn't get a limit until you set the limits again.
+* To send alerts, add a notification under **Budget actions** before you click **Continue**. A member who already has alerts keeps them, and gets the new alerts too.
 
 ### Team scope in budgets
 
@@ -263,4 +310,4 @@ The org chart has the following limitations:
 * You can't create teams or change team membership manually. Teams change only when you upload a file.
 * The file supports only the columns listed in [Org structure file](#org-structure-file).
 * An organization has one org chart.
-* The org chart doesn't roll up spend or member counts from sub-teams into a parent team.
+* The org chart doesn't roll up member counts from sub-teams into a parent team.
