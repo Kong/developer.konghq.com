@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Konnect Control Planes Configuration for Event Gateways
-  version: 1.4.0
+  version: 1.4.1
   description: |
     The API for configuring Event Gateways in Konnect.
   x-extensions-note: |
@@ -24,8 +24,8 @@ info:
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@4fb68ab59d2249b480144083d2689d77f0d1475c
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/4fb68ab59d2249b480144083d2689d77f0d1475c'
+  x-oas-source: kong/platform-api@f119bbd1c74b037b97da3377beb5c27d10cde418
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/f119bbd1c74b037b97da3377beb5c27d10cde418'
 servers:
   - url: 'https://us.api.konghq.com/v1'
     description: United-States Production region
@@ -3399,9 +3399,11 @@ components:
           $ref: '#/components/schemas/TLSVersionRange'
         allow_plaintext:
           description: |
-            If false, only TLS connections are allowed. If true, both TLS and plaintext connections are allowed.
+            Deprecated. This property has no effect and will be removed in a future version.
+            Setting it does not change which connections the listener accepts.
           type: boolean
           default: false
+          deprecated: true
         client_authentication:
           description: |-
             Configures mutual TLS (mTLS) client certificate verification. When set, the gateway
@@ -3491,9 +3493,11 @@ components:
           $ref: '#/components/schemas/TLSVersionRange'
         allow_plaintext:
           description: |
-            If false, only TLS connections are allowed. If true, both TLS and plaintext connections are allowed.
+            Deprecated. This property has no effect and will be removed in a future version.
+            Setting it does not change which connections the listener accepts.
           type: boolean
           default: false
+          deprecated: true
         client_authentication:
           description: |-
             Configures mutual TLS (mTLS) client certificate verification. When set, the gateway
