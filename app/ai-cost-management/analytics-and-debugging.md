@@ -230,7 +230,6 @@ For the full schema, see the [`/v1/ai-cost-management/events` API reference](/ap
       "output_text_tokens": "402"
     },
     "reported_cost": { "value": "0.004372", "currency": "USD" },
-    "reported_cache_cost": { "value": "0.000512", "currency": "USD" },
     "context": {
       "provider": "anthropic",
       "model": "claude-sonnet-4-6",
