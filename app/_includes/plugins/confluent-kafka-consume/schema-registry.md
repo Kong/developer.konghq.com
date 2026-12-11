@@ -91,14 +91,14 @@ To configure Schema Registry with the {{include.name}} plugin, use the [`config.
 For sample configuration values, see:
 * [Schema registry configuration example](./examples/schema-registry/)
 {% if include.slug == 'kafka-upstream' or include.slug == 'kafka-log' or include.slug == 'kafka-consume' %}
-* [Glue schema registry configuration example](./examples/schema-registry-glue/) {% new_in 3.17 %}
+* [Glue schema registry configuration example](./examples/schema-registry-glue/) {% new_in 3.18 %}
 {% endif %}
 {% if include.slug == 'confluent-consume' %}
 * [Schema registry with OAuth2 configuration example](./examples/schema-registry-oauth2/) {% new_in 3.12 %}
 {% endif %}
 
 {% if include.slug == 'kafka-upstream' or include.slug == 'kafka-log' or include.slug == 'kafka-consume' %}
-### AWS Glue Schema Registry {% new_in 3.17 %}
+### AWS Glue Schema Registry {% new_in 3.18 %}
 
 To use AWS Glue Schema Registry instead of Confluent Schema Registry, set `schema_registry.glue` in the plugin configuration. The gateway signs every Glue API request with AWS Signature Version 4.
 

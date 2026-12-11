@@ -5,7 +5,7 @@ title: 'AWS Glue Schema Registry'
 weight: 905
 
 min_version:
-  gateway: '3.17'
+  gateway: '3.18'
 
 requirements:
  - "[Kafka installed](https://kafka.apache.org/quickstart#quickstart_download) and running"
