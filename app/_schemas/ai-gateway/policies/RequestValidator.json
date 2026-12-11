@@ -22,15 +22,6 @@
     "config": {
       "type": "object",
       "properties": {
-        "content_type_parameter_validation": {
-          "type": "boolean",
-          "description": "Determines whether to enable parameters validation of request content-type.",
-          "default": true
-        },
-        "body_schema": {
-          "type": "string",
-          "description": "The request body schema specification. One of `body_schema` or `parameter_schema` must be specified."
-        },
         "allowed_content_types": {
           "type": "array",
           "items": {
@@ -110,6 +101,15 @@
           "type": "boolean",
           "description": "If enabled, the policy returns more verbose and detailed validation errors.",
           "default": false
+        },
+        "content_type_parameter_validation": {
+          "type": "boolean",
+          "description": "Determines whether to enable parameters validation of request content-type.",
+          "default": true
+        },
+        "body_schema": {
+          "type": "string",
+          "description": "The request body schema specification. One of `body_schema` or `parameter_schema` must be specified."
         }
       }
     },

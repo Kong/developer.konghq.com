@@ -1,5 +1,15 @@
 {
   "properties": {
+    "model": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "description": "Custom type for representing a foreign key with a null value allowed.",
+      "x-foreign": true
+    },
     "config": {
       "type": "object",
       "properties": {
@@ -14,6 +24,15 @@
             "apikey"
           ]
         },
+        "header_auth_schemes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "An optional array of authentication schemes, such as `Bearer`. When set, the policy only accepts a header value that starts with one of the schemes followed by a space, and uses the rest of the value as the key. Applies to headers only.",
+          "x-min-runtime-version": "2.4"
+        },
         "hide_credentials": {
           "type": "boolean",
           "description": "An optional boolean value telling the policy to show or hide the credential from the upstream service. If `true`, the policy strips the credential from the request (i.e., the header, query string, or request body containing the key) before proxying it.",
@@ -22,6 +41,15 @@
         "anonymous": {
           "type": "string",
           "description": "An optional string (consumer UUID or username) value to use as an “anonymous” consumer if authentication fails. If empty (default null), the request will fail with an authentication failure `4xx`. Note that this value must refer to the consumer `id` or `username` attribute, and **not** its `custom_id`."
+        },
+        "run_on_preflight": {
+          "type": "boolean",
+          "description": "A boolean value that indicates whether the policy should run (and try to authenticate) on `OPTIONS` preflight requests. If set to `false`, then `OPTIONS` requests are always allowed.",
+          "default": true
+        },
+        "realm": {
+          "type": "string",
+          "description": "When authentication fails the policy sends `WWW-Authenticate` header with `realm` attribute value."
         },
         "key_in_header": {
           "type": "boolean",
@@ -37,15 +65,6 @@
           "type": "boolean",
           "description": "If enabled, the policy reads the request body (if said request has one and its MIME type is supported) and tries to find the key in it. Supported MIME types: `application/www-form-urlencoded`, `application/json`, and `multipart/form-data`.",
           "default": false
-        },
-        "run_on_preflight": {
-          "type": "boolean",
-          "description": "A boolean value that indicates whether the policy should run (and try to authenticate) on `OPTIONS` preflight requests. If set to `false`, then `OPTIONS` requests are always allowed.",
-          "default": true
-        },
-        "realm": {
-          "type": "string",
-          "description": "When authentication fails the policy sends `WWW-Authenticate` header with `realm` attribute value."
         }
       }
     },
@@ -71,16 +90,6 @@
         "ws",
         "wss"
       ]
-    },
-    "model": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "description": "Custom type for representing a foreign key with a null value allowed.",
-      "x-foreign": true
     },
     "route": {
       "type": "object",

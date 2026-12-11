@@ -1,0 +1,146 @@
+{
+  "properties": {
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https"
+        ]
+      },
+      "description": "A set of strings representing HTTP protocols.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
+      ]
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The model identifier that the list serves. It is the name a caller sends to the inference route."
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "anthropic",
+                  "openai"
+                ],
+                "description": "The list format that serves this entry. A request with an 'anthropic-version' header reads the anthropic entries. Every other request reads the openai entries."
+              },
+              "access": {
+                "type": "object",
+                "properties": {
+                  "allow_when": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1024,
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "description": "Show this entry only if at least one CEL expression evaluates to true on the list route. An expression that reads http, net, route, service, or kong.ctx.shared variables counts as true."
+                  },
+                  "deny_when": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1024,
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "description": "Show this entry only if every CEL expression evaluates to false on the list route. An expression that reads http, net, route, service, or kong.ctx.shared variables counts as false."
+                  },
+                  "allow": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "Group names that see this entry. The list reads the same group sources as the acl policy."
+                  },
+                  "deny": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "Group names that do not see this entry. The list reads the same group sources as the acl policy."
+                  }
+                },
+                "description": "The access rule of the model. The control plane copies it from the ACL policy on the inference route. The list route cannot read http, net, route, service, or kong.ctx.shared variables, so such an expression counts as true in allow_when and false in deny_when and the entry stays listed. The inference route still enforces the rule."
+              },
+              "providers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "anthropic",
+                    "azure",
+                    "baseten",
+                    "bedrock",
+                    "cerebras",
+                    "cohere",
+                    "dashscope",
+                    "databricks",
+                    "deepseek",
+                    "fireworks",
+                    "gemini",
+                    "huggingface",
+                    "kimi",
+                    "llama2",
+                    "meta",
+                    "mistral",
+                    "ollama",
+                    "openai",
+                    "sagemaker",
+                    "togetherai",
+                    "typesafe",
+                    "vercel",
+                    "vllm",
+                    "xai"
+                  ]
+                },
+                "minItems": 1,
+                "description": "The ai-proxy-advanced provider types that serve this entry. The entry is listed only when the policies allow each of them. Without this field, a policy on the provider does not apply to the entry on the list, so the list can show a model that such a policy denies on a call."
+              }
+            },
+            "required": [
+              "format",
+              "name"
+            ]
+          },
+          "minItems": 1,
+          "description": "The models that this route lists. The control plane emits one entry for each model, alias and format. An entry with no access rule is visible to every caller."
+        }
+      },
+      "required": [
+        "models"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "description": "Custom type for representing a foreign key with a null value allowed.",
+      "x-foreign": true
+    }
+  },
+  "required": [
+    "config"
+  ]
+}

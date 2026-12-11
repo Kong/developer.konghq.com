@@ -77,7 +77,8 @@
               "description": "JSONPath expressions selecting fields to redact from the AI request and response payloads, for example \"$.messages[*].content\". Paths are relative to a payload itself.",
               "default": []
             }
-          }
+          },
+          "x-min-runtime-version": "2.3"
         }
       },
       "required": [

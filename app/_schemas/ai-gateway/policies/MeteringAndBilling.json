@@ -1,24 +1,34 @@
 {
   "properties": {
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https",
+          "tcp",
+          "tls",
+          "tls_passthrough",
+          "udp",
+          "ws",
+          "wss"
+        ],
+        "description": "A string representing a protocol, such as HTTP or HTTPS."
+      },
+      "description": "A set of strings representing protocols.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
+      ]
+    },
     "config": {
       "type": "object",
       "properties": {
-        "api_token": {
-          "type": "string",
-          "description": "Bearer token for authenticating with the ingest endpoint.",
-          "x-referenceable": true,
-          "x-encrypted": true
-        },
-        "timeout": {
-          "type": "number",
-          "description": "Maximum time in milliseconds to wait for a response from the ingest endpoint.",
-          "default": 10000
-        },
-        "keepalive": {
-          "type": "number",
-          "description": "How long in milliseconds an idle connection to the ingest endpoint is kept open before being closed.",
-          "default": 60000
-        },
         "subject": {
           "type": "object",
           "properties": {
@@ -45,6 +55,11 @@
           "description": "Emit a usage event for each API Gateway request.",
           "default": true
         },
+        "timeout": {
+          "type": "number",
+          "description": "Maximum time in milliseconds to wait for a response from the ingest endpoint.",
+          "default": 10000
+        },
         "meter_ai_token_usage": {
           "type": "boolean",
           "description": "Emit events for LLM input and output tokens on AI Gateway requests.",
@@ -55,28 +70,25 @@
           "description": "The HTTP endpoint where usage events are sent.",
           "x-referenceable": true
         },
+        "api_token": {
+          "type": "string",
+          "description": "Bearer token for authenticating with the ingest endpoint.",
+          "x-referenceable": true,
+          "x-encrypted": true
+        },
         "ssl_verify": {
           "type": "boolean",
           "description": "Verify the TLS certificate presented by the ingest endpoint.",
           "default": true
         },
+        "keepalive": {
+          "type": "number",
+          "description": "How long in milliseconds an idle connection to the ingest endpoint is kept open before being closed.",
+          "default": 60000
+        },
         "queue": {
           "type": "object",
           "properties": {
-            "max_coalescing_delay": {
-              "type": "number",
-              "maximum": 3600,
-              "minimum": 0,
-              "description": "Maximum number of (fractional) seconds to elapse after the first entry was queued before the queue starts calling the handler.",
-              "default": 1
-            },
-            "max_entries": {
-              "type": "integer",
-              "maximum": 1000000,
-              "minimum": 1,
-              "description": "Maximum number of entries that can be waiting on the queue.",
-              "default": 10000
-            },
             "max_bytes": {
               "type": "integer",
               "description": "Maximum number of bytes that can be waiting on a queue, requires string content."
@@ -115,6 +127,20 @@
               "minimum": 1,
               "description": "Maximum number of entries that can be processed at a time.",
               "default": 1
+            },
+            "max_coalescing_delay": {
+              "type": "number",
+              "maximum": 3600,
+              "minimum": 0,
+              "description": "Maximum number of (fractional) seconds to elapse after the first entry was queued before the queue starts calling the handler.",
+              "default": 1
+            },
+            "max_entries": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 1,
+              "description": "Maximum number of entries that can be waiting on the queue.",
+              "default": 10000
             }
           }
         },
@@ -154,31 +180,15 @@
         "ingest_endpoint"
       ]
     },
-    "protocols": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "grpc",
-          "grpcs",
-          "http",
-          "https",
-          "tcp",
-          "tls",
-          "tls_passthrough",
-          "udp",
-          "ws",
-          "wss"
-        ],
-        "description": "A string representing a protocol, such as HTTP or HTTPS."
+    "service": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
       },
-      "description": "A set of strings representing protocols.",
-      "default": [
-        "grpc",
-        "grpcs",
-        "http",
-        "https"
-      ]
+      "additionalProperties": false,
+      "description": "If set, the policy will only activate when receiving requests via one of the routes belonging to the specified Service. Leave unset for the policy to activate regardless of the Service being matched."
     },
     "consumer": {
       "type": "object",
@@ -199,16 +209,6 @@
       },
       "additionalProperties": false,
       "description": "If set, the policy will only activate when receiving requests via the specified route. Leave unset for the policy to activate regardless of the route being used."
-    },
-    "service": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false,
-      "description": "If set, the policy will only activate when receiving requests via one of the routes belonging to the specified Service. Leave unset for the policy to activate regardless of the Service being matched."
     }
   },
   "required": [

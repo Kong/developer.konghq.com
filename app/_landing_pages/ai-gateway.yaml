@@ -560,7 +560,6 @@ rows:
                 text: View data plane version compatibility
                 url: /ai-gateway/data-plane-version-compatibility/
                 align: end
-
   - header:
       type: h2
       text: "{{site.ai_gateway}} guides"

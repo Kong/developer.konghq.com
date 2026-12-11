@@ -22,20 +22,9 @@
     "config": {
       "type": "object",
       "properties": {
-        "request_jq_program": {
-          "type": "string"
-        },
         "request_jq_program_options": {
           "type": "object",
           "properties": {
-            "compact_output": {
-              "type": "boolean",
-              "default": true
-            },
-            "raw_output": {
-              "type": "boolean",
-              "default": false
-            },
             "join_output": {
               "type": "boolean",
               "default": false
@@ -45,6 +34,14 @@
               "default": false
             },
             "sort_keys": {
+              "type": "boolean",
+              "default": false
+            },
+            "compact_output": {
+              "type": "boolean",
+              "default": true
+            },
+            "raw_output": {
               "type": "boolean",
               "default": false
             }
@@ -66,10 +63,6 @@
         "response_jq_program_options": {
           "type": "object",
           "properties": {
-            "ascii_output": {
-              "type": "boolean",
-              "default": false
-            },
             "sort_keys": {
               "type": "boolean",
               "default": false
@@ -83,6 +76,10 @@
               "default": false
             },
             "join_output": {
+              "type": "boolean",
+              "default": false
+            },
+            "ascii_output": {
               "type": "boolean",
               "default": false
             }
@@ -108,6 +105,9 @@
           "default": [
             200
           ]
+        },
+        "request_jq_program": {
+          "type": "string"
         }
       }
     },

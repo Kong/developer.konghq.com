@@ -331,10 +331,14 @@ providers:
         model_example: ''
         min_version: ''
       decisions:
-        supported: false
+        supported: true
         streaming: false
-        model_example: ''
-        min_version: ''
+        path_template: '`/v1/decisions`'
+        upstream_path: '`/openai/v1/decisions`'
+        model_example: 'gpt-6-luna'
+        min_version: '2.4'
+        note:
+          content: 'Set the model to the name of your `gpt-6-luna` deployment. Azure supports only `gpt-6-luna` for Decisions, and the API is available only in regions where that model is available (not East US 2). For the list of supported regions, see [Azure Foundry models sold directly by Azure](https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-models/concepts/models-sold-directly-by-azure). For the request shape, token usage, and cost, see [Configure an OpenAI Decisions model](/ai-gateway/ai-providers/openai/#configure-an-openai-decisions-model).'
     limitations:
       provider_specific: []
       statistics_logging:
@@ -713,7 +717,7 @@ providers:
         supported: true
         streaming: false
         upstream_path: 'Uses `batchEmbedContents` API'
-        model_example: 'text-embedding-004'
+        model_example: 'gemini-embedding-001'
         min_version: '2.0'
       files:
         supported: true
@@ -740,13 +744,13 @@ providers:
         supported: true
         streaming: false
         upstream_path: 'Uses `generateContent` API'
-        model_example: 'gemini-2.5-flash-preview-image-generation'
+        model_example: 'gemini-2.5-flash-image'
         min_version: '2.0'
       realtime:
         supported: true
         streaming: true
         upstream_path: 'Uses `BidiGenerateContent` API'
-        model_example: 'gemini-2.5-flash-preview-native-audio'
+        model_example: 'gemini-2.5-flash-native-audio-latest'
         min_version: '2.0'
         note:
           content: 'Realtime processing for Gemini is supported in the native format from SDK only'
@@ -762,10 +766,11 @@ providers:
         model_example: ''
         min_version: ''
       agentic:
-        supported: false
-        streaming: false
-        model_example: ''
-        min_version: ''
+        supported: true
+        streaming: true
+        upstream_path: 'Uses the `interactions` API. Supports native Interactions requests only, with the `gemini` or `passthrough` format.'
+        model_example: 'gemini-3-flash-preview'
+        min_version: '2.4'
       audio_speech:
         supported: false
         streaming: false
@@ -801,6 +806,8 @@ providers:
           - '/v1beta/batches'
           - '/upload/v1beta/files'
           - '/v1beta/files'
+          - '/v1/interactions'
+          - '/v1beta/interactions'
     limitations:
       provider_specific:
         - 'Gemini only supports `auth.allow_override = false`.'
@@ -810,7 +817,7 @@ providers:
     url_patterns:
       - 'https://aiplatform.googleapis.com/'
     min_version: '2.0'
-    variant_trigger: 'set `config.gcp_environment` (with `api_endpoint`, `location_id`, and `project_id`) on the AI Model''s target; see [Select Gemini Standard or Gemini Enterprise](#select-gemini-standard-or-gemini-enterprise)'
+    variant_trigger: 'set `config.gcp_environment` (with `location_id` and `project_id`) on the AI Model''s target; see [Select Gemini Standard or Gemini Enterprise](#select-gemini-standard-or-gemini-enterprise)'
     capabilities:
       generate:
         supported: true
@@ -852,7 +859,7 @@ providers:
       image:
         supported: true
         streaming: false
-        upstream_path: 'Uses `generateContent` API'
+        upstream_path: 'Uses `generateContent` API, or `predict` API for Imagen models'
         model_example: 'gemini-2.5-flash-preview-image-generation'
         min_version: '2.0'
       video:
@@ -862,10 +869,11 @@ providers:
         model_example: 'veo-3.1-generate-001'
         min_version: '2.0'
       agentic:
-        supported: false
-        streaming: false
-        model_example: ''
-        min_version: ''
+        supported: true
+        streaming: true
+        upstream_path: 'Uses the `interactions` API. Supports native Interactions requests only, with the `gemini` or `passthrough` format.'
+        model_example: 'gemini-3-flash-preview'
+        min_version: '2.4'
       audio_speech:
         supported: false
         streaming: false
@@ -906,6 +914,8 @@ providers:
           - '/v1/projects/{project_id}/locations/{location}/publishers/{publisher}/models/{model_name}:predictLongRunning'
           - '/v1/projects/{project_id}/locations/{location}/rankingConfigs/{config_name}:rank'
           - '/v1/projects/{project_id}/locations/{location}/batchPredictionJobs'
+          - '/v1/projects/{project_id}/locations/{location}/interactions'
+          - '/v1beta1/projects/{project_id}/locations/{location}/interactions'
     limitations:
       provider_specific: []
       statistics_logging: []
@@ -1364,10 +1374,14 @@ providers:
         model_example: ''
         min_version: ''
       decisions:
-        supported: false
+        supported: true
         streaming: false
-        model_example: ''
-        min_version: ''
+        path_template: '`/v1/decisions`'
+        upstream_path: '`/v1/decisions`'
+        model_example: 'gpt-6-luna'
+        min_version: '2.4'
+        note:
+          content: 'See [Configure an OpenAI Decisions model](/ai-gateway/ai-providers/openai/#configure-an-openai-decisions-model) for the request shape, token usage, and cost.'
     limitations:
       provider_specific: []
       statistics_logging:
@@ -2054,3 +2068,377 @@ providers:
     limitations:
       provider_specific: []
       statistics_logging: []
+
+  - name: Meta
+    url_patterns:
+      - 'https://api.meta.ai/{capability_path}'
+    min_version: '2.4'
+    capabilities:
+      generate:
+        supported: true
+        streaming: true
+        paths:
+          - '/chat/completions'
+        upstream_path: '`/v1/chat/completions`'
+        model_example: 'muse-spark-1.3'
+        min_version: '2.4'
+        note:
+          content: "Also supports the Anthropic Messages API. Set `formats: [{type: anthropic}]` on the AI Model to expose `/v1/messages`."
+      completions:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      embeddings:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      files:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      batches:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      skills:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      agentic:
+        supported: true
+        streaming: true
+        upstream_path: '`/v1/responses`'
+        model_example: 'muse-spark-1.3'
+        min_version: '2.4'
+        note:
+          content: "Serves the OpenAI Responses API at `/responses`."
+      audio_speech:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      audio_transcription:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      audio_translation:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      image:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      video:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      realtime:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      rerank:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      decisions:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+    limitations:
+      general:
+        - "The Meta provider targets Meta's hosted Model API. It doesn't proxy self-hosted Llama deployments. Use the Llama2 provider for those."
+        - "Meta supports only `auto` for the `tool_choice` request parameter."
+      provider_specific: []
+      statistics_logging: []
+
+  - name: Fireworks AI
+    url_patterns:
+      - 'https://api.fireworks.ai/{capability_path}'
+    min_version: '2.4'
+    capabilities:
+      generate:
+        supported: true
+        streaming: true
+        paths:
+          - '/chat/completions'
+        upstream_path: '`/inference/v1/chat/completions`'
+        model_example: 'accounts/fireworks/models/kimi-k3'
+        min_version: '2.4'
+        note:
+          content: "Also supports the Anthropic Messages API. Set `formats: [{type: anthropic}]` on the AI Model to expose `/v1/messages`."
+      completions:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      embeddings:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      files:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      batches:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      skills:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      agentic:
+        supported: true
+        streaming: true
+        upstream_path: '`/inference/v1/responses`'
+        model_example: 'accounts/fireworks/models/kimi-k3'
+        min_version: '2.4'
+        note:
+          content: "Serves the OpenAI Responses API at `/responses`."
+      audio_speech:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      audio_transcription:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      audio_translation:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      image:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      video:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      realtime:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      rerank:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      decisions:
+        supported: true
+        streaming: false
+        upstream_path: '`/inference/v1/systemone`'
+        model_example: 'accounts/fireworks/models/rune'
+        min_version: '2.4'
+        note:
+          content: "Requires `capabilities: [decisions]` and `formats: [{type: typesafe}]` on the AI Model. The AI Model serves the SystemOne API at `/v1/systemone`. See the [TypeSafe AI provider page](/ai-gateway/ai-providers/typesafe/) for the request and response shape."
+    limitations:
+      general:
+        - "Fireworks AI returns upstream errors unchanged, including errors caused by `max_tokens` truncation."
+      provider_specific: []
+      statistics_logging: []
+
+  - name: Together AI
+    url_patterns:
+      - 'https://api.together.ai/{capability_path}'
+    min_version: '2.4'
+    capabilities:
+      generate:
+        supported: true
+        streaming: true
+        paths:
+          - '/chat/completions'
+        upstream_path: '`/v1/chat/completions`'
+        model_example: 'deepseek-ai/DeepSeek-V4.1-Flash'
+        min_version: '2.4'
+        note:
+          content: "Also supports the Anthropic Messages API. Set `formats: [{type: anthropic}]` on the AI Model to expose `/v1/messages`."
+      completions:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      embeddings:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      files:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      batches:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      skills:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      agentic:
+        supported: true
+        streaming: true
+        upstream_path: '`/v1/responses`'
+        model_example: 'deepseek-ai/DeepSeek-V4.1-Flash'
+        min_version: '2.4'
+        note:
+          content: "Serves the OpenAI Responses API at `/responses`."
+      audio_speech:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      audio_transcription:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      audio_translation:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      image:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      video:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      realtime:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      rerank:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      decisions:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+    limitations:
+      provider_specific: []
+      statistics_logging: []
+
+#   - name: BytePlus ModelArk
+#     url_patterns:
+#       - 'https://ark.{region}.bytepluses.com/api/v3/{capability_path}'
+#     min_version: '2.4'
+#     capabilities:
+#       generate:
+#         supported: true
+#         streaming: true
+#         upstream_path: '`/api/v3/chat/completions`'
+#         model_example: 'seed-1-6-250615'
+#         min_version: '2.4'
+#         note:
+#           content: "Also supports the OpenAI Responses API and Messages. Set the target `name` to a ModelArk model ID or an inference endpoint ID, for example `ep-20250101000000-abcde`."
+#       completions:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       embeddings:
+#         supported: true
+#         streaming: false
+#         upstream_path: '`/api/v3/embeddings`'
+#         model_example: 'doubao-embedding-text-240715'
+#         min_version: '2.4'
+#       files:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       batches:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       skills:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       agentic:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       audio_speech:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       audio_transcription:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       audio_translation:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       image:
+#         supported: true
+#         streaming: false
+#         upstream_path: '`/api/v3/images/generations`'
+#         model_example: 'seedream-4-0-250828'
+#         min_version: '2.4'
+#       video:
+#         supported: true
+#         streaming: false
+#         upstream_path: '`/api/v3/contents/generations/tasks`'
+#         model_example: 'seedance-1-0-pro-250528'
+#         min_version: '2.4'
+#       realtime:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       rerank:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#       decisions:
+#         supported: false
+#         streaming: false
+#         model_example: ''
+#         min_version: ''
+#     limitations:
+#       provider_specific: []
+#       statistics_logging: []
