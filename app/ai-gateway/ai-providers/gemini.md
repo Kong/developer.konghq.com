@@ -89,7 +89,7 @@ variables:
 
 ### Gemini Enterprise
 
-Gemini Enterprise requires GCP credentials instead of an API key. The AI Model Provider only handles authentication. `auth.type: gcp` by itself doesn't select Gemini Enterprise, since Gemini Standard can use the same GCP auth. What routes to Gemini Enterprise is `config.gcp_environment` on the target of the AI Model that attaches to this provider. See [Select Gemini Standard or Gemini Enterprise](#select-gemini-standard-or-gemini-enterprise).
+Gemini Enterprise requires GCP credentials instead of an API key. The AI Model Provider only handles authentication. `auth.type: gcp` by itself doesn't select Gemini Enterprise. What routes to Gemini Enterprise is `config.gcp_environment` on the target of the AI Model that attaches to this provider. See [Select Gemini Standard or Gemini Enterprise](#select-gemini-standard-or-gemini-enterprise).
 
 Create the provider to store your GCP credentials:
 
