@@ -6,6 +6,7 @@ description: "Dedicated Cloud Gateways are Data Plane nodes that are fully manag
 
 products:
     - gateway
+    - ai-gateway
 breadcrumbs:
   - /dedicated-cloud-gateways/
 works_on:

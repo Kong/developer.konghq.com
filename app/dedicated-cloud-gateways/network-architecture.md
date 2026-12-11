@@ -6,6 +6,7 @@ description: "Learn the architecture of Kong-managed Dedicated Cloud Gateways ne
 
 products:
     - gateway
+    - ai-gateway
 breadcrumbs:
   - /dedicated-cloud-gateways/
 works_on:
