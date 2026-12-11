@@ -1,0 +1,108 @@
+{
+  "rules":[{
+      "id":"admin-api-public-no-rbac",
+      "scope":"node",
+      "added_in":"3.17.0.0",
+      "message":"The configuration exposes the Admin API without authentication on a non-loopback address",
+      "description":"The Admin API listens on an address that is not a loopback address, and RBAC\nis off (`enforce_rbac = off`). The rule does not match a TLS listener that\nrequires a client certificate (`nginx_admin_ssl_verify_client = on`).\n\nWithout RBAC, the Admin API does not authenticate requests. Each client that\ncan reach the address can read and change the full configuration, including\ncredentials and private keys. The rule cannot see firewalls or network\npolicies, so it also matches when they limit access to the address.\n",
+      "remediation":"Do one of these steps:\n\n- Bind each address of `admin_listen` to a loopback address, for example\n  `127.0.0.1:8444 ssl`.\n- Turn on RBAC (`enforce_rbac = on`). Before you turn it on, make sure that\n  an admin with the necessary permissions exists.\n- Require a client certificate on each Admin API listener that is not on a\n  loopback address. These listeners must use TLS (`ssl`). Set\n  `nginx_admin_ssl_verify_client = on`, and set\n  `nginx_admin_ssl_client_certificate` to the CA certificate of your clients.\n",
+      "remediation_url":"https://developer.konghq.com/gateway/configuration-risks/#admin-api-public-no-rbac"
+    },{
+      "id":"admin-api-rbac-no-tls",
+      "scope":"node",
+      "added_in":"3.17.0.0",
+      "message":"The configuration accepts Admin API credentials over plain HTTP on a non-loopback address",
+      "description":"RBAC is on, and the Admin API listens with plain HTTP on an address that is\nnot a loopback address.\n\nWith RBAC, each request carries the credentials of an admin, for example the\n`Kong-Admin-Token` header or the session cookie of Kong Manager. Plain HTTP\nsends these credentials as clear text. Each device on the network path can\nread them, and then use them to change the configuration.\n",
+      "remediation":"Do one of these steps for each plain HTTP listener of `admin_listen` that is\nnot on a loopback address:\n\n- Add `ssl` to the listener, for example `0.0.0.0:8444 ssl`. Set\n  `admin_ssl_cert` and `admin_ssl_cert_key` to your certificate and key.\n  Without them, Kong uses a certificate that it makes itself, which clients\n  cannot verify.\n- Bind the listener to a loopback address, for example `127.0.0.1:8001`.\n",
+      "remediation_url":"https://developer.konghq.com/gateway/configuration-risks/#admin-api-rbac-no-tls"
+    },{
+      "id":"cors-credentials-any-origin",
+      "scope":"entity",
+      "added_in":"3.17.0.0",
+      "message":"The plugin configuration allows credentials for any origin",
+      "description":"A CORS plugin allows credentials (`config.credentials = true`), and allows\nevery origin: `config.origins` is empty, or it contains `*` or a regex that\nmatches every origin (`.*`, `^.*$`, `.+`, or `^.+$`). The rule does not\ndetect other regexes that match every origin.\n\nThe plugin then copies the `Origin` header of each request into the\n`Access-Control-Allow-Origin` header of the response, together with\n`Access-Control-Allow-Credentials: true`. So each website can send requests\nwith the cookies or credentials of a user, and read the responses. A\nmalicious website can read the data of each user that visits it.\n",
+      "remediation":"Set `config.origins` to the exact origins that can send credentials, for\nexample `https://app.example.com`.\n\nIf no origin needs credentials, set `config.credentials = false`.\n",
+      "remediation_url":"https://developer.konghq.com/gateway/configuration-risks/#cors-credentials-any-origin",
+      "target":{
+        "plugin":"cors"
+      },
+      "fields":[{
+          "name":"config.credentials",
+          "cel_type":"bool"
+        },{
+          "name":"config.origins",
+          "cel_type":"list<string>"
+        }],
+      "condition":"    config.credentials &&\n    (size(config.origins) == 0 ||\n     config.origins.exists(o, o in [\"*\", \".*\", \"^.*$\", \".+\", \"^.+$\"]))\n  "
+    },{
+      "id":"kong-manager-csp-not-served",
+      "scope":"node",
+      "added_in":"3.17.0.0",
+      "message":"The configuration sets a Content-Security-Policy for Kong Manager, but turns off the header",
+      "description":"The node serves Kong Manager, and `admin_gui_csp_header_value` sets a\nContent-Security-Policy for it, but `admin_gui_csp_header` is off. Kong sends\nthe header only when `admin_gui_csp_header` is on, so Kong Manager runs\nwithout the policy that the configuration defines.\n\nA Content-Security-Policy limits the scripts and other resources that the\nbrowser loads for Kong Manager. Without it, the browser does not block\ninjected scripts, for example after a cross-site scripting (XSS) flaw. An\ninjected script can act with the session of the admin.\n",
+      "remediation":"Set `admin_gui_csp_header = on`. Then make sure that Kong Manager works,\nbecause the policy can block resources that Kong Manager needs.\n\nIf a proxy in front of Kong Manager sends the header, remove\n`admin_gui_csp_header_value` instead.\n",
+      "remediation_url":"https://developer.konghq.com/gateway/configuration-risks/#kong-manager-csp-not-served"
+    },{
+      "id":"oidc-signature-verification-off",
+      "scope":"entity",
+      "added_in":"3.17.0.0",
+      "message":"The plugin configuration accepts bearer tokens without signature verification",
+      "description":"An OpenID Connect plugin does not verify the signatures of tokens\n(`config.verify_signature = false`), and it accepts bearer tokens:\n`config.auth_methods` contains `bearer`, or it is empty, which enables every\nmethod.\n\nWithout signature verification, the plugin does not check that the identity\nprovider issued a token. A client can send a token that it made itself, with\nany claims, and the plugin accepts it. Without bearer tokens, the plugin uses\nonly the tokens that it gets from the identity provider, so the rule does not\nmatch.\n",
+      "remediation":"Set `config.verify_signature = true`, which is the default value.\n\nIf the identity provider publishes no verification key, keep the\nverification on, and list the grants that skip it in\n`config.ignore_signature`. That field never applies to bearer tokens. If you\nmust turn off the verification, remove `bearer` from `config.auth_methods`,\nand list only the methods that you use.\n",
+      "remediation_url":"https://developer.konghq.com/gateway/configuration-risks/#oidc-signature-verification-off",
+      "target":{
+        "plugin":"openid-connect"
+      },
+      "fields":[{
+          "name":"config.verify_signature",
+          "cel_type":"wrapper<bool>"
+        },{
+          "name":"config.auth_methods",
+          "cel_type":"list<string>"
+        }],
+      "condition":"    config.verify_signature == false &&\n    (size(config.auth_methods) == 0 || \"bearer\" in config.auth_methods)\n  "
+    },{
+      "id":"postgres-oauth-plain-http",
+      "scope":"node",
+      "added_in":"3.17.0.0",
+      "message":"The configuration sends Postgres OAuth requests over plain HTTP",
+      "description":"Kong gets OAuth access tokens for its Postgres connection (`pg_oauth_auth`),\nor for its read-only connection (`pg_ro_oauth_auth`), and the token endpoint\nor the discovery endpoint has a plain `http://` URL.\n\nPlain HTTP sends the OAuth credentials of Kong and the access tokens as clear\ntext. Each device on the network path can read them, and then connect to the\ndatabase as Kong. A device on the path can also change the discovery\ndocument, and send the credentials of Kong to another server.\n",
+      "remediation":"Use `https://` URLs for `pg_oauth_token_endpoint` and\n`pg_oauth_discovery_endpoint`. For the read-only connection, do the same for\n`pg_ro_oauth_token_endpoint` and `pg_ro_oauth_discovery_endpoint`.\n",
+      "remediation_url":"https://developer.konghq.com/gateway/configuration-risks/#postgres-oauth-plain-http"
+    },{
+      "id":"route-match-calculation-original",
+      "scope":"node",
+      "added_in":"3.17.0.0",
+      "message":"The configuration uses a route match calculation that can bypass the plugins of the intended route",
+      "description":"`route_match_calculation` is `original`, which is the default value, and the\nrouter flavor is `traditional_compatible` or `expressions`. The rule does not\nmatch on a control plane, because a control plane does not route requests.\n\nThe original calculation can rank a route lower than it should. The router\nthen selects a different route than the one you intended. Plugins that you\nbind only to the intended route, for example authentication plugins, do not\nrun for that request.\n",
+      "remediation":"Set `route_match_calculation = strict`. Test your routes before you make the\nchange, because the router can then select a different route for some\nrequests.\n",
+      "remediation_url":"https://developer.konghq.com/gateway/configuration-risks/#route-match-calculation-original"
+    },{
+      "id":"service-tls-verify-off",
+      "scope":"entity",
+      "added_in":"3.17.0.0",
+      "message":"The service configuration turns off TLS server certificate verification",
+      "description":"A service turns off TLS server certificate verification\n(`tls_verify = false`), and it connects to its upstream servers with TLS: its\n`protocol` is `https`, `grpcs`, `tls`, or `wss`.\n\nWithout verification, Kong accepts any certificate from the upstream server.\nAn attacker on the network path between Kong and the upstream server can then\nact as that server. The attacker can read and change the traffic, including\nthe credentials that Kong or the client sends.\n",
+      "remediation":"Set `tls_verify = true` on the service.\n\nIf the upstream server uses a certificate from a private CA, add the\ncertificate of that CA as a CA certificate entity. Then add its ID to the\n`ca_certificates` field of the service.\n",
+      "remediation_url":"https://developer.konghq.com/gateway/configuration-risks/#service-tls-verify-off",
+      "target":{
+        "entity":"services"
+      },
+      "fields":[{
+          "name":"protocol",
+          "cel_type":"string"
+        },{
+          "name":"tls_verify",
+          "cel_type":"wrapper<bool>"
+        }],
+      "condition":"tls_verify == false && protocol in [\"https\", \"grpcs\", \"tls\", \"wss\"]"
+    },{
+      "id":"tls-certificate-verify-off",
+      "scope":"node",
+      "added_in":"3.17.0.0",
+      "message":"The configuration does not enforce TLS server certificate verification",
+      "description":"`tls_certificate_verify` is off, so Kong does not enforce TLS server\ncertificate verification on its upstream connections.\n\nServices without `tls_verify` do not verify the certificates of their\nupstream servers, unless `nginx_proxy_proxy_ssl_verify` is on. Services and\nplugins can also turn off the verification. Without verification, an attacker\non the network path to an upstream server can act as that server. The\nattacker can then read and change the traffic, including credentials.\n",
+      "remediation":"Set `tls_certificate_verify = on`, which is the default value.\n\nKong then needs the CA certificates that sign the certificates of your\nupstream servers. If the CA store of the system does not have them, add them\nto `lua_ssl_trusted_certificate`.\n\nWith `tls_certificate_verify = on`, Kong rejects services and plugins that\nturn off the verification. Update these entities before you make the change.\nThe `service-tls-verify-off` findings show the services.\n",
+      "remediation_url":"https://developer.konghq.com/gateway/configuration-risks/#tls-certificate-verify-off"
+    }]
+}
