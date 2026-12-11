@@ -20,7 +20,7 @@ The following table presents the general compatibility of {{site.operator_produc
 
 {:.info}
 > **Note:**
-> {{ site.operator_product_name }} 2.0.0+ includes {{ site.kic_product_name }}. The table below is only relevant for {{ site.gateway_operator_product_name }} versions below 2.0.0.
+> {{ site.operator_product_name }} 2.0.0+ includes {{ site.kic_product_name }}. The following table is only relevant for {{ site.gateway_operator_product_name }} versions older than 2.0.0.
 
 {% version_compatibility_table %}
 product: "{{ site.kic_product_name }}"
@@ -67,6 +67,7 @@ compatible_versions:
   "2.1.x": ["1.30", "1.31", "1.32", "1.33", "1.34", "1.35"]
   "2.2.x": ["1.30", "1.31", "1.32", "1.33", "1.34", "1.35", "1.36"]
   "2.3.x": ["1.31", "1.32", "1.33", "1.34", "1.35", "1.36", "1.37"]
+  "2.4.x": ["1.32", "1.33", "1.34", "1.35", "1.36", "1.37"]
 {% endversion_compatibility_table %}
 
 ### Gateway API
@@ -86,12 +87,14 @@ versions:
   - "1.4"
   - "1.5"
   - "1.6"
+  - "1.7"
 compatible_product: "{{site.operator_product_name}}"
 compatible_versions:
   "2.0.x": ["1.0", "1.1", "1.2", "1.3"]
   "2.1.x": ["1.0", "1.1", "1.2", "1.3", "1.4"]
   "2.2.x": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"]
   "2.3.x": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"]
+  "2.4.x": ["1.7"]
 {% endversion_compatibility_table %}
 
 [gateway-api]: https://github.com/kubernetes-sigs/gateway-api
@@ -103,14 +106,14 @@ compatible_versions:
 > **Note:**
 > {{ site.operator_product_name }} 2.0.0+ moved the CRD definitions to its repository.
 > With that `kubernetes-configuration` CRDs are not relevant for {{ site.operator_product_name }} 2.0.0+
-> and the compatibility table below is only relevant for {{ site.gateway_operator_product_name }} versions below 2.0.0.
+> and the compatibility following table is only relevant for {{ site.gateway_operator_product_name }} versions older than 2.0.0.
 
 Starting with 1.5, {{ site.operator_product_name }} works with [`kubernetes-configuration`][kcfg] CRDs.
 These CRDs are backwards compatible with CRDs from gateway-operator 1.4 and older unless stated otherwise in the release notes in [kuberentes-configuration CHANGELOG.md][kcfg_changelog].
 
 Older versions of {{site.operator_product_name}} used `gateway-operator` CRDs, packaged with the operator helm chart.
 
-Below table contains a compatibility matrix for `kubernetes-configuration` CRDs and {{ site.operator_product_name }} versions.
+The following table contains a compatibility matrix for `kubernetes-configuration` CRDs and {{ site.operator_product_name }} versions.
 
 {% version_compatibility_table %}
 product: "kubernetes-configuration"
