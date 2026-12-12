@@ -4,7 +4,7 @@ Usage:
   kongctl get konnect ai-gateway [command]
 
 Aliases:
-  ai-gateway, ai-gateways, aigw, AIGW
+  ai-gateway, ai-gateways, aigw, AIGW, aigws
 
 Examples:
   # List all AI Gateways for the organization
