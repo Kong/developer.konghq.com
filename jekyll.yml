@@ -206,6 +206,7 @@ ollama: Ollama
 deepseek: DeepSeek
 vercel: Vercel
 kimi: Kimi
+edenai: Eden AI
 # Product names
 google_cloud: Google Cloud
 google_analytics: Google Analytics
