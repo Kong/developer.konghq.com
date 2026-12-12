@@ -1,9 +1,12 @@
 name: kongctl
 
 releases:
+  - release: "1.32"
+    version: "1.32.0"
+    latest: true
+    released: 2026-12-11
   - release: "1.31"
     version: "1.31.0"
-    latest: true
     released: 2026-12-07
   - release: "1.30"
     version: "1.30.0"
@@ -29,11 +32,9 @@ releases:
   - release: "1.23"
     version: "1.23.0"
     released: 2026-10-30
-  - release: "1.21"
-    version: "1.21.0"
-    released: 2026-10-21
 
 release_dates:
+  '1.32.0': 2026/12/11
   '1.31.0': 2026/12/07
   '1.30.0': 2026/12/02
   '1.29.0': 2026/11/20
