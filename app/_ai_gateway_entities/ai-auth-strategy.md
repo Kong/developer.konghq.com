@@ -252,6 +252,9 @@ You can configure both AI Consumer and Principal on the same `openid-connect` au
 `config.principals.match_consumer` (enabled by default when Principals are enabled) loads the AI Consumer linked to the matched Principal, overriding whatever `config.consumer_by` would otherwise have resolved.
 This lets you manage identity centrally in {{site.identity}}, by linking a Principal to an AI Consumer through a `control_plane_consumer` identity, while still getting {{site.ai_gateway}}-native AI Consumer features (AI Policies, `access.acls`, AI Consumer Groups) for that same caller.
 
+[Budget status](/ai-gateway/budget-status/) also needs Principal mapping.
+A caller that doesn't resolve to a Principal can't read its budgets and gets a `403` response.
+
 ## Assigning an AI Auth Strategy
 
 An AI Auth Strategy takes effect only when assigned to an [AI Model](/ai-gateway/entities/ai-model/), [AI Agent](/ai-gateway/entities/ai-agent/), or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) (`conversion-listener`, `listener`, or `passthrough-listener` mode). Reference the provider by `name` or `id` in the entity's `access.auth_strategies` array:

@@ -161,6 +161,7 @@ rows:
               - /ai-gateway/openid-connect/
               - /ai-gateway/sandboxing/
               - /ai-gateway/model-cost-management/
+              - /ai-gateway/budget-status/
               - /ai-gateway/mcp-version-support/
               - /ai-gateway/mcp-servers/traffic-tools-and-sessions/
               - /ai-gateway/mcp-servers/tool-aggregation/
