@@ -38,28 +38,31 @@ Budget status lets a developer see how much of their [budgets](/ai-cost-manageme
 A coding harness, such as Claude Code with [kong-harnesses](/kong-harnesses/budget/), calls {{site.ai_gateway}} with the credential the developer already uses for AI Models.
 {{site.ai_gateway}} reads the developer's budgets from {{site.ai_cost_management}} and returns them.
 
-Budget status is on by default.
+Budget status is on by default for each {{site.ai_gateway}} on version 2.4 or later.
 
 ## Turn off budget status
 
-To turn off budget status, set `budget_status.exposed` to `false` in the {{site.ai_gateway}} configuration:
+You can turn off budget status on the page of the {{site.ai_gateway}} in {{site.konnect_short_name}}, or with the settings endpoint.
+The following request sets `budget_status.exposed` to `false`:
 
-```yaml
-budget_status:
-  exposed: false
-```
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-gateways/$AI_GATEWAY_ID/settings
+status_code: 200
+method: PATCH
+headers:
+
+  - 'Content-Type: application/json'
+  - 'Accept: application/json, application/problem+json'
+
+body:
+  budget_status:
+    exposed: false
+{% endkonnect_api_request %}
+<!--vale on-->
 
 When budget status is off, {{site.ai_gateway}} doesn't serve the budget status paths.
-
-You can also set how long a data plane waits for {{site.ai_cost_management}}, in milliseconds.
-The value is from `100` to `5000`, and the default is `2000`:
-
-```yaml
-budget_status:
-  exposed: true
-  options:
-    timeout: 3000
-```
+When you turn off budget status, developers can no longer read their budgets through the gateway, but admins can still see them in {{site.konnect_short_name}}.
 
 ## Requirements for developers
 
@@ -103,7 +106,7 @@ Authorization: Bearer <credential>
 Accept: application/budget-status+json
 ```
 
-## What the response holds
+## Budget status response
 
 The response has the `application/budget-status+json` media type.
 It lists the budgets that apply to every request of the caller: organization-wide budgets, budgets that match the caller's groups or teams, and the caller's own allocations.
@@ -140,7 +143,7 @@ A caller with no budget gets `200` with an empty `budgets` list.
 }
 ```
 
-The following table describes the fields:
+The following table describes each field in the budget status response.
 
 {% table %}
 columns:
