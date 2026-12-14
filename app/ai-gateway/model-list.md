@@ -41,7 +41,7 @@ A coding harness such as Claude Code requests a list of the [AI Models](/ai-gate
 {{site.ai_gateway}} builds this model list from your AI Models, so developers don't maintain model names manually.
 The list is on by default and updates when you add or remove an AI Model.
 
-## Where the list is served
+## List paths
 
 The model list is served at the path the harness requests from its base URL.
 The path depends on the API format the harness uses:
@@ -70,7 +70,7 @@ The response format follows the request.
 A request with an `anthropic-version` header gets the Anthropic format, and any other request gets the OpenAI format.
 When both formats share a path, each harness sees only the AI Models in its own format.
 
-## What the list contains
+## List contents
 
 The model list has one entry for each model alias, which is the name a client sends as `model`.
 The aliases are the values in [`config.route.model.values`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-route-model), or the AI Model name if you don't set any.
@@ -80,7 +80,7 @@ The response uses the standard Anthropic or OpenAI list format, matching the req
 Entries carry the alias only, so they don't include prices or other model details.
 Only the Anthropic format accepts the `limit`, `after_id`, and `before_id` query arguments.
 
-## Who sees which entries
+## Access to the list
 
 The list shows a caller only the AI Models that caller can use:
 
