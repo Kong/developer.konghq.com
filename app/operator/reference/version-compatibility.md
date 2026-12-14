@@ -100,7 +100,7 @@ compatible_versions:
 [gateway-api]: https://github.com/kubernetes-sigs/gateway-api
 [gateway-api-supported-versions]:https://gateway-api.sigs.k8s.io/docs/concepts/versioning/#supported-versions
 
-### `kubernetes-configuration` CRDs
+### kubernetes-configuration CRDs
 
 {:.info}
 > **Note:**
