@@ -434,6 +434,12 @@ Each group uses its own set of AI Models and its own `openid-connect` AI Auth St
 Route header rules on the subscription AI Models keep the two sets apart.
 For the steps, see [Serve Claude subscriptions and company Claude models on one {{site.ai_gateway}} base URL](/ai-gateway/use-claude-subscriptions-with-ai-gateway/).
 
+## Model list
+
+The model list shows coding harnesses such as Claude Code which AI Models they can use through {{site.ai_gateway}}.
+Set `config.listed` to `false` to keep an AI Model off the list while it keeps serving requests.
+For the paths, contents, and access behavior, see [Model list](/ai-gateway/model-list/).
+
 ## Attach AI Policies
 
 Attach an AI Policy to an AI Model to add security, observability, governance, rate limiting, and cost optimization to all requests through that model. For example, you can add guardrails ([AI Prompt Guard](/ai-gateway/policies/ai-prompt-guard/), [AI Lakera Guard](/ai-gateway/policies/ai-lakera-guard/)), enable [logging and metrics](/ai-gateway/policies/?category=logging), audit and [compliance controls](/ai-gateway/policies/ai-sanitizer/), cache responses, or [rate-limit](/ai-gateway/policies/ai-rate-limiting-advanced/) LLM traffic.

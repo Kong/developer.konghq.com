@@ -248,7 +248,7 @@ rm -f kong-recipe.yaml
 Run Open WebUI in Docker with an OpenAI-compatible connection to the AI Model. The following [Open WebUI environment variables](https://docs.openwebui.com/reference/env-configuration/) configure the connection:
 
 * `OPENAI_API_BASE_URLS` and `OPENAI_API_KEYS` set the connection URL and the AI Consumer key. `host.docker.internal` lets the container reach the data plane on port `8000` of your host.
-* `OPENAI_API_CONFIGS` sets the options of each connection, keyed by the connection's index. `model_ids` lists the model IDs of the connection, because the AI Model doesn't serve a model list.
+* `OPENAI_API_CONFIGS` sets the options of each connection, keyed by the connection's index. `model_ids` lists the model IDs of the connection. {{site.ai_gateway}} 2.4 and later serves a [model list](/ai-gateway/model-list/) at `/coding-agents/models`, so `model_ids` is optional there. Earlier versions serve no list, so Open WebUI needs `model_ids`.
 * `DEFAULT_MODELS` selects the model on a new chat.
 * `ENABLE_OLLAMA_API` set to `False` turns off the default Ollama connection.
 * `WEBUI_AUTH` set to `False` turns off the Open WebUI sign-in for this local test. Open WebUI allows this only on a new installation with no users.
@@ -347,7 +347,7 @@ Kong rejects the request before it reaches OpenAI:
 
 Open `http://localhost:3081`, select the model from `CHAT_MODEL`, and send `Reply with exactly: open-webui-ok`. Open WebUI shows the reply `open-webui-ok`.
 
-The connection settings, under **Settings > Connections** in the admin section, have a **Verify Connection** button that calls `/models`. The AI Model doesn't serve `/models`, so the verification fails, but chat still works ([Open WebUI: connection verification](https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)).
+The connection settings, under **Settings > Connections** in the admin section, have a **Verify Connection** button that calls `/models`. Before {{site.ai_gateway}} 2.4, the AI Model doesn't serve `/models`, so the verification fails, but chat still works ([Open WebUI: connection verification](https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible)).
 
 ### Check the results
 
@@ -460,7 +460,7 @@ rows:
   - setting: "`formats: [{type: openai}]`"
     purpose: "The AI Model accepts OpenAI Chat Completions requests, the format that Open WebUI sends."
   - setting: "`capabilities: [generate]`"
-    purpose: "The AI Model serves `/chat/completions` and `/completions`. No capability serves `/models`, so Open WebUI can't discover the model, and you list it in `model_ids`."
+    purpose: "The AI Model serves `/chat/completions` and `/completions`. Before {{site.ai_gateway}} 2.4, no capability serves `/models`, so Open WebUI can't discover the model, and you list it in `model_ids`."
   - setting: "`config.route.model`"
     purpose: "Kong reads the `model` field of the request body (`body_param: model`) and selects this AI Model only if the value equals `CHAT_MODEL`. An AI Model accepts one value."
   - setting: "`targets[].name`"
