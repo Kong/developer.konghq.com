@@ -204,7 +204,7 @@ Descriptor:
 HistogramDataPoints #0
 Data point attributes:
      -> kong.workspace.name: Str(default)
-     -> kong.route.name: Str(petstore-mcp-route)
+     -> kong.route.name: Str(petstore-mcp)
      -> mcp.method.name: Str(tools/call)
      -> gen_ai.tool.name: Str(get-pet-by-id)
      -> kong.service.name: Str(petstore-mcp)
@@ -222,7 +222,7 @@ HistogramDataPoints #3
 Data point attributes:
      -> gen_ai.operation.name: Str(execute_tool)
      -> kong.workspace.name: Str(default)
-     -> kong.route.name: Str(petstore-mcp-route)
+     -> kong.route.name: Str(petstore-mcp)
      -> mcp.method.name: Str(tools/call)
      -> gen_ai.tool.name: Str(get-pet-by-id)
      -> kong.service.name: Str(petstore-mcp)
@@ -231,7 +231,7 @@ Sum: 0.037000
 ```
 {:.collapsible .no-copy-code}
 
-`kong.route.name` carries a `-route` suffix because {{site.ai_gateway}} auto-generates a Route for the MCP Server entity.
+`kong.route.name` matches the MCP Server entity's name because {{site.ai_gateway}} auto-generates a Route for the entity.
 
 See [MCP metrics](/ai-gateway/ai-otel-metrics/#mcp-metrics) for the full metric reference.
 

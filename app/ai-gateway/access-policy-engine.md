@@ -234,8 +234,8 @@ body:
 
 A rule for an MCP server can list tools to restrict a caller to part of that server.
 Leave `tools` out to cover the whole server, including its session.
-The rule names the server by the id that the data plane gives it, which is the AI MCP Server's name followed by `-route`.
-For an AI MCP Server named `jira`, the id is `jira-route`.
+The rule names the server by the ID that the data plane gives it, which is the AI MCP Server's name.
+For an AI MCP Server named `jira`, the ID is `jira`.
 The following request creates a rule that allows one principal to call only `get_ticket` and `list_tickets` on that server:
 
 <!--vale off-->
