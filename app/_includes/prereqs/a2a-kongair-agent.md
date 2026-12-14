@@ -7,10 +7,11 @@ cat <<'EOF' > docker-compose.yaml
 services:
   a2a-agent:
     container_name: a2a-kongair-agent
-    image: ghcr.io/kong/a2a-kongair-openai-agent:sha-ce2221d
+    image: ghcr.io/kong/a2a-kongair-openai-agent:sha-07fd048
     environment:
       - OPENAI_API_KEY=${DECK_OPENAI_API_KEY}
-      - OPENAI_MODEL=gpt-5-mini
+      - OPENAI_MODEL=gpt-6-luna
+      - OPENAI_REASONING_EFFORT=none
       - KONGAIR_BASE_URL=https://api.kong-air.com
       - PUBLIC_AGENT_URL=http://localhost:10000
     ports:
