@@ -380,7 +380,23 @@ rows:
     where: "Agents page"
     provide: "A display name, a type (A2A or HTTP), and the agent's URL. A reason is optional."
   - request: "**Request access**"
-    where: "The detail page of a model, MCP server, or agent"
+    where: "The lock icon on the **Models** or **MCP Servers** page, or the detail page of an AI Model, AI MCP Server, or AI Agent"
     provide: "A reason, which is required. The request names the resource, its gateway, and your email address."
 {% endtable %}
 <!-- vale on -->
+
+### Request access to an AI Model or AI MCP Server
+
+When [access rules](/ai-gateway/policies/access-policy-engine/) deny you an [AI Model](/ai-gateway/entities/ai-model/) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/), the **Models** or **MCP Servers** page shows a lock icon next to it.
+
+To request access:
+
+1. Click the lock icon, or click **Request access** in the **Connect** section of the detail page.
+1. In the **Why you need it** field, describe what you're building and how often you expect to call it.
+1. Click **Send request**.
+
+{{site.konnect_short_name}} sends the request to your Org Admins.
+After an Org Admin approves it, you can call the AI Model or AI MCP Server.
+
+Some AI Models and AI MCP Servers appear unlocked even when the access rules deny you, for example an AI Model with more than one alias, or an AI MCP Server where the access rules deny you specific tools.
+If your calls are denied, ask an Org Admin for access.
