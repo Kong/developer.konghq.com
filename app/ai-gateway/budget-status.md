@@ -1,15 +1,7 @@
 ---
 title: "Budget status in {{site.ai_gateway}}"
 content_type: reference
-layout: reference_with_schema
-
-schema:
-  api: konnect/ai-gateway
-  path: /schemas/AIGatewaySettingsBudgetStatus
-
-api_specs:
-
-  - konnect/ai-gateway
+layout: reference
 
 works_on:
 
@@ -203,7 +195,3 @@ rows:
 * Budget status works only with {{site.konnect_short_name}} data planes.
 * {{site.ai_cost_management}} limits budget status reads to 600 requests per minute for each organization.
 * A configuration change clears the data plane's cached answers.
-
-## Schema
-
-{% entity_schema %}
