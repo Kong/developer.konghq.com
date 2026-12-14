@@ -46,7 +46,7 @@ Kong AI Manager runs on your machine, in your browser.
 By default, it doesn't connect to a cluster, to {{site.konnect_short_name}}, or to the internet.
 
 {:.warning}
-> Kong AI Manager **does not apply configuration changes** unless you start it with `--enable-live`. It only reads and writes files. After you export your configuration, apply it yourself with [`deck ai sync`](/deck/ai/sync/) or `kubectl apply`. To apply changes from the UI, see [Apply changes from the UI](#apply-changes-from-the-ui-tech-preview).
+> Kong AI Manager **does not apply configuration changes** unless you start it with `--enable-live`. Without it, Kong AI Manager only reads and writes files. After you export your configuration, apply it yourself with [`deck ai sync`](/deck/ai/sync/) or `kubectl apply`. To apply changes from the UI, see [Apply changes from the UI](#apply-changes-from-the-ui-tech-preview).
 
 ## Prerequisites
 
@@ -191,6 +191,7 @@ Apply the exported file with the command for your project format:
 ## Apply changes from the UI (Tech preview)
 
 Kong AI Manager can apply your configuration to a gateway from the UI. The apply runs [`deck ai sync`](/deck/ai/sync/) against the {{site.base_gateway}} that your [decK settings](/deck/configuration/) name.
+The apply needs decK v1.70.0 or later. Put decK on your `PATH`, or set `DECK_BIN` to its path.
 To turn this on, set the gateway address in the shell and start Kong AI Manager with the `--enable-live` option:
 
 ```sh
@@ -205,8 +206,14 @@ To start an apply:
 1. In the header of a decK project, click **Apply to gateway**.
 1. Optional: In the **Workspace** field, enter `my-workspace`. Replace it with your workspace name, or leave the field empty for the default workspace.
 1. Click **Preview changes**.
+1. Review the changes, then click **Continue**.
+1. Click **Apply**.
 
-If a value in the dialog is wrong, change it in your decK settings, then click **Check again**.
+{:.warning}
+> The apply deletes every entity on the gateway that has the `managed_by:deck-ai` tag and that is not in your project.
+
+If a value in the dialog is wrong, change it in your decK config file, then click **Check again**.
+To change a `DECK_*` environment variable, restart Kong AI Manager from a shell that has the new value.
 
 {:.info}
 > Applying from the UI works for decK projects only.
@@ -230,7 +237,6 @@ Compatibility by UI version:
   0.3.0  2.3.0       v2.4.0            v1.70.0
   0.2.0  2.3.0       v2.4.0-rapid.3.1  v1.70.0
   0.1.0  2.2.0       v2.4.0-rapid.2.0  v1.68.0
-```
 
 Kong AI Manager can't read versions from your gateway, so choose the UI version that matches your own {{site.ai_gateway}}, {{site.operator_product_name}}, and decK versions.
 For example, to run UI version 0.1.0 for an {{site.ai_gateway}} 2.2.0 deployment:
