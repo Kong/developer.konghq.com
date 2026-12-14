@@ -339,7 +339,7 @@ rows:
     admin: true
     manager: true
     individual: true
-  - capability: "Add, edit, and delete price overrides"
+  - capability: "Add and delete price overrides"
     admin: true
     manager: false
     individual: false
