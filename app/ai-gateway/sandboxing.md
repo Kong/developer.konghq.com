@@ -312,7 +312,8 @@ The generated names depend on the type of entity:
 * **AI Model**: `kong.router.get_route` returns a Route named for the provider endpoint, such as `openai-chat`, and `kong.router.get_service` returns a Service named `ai-gateway`.
   AI Models that resolve to the same provider endpoint share one Route, so the Route name doesn't identify a single AI Model.
 * **AI Agent and AI MCP Server**: `kong.router.get_service` returns a Service with the same name as the entity.
-  `kong.router.get_route` returns a Route with the entity name followed by `-route`, such as `my-agent` and `my-agent-route`.
+  For an AI Agent, `kong.router.get_route` returns a Route with the entity name followed by `-route`, such as `my-agent-route`.
+  For an AI MCP Server, `kong.router.get_route` returns a Route named for the entity, such as `my-mcp-server`.
 
 The generated Routes and Services have no tags.
 

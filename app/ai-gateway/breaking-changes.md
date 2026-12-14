@@ -99,7 +99,7 @@ columns:
     key: replacement
 rows:
   - deprecated: "[Llama provider](/ai-gateway/ai-providers/llama/) (`type: llama2`)"
-    removal: "3.0"
+    removal: "3.0.0"
     replacement: |
       Choose a provider based on the target's `format`:
       <br><br>
@@ -110,7 +110,7 @@ rows:
     removal: "After 2.5"
     replacement: "Configure an [AI Model](/ai-gateway/entities/ai-model/) entity, which generates the `ai-proxy-advanced` plugin."
   - deprecated: "[AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) `config.custom_cost_count_function` and `config.request_prompt_count_function`"
-    removal: "3.0"
+    removal: "3.0.0"
     replacement: |
       {{site.ai_gateway}} ignores both fields in 2.4.0.
       To limit against the cost figure {{site.ai_gateway}} calculates for each request, set a limit's strategy to `cost`.
