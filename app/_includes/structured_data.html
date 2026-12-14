@@ -1,18 +1,13 @@
+{%- assign structured_data = site.data.structured_data -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-{% include structured_data/organization.html %}
+  "@graph": [
+    {{ structured_data.organization | jsonify }},
+    {{ structured_data.web_site | jsonify }}
+  ]
 }
 </script>
-{% if page.url == '/' %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-{% include structured_data/web_site.html %},
-  "image": {{ site.links.web | append: '/assets/logos/kong.png' | liquify | jsonify }}
-}
-</script>
-{% endif %}
 {% if page.breadcrumbs %}
 {% assign breadcrumbs_length = page.breadcrumbs.size %}
 <script type="application/ld+json">
@@ -39,8 +34,20 @@
 }
 </script>
 {% endif %}
+{%- assign product = structured_data.products[page.url] -%}
 {% if page.content_type %}
 {% unless page.seo_noindex %}
+{% if product %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {{ product.webpage | jsonify }},
+    {{ product.software | jsonify }}
+  ]
+}
+</script>
+{% else %}
 {%- assign content_url = page.canonical_url | default: page.url -%}
 <script type="application/ld+json">
 {
@@ -50,13 +57,10 @@
   {% if page.description %}"description": {{ page.description | liquify | jsonify }},{% endif %}
   "url": {{ site.links.web | append: content_url | liquify | jsonify }},
   "inLanguage": "en",
-  "publisher": {
-{% include structured_data/organization.html %}
-  },
-  "isPartOf": {
-{% include structured_data/web_site.html %}
-  }
+  "publisher": { "@id": {{ structured_data.organization["@id"] | jsonify }} },
+  "isPartOf": { "@id": {{ structured_data.web_site["@id"] | jsonify }} }
 }
 </script>
+{% endif %}
 {% endunless %}
 {% endif %}

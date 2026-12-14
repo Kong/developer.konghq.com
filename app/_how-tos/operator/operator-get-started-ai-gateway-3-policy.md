@@ -32,7 +32,7 @@ prereqs:
 tldr:
   q: How do I apply AI policies with {{site.operator_product_name}}?
   a: |
-    Create an `AIGatewayPolicy` resource pointing to your `KonnectAIGateway` or, for on-prem (Tech Preview), to your `OnPremAIGateway`.
+    Create an `AIGatewayPolicy` resource pointing to your `KonnectAIGateway` or, for on-prem, to your `OnPremAIGateway`.
     Apply the AI Policy to every AI Model on the {{ site.ai_gateway }}.
 
 next_steps:
@@ -63,11 +63,6 @@ By the end of this guide, you will have a single AI Prompt Guard policy that:
 - Restricts the gateway to a defined set of engineering topics using allow patterns
 
 The AI Prompt Guard Policy evaluates deny patterns first. If the prompt matches a deny pattern, the request is rejected immediately. If no deny pattern matches, the prompt must then match at least one allow pattern to proceed. This means both rules must be in the same AI Policy to work together correctly.
-
-{% on_prem %}
-content: |
-  {% include operator/ai-gateway-on-prem-tech-preview.md %}
-{% endon_prem %}
 
 
 ## Create the AI Prompt Guard Policy

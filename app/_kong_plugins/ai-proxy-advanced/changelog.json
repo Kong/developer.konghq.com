@@ -1389,6 +1389,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.13.0.15": [
+    {
+      "message": "Fixed quadratic\nmemory allocation when decoding an AWS Bedrock response stream\n(`application/vnd.amazon.eventstream`). `Stream:next_utf_8` built its result\none byte at a time, so an N-byte message body allocated about N^2/2 bytes:\na 48 KiB body allocated 1.1 GiB. A large streamed event could make a single\nworker allocate gigabytes in under a second, block the other requests on\nthat worker, and keep the memory resident, which could push a data plane\nnode into an out-of-memory kill. The decoder now runs in one linear pass and\nreturns the same bytes.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.12.0.0": [
     {
       "message": "Added latency and cost observability to realtime API.",

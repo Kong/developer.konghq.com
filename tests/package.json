@@ -4,11 +4,16 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   },
   "devDependencies": {
-    "@playwright/test": "^1.54.0",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.10",
-    "typescript": "^5.9.3"
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "yaml": "^2.9.1"
   }
 }

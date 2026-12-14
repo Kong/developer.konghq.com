@@ -30,7 +30,7 @@ Changelog for supported {{site.event_gateway}} versions.
 
 ## 1.3.0
 
-**Release date**: 2026/10/26
+**Release date**: 2026/10/27
 
 ### Breaking Changes
 - **Debug and profiling endpoints are disabled by default and moved to a dedicated listener**: `/debug/pprof/*` no longer share the health/metrics listener. Enable them with `KEG__RUNTIME__DEBUG_LISTENER_ADDRESS_PORT` (for example, `0.0.0.0:8081`); the `KEG__ENABLE_DEBUG_ENDPOINTS` boolean is removed. This lets you firewall profiling endpoints apart from widely-scraped endpoints.

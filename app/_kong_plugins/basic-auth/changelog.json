@@ -63,6 +63,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.13.0.15": [
+    {
+      "message": "Changed `brute_force_protection` to rate-limit each `Proxy-Authorization` and `Authorization` credential independently.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.10.0.0": [
     {
       "message": "Improved the error message which occurred when an anonymous consumer was configured but did not exist.",

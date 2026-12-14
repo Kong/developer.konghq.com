@@ -1,6 +1,5 @@
 import { defineConfig } from "@playwright/test";
-
-const baseURL = process.env.BASE_URL || "http://localhost:8888";
+import { baseURL } from "./support/base-url.js";
 
 export default defineConfig({
   testDir: ".",

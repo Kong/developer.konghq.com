@@ -1,13 +1,13 @@
 openapi: 3.0.2
 info:
   title: Konnect Notification Hub
-  version: 1.2.1
+  version: 1.2.2
   description: Notification Hub API for Konnect.
   contact:
     name: Kong
     url: 'https://konghq.com'
-  x-oas-source: kong/platform-api@109856f34fac7a62683c4ca235d118a8ba01625b
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/109856f34fac7a62683c4ca235d118a8ba01625b'
+  x-oas-source: kong/platform-api@77ae2d5a9d6b6e35161356fc762b94b0c2486537
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/77ae2d5a9d6b6e35161356fc762b94b0c2486537'
 servers:
   - url: 'https://global.api.konghq.com/v1'
     description: Global Base URL
@@ -126,13 +126,13 @@ paths:
           $ref: '#/components/responses/Forbidden'
       tags:
         - Notifications
-  '/notifications/configurations/{eventId}/subscriptions':
+  '/notifications/configurations/{eventType}/subscriptions':
     get:
       operationId: list-event-subscriptions
       summary: List event subscriptions
       description: List event subscriptions.
       parameters:
-        - $ref: '#/components/parameters/eventId'
+        - $ref: '#/components/parameters/eventType'
       responses:
         '200':
           $ref: '#/components/responses/EventSubscriptionListResponse'
@@ -151,7 +151,7 @@ paths:
       summary: Create a new subscription for an event
       description: Create a new user scoped subscription for an event. A user subscription accepts the IN_APP and EMAIL channels only. A request with another channel answers 400. The http channel is available for org scoped notifications only.
       parameters:
-        - $ref: '#/components/parameters/eventId'
+        - $ref: '#/components/parameters/eventType'
       requestBody:
         $ref: '#/components/requestBodies/EventSubscriptionRequest'
       responses:
@@ -167,9 +167,9 @@ paths:
           $ref: '#/components/responses/NotFound'
       tags:
         - Notifications
-  '/notifications/configurations/{eventId}/subscriptions/{subscriptionId}':
+  '/notifications/configurations/{eventType}/subscriptions/{subscriptionId}':
     parameters:
-      - $ref: '#/components/parameters/eventId'
+      - $ref: '#/components/parameters/eventType'
       - $ref: '#/components/parameters/subscriptionId'
     get:
       operationId: get-event-subscription
@@ -238,9 +238,9 @@ paths:
           $ref: '#/components/responses/Forbidden'
       tags:
         - Org Configurations
-  '/notifications/configurations/organization/{eventId}/subscriptions':
+  '/notifications/configurations/organization/{eventType}/subscriptions':
     parameters:
-      - $ref: '#/components/parameters/eventId'
+      - $ref: '#/components/parameters/eventType'
     get:
       operationId: list-org-subscriptions
       summary: List org subscriptions
@@ -285,9 +285,9 @@ paths:
           $ref: '#/components/responses/NotFound'
       tags:
         - Org Configurations
-  '/notifications/configurations/organization/{eventId}/subscriptions/{subscriptionId}':
+  '/notifications/configurations/organization/{eventType}/subscriptions/{subscriptionId}':
     parameters:
-      - $ref: '#/components/parameters/eventId'
+      - $ref: '#/components/parameters/eventType'
       - $ref: '#/components/parameters/orgSubscriptionId'
     get:
       operationId: get-org-subscription
@@ -608,14 +608,15 @@ components:
       schema:
         type: string
         format: uuid
-    eventId:
-      name: eventId
+    eventType:
+      name: eventType
       in: path
       required: true
       description: Formatted string ID of the notification event.
       schema:
         type: string
         example: invoice-ready
+      x-speakeasy-param-computed: false
     NotificationFilter:
       name: filter
       description: Filters a collection of notifications.
@@ -947,6 +948,7 @@ components:
         signing_secret:
           description: Secret used to verify that an HTTP notification was sent by Kong.
           type: string
+          x-sensitive: true
       required:
         - id
         - name
@@ -961,6 +963,7 @@ components:
         signing_secret:
           description: Secret used to verify that an HTTP notification was sent by Kong.
           type: string
+          x-sensitive: true
       additionalProperties: false
       required:
         - signing_secret
@@ -1402,6 +1405,7 @@ components:
         event_type:
           description: Event type sent by this subscription.
           type: string
+          x-speakeasy-param-computed: false
         destination_ids:
           description: IDs of the destinations that receive this event. Deleting a destination removes its ID from this list. The subscription is deleted if no destinations remain.
           type: array

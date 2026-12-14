@@ -393,20 +393,4 @@ rows:
                 For any license questions, contact your sales representative.
             - q: Can I check my {{site.konnect_short_name}} usage metrics?
               a: |
-
-                Yes, you can check your {{site.konnect_short_name}} license usage through the **Organization** > **Plan and usage** {{site.konnect_short_name}} menu, 
-                or the `/kbilling/v1/usage` endpoint of the {{site.konnect_short_name}} API.
-
-                If using the API, pass an [access token](/konnect-api/#konnect-api-authentication) for your organization with the following command:
-
-                 ```sh
-                curl -X GET 'https://global.api.konghq.com/kbilling/v1/usage' \
-                  --header 'Authorization: Bearer $KONNECT_TOKEN' -s
-                ```
-
-                You can filter the report for any particular metric. For example, the see the total number of requests:
-                
-                ```sh
-                curl -X GET 'https://global.api.konghq.com/kbilling/v1/usage' \
-                  --header 'Authorization: Bearer $KONNECT_TOKEN' -s | jq .data.us.total_request_count
-                ```
+                Yes. In the {{site.konnect_short_name}} sidebar, click your organization name, click **Manage organization**, and then click the **Plan and usage** tab.

@@ -17,6 +17,25 @@ const PASSTHROUGH_VARIABLES = [
   "KONNECT_AI_GATEWAY_MIN_VERSION",
 ];
 
+function testsVariables(runtimeConfig) {
+  return Object.entries(process.env)
+    .filter(([key]) => key.startsWith("TESTS_"))
+    .map(([key, value]) => [key.replace("TESTS_", ""), value])
+    .filter(
+      ([variable]) =>
+        runtimeConfig.deploymentModel === "konnect" || variable !== "KONNECT_TOKEN"
+    );
+}
+
+export function containerOnlyVariables(runtimeConfig) {
+  const names = new Set();
+  for (const [variable] of testsVariables(runtimeConfig)) {
+    names.add(variable);
+    names.add(`DECK_${variable}`);
+  }
+  return names;
+}
+
 async function konnectRegion() {
   const filePath = path.resolve(__dirname, "../../app/_data/konnect_api_request.yml");
   const fileContent = await fs.readFile(filePath, "utf8");
@@ -84,17 +103,10 @@ export async function runtimeEnvironment(runtimeConfig) {
     }
   }
 
-  Object.entries(process.env)
-    .filter(([key]) => key.startsWith("TESTS"))
-    .forEach(([key, value]) => {
-      const variable = key.replace("TESTS_", "");
-
-      if (runtimeConfig.deploymentModel !== "konnect" && variable === "KONNECT_TOKEN") {
-        return;
-      }
-      environment[`DECK_${variable}`] = value;
-      environment[variable] = value;
-    });
+  for (const [variable, value] of testsVariables(runtimeConfig)) {
+    environment[`DECK_${variable}`] = value;
+    environment[variable] = value;
+  }
 
   if (version) {
     let versionConfig = runtimeConfig["versions"].find(
@@ -199,9 +211,9 @@ export async function setupRuntime(runtimeConfig, docker) {
 
   await setEnvVariable(container, "REALM_PATH", exportedRealmHostPath);
 
-  for (const variable of env) {
-    const [name, value] = variable.split("=");
-    if (name === "KONG_LICENSE_DATA") {
+  const containerOnly = containerOnlyVariables(runtimeConfig);
+  for (const [name, value] of Object.entries(environment)) {
+    if (name === "KONG_LICENSE_DATA" || containerOnly.has(name)) {
       continue;
     }
     await setEnvVariable(container, name, value);

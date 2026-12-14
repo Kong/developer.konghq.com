@@ -29,6 +29,19 @@ rows:
       - blocks:
         - type: card
           config:
+            title: kong-harnesses
+            description: |
+              kong-harnesses sets up and manages coding harnesses to work with {{site.ai_gateway_name}}. It manages
+              connection profiles, signs developers in, and builds managed settings for an organization's
+              computers.
+            icon: /assets/icons/code.svg
+            cta:
+              text:
+              url: /kong-harnesses/
+              align: end
+      - blocks:
+        - type: card
+          config:
             title: decK
             description: |
               decK is a command line tool that facilitates API Lifecycle Automation (APIOps) by offering a comprehensive toolkit of
