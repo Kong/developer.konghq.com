@@ -145,6 +145,7 @@ command: |
   fi
 expected:
   return_code: 0
+  message: 'Escalate to the shipping queue (urgency: 0.92)'
 render_output: false
 {% endvalidation %}
 <!--vale on-->
@@ -199,6 +200,7 @@ command: |
   fi
 expected:
   return_code: 0
+  message: 'Add to the general queue (urgency: 0.02)'
 render_output: false
 {% endvalidation %}
 <!--vale on-->
