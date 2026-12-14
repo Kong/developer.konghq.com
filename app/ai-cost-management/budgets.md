@@ -258,7 +258,7 @@ Disabling blocking lifts every block on that gateway at once, and leaves the att
 
 ### Create a blocking budget
 
-To create a budget that blocks requests in the {{site.konnect_short_name}} UI, select **Block requests** under **At the limit** when you [set up a budget](#set-up-a-budget).
+To create a budget that blocks requests in the {{site.konnect_short_name}} UI, add a **Block requests** action in the **Budget actions** section when you [set up a budget](#set-up-a-budget).
 
 To create a blocking budget with the API, set `posture` to `enforce`.
 For a complete walkthrough, see [Block AI requests at a budget limit](/ai-cost-management/block-requests-at-a-budget-limit/).
@@ -790,17 +790,17 @@ To create a sample budget:
 1. From the **User** dropdown menu, select the users that the budget tracks.
 1. In the **Spend limit** field, enter `500`.
 1. From the **Resets** dropdown menu, select "Monthly".
-1. *(Optional)* To [block requests at the limit](#block-requests-at-the-limit), under **At the limit**, select **Block requests**.
 1. *(Optional)* In the **Budget actions** section, from the **Choose an action** dropdown menu, select "Notification".
 1. *(Optional)* In the **Thresholds** field, enter `80`.
 1. *(Optional)* From the **Choose recipients or channels** dropdown menu, select "Affected user" and "Team manager".
+1. *(Optional)* To [block requests at the limit](#block-requests-at-the-limit), click **Add action**, then from the new **Choose an action** dropdown menu, select "Block requests".
 1. Click **Create budget**.
 
 An Express budget resets at the start of each calendar period in UTC.
 To share one limit across all the selected users or groups, select "Pooled cap" from the **Budget type** dropdown menu instead.
 When the scope is a group, the **Cap per** dropdown menu sets the field that splits the limit.
 
-To set the scope with filters, add labels, choose a reset anchor and time zone, or customize the alert message, click **Advanced** instead.
+To set the scope with filters, add labels, choose a reset anchor and time zone, set the priority, or customize the alert message, click **Advanced** instead.
 
 To create a notification channel, see [Set up a notification channel](/ai-cost-management/notification-channels/#set-up-a-notification-channel).
 
