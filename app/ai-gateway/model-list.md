@@ -31,6 +31,8 @@ related_resources:
     url: /ai-gateway/entities/ai-model/
   - text: AI Agent entity
     url: /ai-gateway/entities/ai-agent/
+  - text: AI MCP Server entity
+    url: /ai-gateway/entities/ai-mcp-server/
   - text: Passthrough format
     url: /ai-gateway/passthrough/
 ---
@@ -72,7 +74,13 @@ When both formats share a path, each harness sees only the AI Models in its own 
 
 The model list has one entry for each model alias, which is the name a client sends as `model`.
 The aliases are the values in [`config.route.model.values`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-route-model), or the AI Model name if you don't set any.
-Entries contain only the alias, so they don't include display names or prices.
+Entries are sorted by alias, and an alias that more than one AI Model uses appears once.
+
+The response uses the standard Anthropic or OpenAI list format, matching the request.
+Entries carry the alias only, so they don't include prices or other model details.
+Only the Anthropic format accepts the `limit`, `after_id`, and `before_id` query arguments.
+
+## Who sees which entries
 
 The list shows a caller only the AI Models that caller can use:
 
@@ -81,7 +89,7 @@ The list shows a caller only the AI Models that caller can use:
 * {{site.ai_gateway}} can't evaluate an access rule that depends on the request, such as one that reads `route.*` or `http.*`, for a list, so it shows that AI Model to every caller. To keep it off the list, [hide it](#hide-an-ai-model-from-the-list).
 
 AI Models that use the [passthrough format](/ai-gateway/passthrough/) don't appear.
-If every AI Model on a path uses the passthrough format, {{site.ai_gateway}} serves no list there and forwards the request to the provider's own model list.
+If every AI Model on a path uses the passthrough format, {{site.ai_gateway}} doesn't serve a list there and forwards the request to the provider's own model list.
 AI Models in formats other than Anthropic and OpenAI, such as Gemini or Bedrock, don't appear either.
 
 ## Hide an AI Model from the list
@@ -94,16 +102,16 @@ config:
     listed: false
 ```
 
-If every AI Model on a path is hidden, the path has no list.
+If every AI Model on a path is hidden, the path doesn't have a list.
 You can't turn off lists for a whole gateway.
 
-## Conflicts with an AI Agent
+## Conflicts with an AI Agent or MCP Server
 
-If an enabled [AI Agent](/ai-gateway/entities/ai-agent/) already serves `GET` requests at a list path, {{site.ai_gateway}} keeps the AI Agent and serves no list there.
-{{site.konnect_short_name}} shows a warning on the AI Agent that names the path.
+If an enabled [AI Agent](/ai-gateway/entities/ai-agent/) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) already serves `GET` requests at a list path, {{site.ai_gateway}} keeps the AI Agent or MCP Server and doesn't serve a list there.
+{{site.konnect_short_name}} shows a warning on it that names the path.
 To remove the warning, hide every AI Model on that path.
 
-An AI Agent on a broader path, such as `/`, isn't a conflict.
+An AI Agent or MCP Server on a broader path, such as `/`, isn't a conflict.
 The list's more specific path takes precedence.
 
 ## Limitations
