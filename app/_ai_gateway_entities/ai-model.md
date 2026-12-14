@@ -437,7 +437,7 @@ For the steps, see [Serve Claude subscriptions and company Claude models on one 
 ## Model list
 
 The model list shows coding harnesses such as Claude Code which AI Models they can use through {{site.ai_gateway}}.
-Set `config.model.listed` to `false` to keep an AI Model off the list while it keeps serving requests.
+Set `config.listed` to `false` to keep an AI Model off the list while it keeps serving requests.
 For the paths, contents, and access behavior, see [Model list](/ai-gateway/model-list/).
 
 ## Attach AI Policies

@@ -54,13 +54,13 @@ columns:
     key: path
 rows:
   - format: Anthropic
-    path: "`<base>/v1/models`"
+    path: "`BASE_PATH/v1/models`"
   - format: OpenAI
-    path: "`<base>/models`"
+    path: "`BASE_PATH/models`"
 {% endtable %}
 
-`<base>` is the path the AI Model is declared on, or `/` if it has none.
-The list at `/` shows only the AI Models declared on `/`, not every AI Model on the gateway.
+`BASE_PATH` is the path the AI Model is declared on, without a trailing slash. If it has none, leave `BASE_PATH` empty, so the paths are `/v1/models` and `/models`.
+The list at the root path shows only the AI Models declared on the root path, not every AI Model on the gateway.
 For example, an Anthropic-format AI Model declared on `/claude-code` appears at `/claude-code/v1/models`.
 An AI Model with both formats appears on both lists, and an AI Model declared on several paths appears on each of them.
 
@@ -94,12 +94,11 @@ AI Models in formats other than Anthropic and OpenAI, such as Gemini or Bedrock,
 
 ## Hide an AI Model from the list
 
-To keep an AI Model off every list while it keeps serving requests, set `listed` to `false` in its `config.model`:
+To keep an AI Model off every list while it keeps serving requests, set `config.listed` to `false`:
 
 ```yaml
 config:
-  model:
-    listed: false
+  listed: false
 ```
 
 If every AI Model on a path is hidden, the path doesn't have a list.
