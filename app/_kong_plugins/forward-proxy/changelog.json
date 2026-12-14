@@ -18,6 +18,18 @@
       "scope": "Plugin"
     }
   ],
+  "3.15.0.11": [
+    {
+      "message": "Fixed an issue where streamed responses arrived in large batches. The plugin now flushes each chunk of `text/event-stream` responses, and of chunked responses when `response_buffering` is `false`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin returned an upstream connection to the pool after it could not forward the whole response.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.14.0.0": [
     {
       "message": "`https_verify` is now enabled by default. This option\nverifies the upstream server certificate presented after the plugin\nestablishes a `CONNECT` tunnel through the proxy.\n",
