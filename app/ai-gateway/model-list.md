@@ -86,11 +86,17 @@ The list shows a caller only the AI Models that caller can use:
 
 * The list matches the same hosts and headers and uses the same authentication as the AI Model's routes, so an AI Model on an internal host doesn't appear on the list of a public host. If none of the AI Models on a path require authentication, the list is public.
 * [Access rules](/ai-gateway/entities/ai-model/#access-control) and [Access Policy Engine](/ai-gateway/access-policy-engine/) rules apply to the list. A public list shows only AI Models without access rules.
-* {{site.ai_gateway}} can't evaluate an access rule that depends on the request, such as one that reads `route.*` or `http.*`, for a list, so it shows that AI Model to every caller. To keep it off the list, [hide it](#hide-an-ai-model-from-the-list).
 
-AI Models that use the [passthrough format](/ai-gateway/passthrough/) don't appear.
-If every AI Model on a path uses the passthrough format, {{site.ai_gateway}} doesn't serve a list there and forwards the request to the provider's own model list.
-AI Models in formats other than Anthropic and OpenAI, such as Gemini or Bedrock, don't appear either.
+{:.warning}
+> **Request-dependent access rules aren't enforced on the list.**
+> {{site.ai_gateway}} can't evaluate an access rule that depends on the request, such as one that reads `route.*` or `http.*`, for a list, so it shows that AI Model to every caller.
+> To keep it off the list, [hide it](#hide-an-ai-model-from-the-list).
+
+{:.info}
+> AI Models that use the [passthrough format](/ai-gateway/passthrough/) don't appear.
+>
+> If every AI Model on a path uses the passthrough format, {{site.ai_gateway}} doesn't serve a list there and forwards the request to the provider's own model list.
+> AI Models in formats other than Anthropic and OpenAI, such as Gemini or Bedrock, don't appear either.
 
 ## Hide an AI Model from the list
 
@@ -102,7 +108,9 @@ config:
 ```
 
 If every AI Model on a path is hidden, the path doesn't have a list.
-You can't turn off lists for a whole gateway.
+
+{:.info}
+> You can't turn off lists for a whole gateway.
 
 ## Conflicts with an AI Agent or MCP Server
 
