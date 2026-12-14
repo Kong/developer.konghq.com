@@ -59,7 +59,8 @@ rows:
     path: "`BASE_PATH/models`"
 {% endtable %}
 
-`BASE_PATH` is the path the AI Model is declared on, without a trailing slash. If it has none, leave `BASE_PATH` empty, so the paths are `/v1/models` and `/models`.
+`BASE_PATH` is the path the AI Model is declared on, without a trailing slash.
+If it has none, leave `BASE_PATH` empty, so the paths are `/v1/models` and `/models`.
 The list at the root path shows only the AI Models declared on the root path, not every AI Model on the gateway.
 For example, an Anthropic-format AI Model declared on `/claude-code` appears at `/claude-code/v1/models`.
 An AI Model with both formats appears on both lists, and an AI Model declared on several paths appears on each of them.
@@ -82,9 +83,11 @@ Only the Anthropic format accepts the `limit`, `after_id`, and `before_id` query
 
 ## Access to the list
 
-The list shows a caller only the AI Models that caller can use:
+The model list shows a caller only the AI Models that caller can use:
 
-* The list matches the same hosts and headers and uses the same authentication as the AI Model's routes, so an AI Model on an internal host doesn't appear on the list of a public host. If none of the AI Models on a path require authentication, the list is public.
+* The list uses the same hosts, headers, and authentication as the AI Model's routes, so an AI Model on an internal host doesn't appear on the list of a public host.
+* An AI Model without an AI Auth Strategy has a public list.
+* {{site.ai_gateway}} builds a separate list for each set of AI Auth Strategies, so give the AI Models on one path the same strategies. If the sets differ, the path serves only one of the lists.
 * [Access rules](/ai-gateway/entities/ai-model/#access-control) and [Access Policy Engine](/ai-gateway/access-policy-engine/) rules apply to the list. A public list shows only AI Models without access rules.
 
 {:.warning}
@@ -93,7 +96,7 @@ The list shows a caller only the AI Models that caller can use:
 > To keep it off the list, [hide it](#hide-an-ai-model-from-the-list).
 
 AI Models that use the [passthrough format](/ai-gateway/passthrough/) don't appear.
-If every AI Model on a path uses the passthrough format, {{site.ai_gateway}} doesn't serve a list there and forwards the request to the provider's own model list.
+If every AI Model on a path uses the passthrough format, {{site.ai_gateway}} doesn't serve a list there, and the request goes to the passthrough upstream like any other request.
 AI Models in formats other than Anthropic and OpenAI, such as Gemini or Bedrock, don't appear either.
 
 ## Hide an AI Model from the list
@@ -108,16 +111,13 @@ config:
 If every AI Model on a path is hidden, the path doesn't have a list.
 
 {:.info}
-> You can't turn off lists for a whole gateway.
+> The model list is always on for a gateway. To remove an AI Model from it, hide the AI Model.
 
 ## Conflicts with an AI Agent or MCP Server
 
 If an enabled [AI Agent](/ai-gateway/entities/ai-agent/) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) already serves `GET` requests at a list path, {{site.ai_gateway}} keeps the AI Agent or MCP Server and doesn't serve a list there.
-{{site.konnect_short_name}} shows a warning on it that names the path.
+{{site.konnect_short_name}} shows a warning on the AI Agent or MCP Server that names the path.
 To remove the warning, hide every AI Model on that path.
-
-An AI Agent or MCP Server on a broader path, such as `/`, isn't a conflict.
-The list's more specific path takes precedence.
 
 ## Limitations
 
