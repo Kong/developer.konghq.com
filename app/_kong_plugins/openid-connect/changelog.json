@@ -93,6 +93,48 @@
       "scope": "Plugin"
     }
   ],
+  "3.16.0.5": [
+    {
+      "message": "Fixed an inconsistent default value of the `principals` field of the OpenID Connect plugin and the Konnect Application Auth OpenID Connect strategy, caused by an undetermined plugin loading order.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where an invalid JSON response from the JWKS discovery endpoint caused an unhandled error instead of a proper error message. If you rely on the previous error in tests or client code, update them accordingly before upgrading to this version.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where user info requests always failed when the issuer was `https://www.paypal.com`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a key from the previous JWKS could replace the current key with the same `x5t` during key rotation.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where claim headers added to upstream requests remained unavailable to later plugins after an earlier read returned no value.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a request that fell back to the anonymous Consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where DPoP proof validation accepted a private key in the `jwk` header and failed on an unsupported key type.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed `proof_of_possession_mtls: optional` so that it verifies only tokens with the certificate hash claim. Certificate-bound tokens now require a valid certificate, and other tokens skip mTLS verification.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.15.0.0": [
     {
       "message": "Added `proof_of_possession_mtls_from_header` for mTLS PoP validation via HTTP header when TLS is pre-terminated by downstream.",
