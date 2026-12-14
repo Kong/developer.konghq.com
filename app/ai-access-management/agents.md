@@ -59,7 +59,7 @@ An [agent](/ai-gateway/entities/ai-agent/) is a software system that uses AI to 
 When an agent calls your {{site.ai_gateway}} models and MCP servers, it needs its own identity. By creating an agent identity, you can control what it reaches and see what it spends without sharing the credentials of the users who manage it.
 {{site.ai_gateway}} attributes the calls made through the gateway with the agent's credentials to the agent.
 
-Agent identites are not the same as AI Agent entities. 
+Agent identities are not the same as AI Agent entities. 
 Agent identities only covers cases where the agent is the caller. 
 When the agent is the destination that other users or tools need to call, see [AI Agent](/ai-gateway/entities/ai-agent/) to create an agent and expose it through {{site.ai_gateway}}.
 
