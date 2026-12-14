@@ -112,6 +112,10 @@ on-prem:
         # The documented on-prem KongLicense prereq reads ./license.json from
         # the container's working directory (.workspace, see runtimes.js).
         - 'printf "%s" "$KONG_LICENSE_DATA" > ./license.json'
+        # Event Gateway pages read ./event-gateway-license.jws from the same
+        # directory. Best effort: an unset variable writes no file and exits
+        # 0, so on-prem operator pages without the license still run.
+        - 'if [ -n "$KONG_EVENT_GATEWAY_LICENSE" ]; then printf "%s" "$KONG_EVENT_GATEWAY_LICENSE" > ./event-gateway-license.jws; fi'
     cleanup:
       commands:
         - k3d cluster delete operator-test
