@@ -89,6 +89,7 @@ sections:
       - path: /ai-management/
       - path: /ai-management/roles-and-permissions/
       - path: /ai-management/observability/
+      - path: /ai-observability/
   - title: "{{site.ai_gateway}} providers"
     items:
       - path: /ai-gateway/ai-providers/**/*
