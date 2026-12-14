@@ -14,7 +14,7 @@
 
 ### Repository URLs
 
-Git Sync connects to remote repositories over HTTP or HTTPS only. Insomnia doesn't use SSH keys, so enter the HTTPS clone URL of your repository, not the SSH URL. For example, for Azure DevOps:
+Git Sync connects to remote repositories over HTTPS only. Insomnia doesn't use SSH keys, so enter the HTTPS clone URL of your repository, not the SSH URL. For example, for Azure DevOps:
 
 * Use `https://dev.azure.com/ORG/PROJECT/_git/REPO`.
 * Don't use `git@ssh.dev.azure.com:v3/ORG/PROJECT/REPO`.
@@ -63,6 +63,6 @@ When Git asks for a password, enter a personal access token. After this, Insomni
 
 To use Git Sync with an Azure DevOps repository, use one of these authentication methods:
 
-* **System Git Credentials with GCM** (recommended): Install [Git Credential Manager](#git-credential-manager) and select **System Git Credentials** for the project.
+* **System Git Credentials with GCM** (recommended): Install [Git Credential Manager](#git-credential-manager) and navigate to **Credentials** > **System Git Credentials** in the preferences settings for the project.
 * **Access Token**: Create an Azure DevOps [personal access token](https://learn.microsoft.com/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate) with the **Code (Read & Write)** scope, then add it as an **Access Token** credential.
-* **System Git Credentials with another helper**: Store a personal access token in your system credential store from a terminal, as described in [Other credential helpers](#other-credential-helpers), then select **System Git Credentials** for the project.
+* **System Git Credentials with another helper**: Store a personal access token in your system credential store from a terminal, as described in [Other credential helpers](#other-credential-helpers), then navigate to **Credentials** > **System Git Credentials** in the preferences settings for the project.

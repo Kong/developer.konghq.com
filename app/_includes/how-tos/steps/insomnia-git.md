@@ -8,5 +8,5 @@
     * [Bitbucket Server](https://confluence.atlassian.com/bitbucketserver/personal-access-tokens-939515499.html)
     * [Azure DevOps](https://docs.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate). Use the **Code (Read & Write)** scope.
 
-    To use the credential helper on your computer instead of a token, select **System Git Credentials**. For more information, see [System Git Credentials](/insomnia/storage/#system-git-credentials).
+    To use the credential helper on your computer instead of a token, navigate to **Credentials** > **System Git Credentials** in the preferences settings. For more information, see [System Git Credentials](/insomnia/storage/#system-git-credentials).
 1. If needed, select a branch.

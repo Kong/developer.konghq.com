@@ -18,15 +18,15 @@ tldr:
 
 faqs:
   - q: Where does Insomnia get Git credentials from?
-    a: Insomnia uses the credential that you selected during Git Sync setup. If you select **System Git Credentials**, Insomnia gets credentials from the Git credential helper on your computer.
+    a: Insomnia uses the credential that you selected during Git Sync setup. If you navigate to **Credentials** > **System Git Credentials** in the preferences settings, Insomnia gets credentials from the Git credential helper on your computer.
   - q: Can Insomnia use my existing local Git configuration for authentication?
     a: |
-      Yes. Select **System Git Credentials** for the project. Insomnia runs `git credential fill` and uses the credential that your Git credential helper returns for the repository host. Insomnia doesn't use SSH keys, so the repository URL must use HTTPS.
+      Yes. Navigate to **Credentials** > **System Git Credentials** in the preferences settings for the project. Insomnia runs `git credential fill` and uses the credential that your Git credential helper returns for the repository host. Insomnia doesn't use SSH keys, so the repository URL must use HTTPS.
 
       If authentication fails, check that Git is installed, that a credential helper is configured, and that you have access to the repository. For more information, see [System Git Credentials](/insomnia/storage/#system-git-credentials).
   - q: How do I use Git Sync with Azure DevOps?
     a: |
-      Use the HTTPS clone URL of the repository, for example `https://dev.azure.com/ORG/PROJECT/_git/REPO`. To authenticate, **System Git Credentials** with Git Credential Manager is recommended. You can also use an Azure DevOps personal access token with the **Code (Read & Write)** scope as an **Access Token** credential. For more information, see [Azure DevOps](/insomnia/storage/#azure-devops).
+      Use the HTTPS clone URL of the repository, for example `https://dev.azure.com/ORG/PROJECT/_git/REPO`. To authenticate, navigate to **Credentials** > **System Git Credentials** in the preferences settings. You can also use an Azure DevOps personal access token with the **Code (Read & Write)** scope as an **Access Token** credential. For more information, see [Azure DevOps](/insomnia/storage/#azure-devops).
   - q: Why don’t my private repositories appear when configuring Git credentials?
     a: |
       Repository visibility depends on how you authenticate with GitHub.
@@ -53,7 +53,7 @@ related_resources:
 ---
 Insomnia Git Sync lets you store and version Insomnia project data in an external Git repository. To push and pull changes, Insomnia requires credentials that authenticate with your Git provider. For example, GitHub, GitLab, Bitbucket, or Azure DevOps.
 
-Insomnia connects to repositories over HTTPS only, so use the HTTPS clone URL of your repository. To use the credentials from the Git credential helper on your computer instead of adding a credential to Insomnia, select **System Git Credentials** for the project. For more information, see [System Git Credentials](/insomnia/storage/#system-git-credentials).
+Insomnia connects to repositories over HTTPS only, so use the HTTPS clone URL of your repository. To use the credentials from the Git credential helper on your computer instead of adding a credential to Insomnia, navigate to **Credentials** > **System Git Credentials** in the preferences settings for the project. For more information, see [System Git Credentials](/insomnia/storage/#system-git-credentials).
 
 You can configure Git credentials:
 - In **Insomnia Preferences**
