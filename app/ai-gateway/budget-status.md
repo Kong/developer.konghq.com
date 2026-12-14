@@ -198,26 +198,6 @@ rows:
 
 {% endtable %}
 
-### Errors
-
-{% table %}
-columns:
-
-  - { title: Status, key: status }
-  - { title: Cause, key: cause }
-
-rows:
-
-  - { status: "`401`", cause: "The request has no valid credential." }
-  - { status: "`403`", cause: "The caller doesn't resolve to a Kong Identity principal. See [Requirements for developers](#requirements-for-developers)." }
-  - { status: "`405`", cause: "The method isn't `GET`." }
-  - { status: "`503`", cause: "The data plane couldn't read the budgets from {{site.ai_cost_management}}. The `Retry-After` header says when to try again." }
-
-{% endtable %}
-
-Error responses have a JSON body with an `error` object that holds `type` and `message`.
-A client shows its last good answer, marked as stale, until a new request succeeds.
-
 ## Limitations
 
 * Budget status works only with {{site.konnect_short_name}} data planes.
