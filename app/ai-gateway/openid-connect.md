@@ -1245,6 +1245,7 @@ Some identity providers require an actor token to be present for certain token e
 
 Configure [`config.token_exchange.request.actor_token`](/plugins/openid-connect/reference/#schema--config-token-exchange-request-actor-token) to include an actor token in the exchange request.
 
+Set [`config.token_exchange.request.actor_token.source`](/plugins/openid-connect/reference/#schema--config-token-exchange-request-actor-token-source) to `header` or `config` to supply an actor token.
 Use [`config.token_exchange.request.actor_token.type`](/plugins/openid-connect/reference/#schema--config-token-exchange-request-actor-token-type) to set the token type identifier sent as `actor_token_type`.
 This defaults to `urn:ietf:params:oauth:token-type:access_token`.
 
