@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - access-control
+  - rbac
 tldr:
   q: How do I recreate Kong's default RBAC roles (`super-admin`, `admin`, `read-only`) in the default workspace after they've been deleted?
   a: |

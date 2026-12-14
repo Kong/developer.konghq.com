@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
 tldr:
   q: How do I add the data plane pod name to the log produced by a {{site.base_gateway}} logging plugin to identify which {{site.base_gateway}} pod processed the request?
   a: |

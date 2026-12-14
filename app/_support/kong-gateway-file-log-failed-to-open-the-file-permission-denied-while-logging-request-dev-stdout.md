@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: file-log plugin documentation
     url: /plugins/file-log/
+tags:
+  - logging
+  - troubleshooting
 tldr:
   q: Why does the file-log plugin return a "Permission denied" error when logging to /dev/stdout?
   a: |

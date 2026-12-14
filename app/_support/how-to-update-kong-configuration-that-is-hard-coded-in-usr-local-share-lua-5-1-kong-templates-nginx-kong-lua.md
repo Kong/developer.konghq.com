@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - helm
+  - nginx
 tldr:
   q: How do I override Nginx configuration hard-coded in `/usr/local/share/lua/5.1/kong/templates/nginx_kong.lua` when using the Kong Helm chart?
   a: |

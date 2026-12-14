@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - kong-manager
+  - openid-connect
 tldr:
   q: How do I force a login into my IdP after an Admin logs out of Kong Manager, instead of Kong Manager silently logging them back in?
   a: |

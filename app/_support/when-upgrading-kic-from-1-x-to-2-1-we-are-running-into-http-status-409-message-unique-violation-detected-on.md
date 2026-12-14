@@ -12,6 +12,8 @@ related_resources:
     url: /kubernetes-ingress-controller/faq/upgrading-ingress-controller/
   - text: the KIC CHANGELOG
     url: https://github.com/Kong/kubernetes-ingress-controller/blob/main/CHANGELOG.md
+tags:
+  - upgrade
 tldr:
   q: 'Why do we get an HTTP status 409 "UNIQUE violation detected" error when upgrading KIC directly from 1.x to 2.1+?'
   a: |

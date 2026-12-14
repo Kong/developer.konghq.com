@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: "`route_validation_strategy` configuration"
     url: "/gateway/configuration/#route-validation-strategy"
+tags:
+  - routing
 tldr:
   q: Why does Kong show an "API route collides with an existing API" error when creating a new route?
   a: |

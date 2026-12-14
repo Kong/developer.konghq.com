@@ -12,6 +12,9 @@ related_resources:
     url: /kubernetes-ingress-controller/reference/feature-gates/
   - text: Kubernetes Ingress Controller CHANGELOG
     url: https://github.com/Kong/kubernetes-ingress-controller/blob/main/CHANGELOG.md#300
+tags:
+  - consumer
+  - troubleshooting
 tldr:
   q: Why does creating a consumer with ACL groups in a second {{site.kic_product_name}} workspace fail with `creating consumer failed due existing 'acls' entity references this 'consumers' entity`?
   a: |

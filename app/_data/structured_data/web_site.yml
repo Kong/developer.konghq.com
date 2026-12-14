@@ -1,0 +1,7 @@
+"@type": WebSite
+"@id": https://developer.konghq.com/#website
+name: Kong Developer
+url: https://developer.konghq.com/
+inLanguage: en
+publisher:
+  "@id": https://konghq.com/#organization

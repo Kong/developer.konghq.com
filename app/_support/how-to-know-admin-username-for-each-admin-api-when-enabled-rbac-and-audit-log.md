@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - audit-logging
+  - rbac
 tldr:
   q: How do I know which Kong admin sent an Admin API request when RBAC and audit log are enabled?
   a: |

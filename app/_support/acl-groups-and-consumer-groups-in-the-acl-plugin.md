@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: information about consumer groups
     url: /gateway/entities/consumer-group/
+tags:
+  - access-control
 tldr:
   q: What's the difference between ACL groups and Consumer Groups in the ACL plugin?
   a: |

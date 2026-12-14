@@ -8,6 +8,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
 tldr:
   q: How can we log more information about client certificates used in requests in the kong access log?
   a: |

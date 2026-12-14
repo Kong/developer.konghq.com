@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - license
 tldr:
   q: What log messages are shown for expiring/expired licenses?
   a: |

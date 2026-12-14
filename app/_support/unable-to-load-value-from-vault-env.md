@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - secrets-management
+  - troubleshooting
+  - vault
 tldr:
   q: Why does Kong return "could not get value from external vault (no value found)" when loading a secret from the `env` vault backend?
   a: |

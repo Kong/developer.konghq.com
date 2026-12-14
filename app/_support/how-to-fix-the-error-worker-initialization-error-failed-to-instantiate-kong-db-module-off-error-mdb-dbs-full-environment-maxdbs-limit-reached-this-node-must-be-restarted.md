@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - nginx
+  - troubleshooting
 tldr:
   q: "Why does {{site.base_gateway}} 3.10.0.2 fail to start with a \"MDB_DBS_FULL: Environment maxdbs limit reached\" worker initialization error after upgrading with a custom Nginx template?"
   a: |

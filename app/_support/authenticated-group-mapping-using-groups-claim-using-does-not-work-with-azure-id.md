@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
 tldr:
   q: Why doesn't OIDC authenticated group mapping work with the `groups` claim in Azure AD?
   a: |

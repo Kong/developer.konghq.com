@@ -3,6 +3,9 @@ title: "{{site.base_gateway}}: Connections intended for websocket route are rout
 content_type: support
 published: false
 description: To force the request to use the websocket route we need to add some differentiator to the route.
+tags:
+  - routing
+  - websocket
 tldr:
   q: Why do connections intended for my websocket route get routed to an equivalent HTTP route instead?
   a: |

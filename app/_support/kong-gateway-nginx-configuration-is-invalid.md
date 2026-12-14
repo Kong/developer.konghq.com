@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: "Custom Nginx templates reference"
     url: "/gateway/nginx-directives/#custom-nginx-templates"
+tags:
+  - nginx
+  - troubleshooting
 tldr:
   q: Why do I see an "nginx configuration is invalid" error when starting Kong with a custom template?
   a: |

@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - dev-portal-customization
 tldr:
   q: Can the order of spec items be changed in the Developer Portal?
   a: |

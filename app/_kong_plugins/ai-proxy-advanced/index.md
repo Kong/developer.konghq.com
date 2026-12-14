@@ -88,7 +88,7 @@ faqs:
   - q: Can I override authentication values from the request?
     a: |
       Yes, but only if [`config.targets.auth.allow_override`](./reference/#schema--config-targets-auth-allow-override) is set to `true` in the plugin configuration.
-      When enabled, this allows request-level auth parameters (such as API keys or bearer tokens) to override the static values defined in the plugin.
+      When enabled, this allows request-level auth parameters (like API keys or bearer tokens) to override the static values defined in the plugin.
 
   - q: What algorithm does `ai-proxy-advanced` use for selecting the lowest latency target?
     a: |
@@ -151,6 +151,9 @@ AI Proxy Advanced supports several load balancing algorithms for distributing re
 The [AI load balancer](/ai-gateway/load-balancing/) supports configurable retries, timeouts, and failover to different models when a target is unavailable.
 
 {% new_in 3.10 %} Fallback works across targets with any supported format. You can mix providers freely, for example OpenAI and {{ site.mistral }}. Earlier versions require compatible formats between fallback targets. For configuration details, see [Retry and fallback configuration](/ai-gateway/load-balancing/#retry-and-fallback).
+
+{:.warning}
+> The plugin takes timeouts and retries only from `config.balancer`. It ignores the timeouts and retries of the Gateway Service. For the defaults, see [Retry and fallback configuration](/ai-gateway/load-balancing/#retry-and-fallback-configuration).
 
 {:.success}
 > Client errors don't trigger failover.

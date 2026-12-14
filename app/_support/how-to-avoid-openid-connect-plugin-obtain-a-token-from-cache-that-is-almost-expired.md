@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - caching
+  - openid-connect
 tldr:
   q: How do I avoid the OpenID Connect plugin obtaining a token from cache that is almost expired?
   a: |

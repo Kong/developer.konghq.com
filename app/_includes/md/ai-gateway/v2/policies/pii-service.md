@@ -1,11 +1,11 @@
 Kong publishes the AI PII Anonymizer service as public Docker images. Each image includes a built-in NLP model and is tagged using the `version-lang_code` format. For example:
 
-* `ai-pii-service:v0.3.1-en`: English model, version 0.3.1
-* `ai-pii-service:v0.3.1-it`: Italian model, version 0.3.1
-* `ai-pii-service:v0.3.1-fr`: French model, version 0.3.1
+* `ai-pii-service:v0.4.0-en`: English model, version 0.4.0
+* `ai-pii-service:v0.4.0-it`: Italian model, version 0.4.0
+* `ai-pii-service:v0.4.0-fr`: French model, version 0.4.0
 
 {:.info}
-> All models are bundled into a single image per version, tagged using the format `v<version>`. For example: `v0.3.1`
+> All models are bundled into a single image per version, tagged using the format `v<version>`. For example: `v0.4.0`
 > If you need to add or modify models, edit the configuration file at `ai_pii_service/nlp_engine_conf.yml`.
 
 {% if include.show_endpoints %}
@@ -38,6 +38,29 @@ You can define an array of custom patterns on a per-request basis.
 Only regex patterns are supported, and all fields are required: `name`, `regex`, and `score`.
 
 The `name` must be unique for each pattern.
+
+The {{include.policy_name}} Policy accepts any value in `regex` when you save the configuration, including an expression that doesn't compile.
+The PII service compiles each pattern with Python's [`re` module](https://docs.python.org/3/library/re.html) when it handles a request.
+It rejects the request if a pattern is invalid.
+Test each regular expression against Python's `re` module before you deploy it.
+
+#### How the score works
+
+The `score` is the confidence value that a custom pattern assigns to its matches.
+The score matters when a custom pattern and a built-in entity type (like `email` or `nrp`), match the same text. In that case:
+
+* The plugin uses the higher score.
+* If scores are equal, the custom pattern takes precedence over the built-in entity. 
+
+If no built-in entity matches the same text, the plugin redacts a custom pattern's matches at any score above `0`.
+
+If the built-in type has the higher score and isn't in `anonymize`, the text isn't sanitized.
+To prevent this, set `score` to `1` or add the built-in type to `anonymize`.
+
+For example, the pattern `TCK-[0-9]{5}` with `anonymize: [custom]` matches `My ticket is TCK-12345 please help`, and the built-in `nrp` type also matches `TCK-12345`:
+
+* With `score: 0.5`, `TCK-12345` isn't redacted, because `nrp` has the higher score.
+* With `score: 1`, `TCK-12345` is redacted as a custom pattern.
 
 ### Fields that can be anonymized
 
@@ -78,7 +101,7 @@ docker pull kong/ai-pii-service:TAG
 Replace `TAG` with the appropriate version and language code, such as:
 
 ```bash
-docker pull kong/ai-pii-service:v0.3.1-en
+docker pull kong/ai-pii-service:v0.4.0-en
 ```
 
 #### Run the AI PII service as a standalone container
@@ -86,7 +109,7 @@ docker pull kong/ai-pii-service:v0.3.1-en
 To run the image directly, without a `Dockerfile`:
 
 ```bash
-docker run -d kong/ai-pii-service:v0.3.1-en
+docker run -d kong/ai-pii-service:v0.4.0-en
 ```
 
 #### AI PII service Dockerfile usage
@@ -94,7 +117,7 @@ docker run -d kong/ai-pii-service:v0.3.1-en
 Alternatively, to use an image in a `Dockerfile`, reference it as follows:
 
 ```dockerfile
-FROM kong/ai-pii-service:v0.3.1-en
+FROM kong/ai-pii-service:v0.4.0-en
 ```
 
 ### Available language tags

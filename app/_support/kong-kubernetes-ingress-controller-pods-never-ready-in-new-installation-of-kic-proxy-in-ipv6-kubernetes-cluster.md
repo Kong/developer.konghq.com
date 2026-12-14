@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: "Kong/kubernetes-ingress-controller PR #5139"
     url: https://github.com/Kong/kubernetes-ingress-controller/pull/5139
+tags:
+  - kubernetes
+  - troubleshooting
 tldr:
   q: Why do {{site.kic_product_name}} pods never become ready on a fresh install in an IPv6-only Kubernetes cluster?
   a: |

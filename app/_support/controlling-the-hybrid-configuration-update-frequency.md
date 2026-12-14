@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: "`db_update_frequency` configuration reference"
     url: /gateway/configuration/#db-update-frequency
+tags:
+  - hybrid-mode
 tldr:
   q: How can I control the frequency of configuration updates between the Control Plane and Data Plane in Kong Hybrid mode?
   a: |

@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - aws
 tldr:
   q: How do I configure the Kong AWS Lambda plugin to return the same 4xx status codes sent by an AWS Lambda function back to the client?
   a: |

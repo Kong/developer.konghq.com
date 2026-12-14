@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - auth0
+  - authentication
+  - openid-connect
 tldr:
   q: Why does Auth0 return an invalid bearer token that fails the OIDC plugin's consumer claim mapping?
   a: |

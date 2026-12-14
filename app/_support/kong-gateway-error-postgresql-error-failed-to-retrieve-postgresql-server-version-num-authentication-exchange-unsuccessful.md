@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 published: false
+tags:
+  - database
 tldr:
   q: "Why does {{site.base_gateway}} show \"failed to retrieve PostgreSQL server_version_num: authentication exchange unsuccessful\" on startup?"
   a: |

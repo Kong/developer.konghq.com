@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - security
 tldr:
   q: How do I disable SSL ciphers I don't want, as many are enabled by default?
   a: |

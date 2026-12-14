@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - performance
+  - upgrade
 tldr:
   q: Why did {{site.base_gateway}} 3.10.0.0 and 3.10.0.1 introduce a performance regression?
   a: |

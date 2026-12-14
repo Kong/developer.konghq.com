@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - audit-logging
 tldr:
   q: What is the sort order of the Audit Log API response?
   a: |

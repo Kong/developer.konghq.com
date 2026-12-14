@@ -28,6 +28,18 @@
       "scope": "Plugin"
     }
   ],
+  "3.16.0.5": [
+    {
+      "message": "Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `kong migrations finish` could fail when a plugin configuration has no `redis` object in the database.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.15.0.0": [
     {
       "message": "Fixed an issue where the cache management Admin API did not work when the `redis` strategy configuration was provided via a partial.",
@@ -52,6 +64,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.15.0.11": [
+    {
+      "message": "Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses with `Cache-Control: public`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.14.0.17": [
     {
       "message": "Security: Fixed CVE-2026-92558 by fixing cache key generation, preventing cached responses from being served to the wrong request.",
@@ -69,6 +88,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.14.0.21": [
+    {
+      "message": "Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.13.0.12": [
     {
       "message": "Fixed CVE-2026-92558 by fixing cache key generation, preventing cached responses from being served to the wrong request.",
@@ -82,6 +108,13 @@
     },
     {
       "message": "Fixed CVE-2026-92443 by not caching authenticated responses, preventing them from being served to unauthenticated callers.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.13.0.15": [
+    {
+      "message": "Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
       "type": "bugfix",
       "scope": "Plugin"
     }

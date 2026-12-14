@@ -8,6 +8,11 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - ai
+  - ai-proxy
+  - errors
+  - troubleshooting
 tldr:
   q: Why does the AI Proxy plugin log `content-type header does not match request body`, and how do I resolve it?
   a: |

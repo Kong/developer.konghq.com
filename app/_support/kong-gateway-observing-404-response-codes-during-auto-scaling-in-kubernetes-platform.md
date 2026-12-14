@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: Configure liveness, readiness, and startup probes
     url: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#configure-probes
+tags:
+  - kubernetes
 tldr:
   q: Why does {{site.base_gateway}} return brief 404 responses when new pods are created during Kubernetes auto-scaling?
   a: |

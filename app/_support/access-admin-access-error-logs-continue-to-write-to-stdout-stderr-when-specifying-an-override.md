@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - docker
+  - logging
 tldr:
   q: Why do my access and error logs keep writing to `stdout`/`stderr` even after I set `KONG_PROXY_ACCESS_LOG` and `KONG_PROXY_ERROR_LOG` to a different path?
   a: |

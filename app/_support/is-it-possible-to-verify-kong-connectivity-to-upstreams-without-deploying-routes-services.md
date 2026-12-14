@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: badssl.com
     url: https://badssl.com
+tags:
+  - tls
 tldr:
   q: Is it possible to verify Kong connectivity to Upstreams without deploying Routes/Services?
   a: |

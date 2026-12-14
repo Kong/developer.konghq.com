@@ -82,7 +82,7 @@ source_files = ["review-rules/overload.md"]
 [[review.packs]]
 name = "How-tos"
 paths = ["app/_how-tos/**/*.md"]
-source_files = ["review-rules/how-to.md", "/docs/ui-steps-standards.md"]
+source_files = ["review-rules/how-to.md", "review-rules/overload.md", "/docs/ui-steps-standards.md"]
 
 [[review.packs]]
 name = "Plugins and references"
@@ -141,3 +141,22 @@ paths = [
   "!api-specs/**",
 ]
 source_files = ["review-rules/ui-inventory.md"]
+
+[[review.packs]]
+name = "Support articles"
+paths = [
+  "app/_support/**/*.md",
+  "!app/_support/security/**",
+]
+source_files = ["review-rules/support.md"]
+
+[[review.packs]]
+name = "CLI help claims (pilot)"
+paths = [
+  "app/kong-harnesses/**/*.md",
+  "app/_how-tos/kong-harnesses/**/*.md",
+  "app/_how-tos/ai-gateway/**/*.md",
+  "app/_includes/kong-harnesses/**/*.md",
+  "!app/_includes/kong-harnesses/help/**",
+]
+source_files = ["review-rules/cli-help-claims.md"]

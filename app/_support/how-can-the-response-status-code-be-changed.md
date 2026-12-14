@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - status
 tldr:
   q: How can the response status code be changed?
   a: |

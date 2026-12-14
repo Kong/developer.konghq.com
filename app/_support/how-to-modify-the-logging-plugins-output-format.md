@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: File Log plugin log format documentation
     url: /plugins/file-log/#log-format
+tags:
+  - logging
 tldr:
   q: How do I nest a logging plugin's output under a custom top-level element using `custom_fields_by_lua`?
   a: |

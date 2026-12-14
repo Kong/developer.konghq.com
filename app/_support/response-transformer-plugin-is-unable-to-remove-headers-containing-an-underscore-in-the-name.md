@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - headers
 tldr:
   q: Why can't the Response Transformer plugin remove a response header that contains an underscore in its name?
   a: |

@@ -1,13 +1,13 @@
 openapi: 3.0.2
 info:
   title: Konnect Identity
-  version: 3.12.0
+  version: 3.15.0
   description: The management API for Kong Konnect Identity resources.
   contact:
     name: Kong
     url: 'https://konghq.com'
-  x-oas-source: kong/platform-api@b5b05defb4bce2a666ada4cff569140dfc25a40d
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/b5b05defb4bce2a666ada4cff569140dfc25a40d'
+  x-oas-source: kong/platform-api@a06006c16c63e93466bb3a4923463a4f71b92ad6
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/a06006c16c63e93466bb3a4923463a4f71b92ad6'
 servers:
   - url: 'https://global.api.konghq.com/v3'
     description: Global Base URL
@@ -109,6 +109,8 @@ paths:
             properties:
               type:
                 $ref: '#/components/schemas/StringFieldEqualsFilter'
+              managed_by:
+                $ref: '#/components/schemas/ManagedByFieldFilter'
           style: deepObject
       responses:
         '200':
@@ -1019,6 +1021,8 @@ paths:
                 $ref: '#/components/schemas/LegacyStringFieldFilter'
               konnect_managed:
                 $ref: '#/components/schemas/BooleanFieldFilter'
+              managed_by:
+                $ref: '#/components/schemas/ManagedByFieldFilter'
           style: deepObject
       responses:
         '200':
@@ -1103,6 +1107,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/IdentityNotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
       tags:
         - System Accounts
   '/system-accounts/{accountId}/access-tokens':
@@ -1794,6 +1800,8 @@ components:
           oneOf:
             - $ref: '#/components/schemas/OIDCIdentityProviderConfig'
             - $ref: '#/components/schemas/SAMLIdentityProviderConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
       title: Create Identity Provider
     UpdateIdentityProvider:
       description: The identity provider that contains configuration data for updating an authentication integration.
@@ -1808,6 +1816,8 @@ components:
           oneOf:
             - $ref: '#/components/schemas/OIDCIdentityProviderConfig'
             - $ref: '#/components/schemas/SAMLIdentityProviderConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
       title: Update Identity Provider
     IdentityProvider:
       description: The identity provider that contains configuration data for authentication integration.
@@ -1830,6 +1840,8 @@ components:
           $ref: '#/components/schemas/CreatedAt'
         updated_at:
           $ref: '#/components/schemas/UpdatedAt'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
       title: Identity Provider
     OIDCIdentityProviderConfig:
       description: The identity provider that contains configuration data for the OIDC authentication integration.
@@ -2310,6 +2322,8 @@ components:
         konnect_managed:
           description: The system account is managed by Konnect (true/false).
           type: boolean
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
       example:
         id: 497f6eca-6276-4993-bfeb-53cbbbba6f08
         name: Example System Account
@@ -2317,6 +2331,8 @@ components:
         created_at: '2022-08-24T14:15:22Z'
         updated_at: '2022-10-05T10:33:49Z'
         konnect_managed: false
+        managed_by:
+          tool: terraform
       title: System Account
     SystemAccountAccessToken:
       description: Schema of the system account access token.
@@ -2964,6 +2980,28 @@ components:
         - $ref: '#/components/schemas/LegacyStringFieldFilter'
         - $ref: '#/components/schemas/StringFieldExistsFilter'
       title: StringFieldFilterWithExists
+    ManagedByFieldFilter:
+      description: |
+        Filters on the resource's `managed_by` field using dot-notation, for example
+        `filter[managed_by.tool]=terraform`.
+        Supported operators are `eq`, `contains`, and `exists`. Well-known keys are `tool`,
+        `service`, `version`, `repository`, and `namespace`.
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/LegacyStringFieldFilterWithExists'
+      title: ManagedByFieldFilter
+      x-examples:
+        example-1:
+          tool:
+            eq: terraform
+        example-2:
+          service:
+            contains: gateway
+        example-3:
+          repository:
+            exists: true
+        example-4:
+          tool: terraform
     UUID:
       description: Contains a unique identifier used for this resource.
       type: string
@@ -2990,6 +3028,23 @@ components:
       format: date-time
       example: '2022-11-04T20:10:06.927Z'
       readOnly: true
+    ManagedBy:
+      description: |
+        Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
+
+        Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
+        Values must be 1–127 characters long and must not be empty.
+        Keys and values must not contain spaces or control characters.
+      type: object
+      example:
+        owner: terraform
+      additionalProperties:
+        type: string
+        pattern: '^[^\s\x00-\x1F\x7F-\x9F]+$'
+        minLength: 1
+        maxLength: 127
+      maxProperties: 5
+      title: ManagedBy
     ForbiddenError:
       description: standard error
       type: object
@@ -3046,6 +3101,27 @@ components:
       type: boolean
       example: true
       title: Identity Provider Enabled Property
+    ManagedByUpdate:
+      description: |
+        Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
+
+        Set a key's value to `null` to remove it.
+
+        Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
+        Values must be 1–127 characters long. Value can be null.
+        Keys and values must not contain spaces or control characters.
+      type: object
+      example:
+        owner: terraform
+      additionalProperties:
+        type: string
+        pattern: '^[^\s\x00-\x1F\x7F-\x9F]+$'
+        minLength: 1
+        maxLength: 127
+        nullable: true
+      maxProperties: 5
+      title: ManagedByUpdate
+      writeOnly: true
     CursorMetaPage:
       type: object
       properties:
@@ -4062,6 +4138,9 @@ components:
                 example: Viewer
                 enum:
                   - Admin
+                  - AI Gateways Admin
+                  - AI Gateways Creator
+                  - AI Gateways Viewer
                   - Appearance Maintainer
                   - Application Registration
                   - Certificate Admin
@@ -4080,6 +4159,9 @@ components:
                   - Integration Viewer
                   - Key Admin
                   - Maintainer
+                  - Model Admin
+                  - Model Creator
+                  - Model Viewer
                   - Network Admin
                   - Network Creator
                   - Network Viewer
@@ -4097,6 +4179,19 @@ components:
                   - Upstream Admin
                   - Vault Admin
                   - Viewer
+                  - Workspace Admin
+                  - Workspace Certificate Admin
+                  - Workspace Consumer Admin
+                  - Workspace Creator
+                  - Workspace Deployer
+                  - Workspace Gateway Service Admin
+                  - Workspace Key Admin
+                  - Workspace Plugin Admin
+                  - Workspace Route Admin
+                  - Workspace SNI Admin
+                  - Workspace Upstream Admin
+                  - Workspace Vault Admin
+                  - Workspace Viewer
                   - Registration Approver
                   - Content Editor
                   - Add On Admin
@@ -4114,6 +4209,8 @@ components:
                 example: Control Planes
                 enum:
                   - Add Ons
+                  - AI Gateways
+                  - AI Models
                   - APIs
                   - API Products
                   - Application Auth Strategies
@@ -4121,6 +4218,8 @@ components:
                   - Control Planes
                   - Dashboards
                   - DCR Providers
+                  - Event Gateway
+                  - MCP Servers
                   - Mesh Control Planes
                   - Networks
                   - Portals
@@ -4179,6 +4278,8 @@ components:
               konnect_managed:
                 description: The system account is managed by Konnect (true/false).
                 type: boolean
+              managed_by:
+                $ref: '#/components/schemas/ManagedBy'
             required:
               - name
               - description
@@ -4188,6 +4289,8 @@ components:
                 name: Sample System Account
                 description: This is a sample system account description.
                 konnect_managed: false
+                managed_by:
+                  tool: terraform
       description: The request schema to create a system account.
     UpdateSystemAccount:
       content:
@@ -4201,6 +4304,8 @@ components:
               description:
                 description: Description of the system account.
                 type: string
+              managed_by:
+                $ref: '#/components/schemas/ManagedByUpdate'
       description: The request schema for the update system account request.
     UpdateSystemAccountAccessToken:
       content:

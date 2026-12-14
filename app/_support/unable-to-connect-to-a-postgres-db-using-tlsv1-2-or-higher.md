@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: the Kong PostgreSQL datastore settings
     url: /gateway/configuration/#pg-ssl-version
+tags:
+  - tls
 tldr:
   q: Why can't {{site.base_gateway}} connect to a PostgreSQL database that requires TLSv1.2 or higher?
   a: |

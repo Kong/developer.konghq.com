@@ -1,0 +1,7 @@
+extends: existence
+message: "Remove the Liquid comment ('%s'). Create a Github issue to address the comment instead."
+level: warning
+nonword: true
+scope: raw
+tokens:
+  - '{%-?\s*comment\s*-?%}'

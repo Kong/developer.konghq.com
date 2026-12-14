@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: documented here
     url: /gateway/configuration/#untrusted-lua-sandbox-requires
+tags:
+  - logging
 tldr:
   q: How do I log the Kong workspace name using the `http-log` or `file-log` plugins?
   a: |

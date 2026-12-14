@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kong-manager
+  - rbac
 tldr:
   q: How do I create a Kong Manager admin user and assign the super-admin RBAC role using only the Admin API?
   a: |

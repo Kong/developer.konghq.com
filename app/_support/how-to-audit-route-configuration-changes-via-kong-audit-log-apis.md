@@ -6,6 +6,8 @@ products:
   - gateway
 works_on:
   - on-prem
+tags:
+  - audit-logging
 tldr:
   q: How do I audit Route configuration changes using the Kong Audit Log APIs?
   a: |

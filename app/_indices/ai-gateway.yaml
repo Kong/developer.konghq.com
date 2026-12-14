@@ -61,6 +61,8 @@ sections:
       - title: "Proxy AI CLI tools through {{site.ai_gateway}}"
         description: Configure {{site.ai_gateway}} to proxy requests from AI command-line tools to LLM providers.
         url: /ai-gateway/ai-clis/
+      - path: /ai-gateway/claude-code-compatibility/
+      - path: /ai-gateway/claude-code-known-issues/
       - path: /ai-gateway/forward-proxy/
       - path: /ai-gateway/semantic-similarity/
       - path: /ai-gateway/conditions/
@@ -144,10 +146,13 @@ sections:
       - path: /ai-gateway/ai-gateway-v2-concepts/
       - path: /ai-access-management/concepts/
       - path: /ai-access-management/virtual-keys/
+      - path: /ai-gateway/access-policy-engine/
       - path: /ai-gateway/configuration/
+      - path: /ai-gateway/budget-status/
       - path: /ai-gateway/configure-on-prem/
       - path: /ai-gateway/v2-migration-guide/
       - path: /ai-gateway/on-prem-migration/
+      - path: /ai-gateway/consumer-to-user-migration/
   - title: How-tos
     items:
       - type: how-to

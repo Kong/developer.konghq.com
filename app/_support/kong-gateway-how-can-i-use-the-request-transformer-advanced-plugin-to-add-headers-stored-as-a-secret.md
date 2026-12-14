@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - headers
+  - secrets-management
 tldr:
   q: How can I use the Request Transformer Advanced plugin to add headers stored as a secret?
   a: |

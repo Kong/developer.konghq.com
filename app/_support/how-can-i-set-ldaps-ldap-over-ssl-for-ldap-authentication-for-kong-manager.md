@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - kong-manager
+  - ldap
 tldr:
   q: How can I set LDAPS (LDAP over SSL) for LDAP authentication for Kong Manager?
   a: |

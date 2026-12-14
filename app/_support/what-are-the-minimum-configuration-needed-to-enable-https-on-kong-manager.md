@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kong-manager
 tldr:
   q: What are the minimum configuration needed to enable HTTPS on Kong Manager?
   a: |

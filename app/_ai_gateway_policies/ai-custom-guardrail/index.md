@@ -42,7 +42,7 @@ Here's how it works if you apply it to both requests and responses:
 ### Masking
 
 When you set `allow_masking`, the guardrail service returns one masked text for the whole request, so the Policy needs exactly one message to write that text back into.
-Select one of `user`, `system`, or `tool_result`, each with `message_countback: 1`:
+Select either `user` or `tool_result`, with `message_countback: 1`:
 
 ```yaml
 config:
@@ -52,12 +52,15 @@ config:
       message_countback: 1
 ```
 
-`assistant`, `tool_call`, and `reasoning` can't be masked, because they don't have a single text field to write into.
-{{site.ai_gateway}} rejects a configuration that selects more than one key or more than one message when you save it.
-To mask across several messages, keep using the legacy fields.
 
-{:.info}
-> On a native request body, a Policy that sets `allow_masking` and names only `system` has an empty selection, so the guardrail doesn't run.
+You can't mask `system`. You can't mask the following keys either, as they don't have a single text field to write into, and the Policy never rewrites the system prompt:
+
+* `assistant`
+* `tool_call`
+* `reasoning` 
+
+{{site.ai_gateway}} rejects a configuration that selects one of these keys, more than one key, or more than one message when you save it.
+To mask across several messages, keep using the legacy fields.
 
 
 ## Text chunking
@@ -68,8 +71,10 @@ To mask content, set `response.mask` to a template that renders the masked text 
 An empty rendering means the part holds nothing to mask, and the part keeps its own text. Masking has three requirements:
 
 * `allow_masking` must be `true`.
-* `text_source` must be `last_message`, because the Policy writes the masked text back into that one message.
-* `chunk_overlap` must be `0`, because a masked part can't repeat.
+* [`text_source`](./reference/#schema--config-text-source) must be `last_message`, because the Policy writes the masked text back into that one message.
+* [`chunking.overlap`](./reference/#schema--config-chunking-overlap) must be at most half of [`chunking.max_chunk_size`](./reference/#schema--config-chunking-max-chunk-size).
+  A masked part can't repeat, so the Policy cuts without overlap and then masks the text around each cut in a second set of calls.
+  `overlap` sets how many characters on each side of a cut that second set covers.
 
 ## Configuration
 

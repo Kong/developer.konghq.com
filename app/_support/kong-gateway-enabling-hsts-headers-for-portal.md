@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - headers
+  - nginx
 tldr:
   q: How do I enable HSTS headers for the Kong Dev Portal GUI?
   a: |

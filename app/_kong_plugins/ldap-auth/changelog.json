@@ -1,4 +1,18 @@
 {
+  "3.16.0.4": [
+    {
+      "message": "Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.15.0.10": [
+    {
+      "message": "Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.14.0.0": [
     {
       "message": "Fixed a security issue.",
@@ -8,6 +22,13 @@
     {
       "message": "the `verify_ldap_host` option to validate the LDAP server\ncertificate is now enabled by default.\n",
       "type": "feature",
+      "scope": "Plugin"
+    }
+  ],
+  "3.14.0.20": [
+    {
+      "message": "Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+      "type": "bugfix",
       "scope": "Plugin"
     }
   ],
@@ -23,9 +44,23 @@
       "scope": "Plugin"
     }
   ],
+  "3.13.0.14": [
+    {
+      "message": "Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.10.0.0": [
     {
       "message": "Improved the error message which occurred when an anonymous consumer was configured but did not exist.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.10.0.22": [
+    {
+      "message": "Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
       "type": "bugfix",
       "scope": "Plugin"
     }

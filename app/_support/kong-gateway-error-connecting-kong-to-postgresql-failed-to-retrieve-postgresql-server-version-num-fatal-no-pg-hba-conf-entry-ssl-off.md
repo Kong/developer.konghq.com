@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - troubleshooting
 tldr:
   q: "Why do I get `Failed to retrieve PostgreSQL server_version_num: FATAL: no pg_hba.conf entry` with \"SSL off\" or \"no encryption\" when connecting Kong to PostgreSQL?"
   a: |

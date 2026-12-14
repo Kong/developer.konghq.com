@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - openid-connect
 tldr:
   q: How do I allow anonymous access to a route that has the OIDC plugin applied?
   a: |

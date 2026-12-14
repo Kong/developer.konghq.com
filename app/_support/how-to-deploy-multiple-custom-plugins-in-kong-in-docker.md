@@ -2,6 +2,9 @@
 title: How to deploy multiple custom plugins in Kong in Docker
 content_type: support
 description: Deploy multiple custom plugins in a Dockerized Kong by mounting them outside the standard plugins directory and configuring `lua_package_path` and `KONG_PLUGINS`.
+tags:
+  - custom-plugins
+  - docker
 tldr:
   q: How do I deploy multiple custom plugins in Kong running in Docker?
   a: |

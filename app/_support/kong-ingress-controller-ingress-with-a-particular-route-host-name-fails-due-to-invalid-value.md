@@ -8,6 +8,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kubernetes
 tldr:
   q: "Why does {{site.kic_product_name}} reject an Ingress with a \"spec.rules[0].host: Invalid value\" error?"
   a: |

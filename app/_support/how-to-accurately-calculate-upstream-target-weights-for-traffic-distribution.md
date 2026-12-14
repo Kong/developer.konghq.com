@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - load-balancing
+  - traffic-control
 tldr:
   q: Why doesn't Kong's upstream weighting produce the expected traffic split when a target's hostname resolves to multiple IP addresses?
   a: |

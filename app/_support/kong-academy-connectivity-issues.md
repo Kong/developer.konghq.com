@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - troubleshooting
 tldr:
   q: Why can't a Kong Academy learner reach the login page or lab interfaces?
   a: |

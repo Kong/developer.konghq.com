@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - consumer
+  - openid-connect
+  - rate-limiting
 tldr:
   q: How do I rate limit by consumer from the openid-connect plugin without mapping consumers in Kong?
   a: |

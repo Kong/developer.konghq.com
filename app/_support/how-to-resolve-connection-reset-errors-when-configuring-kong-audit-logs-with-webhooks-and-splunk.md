@@ -7,6 +7,12 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - allowlist
+  - audit-logging
+  - konnect
+  - troubleshooting
+  - webhook
 tldr:
   q: How to Resolve Connection Reset Errors When Configuring Kong Audit Logs with Webhooks and Splunk?
   a: |

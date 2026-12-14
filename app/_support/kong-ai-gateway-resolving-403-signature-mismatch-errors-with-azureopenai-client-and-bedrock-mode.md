@@ -4,9 +4,14 @@ content_type: support
 description: "{{site.ai_gateway_name}} returns a 403 signature mismatch error when using the `AzureOpenAI` client to access Bedrock models, caused by the `api_version` query parameter breaking AWS signature verification."
 products:
   - gateway
+  - ai-gateway
 works_on:
   - on-prem
   - konnect
+tags:
+  - ai
+  - aws-bedrock
+  - bedrock
 tldr:
   q: Why does {{site.ai_gateway_name}} return a 403 "signature mismatch" error when using the `AzureOpenAI` client in Bedrock mode?
   a: |

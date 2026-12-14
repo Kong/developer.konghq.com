@@ -43,7 +43,7 @@ For response and request inspection, the Policy by default guards input only. Yo
 ### Masking
 
 When you set `allow_masking`, the guardrail service returns one masked text for the whole request, so the Policy needs exactly one message to write that text back into.
-Select one of `user`, `system`, or `tool_result`, each with `message_countback: 1`:
+Select either `user` or `tool_result`, with `message_countback: 1`:
 
 ```yaml
 config:
@@ -53,12 +53,10 @@ config:
       message_countback: 1
 ```
 
-`assistant`, `tool_call`, and `reasoning` can't be masked, because they don't have a single text field to write into.
-{{site.ai_gateway}} rejects a configuration that selects more than one key or more than one message when you save it.
+`system`, `assistant`, `tool_call`, and `reasoning` can't be masked.
+`assistant`, `tool_call`, and `reasoning` don't have a single text field to write into, and the Policy never rewrites the system prompt.
+{{site.ai_gateway}} rejects a configuration that selects one of these keys, more than one key, or more than one message when you save it.
 To mask across several messages, keep using the legacy fields.
-
-{:.info}
-> On a native request body, a Policy that sets `allow_masking` and names only `system` has an empty selection, so the guardrail doesn't run.
 
 
 ## Text chunking
@@ -66,12 +64,14 @@ To mask across several messages, keep using the legacy fields.
 {% include_cached md/ai-gateway/v2/guardrail-chunking.md service="AWS Bedrock Guardrails service" window=10000 audit=true streaming=true %}
 
 AWS publishes its limit as a quota in text units, and one text unit is 1,000 characters.
-The quota varies by AWS Region, so convert your own quota to characters before you set `max_chunk_size`.
+The quota varies by AWS Region, so convert your own quota to characters before you set `chunking.max_chunk_size`.
 
 When `allow_masking` is `true`, the Policy joins the masked parts in order. Two rules apply:
 
-* `chunk_overlap` must be `0`, because a masked part can't repeat.
-* `text_source` must be `last_message`, because any other source sends the request body as one encoded JSON string, which can't be cut at a sentence end.
+* [`chunking.overlap`](./reference/#schema--config-chunking-overlap) must be at most half of [`chunking.max_chunk_size`](./reference/#schema--config-chunking-max-chunk-size).
+  A masked part can't repeat, so the Policy cuts without overlap and then masks the text around each cut in a second set of calls.
+  `overlap` sets how many characters on each side of a cut that second set covers.
+* [`text_source`](./reference/#schema--config-text-source) must be `last_message` when you don't set [`message_selection`](./reference/#schema--config-message-selection), because any other source sends the request body as one encoded JSON string, which can't be cut at a sentence end. A `message_selection` replaces `text_source`, so this rule doesn't apply to it.
 
 ## Rejection modes
 

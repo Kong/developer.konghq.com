@@ -31,6 +31,7 @@ plugins:
 
 include:
   - _headers
+  - .well-known
 
 # Collections
 collections:
@@ -93,6 +94,14 @@ defaults:
       permalink: "/support/:path/"
       breadcrumbs:
         - "/support/"
+  - scope:
+      path: "_support/security/"
+      type: "support"
+    values:
+      layout: "security_advisory"
+      breadcrumbs:
+        - "/support/"
+        - "/support/security/"
   - scope:
       path: "_cookbooks"
       type: "cookbooks"
@@ -179,6 +188,7 @@ dev_portal: Dev Portal
 identity: Kong Identity
 insomnia: Insomnia
 ai_cost_management: AI Cost Management
+kong_harnesses: kong-harnesses
 
 # Company names
 openai: OpenAI
@@ -226,6 +236,7 @@ sitemap:
     - /_redirects
     - /sources_urls_mapping.json
     - /sitemap.xml
+    - /feeds/security-advisories.xml
 
 # Mesh specific config
 mesh_namespace: kong-mesh-system
@@ -274,4 +285,4 @@ llm_copy:
 
 
 well-known:
-  skills: .well-known/skills
+  skills: .well-known/agent-skills

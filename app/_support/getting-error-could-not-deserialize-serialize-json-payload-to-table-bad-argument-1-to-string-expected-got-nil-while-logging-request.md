@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - audit-logging
+  - logging
 tldr:
   q: "Why does Kong log a `could not deserialize/serialize JSON payload to table: bad argument #1 to '?' (string expected, got nil) while logging request` error, and how can I fix it?"
   a: |

@@ -10,6 +10,11 @@ works_on:
 related_resources:
   - text: "Reference"
     url: "/plugins/openid-connect/examples/azure-ad/#openid-connect-with-azure-ad"
+tags:
+  - authentication
+  - azure
+  - openid-connect
+  - troubleshooting
 tldr:
   q: "Why does Kong return \"failed to get from node cache: invalid status code received from the userinfo endpoint (400)\" when validating tokens from Azure AD with the OpenID Connect plugin?"
   a: |

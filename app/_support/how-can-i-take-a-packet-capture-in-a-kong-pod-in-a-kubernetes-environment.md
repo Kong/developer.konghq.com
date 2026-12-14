@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - kubernetes
 tldr:
   q: How can I take a packet capture in a Kong pod in a Kubernetes environment?
   a: |

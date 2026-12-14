@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - kafka
 tldr:
   q: How do I test the `kafka-log` plugin with SASL authentication?
   a: |

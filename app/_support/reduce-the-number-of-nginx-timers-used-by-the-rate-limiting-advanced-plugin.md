@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: Rate Limiting Advanced plugin parameters
     url: /plugins/rate-limiting-advanced/reference/
+tags:
+  - rate-limiting
 tldr:
   q: Why does the Rate Limiting Advanced plugin create too many Nginx timers?
   a: |

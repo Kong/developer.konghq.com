@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - observability
+  - tracing
+  - troubleshooting
 tldr:
   q: What are common pitfalls when troubleshooting {{site.mesh_product_name}} Observability/tracing, and how do I diagnose them?
   a: |

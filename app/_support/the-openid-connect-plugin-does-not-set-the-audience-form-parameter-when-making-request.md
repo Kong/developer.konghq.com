@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
 tldr:
   q: Why doesn't the `openid-connect` plugin send the `audience` form parameter with the `client_credentials` auth method?
   a: |

@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - license
 tldr:
   q: Why do enterprise-only plugins like `openid-connect` fail to apply when deploying {{site.kic_product_name}}?
   a: |

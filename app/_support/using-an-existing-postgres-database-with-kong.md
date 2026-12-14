@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - database
 tldr:
   q: How do I use an existing PostgreSQL database server with a fresh Kong install?
   a: |

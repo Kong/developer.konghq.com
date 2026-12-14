@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - kubernetes
+  - logging
 tldr:
   q: How do I enable debug logs for the Kubernetes Ingress Controller?
   a: |

@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - caching
+  - troubleshooting
 tldr:
   q: "Why is the Proxy Caching Advanced plugin always bypassing the cache and hitting the API?"
   a: |

@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kong-manager
+  - nginx
 tldr:
   q: How do I add an HSTS (HTTP Strict Transport Security) header to the Kong GUI?
   a: |

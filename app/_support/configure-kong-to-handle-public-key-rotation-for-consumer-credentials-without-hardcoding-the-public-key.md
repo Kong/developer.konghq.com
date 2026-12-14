@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - openid-connect
 tldr:
   q: How do I configure Kong to handle public key rotation for consumer credentials without hardcoding the public key?
   a: |

@@ -7,6 +7,11 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - grafana
+  - metrics
+  - monitoring
+  - prometheus
 tldr:
   q: What is the correct Grafana chart for Kong?
   a: |

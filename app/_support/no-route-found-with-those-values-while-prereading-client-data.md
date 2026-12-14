@@ -9,6 +9,11 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - errors
+  - routing
+  - tcp
+  - troubleshooting
 tldr:
   q: Why does {{site.base_gateway}} log "no Route found with those values while prereading client data" for a TCP connection?
   a: |

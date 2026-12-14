@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
 tldr:
   q: Why doesn't my global log plugin capture the 404 responses for requests that don't match any route?
   a: |

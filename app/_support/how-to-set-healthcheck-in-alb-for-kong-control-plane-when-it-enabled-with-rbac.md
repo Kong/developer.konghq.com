@@ -16,6 +16,8 @@ related_resources:
     url: /gateway/configuration/#status-listen
   - text: AWS Load Balancer Controller ingress annotations reference
     url: https://kubernetes-sigs.github.io/aws-load-balancer-controller/v2.2/guide/ingress/annotations/
+tags:
+  - control-plane
 tldr:
   q: How do I configure an ALB health check for the Kong control plane when RBAC is enabled?
   a: |

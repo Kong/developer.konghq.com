@@ -22,6 +22,12 @@ related_resources:
     url: "https://github.com/Kong/charts/blob/main/charts/kong/values.yaml#L1040-L1042"
   - text: "Kong Helm chart status endpoint reference"
     url: "https://github.com/Kong/charts/blob/main/charts/kong/values.yaml#L235-L241"
+tags:
+  - datadog
+  - kubernetes
+  - metrics
+  - monitoring
+  - observability
 tldr:
   q: How do I send Kong metrics and logs to Datadog in a Kubernetes environment?
   a: |

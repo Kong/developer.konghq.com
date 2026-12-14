@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kubernetes
 tldr:
   q: "How do I use `securityContext` `readOnlyRootFilesystem: true` when deploying Kong?"
   a: |

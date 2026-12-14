@@ -341,6 +341,27 @@
     ]
   },
   {
+    "id": "25ae16a5-819b-4657-8866-7b3548466544",
+    "title": "Kong Policies",
+    "latestVersion": {
+      "name": "v1",
+      "id": "f6c66612-f1e4-40cc-a4db-e84716cb7a4c"
+    },
+    "description": "Kong Policies API",
+    "documentCount": 0,
+    "versionCount": 1,
+    "versions": [
+      {
+        "id": "f6c66612-f1e4-40cc-a4db-e84716cb7a4c",
+        "created_at": "2026-12-01T15:09:42.682Z",
+        "updated_at": "2026-12-02T22:27:37.121Z",
+        "name": "v1",
+        "deprecated": false,
+        "registration_configs": []
+      }
+    ]
+  },
+  {
     "id": "be747e64-83cd-4b4c-b0bf-8ddb0a89528e",
     "title": "Konnect AI Catalog",
     "latestVersion": {

@@ -4,9 +4,13 @@ content_type: support
 description: This will occur when you have not yet initialized the Konnect provider.
 products:
   - gateway
+  - konnect
 works_on:
   - on-prem
   - konnect
+tags:
+  - konnect
+  - terraform
 tldr:
   q: Why does Terraform show "no version is selected" for the {{site.konnect_product_name}} provider?
   a: |

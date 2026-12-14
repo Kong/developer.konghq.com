@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - openid-connect
 tldr:
   q: Why does the OpenID Connect plugin fail discovery with a DNS resolution error when `http_proxy` is configured?
   a: |

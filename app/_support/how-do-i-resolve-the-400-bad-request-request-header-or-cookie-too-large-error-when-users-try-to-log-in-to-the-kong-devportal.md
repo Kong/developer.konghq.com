@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - nginx
+  - sso
 tldr:
   q: "How do I resolve the \"400 Bad Request - Request Header Or Cookie Too Large\" error when users try to log in to the Kong DevPortal?"
   a: |

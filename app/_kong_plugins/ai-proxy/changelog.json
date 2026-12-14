@@ -21,6 +21,28 @@
       "scope": "Plugin"
     }
   ],
+  "3.16.0.5": [
+    {
+      "message": "Fixed excessive memory use when decoding large AWS Bedrock response streams.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where downloading a non-JSONL file through the `llm/v1/files` content endpoint with `logging.log_statistics` enabled truncated the response body. The batch usage parser aborted the `body_filter` phase partway through the download.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the LLM cost was always 0 when `input_cost` or `output_cost` was set to 0.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Vertex AI embeddings failed for Gemini-native models such as `gemini-embedding-2`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.15.0.0": [
     {
       "message": "Fixed an issue with the Gemini driver dropping Gemini-native fields (e.g. `cachedContent`, `safetySettings`) and Vertex AI-only fields (e.g. `labels`) during OpenAI-to-Gemini request transformation.",
@@ -55,6 +77,23 @@
   "3.15.0.6": [
     {
       "message": "Fixed a 500 crash on Bedrock Converse requests when a `cachePoint` content block immediately followed a `toolResult` block in the same message.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.15.0.9": [
+    {
+      "message": "Fixed excessive memory use when decoding large AWS Bedrock response streams.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where downloading a non-JSONL file through the `llm/v1/files` content endpoint with `logging.log_statistics` enabled truncated the response body. The batch usage parser aborted the `body_filter` phase partway through the download.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Vertex AI embeddings failed for Gemini-native models such as `gemini-embedding-2`.",
       "type": "bugfix",
       "scope": "Plugin"
     }
@@ -132,6 +171,23 @@
   "3.14.0.15": [
     {
       "message": "Fixed a 500 crash on Bedrock Converse requests when a `cachePoint` content block immediately followed a `toolResult` block in the same message.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.14.0.19": [
+    {
+      "message": "Fixed excessive memory use when decoding large AWS Bedrock response streams.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where downloading a non-JSONL file through the `llm/v1/files` content endpoint with `logging.log_statistics` enabled truncated the response body. The batch usage parser aborted the `body_filter` phase partway through the download.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Vertex AI embeddings failed for Gemini-native models such as `gemini-embedding-2`.",
       "type": "bugfix",
       "scope": "Plugin"
     }
@@ -225,6 +281,13 @@
   "3.13.0.11": [
     {
       "message": "Fixed streaming token count metrics for third-party models hosted on Vertex AI (claude-*, mistral-*, jamba-*) that reported inflated totals because incremental counts were treated as cumulative.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.13.0.15": [
+    {
+      "message": "Fixed quadratic\nmemory allocation when decoding an AWS Bedrock response stream\n(`application/vnd.amazon.eventstream`). `Stream:next_utf_8` built its result\none byte at a time, so an N-byte message body allocated about N^2/2 bytes:\na 48 KiB body allocated 1.1 GiB. A large streamed event could make a single\nworker allocate gigabytes in under a second, block the other requests on\nthat worker, and keep the memory resident, which could push a data plane\nnode into an out-of-memory kill. The decoder now runs in one linear pass and\nreturns the same bytes.",
       "type": "bugfix",
       "scope": "Plugin"
     }

@@ -27,7 +27,8 @@ works_on:
 
 ## How {{site.ai_gateway}} works
 
-{{site.ai_gateway}} uses a hybrid deployment model, separating the control plane from the data plane.
+{{site.ai_gateway}} separates the control plane from the data plane in the {{site.konnect_short_name}} hybrid topology.
+For on-prem deployments, see [Deployment topologies](#deployment-topologies).
 
 * **Control plane (fully managed by {{site.konnect_short_name}})**: a centralized UI and API to configure AI entities (AI Providers, AI Models, AI Agents, AI MCP Servers, AI Policies, AI Consumers, and more). It distributes that configuration to registered data plane nodes, along with the mutual TLS (mTLS) certificates those nodes use to authenticate. As in {{site.base_gateway}} hybrid mode, the control plane stays out of the data path: by default it doesn't see the LLM, Model Context Protocol (MCP), or Agent-to-Agent (A2A) payloads passing through the data plane. A few opt-in settings can forward payload content to {{site.konnect_short_name}}. See [Node registration and synchronization](#node-registration-and-synchronization).
 
@@ -161,9 +162,10 @@ Data plane nodes authenticate to the control plane with an [AI Data Plane Certif
 
 Configuration changes are push-triggered: the control plane notifies connected nodes as soon as a change is available, and each node pulls the update, tracked by a `config_hash`. Nodes and the control plane exchange a 30-second keepalive ping to confirm the connection is alive. If the control plane doesn't hear from a node for 45 seconds (1.5× the ping interval), it marks the node disconnected, and the node reconnects with a randomized 5-10 second backoff. Nodes apply each configuration change as soon as they receive it.
 
-Data plane nodes also stream telemetry (analytics, logs, health) back to {{site.konnect_short_name}}, which powers {{site.konnect_short_name}} Analytics (Explorer and Dashboards) and attached logging policies. By default, this telemetry includes only usage, cost, and latency metadata, not the LLM, MCP, or A2A request and response bodies. Two opt-in settings change that, and both are off by default:
+Data plane nodes also stream telemetry (analytics, logs, health) back to {{site.konnect_short_name}}, which powers {{site.konnect_short_name}} Analytics (Explorer and Dashboards) and attached logging policies. By default, this telemetry includes only usage, cost, and latency metadata, not the LLM, MCP, or A2A request and response bodies. Three opt-in settings change that, and all are off by default:
 
 - `log_payloads`, on [AI Models](/ai-gateway/entities/ai-model/), [AI MCP Servers](/ai-gateway/entities/ai-mcp-server/), and [AI Agents](/ai-gateway/entities/ai-agent/), includes full request and response bodies in what attached logging policies receive (including {{site.konnect_short_name}}-bound ones).
+- [Session capture](/ai-management/conversation-capture/) exports payloads to {{site.konnect_short_name}}. It applies only to payloads that `log_payloads` already put in the access log.
 - `log_blocked_content`, on [guardrail AI Policies](/ai-gateway/policies/?terms=guardrail), forwards only the specific content that triggered a block.
 
 ## Multi-tenancy and isolation
@@ -198,12 +200,34 @@ An {{site.ai_gateway}} instance is its own top-level resource in {{site.konnect_
 
 ## Deployment topologies
 
-{{site.ai_gateway}} runs in a single deployment mode: **hybrid**, with a {{site.konnect_short_name}}-managed control plane and self-managed data plane nodes. Configuration always originates in the {{site.konnect_short_name}} control plane and is distributed to data plane nodes from there.
+{{site.ai_gateway}} supports two deployment topologies:
 
-{:.info}
-> This hybrid topology, with its {{site.konnect_short_name}}-managed control plane, is specific to the {{site.ai_gateway}} entity model described on this page.
-> There's no self-managed database-backed option, standalone DB-less mode, or fully self-hosted control plane for {{site.ai_gateway}} entities today. {{site.base_gateway}} already supports those deployment modes, and {{site.ai_gateway}} may add similar topologies for its entity model in a future release.
+{% table %}
+columns:
+  - title: Topology
+    key: topology
+  - title: Control plane
+    key: cp
+  - title: Data plane
+    key: dataplane
+  - title: How you configure it
+    key: config
+rows:
+  - topology: "[{{site.konnect_short_name}} hybrid](#konnect-hybrid)"
+    cp: "Managed by {{site.konnect_short_name}}"
+    dataplane: "Self-managed nodes that connect to the {{site.konnect_short_name}} control plane"
+    config: "{{site.konnect_short_name}} UI, API, or `kongctl`"
+  - topology: "[On-prem](#on-prem)"
+    cp: "Not used"
+    dataplane: "Self-managed {{site.base_gateway}} 3.x"
+    config: "`deck ai sync` or {{site.operator_product_name}}"
+{% endtable %}
 
+Most of this page describes the {{site.konnect_short_name}} hybrid topology.
+
+### {{site.konnect_short_name}} hybrid
+
+In the {{site.konnect_short_name}} hybrid topology, configuration originates in the {{site.konnect_short_name}} control plane and is distributed to data plane nodes from there.
 
 Data plane nodes are stateless and run in your own infrastructure. Size the pool to your traffic and availability needs:
 
@@ -235,3 +259,18 @@ flowchart TB
 **Figure 2**: A multi-node pool. Every node registers with, and pulls configuration from, the same control plane independently, so nodes can be added or removed without coordinating with each other.
 
 If the control plane becomes unreachable, data plane nodes keep proxying traffic with their last known configuration. Only configuration updates pause until the connection is restored.
+
+### On-prem
+
+On-prem {{site.ai_gateway}} 2.x runs on self-managed {{site.base_gateway}} 3.x.
+You write configuration in the {{site.ai_gateway}} 2.x [entity and Policy model](/ai-gateway/ai-gateway-v2-concepts/) and apply it with [`deck ai sync`](/deck/ai/sync/).
+The command converts that configuration into the {{site.base_gateway}} Services, Routes, and plugins that the data plane runs.
+
+The node registration, mTLS certificate, and telemetry sections on this page describe the {{site.konnect_short_name}} hybrid topology only.
+
+To get started, see the following:
+
+* [Install {{site.ai_gateway}} 2.x on-prem using Docker Compose](/ai-gateway/install/docker/)
+* [Install {{site.ai_gateway_name}} on-prem with {{site.operator_product_name}} (Tech Preview)](/operator/get-started/ai-gateway/install/) for Kubernetes
+* [Configure {{site.ai_gateway_name}} on-prem](/ai-gateway/configure-on-prem/)
+* [Migrate to {{site.ai_gateway}} 2.x on-prem](/ai-gateway/on-prem-migration/) from {{site.base_gateway}} 3.x AI plugins

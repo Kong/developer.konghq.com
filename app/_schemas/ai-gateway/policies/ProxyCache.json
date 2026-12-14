@@ -1,34 +1,41 @@
 {
   "properties": {
-    "protocols": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "grpc",
-          "grpcs",
-          "http",
-          "https",
-          "tcp",
-          "tls",
-          "tls_passthrough",
-          "udp",
-          "ws",
-          "wss"
-        ],
-        "description": "A string representing a protocol, such as HTTP or HTTPS."
-      },
-      "description": "A set of strings representing protocols.",
-      "default": [
-        "grpc",
-        "grpcs",
-        "http",
-        "https"
-      ]
-    },
     "config": {
       "type": "object",
       "properties": {
+        "ignore_uri_case": {
+          "type": "boolean",
+          "default": false
+        },
+        "storage_ttl": {
+          "type": "integer",
+          "description": "Number of seconds to keep resources in the storage backend. This value is independent of `cache_ttl` or resource TTLs defined by Cache-Control behaviors."
+        },
+        "vary_headers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Relevant headers considered for the cache key. If undefined, none of the headers are taken into consideration."
+        },
+        "content_type": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Upstream response content types considered cacheable. The policy performs an **exact match** against each specified value.",
+          "default": [
+            "application/json",
+            "text/plain"
+          ]
+        },
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "memory"
+          ],
+          "description": "The backing data store in which to hold cache entities."
+        },
         "memory": {
           "type": "object",
           "properties": {
@@ -39,13 +46,6 @@
             }
           }
         },
-        "strategy": {
-          "type": "string",
-          "enum": [
-            "memory"
-          ],
-          "description": "The backing data store in which to hold cache entities."
-        },
         "vary_query_params": {
           "type": "array",
           "items": {
@@ -53,30 +53,24 @@
           },
           "description": "Relevant query parameters considered for the cache key. If undefined, all params are taken into consideration."
         },
-        "vary_headers": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Relevant headers considered for the cache key. If undefined, none of the headers are taken into consideration."
-        },
         "cache_by_principal": {
           "type": "boolean",
           "description": "When enabled, use the authenticated Principal's UUID to compose the cache key.",
-          "default": false
+          "default": false,
+          "x-min-runtime-version": "2.3"
         },
         "response_headers": {
           "type": "object",
           "properties": {
+            "age": {
+              "type": "boolean",
+              "default": true
+            },
             "X-Cache-Status": {
               "type": "boolean",
               "default": true
             },
             "X-Cache-Key": {
-              "type": "boolean",
-              "default": true
-            },
-            "age": {
               "type": "boolean",
               "default": true
             }
@@ -90,7 +84,7 @@
             "maximum": 900,
             "minimum": 100
           },
-          "minLength": 1,
+          "minItems": 1,
           "description": "Upstream response status code considered cacheable.",
           "default": [
             200,
@@ -116,17 +110,6 @@
             "HEAD"
           ]
         },
-        "content_type": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Upstream response content types considered cacheable. The policy performs an **exact match** against each specified value.",
-          "default": [
-            "application/json",
-            "text/plain"
-          ]
-        },
         "cache_ttl": {
           "type": "integer",
           "description": "TTL, in seconds, of cache entities.",
@@ -136,18 +119,36 @@
           "type": "boolean",
           "description": "When enabled, respect the Cache-Control behaviors defined in RFC7234.",
           "default": false
-        },
-        "ignore_uri_case": {
-          "type": "boolean",
-          "default": false
-        },
-        "storage_ttl": {
-          "type": "integer",
-          "description": "Number of seconds to keep resources in the storage backend. This value is independent of `cache_ttl` or resource TTLs defined by Cache-Control behaviors."
         }
       },
       "required": [
         "strategy"
+      ]
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https",
+          "tcp",
+          "tls",
+          "tls_passthrough",
+          "udp",
+          "ws",
+          "wss"
+        ],
+        "description": "A string representing a protocol, such as HTTP or HTTPS."
+      },
+      "description": "A set of strings representing protocols.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
       ]
     },
     "service": {

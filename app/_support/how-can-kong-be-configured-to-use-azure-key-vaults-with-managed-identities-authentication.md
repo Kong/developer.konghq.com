@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - azure
+  - secrets-management
+  - vault
 tldr:
   q: How can Kong be configured to use Azure Key Vaults with Managed Identities authentication?
   a: |

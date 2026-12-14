@@ -8,6 +8,11 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
+  - session
+  - troubleshooting
 tldr:
   q: Why does the OIDC plugin with Redis session storage call the auth endpoint before the Access Token TTL expires?
   a: |

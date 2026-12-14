@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - dev-portal-customization
 tldr:
   q: How do I make the Developer Portal tag search case insensitive?
   a: |

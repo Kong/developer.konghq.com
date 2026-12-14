@@ -2,6 +2,9 @@
 title: How to use the relevant parameters for refresh token authentication method in the `openid-connect` plugin
 content_type: support
 description: The `refresh_token_param_type` parameter determines where Kong will look for the refresh token in an incoming request.
+tags:
+  - authentication
+  - openid-connect
 tldr:
   q: How do I configure the `openid-connect` plugin to accept a refresh token in the request body?
   a: |

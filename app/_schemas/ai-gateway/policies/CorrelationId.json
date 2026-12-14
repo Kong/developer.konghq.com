@@ -22,11 +22,6 @@
     "config": {
       "type": "object",
       "properties": {
-        "header_name": {
-          "type": "string",
-          "description": "The HTTP header name to use for the correlation ID.",
-          "default": "Kong-Request-ID"
-        },
         "generator": {
           "type": "string",
           "enum": [
@@ -41,6 +36,11 @@
           "type": "boolean",
           "description": "Whether to echo the header back to downstream (the client).",
           "default": false
+        },
+        "header_name": {
+          "type": "string",
+          "description": "The HTTP header name to use for the correlation ID.",
+          "default": "Kong-Request-ID"
         }
       }
     },

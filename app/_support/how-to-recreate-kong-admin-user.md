@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - account-management
 tldr:
   q: How do I recreate the `kong_admin` user after it's been accidentally deleted?
   a: |

@@ -83,6 +83,16 @@ rows:
               cta:
                 text: Set up LLM reporting
                 url: /observability/explorer/
+      - blocks:
+          - type: card
+            config:
+              title: Sessions (beta)
+              description: |
+                Capture the prompts and responses behind LLM cost and behavior problems.
+              icon: /assets/icons/logs.svg
+              cta:
+                text: Capture sessions
+                url: /ai-management/conversation-capture/
   
   - columns:
       - blocks:
@@ -135,6 +145,17 @@ rows:
             config:
               text: Manage teams and roles
               url: /konnect-platform/teams-and-roles/
+  - header:
+      type: h2
+      text: "Enterprise Portal and Vitals"
+    columns:
+      - blocks:
+          - type: structured_text
+            config:
+              blocks:
+                - type: text
+                  text: |
+                    {% include_cached gateway/enterprise-portal-vitals-removed.md %}
   - header:
       type: h2
       text: "Frequently asked questions"

@@ -63,13 +63,13 @@
           "items": {
             "type": "object",
             "properties": {
-              "regex": {
-                "type": "string",
-                "description": "The regex to match against."
-              },
               "name": {
                 "type": "string",
                 "description": "A unique name for this injection."
+              },
+              "regex": {
+                "type": "string",
+                "description": "The regex to match against."
               }
             },
             "required": [

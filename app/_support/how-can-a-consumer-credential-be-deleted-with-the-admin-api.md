@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - credentials
 tldr:
   q: How can a consumer credential be deleted with the Admin API?
   a: |

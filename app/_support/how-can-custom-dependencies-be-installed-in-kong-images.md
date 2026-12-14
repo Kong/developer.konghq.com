@@ -8,6 +8,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - docker
 tldr:
   q: How can custom dependencies be installed in Kong images?
   a: |

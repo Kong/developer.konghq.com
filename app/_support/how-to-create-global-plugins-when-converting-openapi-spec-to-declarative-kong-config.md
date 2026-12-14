@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - declarative-config
+  - openapi
 tldr:
   q: How do I create global plugins when converting an OpenAPI spec to declarative Kong config?
   a: |

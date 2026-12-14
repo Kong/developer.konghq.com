@@ -9,6 +9,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - rate-limiting
 tldr:
   q: 'Does Kong send a `Retry-After` header when a client hits a rate limit?'
   a: |

@@ -7,6 +7,11 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - data-plane
+  - data-plane-nodes
+  - helm
+  - resilience
 tldr:
   q: How do I enable Data Plane Resilience when deploying Kong with Helm?
   a: |

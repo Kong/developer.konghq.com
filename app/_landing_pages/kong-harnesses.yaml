@@ -1,0 +1,433 @@
+metadata:
+  title: kong-harnesses
+  content_type: landing_page
+  description: This page is an introduction to kong-harnesses, which sets up and manages coding harnesses to work with {{site.ai_gateway_name}}.
+  tools:
+    - kong-harnesses
+  breadcrumbs:
+    - /tools/
+rows:
+  - header:
+      type: h1
+      text: "kong-harnesses"
+      sub_text: |
+        Kong's CLI for setting up and managing coding harnesses to work with {{site.ai_gateway_name}}
+
+  - header:
+    columns:
+      - header:
+          type: h2
+          text: What is kong-harnesses?
+        blocks:
+        - type: text
+          config: |
+            kong-harnesses sets up and manages coding harnesses to work with {{site.ai_gateway_name}}.
+
+            A [profile](/kong-harnesses/profile-file/) holds the gateway's address, how developers sign in, and the settings for each coding harness.
+            Developers import one from their administrator or create their own.
+
+            Each developer signs in once, with the sign-in method that the profile sets.
+            Every session after that goes through the gateway, where the organization governs access to its models and MCP servers with policy enforcement, spend tracking, and observability.
+
+            For the harnesses and platforms it supports, see the [install requirements](/kong-harnesses/install/#requirements).
+
+      - header:
+          type: h2
+          text: When should I use kong-harnesses?
+        blocks:
+        - type: text
+          config: |
+            Use kong-harnesses if:
+            - You want every model request from your coding harnesses to go through {{site.ai_gateway_name}}, under each developer's own identity instead of a shared key
+            - You want each coding harness's base URL, credentials, model names, and defaults set for the gateway, which can be error-prone when done manually
+            - You want to set up the connection once for all developers, including company computers that you manage with an MDM tool
+
+  - columns:
+      - blocks:
+          - type: structured_text
+            config:
+              blocks:
+                - type: text
+                  text: |
+                    <img src="/assets/images/kong-harnesses/kong-harnesses-overview-light.svg" alt="Diagram of how kong-harnesses works. You import a profile shared by your admin, or create your own by answering a few questions. kong-harnesses setup loads the profile, signs you in once, keeps the sign-in in the OS secret store, and writes the coding harness settings. On your machine, the coding harness gets its token from kong-harnesses, which refreshes the token and reads and writes the sign-in in the OS secret store. With one sign-in, {{site.ai_gateway_name}} connects the coding harness to the models from your model providers and to your approved MCP servers." class="expandable-image flex dark:hidden">
+                    <img src="/assets/images/kong-harnesses/kong-harnesses-overview-dark.svg" alt="Diagram of how kong-harnesses works. You import a profile shared by your admin, or create your own by answering a few questions. kong-harnesses setup loads the profile, signs you in once, keeps the sign-in in the OS secret store, and writes the coding harness settings. On your machine, the coding harness gets its token from kong-harnesses, which refreshes the token and reads and writes the sign-in in the OS secret store. With one sign-in, {{site.ai_gateway_name}} connects the coding harness to the models from your model providers and to your approved MCP servers." class="expandable-image hidden dark:flex">
+
+  - header:
+      type: h2
+      text: "Install kong-harnesses"
+    columns:
+      - blocks:
+        - type: tabs
+          tab_group: install-on-os
+          config:
+            - title: macOS
+              include_content: tools/kong-harnesses/install/osx
+            - title: Linux
+              include_content: tools/kong-harnesses/install/linux
+            - title: Windows
+              include_content: tools/kong-harnesses/install/windows
+
+  - header:
+      type: h2
+      text: "Find your guide"
+    columns:
+      - blocks:
+        - type: text
+          config: |
+            Start with the guide that fits your role.
+            Developers connect their own computer, and administrators set up profiles and roll out to company computers.
+
+  - columns:
+    - blocks:
+      - type: card
+        config:
+          title: Try it on your computer
+          description: "Create an AI Model, an identity provider app, and a profile, then connect a coding harness to the gateway."
+          cta:
+            text: Start from scratch
+            url: /kong-harnesses/sign-in/claude-code/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: Use your company's profile
+          description: "Set up your coding harness with the profile from your administrator, in one command."
+          cta:
+            text: Connect to the gateway
+            url: /kong-harnesses/sign-in/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: Set up developers
+          description: Create, test, and host a profile for your developers.
+          cta:
+            text: Create a profile
+            url: /kong-harnesses/profiles-for-administrators/
+            align: end
+
+  - columns:
+    - blocks:
+      - type: card
+        config:
+          title: Roll out to a fleet
+          description: "Deploy managed settings to every company computer with an MDM tool."
+          cta:
+            text: Plan a fleet build
+            url: /kong-harnesses/fleet-build-options/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: Troubleshoot
+          description: Find out why a sign-in or setup fails.
+          cta:
+            text: Troubleshoot
+            url: /kong-harnesses/troubleshooting/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: Command reference
+          description: Find the kong-harnesses command for each task.
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/commands/
+            align: end
+
+  - header:
+      type: h2
+      text: "Get started on your machine"
+    columns:
+      - blocks:
+        - type: text
+          config: |
+            Connect a coding harness on one computer to the gateway.
+            Each guide sets up an AI Model, signs in, and starts a session.
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "{{site.claude_code}}"
+          icon: /assets/icons/third-party/claude.svg
+          description: "Set up an AI Model and {{site.claude_code}} on one computer, sign in, and start a session."
+          cta:
+            text: "Get started with {{site.claude_code}}"
+            url: /kong-harnesses/sign-in/claude-code/
+            align: end
+    # - blocks:
+    #   - type: card
+    #     config:
+    #       title: "Codex"
+    #       icon: /assets/icons/openai.svg
+    #       description: "Sign in to {{site.ai_gateway}} for Codex through an HTTPS Responses route."
+    #       cta:
+    #         text: "Sign in to Codex"
+    #         url: /kong-harnesses/sign-in/codex/
+    #         align: end
+    # - blocks:
+    #   - type: card
+    #     config:
+    #       title: "OpenCode"
+    #       icon: /assets/icons/opencode.svg
+    #       description: "Install the {{site.ai_gateway}} plugin in OpenCode and sign in through OpenCode."
+    #       cta:
+    #         text: "Sign in to OpenCode"
+    #         url: /kong-harnesses/sign-in/opencode/
+    #         align: end
+
+  # - columns:
+  #   - blocks:
+  #     - type: card
+  #       config:
+  #         title: "Hermes Agent"
+  #         icon: /assets/icons/hermes-agent.png
+  #         description: "Sign in to {{site.ai_gateway}} for Hermes Agent through its gateway plugin."
+  #         cta:
+  #           text: "Sign in to Hermes Agent"
+  #           url: /kong-harnesses/sign-in/hermes/
+  #           align: end
+  #   - blocks:
+  #     - type: card
+  #       config:
+  #         title: "omp"
+  #         icon: /assets/icons/omp.svg
+  #         description: "Sign in to {{site.ai_gateway}} for omp and start a session."
+  #         cta:
+  #           text: "Sign in to omp"
+  #           url: /kong-harnesses/sign-in/omp/
+  #           align: end
+  #   - blocks:
+  #     - type: card
+  #       config:
+  #         title: "pi"
+  #         icon: /assets/icons/pi.svg
+  #         description: "Sign in to {{site.ai_gateway}} for pi and start a session."
+  #         cta:
+  #           text: "Sign in to pi"
+  #           url: /kong-harnesses/sign-in/pi/
+  #           align: end
+
+  - header:
+      type: h2
+      text: "Manage company computers"
+    columns:
+      - blocks:
+        - type: text
+          config: |
+            If your organization manages its computers with an MDM tool, a fleet build packages the kong-harnesses settings once and deploys them to every managed computer, so developers don't configure anything.
+
+  - columns:
+    - blocks:
+      - type: card
+        config:
+          title: Install for every user
+          description: Install kong-harnesses for every user of a computer, or deploy it with an MDM tool.
+          cta:
+            text: Read the guide
+            url: /kong-harnesses/install/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: Plan a fleet build
+          description: Choose the delivery method, MCP server mode, version bounds, and models for a fleet build.
+          cta:
+            text: Read the guide
+            url: /kong-harnesses/fleet-build-options/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: Roll out with MDM
+          description: Build, check, and deploy the managed settings to a pilot group, then to every computer.
+          cta:
+            text: Read the guide
+            url: /kong-harnesses/roll-out-claude-code-through-mdm/
+            align: end
+
+  - columns:
+    - blocks:
+      - type: card
+        config:
+          title: Serve settings from the gateway
+          description: "Serve the harness settings that change often from a gateway settings route, so a change doesn't need a new deployment."
+          cta:
+            text: Read the guide
+            url: /kong-harnesses/gateway-settings-route/
+            align: end
+
+    - blocks:
+      - type: card
+        config:
+          title: Change a fleet
+          description: "Change the harness versions or the model of a deployed fleet build, test it on one computer, and deploy it to the rest."
+          cta:
+            text: Read the guide
+            url: /kong-harnesses/change-a-claude-code-fleet/
+            align: end
+
+  - header:
+      type: h2
+      text: "Frequently asked questions"
+    columns:
+      - blocks:
+        - type: faqs
+          config:
+            - q: Can a developer run several coding harness sessions at once?
+              a: |
+                Yes. A developer can run several coding harness sessions at once, because sessions on one computer share the profile's sign-in and access token. When the token needs renewing, one session renews it while the others wait.
+                kong-harnesses runs only when a session asks it for a token, so nothing stays running in the background.
+            - q: Does kong-harnesses send usage data to Kong?
+              a: |
+                No. kong-harnesses doesn't send usage data to Kong, and connects only to your identity provider, your gateway, and the URL of a profile that you import.
+                The {{site.claude_code}} telemetry settings in a profile are separate.
+                To check that a release came from Kong, see [Check a downloaded file](/kong-harnesses/install/#check-a-downloaded-file).
+
+  - header:
+      type: h2
+      text: "Command reference"
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses setup"
+          description: "Import or create a profile, sign in, and configure the coding harness."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/setup/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses login"
+          description: "Sign in to, repair, or diagnose a profile."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/login/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses logout"
+          description: "Sign out of a profile and remove its saved sign-in."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/logout/
+            align: end
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses status"
+          description: "Inspect a profile's local sign-in and coding harness setup."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/status/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses doctor"
+          description: "Check a profile end-to-end and report a fix beside each finding."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/doctor/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses profile"
+          description: "Manage connection profiles and the coding harnesses that use them."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/profile/
+            align: end
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses fleet"
+          description: "Build the settings for all managed computers of an organization."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/fleet/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses credential"
+          description: "Return a short-lived access token, and sign in first when needed."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/credential/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses token"
+          description: "Print a short-lived access token for a profile that you name."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/token/
+            align: end
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses statusline"
+          description: "Render one status-bar line for the coding harness that calls it."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/statusline/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses budget"
+          description: "Refresh the budget numbers that the status bar shows."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/budget/
+            align: end
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses relay"
+          description: "Pass access tokens from your computer into a container or an SSH session."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/relay/
+            align: end
+
+  - column_count: 3
+    columns:
+    - blocks:
+      - type: card
+        config:
+          title: "kong-harnesses support"
+          description: "Check your version, update to the latest release, and generate a support report."
+          cta:
+            text: Read the reference
+            url: /kong-harnesses/support/
+            align: end
+
+  - header:
+      type: h2
+      text: "Related resources"
+    columns:
+      - blocks:
+        - type: related_resources
+          config:
+            - text: kong-harnesses changelog
+              url: /kong-harnesses/changelog/

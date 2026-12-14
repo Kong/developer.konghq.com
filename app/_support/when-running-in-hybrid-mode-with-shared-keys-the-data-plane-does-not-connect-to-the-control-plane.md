@@ -7,6 +7,11 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - certificates
+  - data-plane
+  - hybrid-mode
+  - troubleshooting
 tldr:
   q: Why does the data plane not connect to the control plane when running in hybrid mode with shared keys?
   a: |

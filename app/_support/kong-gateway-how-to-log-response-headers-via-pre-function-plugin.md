@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - headers
+  - logging
 tldr:
   q: How do I log response headers using the pre-function plugin?
   a: |

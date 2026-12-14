@@ -12,6 +12,8 @@ related_resources:
     url: /ai-gateway/use-claude-code-with-ai-gateway-openai/
   - text: Identify AI Consumers on AI Model traffic with {{site.identity}}
     url: /ai-gateway/identify-ai-consumers-with-kong-identity/
+  - text: Sign in to {{ site.claude_code }} with kong-harnesses
+    url: /kong-harnesses/sign-in/claude-code/
 
 description: Configure {{site.ai_gateway}} to proxy Claude CLI traffic to an AWS Bedrock model
 
@@ -62,6 +64,16 @@ tldr:
   q: How do I run Claude CLI through {{site.ai_gateway}} against an AWS Bedrock model?
   a: Create an AI Provider entity to store your AWS credentials, create an AI Policy that strips fields Claude CLI sends that Bedrock rejects, create an AI Model entity with an Anthropic-compatible format that routes to Bedrock through that provider, then point Claude CLI's `ANTHROPIC_BASE_URL` at your local {{site.ai_gateway}} endpoint so all LLM requests pass through the gateway for monitoring and control.
 
+faqs:
+  - q: |
+      {% include faqs/claude-code-kong-harnesses-setup.md section='question' %}
+    a: |
+      {% include faqs/claude-code-kong-harnesses-setup.md section='answer' model="my-claude-bedrock" provider="bedrock" %}
+  - q: |
+      {% include faqs/claude-code-repository-settings.md section='question' %}
+    a: |
+      {% include faqs/claude-code-repository-settings.md section='answer' %}
+
 ---
 
 ## Create an AI Model Provider entity
@@ -105,6 +117,7 @@ ai_gateway_policies:
       remove:
         headers:
           - anthropic-beta
+          - x-api-key
         querystring:
           - beta
         body:
@@ -121,7 +134,7 @@ ai_gateway_policies:
 The AI Policy uses the following settings:
 
 * `type: request-transformer-advanced`: Modifies requests before {{site.ai_gateway}} forwards them upstream.
-*  `config.remove.headers`: Removes the `anthropic-beta` header.
+*  `config.remove.headers`: Removes the `anthropic-beta` and `x-api-key` headers.
 *  `config.remove.querystring`: Removes the `beta` query string parameter.
 *  `config.remove.body`: Removes the `output_config`, `context_management`, `mcp_servers`, `container`, and `service_tier`body fields.
 
@@ -154,6 +167,7 @@ ai_gateway_policies:
       remove:
         headers:
           - anthropic-beta
+          - x-api-key
         querystring:
           - beta
         body:

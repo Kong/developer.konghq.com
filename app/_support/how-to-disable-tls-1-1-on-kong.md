@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: the current configuration property reference
     url: /gateway/configuration/
+tags:
+  - security
+  - tls
 tldr:
   q: How do I disable TLS 1.1 on {{site.base_gateway}}?
   a: |

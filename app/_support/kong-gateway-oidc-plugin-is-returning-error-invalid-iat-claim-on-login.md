@@ -12,6 +12,10 @@ related_resources:
     url: "/plugins/openid-connect/"
   - text: "Kong Manager OpenID Connect group mapping reference"
     url: "/gateway/kong-manager/openid-connect/#set-up-authenticated-group-mapping"
+tags:
+  - authentication
+  - openid-connect
+  - troubleshooting
 tldr:
   q: Why is the OIDC plugin returning an "invalid iat claim" error on login?
   a: |

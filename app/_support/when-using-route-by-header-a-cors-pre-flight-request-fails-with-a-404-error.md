@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - headers
+  - routing
 tldr:
   q: Why does a CORS pre-flight request fail with a 404 error when using Route By Header?
   a: |

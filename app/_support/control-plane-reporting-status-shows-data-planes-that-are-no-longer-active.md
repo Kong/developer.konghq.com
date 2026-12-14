@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - clustering
+  - data-plane
 tldr:
   q: "Why does `/clustering/data-planes` still show `sync_status: normal` for a Data Plane that's been turned off?"
   a: |

@@ -9,6 +9,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - logging
+  - observability
 tldr:
   q: How do I get the OpenTelemetry Span ID and Trace ID inside the file-log plugin?
   a: |

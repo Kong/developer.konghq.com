@@ -11,6 +11,9 @@ works_on:
 related_resources:
   - text: "{{site.kic_product_name}} Enterprise license deployment steps"
     url: /kubernetes-ingress-controller/license/#applying-a-static-license
+tags:
+  - license
+  - openid-connect
 tldr:
   q: Why does the {{site.kic_product_name}} fail to apply the `openid-connect` plugin with an "enterprise only plugin" error?
   a: |

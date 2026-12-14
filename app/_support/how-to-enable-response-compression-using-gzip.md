@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - nginx
 tldr:
   q: How do I enable gzip response compression in Kong?
   a: |

@@ -8,6 +8,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - tracing
+  - zipkin
 tldr:
   q: Does the Kong Zipkin plugin support the Jaeger protocol, and if so, how is it configured?
   a: |

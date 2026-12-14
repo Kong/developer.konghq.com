@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
+  - session
 tldr:
   q: How do I share an OIDC session across multiple scoped plugin instances?
   a: |

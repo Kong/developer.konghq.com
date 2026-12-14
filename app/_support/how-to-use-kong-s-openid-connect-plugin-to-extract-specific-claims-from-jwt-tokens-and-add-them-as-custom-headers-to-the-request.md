@@ -10,6 +10,9 @@ works_on:
 related_resources:
   - text: A more detailed example
     url: https://gist.github.com/ashman1984/4d6ea7367da119524747fa93821b24da
+tags:
+  - headers
+  - openid-connect
 tldr:
   q: How do I use Kong's OpenID Connect plugin to extract specific claims from JWT tokens and add them as custom headers to the request?
   a: |

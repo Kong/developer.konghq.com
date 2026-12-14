@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - kong-manager
+  - ldap
 tldr:
   q: Why does LDAP authentication for Kong Manager fail with a "user not found" error?
   a: |

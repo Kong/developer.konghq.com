@@ -12,6 +12,8 @@ related_resources:
     url: /gateway/configuration/#admin-gui-auth-password-complexity
   - text: the `passwdqc.conf` documentation
     url: https://manpages.debian.org/bullseye/passwdqc/passwdqc.conf.5.en.html
+tags:
+  - kong-manager
 tldr:
   q: How do I fine tune the password complexity requirements for Kong Manager when using basic authentication?
   a: |

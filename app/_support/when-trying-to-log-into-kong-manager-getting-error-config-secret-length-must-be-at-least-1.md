@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kong-manager
 tldr:
   q: "Why does Kong Manager login fail with: `config.client_secret: length must be at least 1`?"
   a: |

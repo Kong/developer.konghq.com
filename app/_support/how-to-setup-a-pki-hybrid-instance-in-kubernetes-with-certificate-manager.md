@@ -11,6 +11,14 @@ works_on:
 related_resources:
   - text: "cert-manager Kubernetes installation documentation"
     url: "https://cert-manager.io/docs/installation/kubectl/"
+tags:
+  - cert-manager
+  - certificates
+  - hybrid-mode
+  - kubernetes
+  - mtls
+  - security
+  - tls
 tldr:
   q: How do I configure {{site.base_gateway}} Hybrid mode to use PKI certificates issued by a private CA with cert-manager in Kubernetes?
   a: |

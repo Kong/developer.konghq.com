@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - troubleshooting
 tldr:
   q: Why is no Access-Control-Allow-Origin header present on the response even though I configured the CORS plugin?
   a: |

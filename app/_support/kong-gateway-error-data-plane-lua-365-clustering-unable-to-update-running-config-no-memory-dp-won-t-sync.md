@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - data-plane
+  - troubleshooting
 tldr:
   q: "Why does {{site.base_gateway}} show \"unable to update running config: no memory\" when the data plane won't sync?"
   a: |

@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
+  - session
 tldr:
   q: Why does Kong Manager or Kong Portal show an "Unauthorized" error after a successful Open ID Connect login?
   a: |

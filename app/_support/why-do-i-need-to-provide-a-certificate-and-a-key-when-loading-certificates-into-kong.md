@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - certificates
+  - security
+  - tls
 tldr:
   q: Why do I need to provide a certificate AND a key when loading certificates into Kong
   a: |

@@ -7,6 +7,11 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - kong-manager
+  - ldap
+  - troubleshooting
 tldr:
   q: "Why can't I log into Kong Manager when LDAP authentication is enabled with `consumer_optional: true`?"
   a: |

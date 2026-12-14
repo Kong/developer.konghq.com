@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - kong-manager
+  - openid-connect
 tldr:
   q: How do I configure Kong Manager OIDC login to use a POST method instead of GET?
   a: |

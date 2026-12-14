@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - errors
 tldr:
   q: "What are the \"SSL_do_handshake() failed (SSL: error:XXXXXXSSL routines::bad key share)\" errors in my Kong logs?"
   a: |

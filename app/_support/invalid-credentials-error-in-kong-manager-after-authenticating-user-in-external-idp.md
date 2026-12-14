@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - kong-manager
+  - openid-connect
 tldr:
   q: Why does Kong Manager show an "Invalid credentials" error when authentication is successful in the external IdP?
   a: |

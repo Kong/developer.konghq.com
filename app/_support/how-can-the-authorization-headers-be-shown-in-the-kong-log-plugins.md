@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
 tldr:
   q: How can the Authorization headers be shown in the Kong log plugins?
   a: |

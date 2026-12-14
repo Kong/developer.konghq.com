@@ -125,7 +125,7 @@ rows:
           config:
             title: Who can call {{site.ai_gateway}}
             description: |
-              Add users and agents, organize them into groups, and connect an identity provider for sign-in.
+              Add users and agents, organize them into groups, connect an identity provider for sign-in, and set rules for which models and MCP tools each group can use.
             icon: /assets/icons/team.svg
             ctas:
               - text: Users
@@ -136,6 +136,8 @@ rows:
                 url: /ai-access-management/concepts/#groups
               - text: Identity providers
                 url: /ai-access-management/concepts/#identity-providers
+              - text: Access Policy Engine
+                url: /ai-gateway/access-policy-engine/
       - blocks:
         - type: card
           config:
@@ -148,8 +150,10 @@ rows:
                 url: /ai-access-management/concepts/#virtual-keys
               - text: Token Vault
                 url: /identity/token-vault/
+              - text: Authenticate to a GitHub MCP server with Token Vault and Okta
+                url: /ai-gateway/use-token-vault-with-github-mcp-server/
               - text: Roles and permissions
-                url: /konnect-platform/teams-and-roles/#access-management
+                url: /ai-management/roles-and-permissions/#access-management
 
   - header:
       type: h2
@@ -185,4 +189,14 @@ rows:
             icon: /assets/icons/identity.svg
             cta:
               url: /identity/principals/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Migrate AI Consumers to users
+            description: |
+              Migrate callers that authenticate as AI Consumers to users and agents without changing their API keys.
+            icon: /assets/icons/ai-gateway.svg
+            cta:
+              url: /ai-gateway/consumer-to-user-migration/
               align: end

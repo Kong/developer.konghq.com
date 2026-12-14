@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - troubleshooting
+  - upgrade
 tldr:
   q: Why do I get an "unsafe legacy renegotiation disabled" error after upgrading to {{site.base_gateway}} 3.4.0.0+?
   a: |

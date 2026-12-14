@@ -59,6 +59,33 @@ RSpec.describe Jekyll::Drops::PolicyConfigExample::AIGateway do
     end
   end
 
+  describe '#examples' do
+    context 'with a numeric field fed by a variable' do
+      let(:example_file) { example_fixture('with-numeric-variable.yml') }
+      let(:scopes) { %w[global] }
+
+      def presenter_for(format)
+        drop.examples.first.formatted_examples.detect { |formatted| formatted.format == format }.presenter
+      end
+
+      it 'declares the Terraform variable as a number' do
+        declaration = presenter_for('terraform').variable_declarations.first
+
+        expect(declaration.name).to eq('sanitizer_service_port')
+        expect(declaration.type).to eq('number')
+      end
+
+      it 'renders the Konnect API body without JSON quotes around the numeric reference' do
+        rendered = render_liquid(
+          '{% include components/entity_example/format/snippets/konnect-api.md presenter=presenter %}',
+          locals: { 'presenter' => presenter_for('konnect-api') }
+        )
+
+        expect(rendered).to include(%("port": '$SANITIZER_SERVICE_PORT'))
+      end
+    end
+  end
+
   describe 'build errors' do
     context 'with an unsupported scope in the subset' do
       let(:example_file) { example_fixture('invalid-scope.yml') }

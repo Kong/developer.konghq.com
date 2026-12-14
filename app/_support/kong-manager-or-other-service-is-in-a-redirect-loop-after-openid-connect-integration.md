@@ -8,6 +8,11 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
+  - redirect
+  - troubleshooting
 tldr:
   q: Why does Kong Manager (or another service) get stuck in a redirect loop after integrating with the OpenID Connect plugin?
   a: |

@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: explained here
     url: /gateway/traffic-control/proxying/#proxying-and-upstream-timeouts
+tags:
+  - timeouts
 tldr:
   q: How do I configure the `upstream-timeout` plugin?
   a: |

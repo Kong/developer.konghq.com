@@ -12,6 +12,8 @@ related_resources:
     url: https://github.com/Kong/charts/blob/main/charts/kong/README.md#user-defined-volumes
   - text: the Kubernetes docs
     url: https://kubernetes.io/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims
+tags:
+  - helm
 tldr:
   q: How do I mount a PersistentVolume using the Kong Helm Chart?
   a: |

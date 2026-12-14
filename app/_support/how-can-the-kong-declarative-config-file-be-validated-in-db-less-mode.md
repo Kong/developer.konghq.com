@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - declarative-config
+  - validation
 tldr:
   q: How can the Kong declarative config file be validated in db-less mode?
   a: |

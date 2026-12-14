@@ -16,6 +16,9 @@ related_resources:
     url: https://open-policy-agent.github.io/gatekeeper/website/docs/
   - text: Kyverno
     url: https://kyverno.io/
+tags:
+  - kubernetes
+  - security
 tldr:
   q: What does Kong recommend for hardening pod security in Kubernetes now that `PodSecurityPolicy` is deprecated?
   a: |

@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: "OpenID Connect plugin parameters reference (`config.introspect_jwt_tokens`)"
     url: "/plugins/openid-connect/reference/#schema--config-introspect_jwt_tokens"
+tags:
+  - openid-connect
 tldr:
   q: How do I force Kong to recognize that an access token has been revoked with the OpenID Connect plugin?
   a: |

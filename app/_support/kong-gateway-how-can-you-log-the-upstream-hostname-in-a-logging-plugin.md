@@ -9,6 +9,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - logging
 tldr:
   q: How can I log the upstream/target hostname in a logging plugin?
   a: |

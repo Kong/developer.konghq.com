@@ -152,6 +152,7 @@ formats:
 {:.info}
 > The Policy inspects streamed responses one buffered segment at a time.
 > Content that Lakera Guard only recognizes across several segments, such as a sentence split between two frames, might not be blocked while streaming.
+> By default, the client can read streamed text before the Policy checks it. To hold the answer until the check clears it, set [`config.streaming.withhold_response`](./reference/#schema--config-streaming-withhold-response) to `true`.
 
 ## Detect without blocking
 

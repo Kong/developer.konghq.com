@@ -1,8 +1,8 @@
 # Information overload
 
-Applies to hand-written concept and reference pages (`content_type: reference` or `concept`). Skip the page if it is a how-to, a plugin or entity page, a changelog, a glossary, or a lookup page whose length comes from one large table or schema-driven field list.
+Applies to hand-written concept and reference pages (`content_type: reference` or `concept`), and to how-tos (`content_type: how_to`) under the separate how-to signals in [How-tos](#how-tos). Skip the page if it is a plugin or entity page, a changelog, a glossary, or a lookup page whose length comes from one large table with short cells or a schema-driven field list. Table cells that hold several paragraphs, lists, or steps count as prose.
 
-Post at most one finding per PR. Raise it as a question, never a rewrite.
+Post at most one finding per page, and at most two per PR. Raise it as a question, never a rewrite.
 
 ## When to fire
 
@@ -26,6 +26,17 @@ Judge the page as it reads after the PR. Flag when it has at least one size sign
 - Describes behavior per product or platform.
 - Walks through configuration, with steps or tabs.
 - Lists limitations.
+
+**Implementation-detail signal.** Count this as one more mixed-jobs signal when the added text lists internal behavior that changes nothing the reader does: byte or length limits, parsing and normalization rules, internal timers or retry settings, or environment variables that the reader never sets. Name one example in the finding and ask what the reader does with it.
+
+## How-tos
+
+For a how-to, flag when the page as it reads after the PR has at least one of these signals:
+- More than about 1,200 words of prose, not counting code blocks, frontmatter, and includes. Most how-tos are under 950 words.
+- A second reader task inside the page, such as upgrading, recovering from a broken state, or removing leftovers, under its own H2 or H3.
+- Table cells or callouts (`{:.info}`, `{:.warning}`) with three or more sentences of edge cases. FAQ entries do not count.
+
+Ask whether the extra task or the edge cases belong on a reference page or a separate how-to. Do not apply the mixed-jobs signals to how-tos.
 
 ## How to report
 

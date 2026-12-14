@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - tls
 tldr:
   q: Do Upstreams in Kong support TLS v1.3?
   a: |

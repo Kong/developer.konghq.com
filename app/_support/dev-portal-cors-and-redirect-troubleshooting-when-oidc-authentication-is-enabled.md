@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
 tldr:
   q: Why do I see CORS errors or redirect loops in the Dev Portal when OIDC authentication is enabled?
   a: |

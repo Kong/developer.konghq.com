@@ -90,6 +90,19 @@
     ]
   },
   {
+    "name": "ai-mcp-sanitizer",
+    "scopes": [
+      "mcp-servers",
+      "global"
+    ]
+  },
+  {
+    "name": "ai-nvidia-nemo-guardrail",
+    "scopes": [
+      "models"
+    ]
+  },
+  {
     "name": "ai-prompt-compressor",
     "scopes": [
       "models",

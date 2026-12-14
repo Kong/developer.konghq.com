@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kong-manager
 tldr:
   q: Why do I get a 400 error when trying to mark Upstream targets healthy or unhealthy in Kong Manager?
   a: |

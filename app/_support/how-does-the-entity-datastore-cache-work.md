@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - caching
 tldr:
   q: How does the Entity Datastore Cache work?
   a: |

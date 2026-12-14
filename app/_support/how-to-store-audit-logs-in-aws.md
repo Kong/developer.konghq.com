@@ -11,6 +11,9 @@ related_resources:
   - text: Maintain Your {{site.base_gateway}} Audit Log Trail in AWS CloudTrail Lake
     url: https://konghq.com/blog/aws-cloudtrail-lake-isv-launch-partner
 published: false
+tags:
+  - audit-logging
+  - aws
 tldr:
   q: How can I store and query {{site.ee_product_name}} Audit Logs in AWS?
   a: |

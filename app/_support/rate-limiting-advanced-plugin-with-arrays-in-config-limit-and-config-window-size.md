@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: Reference
     url: /plugins/rate-limiting-advanced/#multiple-limits-and-window-sizes
+tags:
+  - rate-limiting
 tldr:
   q: How does the rate limiting advanced plugin behave when `config.limit` and `config.window_size` are set to arrays?
   a: |

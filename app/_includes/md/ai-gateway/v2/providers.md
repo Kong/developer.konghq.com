@@ -84,7 +84,7 @@ rows:
 {% when 'batches' %}{% assign cap_label = batches_label %}{% assign cap_path_template = "`/batches`" %}{% assign cap_description = "Batch processing of requests" %}
 {% when 'files' %}{% assign cap_label = files_label %}{% assign cap_path_template = "`/files`" %}{% assign cap_description = "File management and storage" %}
 {% when 'skills' %}{% assign cap_label = skills_label %}{% assign cap_path_template = "`/skills`" %}{% assign cap_description = "Manage reusable skill bundles hosted with the provider" %}
-{% when 'decisions' %}{% assign cap_label = decisions_label %}{% assign cap_path_template = "`/v1/systemone`" %}{% assign cap_description = "Typed decision requests with per-option probabilities and a confidence score" %}
+{% when 'decisions' %}{% assign cap_label = decisions_label %}{% assign cap_path_template = "`/v1/systemone`" %}{% if provider.capabilities.decisions.path_template %}{% assign cap_path_template = provider.capabilities.decisions.path_template %}{% endif %}{% assign cap_description = "Typed decision requests that return structured answers such as probabilities, choices, or scores" %}
 {% endcase %}
 {% if compare_provider %}
 {% if cap_supported and cap_supported_compare %}
@@ -912,11 +912,7 @@ rows:
   {%- endif -%}
 {%- endfor -%}
 
-{% if compare_provider and provider.url_is_user_defined %}
-{{site.ai_gateway}} doesn't set a default URL for {{ include.variant_label }} or {{ include.compare_variant_label }}. Set `config.base_url` on the [AI Model Provider](/ai-gateway/entities/ai-model-provider/) to the vendor's base URL. The `{capability_path}` is determined by the AI capability.
-
-To use {{ include.compare_variant_label }}, {{ compare_provider.variant_trigger }}.
-{% elsif compare_provider %}
+{% if compare_provider %}
 By default, {{site.ai_gateway}} routes {{ provider.name }} requests to {{ include.variant_label }} at `{{ provider.url_patterns.first }}`.{% if has_capability_path %} The `{capability_path}` is determined by the AI capability.{% endif %}
 
 To route requests to {{ include.compare_variant_label }}, {{ compare_provider.variant_trigger }}. {{site.ai_gateway}} then sends them to `{{ compare_provider.url_patterns.first }}`.

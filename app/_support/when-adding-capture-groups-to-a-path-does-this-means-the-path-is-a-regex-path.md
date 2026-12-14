@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: the current documentation on routing
     url: /gateway/entities/route/
+tags:
+  - routing
 tldr:
   q: When adding capture groups to a path, does this mean the path is a regex path?
   a: |

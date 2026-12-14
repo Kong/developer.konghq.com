@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
 tldr:
   q: Can {{site.base_gateway}} expose the logs as JSON objects?
   a: |

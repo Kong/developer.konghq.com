@@ -7,6 +7,11 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - certificates
+  - mtls
+  - security
+  - tls
 tldr:
   q: How do I configure a Kong service to perform mutual TLS with an upstream?
   a: |

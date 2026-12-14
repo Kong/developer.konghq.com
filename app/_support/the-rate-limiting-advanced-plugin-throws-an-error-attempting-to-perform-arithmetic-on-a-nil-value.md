@@ -8,6 +8,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - rate-limiting
 tldr:
   q: Why does the Rate Limiting Advanced plugin throw an "attempt to perform arithmetic on a nil value" error under heavy load?
   a: |

@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - jwt
 tldr:
   q: How can local files be used to sign JWT tokens and what format must the keys be in?
   a: |

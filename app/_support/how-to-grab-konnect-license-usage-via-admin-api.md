@@ -5,10 +5,13 @@ published: false
 description: "Query the Konnect Admin API's `/kbilling/v1/usage` endpoint with a personal access token (PAT) to check current Konnect license usage."
 products:
   - gateway
+  - konnect
 works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - konnect
 tldr:
   q: How do I check Konnect license usage using the Admin API?
   a: |

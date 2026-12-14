@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - rate-limiting
 tldr:
   q: "Why `cluster` options are not working in rate limiting advanced plugin for k4k8s DB-less or Kong in hybrid mode?"
   a: |

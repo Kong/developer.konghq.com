@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - azure
+  - openid-connect
+  - redirect
 tldr:
   q: How can I support wildcard login redirects with Azure AD using the OIDC plugin?
   a: |

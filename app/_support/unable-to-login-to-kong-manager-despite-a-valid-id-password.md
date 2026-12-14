@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: how CORS works
     url: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS
+tags:
+  - kong-manager
 tldr:
   q: Why does login to Kong Manager fail with "Username/Password is invalid" and a CORS error even though the credentials are correct?
   a: |

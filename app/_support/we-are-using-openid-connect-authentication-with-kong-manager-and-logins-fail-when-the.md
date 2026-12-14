@@ -8,6 +8,10 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - kong-manager
+  - openid-connect
 tldr:
   q: Why does Kong Manager admin login fail when the casing of the email address doesn't match what's stored in Kong?
   a: |

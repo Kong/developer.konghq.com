@@ -8,6 +8,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - authentication
+  - ldap
 tldr:
   q: "What is the `ldapsearch` command equivalent from Kong LDAP Authentication Advanced plugin when trying to authenticate the user?"
   a: |

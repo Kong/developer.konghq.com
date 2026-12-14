@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - headers
+  - routing
 tldr:
   q: Why does a Route with a Host value of example.com return a 404 for requests with a different-case Host header, like Example.com?
   a: |

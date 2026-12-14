@@ -9,6 +9,8 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - helm
 tldr:
   q: How do I mount ConfigMaps and Secrets as folders or files in Kong pods installed with the Helm chart?
   a: |

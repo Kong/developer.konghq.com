@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - custom-plugins
 tldr:
   q: Why do my custom plugins fail to load with "No LuaRocks module found for kong.plugins.base_plugin"?
   a: |

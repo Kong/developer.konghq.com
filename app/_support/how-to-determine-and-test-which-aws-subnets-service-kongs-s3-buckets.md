@@ -10,6 +10,8 @@ works_on:
 related_resources:
   - text: "AWS's published list of subnets for all their services"
     url: https://ip-ranges.amazonaws.com/ip-ranges.json
+tags:
+  - aws
 tldr:
   q: How do I determine which subnets AWS will use to provide IP addresses to Kong S3 buckets?
   a: |

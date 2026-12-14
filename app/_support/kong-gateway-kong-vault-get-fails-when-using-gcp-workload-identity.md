@@ -8,6 +8,11 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - external-vaults
+  - gcp-vault
+  - secrets-management
+  - vault
 tldr:
   q: Why does `kong vault get` fail with an invalid access token error when using GCP Workload Identity?
   a: |

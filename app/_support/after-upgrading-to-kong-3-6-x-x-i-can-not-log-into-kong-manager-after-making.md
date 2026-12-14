@@ -7,6 +7,10 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kong-manager
+  - openid-connect
+  - troubleshooting
 tldr:
   q: Why can't I log into Kong Manager after upgrading to Kong 3.10.0.0 and configuring openid-connect authentication?
   a: |

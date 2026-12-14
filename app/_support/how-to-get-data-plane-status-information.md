@@ -12,6 +12,9 @@ related_resources:
     url: /konnect-platform/authentication/
   - text: the official Konnect API reference
     url: /api/
+tags:
+  - data-plane
+  - konnect
 tldr:
   q: How do I get the Data Plane status in {{site.konnect_product_name}}?
   a: |

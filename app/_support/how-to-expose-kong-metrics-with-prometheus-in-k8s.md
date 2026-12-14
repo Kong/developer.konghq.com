@@ -7,6 +7,12 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kubernetes
+  - metrics
+  - monitoring
+  - observability
+  - prometheus
 tldr:
   q: How do I expose Kong's metrics to Prometheus when Kong is deployed with Helm in Kubernetes?
   a: |

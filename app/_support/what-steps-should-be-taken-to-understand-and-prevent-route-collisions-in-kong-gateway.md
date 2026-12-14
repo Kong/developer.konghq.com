@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - routing
 tldr:
   q: What steps should be taken to understand and prevent route collisions in {{site.base_gateway}}?
   a: |

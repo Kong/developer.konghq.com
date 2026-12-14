@@ -9,6 +9,8 @@ works_on:
   - on-prem
   - konnect
 published: false
+tags:
+  - kubernetes
 tldr:
   q: How do I use topologySpreadConstraints to distribute Kong pods evenly across my Kubernetes cluster nodes?
   a: |

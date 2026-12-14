@@ -9,6 +9,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - authentication
+  - openid-connect
 tldr:
   q: Why does sending the refresh token alongside the authentication token fail to refresh it?
   a: |

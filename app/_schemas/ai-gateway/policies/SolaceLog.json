@@ -58,14 +58,15 @@
               "description": "Header names to redact in addition to the built-in defaults, which already cover Authorization, API keys, and consumer identifiers. Case-insensitive.",
               "default": []
             }
-          }
+          },
+          "x-min-runtime-version": "2.3"
         },
         "session": {
           "type": "object",
           "properties": {
-            "generate_send_timestamps": {
+            "generate_sender_id": {
               "type": "boolean",
-              "description": "When enabled, a send timestamp is automatically included (if not already present) in the Solace-defined fields for each message sent.",
+              "description": "When enabled, a sender id is automatically included (if not already present) in the Solace-defined fields for each message sent.",
               "default": true
             },
             "generate_sequence_number": {
@@ -82,48 +83,41 @@
               },
               "description": "Additional Solace session properties (each setting needs to have `SESSION_` prefix)."
             },
-            "vpn_name": {
+            "host": {
               "type": "string",
-              "maxLength": 32,
-              "description": "The name of the Message VPN to attempt to join when connecting to an event broker."
+              "description": "The IPv4 or IPv6 address or host name to connect to (see: https://docs.solace.com/API-Developer-Online-Ref-Documentation/c/index.html#host-entry).",
+              "x-referenceable": true
             },
-            "ssl_validate_certificate": {
-              "type": "boolean",
-              "description": "Indicates whether the API should validate server certificates with the trusted certificates.",
-              "default": true
+            "connect_timeout": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 100,
+              "description": "The timeout period (in milliseconds) for a connect operation to a given host (per host).",
+              "default": 3000
             },
             "calculate_message_expiry": {
               "type": "boolean",
               "description": "If this property is true and time-to-live has a positive value in a message, the expiration time is calculated when the message is sent or received",
               "default": true
             },
-            "generate_sender_id": {
+            "generate_rcv_timestamps": {
               "type": "boolean",
-              "description": "When enabled, a sender id is automatically included (if not already present) in the Solace-defined fields for each message sent.",
+              "description": "When enabled, a receive timestamp is recorded for each message.",
               "default": true
             },
-            "host": {
+            "generate_send_timestamps": {
+              "type": "boolean",
+              "description": "When enabled, a send timestamp is automatically included (if not already present) in the Solace-defined fields for each message sent.",
+              "default": true
+            },
+            "vpn_name": {
               "type": "string",
-              "description": "The IPv4 or IPv6 address or host name to connect to (see: https://docs.solace.com/API-Developer-Online-Ref-Documentation/c/index.html#host-entry).",
-              "x-referenceable": true
+              "maxLength": 32,
+              "description": "The name of the Message VPN to attempt to join when connecting to an event broker."
             },
             "authentication": {
               "type": "object",
               "properties": {
-                "id_token_header": {
-                  "type": "string",
-                  "description": "Specifies the header that contains id token for the `OAUTH2` authentication scheme when connecting to an event broker. This header takes precedence over the `id_token` field."
-                },
-                "scheme": {
-                  "type": "string",
-                  "enum": [
-                    "BASIC",
-                    "NONE",
-                    "OAUTH2"
-                  ],
-                  "description": "The client authentication scheme used when connection to an event broker.",
-                  "default": "BASIC"
-                },
                 "username": {
                   "type": "string",
                   "maxLength": 189,
@@ -145,8 +139,8 @@
                 "access_token": {
                   "type": "string",
                   "description": "The OAuth2 access token used with `OAUTH2` authentication scheme when connecting to an event broker.",
-                  "x-encrypted": true,
-                  "x-referenceable": true
+                  "x-referenceable": true,
+                  "x-encrypted": true
                 },
                 "access_token_header": {
                   "type": "string",
@@ -157,20 +151,27 @@
                   "description": "The OpenID Connect ID token used with `OAUTH2` authentication scheme when connecting to an event broker.",
                   "x-encrypted": true,
                   "x-referenceable": true
+                },
+                "id_token_header": {
+                  "type": "string",
+                  "description": "Specifies the header that contains id token for the `OAUTH2` authentication scheme when connecting to an event broker. This header takes precedence over the `id_token` field."
+                },
+                "scheme": {
+                  "type": "string",
+                  "enum": [
+                    "BASIC",
+                    "NONE",
+                    "OAUTH2"
+                  ],
+                  "description": "The client authentication scheme used when connection to an event broker.",
+                  "default": "BASIC"
                 }
               },
               "description": "Session authentication related configuration."
             },
-            "connect_timeout": {
-              "type": "integer",
-              "maximum": 100000,
-              "minimum": 100,
-              "description": "The timeout period (in milliseconds) for a connect operation to a given host (per host).",
-              "default": 3000
-            },
-            "generate_rcv_timestamps": {
+            "ssl_validate_certificate": {
               "type": "boolean",
-              "description": "When enabled, a receive timestamp is recorded for each message.",
+              "description": "Indicates whether the API should validate server certificates with the trusted certificates.",
               "default": true
             }
           },
@@ -182,32 +183,11 @@
         "message": {
           "type": "object",
           "properties": {
-            "tracing_sampled": {
-              "type": "boolean",
-              "description": "Forcibly turn on the tracing on all the messages for distributed tracing (tracing needs to be enabled as well).",
-              "default": false
-            },
-            "priority": {
-              "type": "integer",
-              "maximum": 255,
-              "minimum": 0,
-              "description": "Sets the log message priority.",
-              "default": 4
-            },
-            "ttl": {
-              "type": "integer",
-              "description": "Sets the time to live (TTL) in milliseconds for the log message. Setting the time to live to zero disables the TTL for the log message.",
-              "default": 0
-            },
             "destinations": {
               "type": "array",
               "items": {
                 "type": "object",
                 "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "The name of the destination. You can use `$(uri_captures['<capture-identifier>'])` in this field to capture the name from a regex request URI (replace `<capture-identifier>` with a real value; for example `$(uri_captures['queue'])` when the matched route has a path `~/(?<queue>[a-z]+)`)."
-                  },
                   "type": {
                     "type": "string",
                     "enum": [
@@ -216,14 +196,35 @@
                     ],
                     "description": "The type of the destination.",
                     "default": "QUEUE"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The name of the destination. You can use `$(uri_captures['<capture-identifier>'])` in this field to capture the name from a regex request URI (replace `<capture-identifier>` with a real value; for example `$(uri_captures['queue'])` when the matched route has a path `~/(?<queue>[a-z]+)`)."
                   }
                 },
                 "required": [
                   "name"
                 ]
               },
-              "minLength": 1,
+              "minItems": 1,
               "description": "The log message destinations."
+            },
+            "dmq_eligible": {
+              "type": "boolean",
+              "description": "Sets the dead message queue (DMQ) eligible property on the log message.",
+              "default": false
+            },
+            "ack_timeout": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 1,
+              "description": "When using a non-DIRECT guaranteed delivery mode, this property sets the log message acknowledgement timeout (waiting time).",
+              "default": 2000
+            },
+            "tracing_sampled": {
+              "type": "boolean",
+              "description": "Forcibly turn on the tracing on all the messages for distributed tracing (tracing needs to be enabled as well).",
+              "default": false
             },
             "delivery_mode": {
               "type": "string",
@@ -238,17 +239,17 @@
               "type": "string",
               "description": "Allows the application to set the sender identifier."
             },
-            "dmq_eligible": {
-              "type": "boolean",
-              "description": "Sets the dead message queue (DMQ) eligible property on the log message.",
-              "default": false
-            },
-            "ack_timeout": {
+            "priority": {
               "type": "integer",
-              "maximum": 100000,
-              "minimum": 1,
-              "description": "When using a non-DIRECT guaranteed delivery mode, this property sets the log message acknowledgement timeout (waiting time).",
-              "default": 2000
+              "maximum": 255,
+              "minimum": 0,
+              "description": "Sets the log message priority.",
+              "default": 4
+            },
+            "ttl": {
+              "type": "integer",
+              "description": "Sets the time to live (TTL) in milliseconds for the log message. Setting the time to live to zero disables the TTL for the log message.",
+              "default": 0
             },
             "custom_fields_by_lua": {
               "type": "object",

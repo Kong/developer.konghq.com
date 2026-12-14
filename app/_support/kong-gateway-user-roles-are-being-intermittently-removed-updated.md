@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - kong-manager
+  - openid-connect
 tldr:
   q: Why do Kong Manager role assignments get intermittently removed or reset?
   a: |

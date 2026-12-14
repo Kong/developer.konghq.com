@@ -2,6 +2,8 @@
 title: "How to Use External Lua Scripts with the `pre-function` Plugin in declarative config"
 content_type: support
 description: While Kong DecK does not support referencing external files directly, you can achieve your goal by using environment variables to include the content of your Lua script.
+tags:
+  - declarative-config
 tldr:
   q: How do I reference an external Lua script file in the `config.access` field of the `pre-function` plugin with declarative config and decK?
   a: |

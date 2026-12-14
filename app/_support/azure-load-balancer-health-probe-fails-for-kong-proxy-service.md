@@ -8,6 +8,9 @@ works_on:
   - on-prem
   - konnect
 related_resources: []
+tags:
+  - azure
+  - kubernetes
 tldr:
   q: Why does the Azure Load Balancer health probe fail for the Kong proxy service when http is enabled?
   a: |

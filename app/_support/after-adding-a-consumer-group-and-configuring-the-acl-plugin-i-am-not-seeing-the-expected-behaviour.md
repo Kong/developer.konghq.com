@@ -7,6 +7,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - access-control
+  - authorization
 tldr:
   q: Why do I still get an HTTP 401 from the ACL plugin after adding my Consumer to a Consumer Group that's listed in `Config.Allow`?
   a: |

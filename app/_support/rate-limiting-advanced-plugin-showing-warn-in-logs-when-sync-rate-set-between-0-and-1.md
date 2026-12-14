@@ -7,6 +7,8 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - rate-limiting
 tldr:
   q: "Why does the Rate Limiting Advanced plugin log a WARN when `sync_rate` is set between 0 and 1?"
   a: |

@@ -8,6 +8,9 @@ products:
 works_on:
   - on-prem
   - konnect
+tags:
+  - logging
+  - nginx
 tldr:
   q: "{{site.base_gateway}}: Is it possible to use a custom log format without using a custom nginx template?"
   a: |
