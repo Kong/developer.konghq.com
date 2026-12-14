@@ -42,7 +42,11 @@ export function persistsToEnvFile(name, containerOnly) {
   return !ENV_FILE_EXCLUDED.includes(name) && !containerOnly.has(name);
 }
 
-export function eventGatewayLicenseEnvironment() {
+export function eventGatewayLicenseEnvironment(runtimeConfig) {
+  const { deploymentModel, product } = runtimeConfig;
+  if (product !== "operator" || !licenseRequired(deploymentModel)) {
+    return {};
+  }
   const license = process.env.KONG_EVENT_GATEWAY_LICENSE;
   if (!license) {
     return {};
@@ -170,7 +174,7 @@ export async function setupRuntime(runtimeConfig, docker) {
     environment["KONG_LICENSE_DATA"] = process.env.KONG_LICENSE_DATA;
   }
 
-  Object.assign(environment, eventGatewayLicenseEnvironment());
+  Object.assign(environment, eventGatewayLicenseEnvironment(runtimeConfig));
 
   if (runtimeConfig.version) {
     log(`Setting up ${deploymentModel}/${product} version: ${runtimeConfig.version}...`);
