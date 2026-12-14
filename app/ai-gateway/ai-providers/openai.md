@@ -110,7 +110,7 @@ For this example, the path is `/decisions/v1/decisions`.
 
 ### Request and response shape
 
-Clients send the AI Model's `name` as the `model` value, not the upstream model ID.
+Clients send the AI Model's `name` or alias as the `model` value, not the upstream model ID.
 {{site.ai_gateway}} replaces it with the target's `name`, so the example AI Model sends `gpt-6-luna` to OpenAI.
 The target's `name` can be any Decisions model ID, including `gpt-6-luna` and later models.
 {{site.ai_gateway}} forwards the rest of the request body to OpenAI unchanged.
