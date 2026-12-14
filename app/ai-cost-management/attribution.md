@@ -381,9 +381,6 @@ Header mappings follow these rules:
 ### See which tags are in use
 
 To see which tags appear in your usage events, go to **Cost Management** > **Attribution** > **Cost tags** in {{site.konnect_short_name}}.
-The **Tag catalog** lists the standard tag keys.
-The **Observed** column shows which of those keys appear in your usage events.
-**Other keys your organization sends** lists the custom keys.
 
 To list the tag keys with the API, send a request to the [`/v1/ai-cost-management/events/field-values`](/api/konnect/ai-cost-management/#/operations/list-cost-usage-field-values) endpoint with `field=tags`:
 
@@ -406,7 +403,8 @@ status_code: 200
 <!--vale on-->
 
 The field values cover all usage events to date, and you can't filter them by time range.
-A key or value stays in the list even after the events that included it pass the retention period.
+For a caller with access to the whole organization, a key or value stays in the list after the events that included it pass the retention period.
+For a caller whose access covers particular principals or groups, a value leaves the list with those events.
 
 ## Set up attribution
 
@@ -474,9 +472,9 @@ To [map headers to tags](#map-headers-to-tags):
 1. Click **Save cost tags**.
 
 Saving replaces the header mappings and prefixes on every {{site.ai_gateway}} that has the attribution plugin.
-If an {{site.ai_gateway}} doesn't have the attribution plugin, install it before you save.
+If an {{site.ai_gateway}} doesn't have the attribution plugin, install it first:
 On the **Gateways** tab, click the action menu icon next to the gateway, then click **Install**.
-Then click **Save cost tags** again.
+Then return to the **Cost tags** tab and click **Save cost tags** again.
 
 The **Attribution** page has two more tabs:
 * **Cost tags** maps your own request headers and header prefixes to tags on every {{site.ai_gateway}} that has the attribution plugin, and lists the standard tags in the **Tag catalog**.
