@@ -42,7 +42,19 @@ Budget status is on by default for each {{site.ai_gateway}} on version 2.4 or la
 
 ## Turn off budget status
 
-You can turn off budget status on the page of the {{site.ai_gateway}} in {{site.konnect_short_name}}, or with the settings endpoint.
+Turn off budget status in {{site.konnect_short_name}} or with the settings endpoint:
+
+{% navtabs "turn-off-budget-status" %}
+{% navtab "Konnect UI" %}
+1. In the {{site.konnect_short_name}} sidebar, click **{{site.ai_gateway}}**.
+1. In the {{site.ai_gateway}} sidebar, click **Gateways**.
+1. Click your {{site.ai_gateway}}.
+1. Click the **Overview** tab.
+1. In the **About AI gateway** section, click the edit icon next to **Budget status**.
+1. Disable **Let developers read their budgets**.
+1. Click **Save**.
+{% endnavtab %}
+{% navtab "Konnect API" %}
 The following request sets `budget_status.exposed` to `false`:
 
 <!--vale off-->
@@ -60,9 +72,12 @@ body:
     exposed: false
 {% endkonnect_api_request %}
 <!--vale on-->
+{% endnavtab %}
+{% endnavtabs %}
 
-When budget status is off, {{site.ai_gateway}} doesn't serve the budget status paths.
-When you turn off budget status, developers can no longer read their budgets through the gateway, but admins can still see them in {{site.konnect_short_name}}.
+{:.info}
+> When budget status is off, {{site.ai_gateway}} doesn't serve the budget status paths.
+> Developers can no longer read their budgets through the gateway, but admins can still see them in {{site.konnect_short_name}}.
 
 ## Requirements for developers
 
