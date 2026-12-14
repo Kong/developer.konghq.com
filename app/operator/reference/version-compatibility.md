@@ -94,7 +94,7 @@ compatible_versions:
   "2.1.x": ["1.0", "1.1", "1.2", "1.3", "1.4"]
   "2.2.x": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"]
   "2.3.x": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"]
-  "2.4.x": ["1.7"]
+  "2.4.x": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.7"]
 {% endversion_compatibility_table %}
 
 [gateway-api]: https://github.com/kubernetes-sigs/gateway-api
@@ -106,7 +106,7 @@ compatible_versions:
 > **Note:**
 > {{ site.operator_product_name }} 2.0.0+ moved the CRD definitions to its repository.
 > With that `kubernetes-configuration` CRDs are not relevant for {{ site.operator_product_name }} 2.0.0+
-> and the compatibility following table is only relevant for {{ site.gateway_operator_product_name }} versions older than 2.0.0.
+> and the following compatibility table is only relevant for {{ site.gateway_operator_product_name }} versions older than 2.0.0.
 
 Starting with 1.5, {{ site.operator_product_name }} works with [`kubernetes-configuration`][kcfg] CRDs.
 These CRDs are backwards compatible with CRDs from gateway-operator 1.4 and older unless stated otherwise in the release notes in [kuberentes-configuration CHANGELOG.md][kcfg_changelog].
