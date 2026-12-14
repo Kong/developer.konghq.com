@@ -46,7 +46,7 @@ Kong AI Manager runs on your machine, in your browser.
 By default, it doesn't connect to a cluster, to {{site.konnect_short_name}}, or to the internet.
 
 {:.warning}
-> Kong AI Manager **does not apply configuration changes** unless you start it with `--enable-live`. Without it, Kong AI Manager only reads and writes files. After you export your configuration, apply it yourself with [`deck ai sync`](/deck/ai/sync/) or `kubectl apply`. To apply changes from the UI, see [Apply changes from the UI](#apply-changes-from-the-ui-tech-preview).
+> Kong AI Manager **does not apply configuration changes** by default. It only reads and writes files. After you export your configuration, apply it yourself with [`deck ai sync`](/deck/ai/sync/) or `kubectl apply`. To apply a decK project from the UI instead, see [Apply changes from the UI](#apply-changes-from-the-ui-tech-preview).
 
 ## Prerequisites
 
