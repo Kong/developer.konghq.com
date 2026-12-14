@@ -105,7 +105,7 @@ To use AWS Glue Schema Registry instead of Confluent Schema Registry, set `schem
 Key behavior:
 
 * `region` is required. If you omit it, the gateway reads the `AWS_REGION` or `AWS_DEFAULT_REGION` environment variable.
-* The gateway uses the default AWS credential chain when `access_key` and `secret_key` are absent. This mode works with IAM roles for Amazon MSK deployments.
+* The gateway uses the default AWS credential provider chain when `access_key` and `secret_key` are absent. This mode covers environment variables, the shared credentials file, an ECS task role, an EC2 instance role, and web identity, and works with IAM roles for Amazon MSK deployments.
 * `registry_name` defaults to `default-registry`.
 {% if include.workflow == 'producer' %}
 * The plugin selects the schema with `value_schema.schema_name` and an optional `schema_version`.
