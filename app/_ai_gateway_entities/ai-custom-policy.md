@@ -112,7 +112,15 @@ rows:
   - field: "`schema`"
     rule: "Can't contain `custom_validator` or `custom_entity_check`, in either mode."
     error: "`400`"
+  - field: "`schema`"
+    rule: "Can't mark a field `expressible`."
+    error: "`400`"
 {% endtable %}
+
+{:.warning}
+> **Expressions aren't supported:** AI Custom Policies don't support [expressible config fields](/gateway/plugins/expressible-fields/).
+Setting `expressions` on an AI Policy whose `type` is an AI Custom Policy returns a `400` error.
+Built-in AI Policies support expressions.
 
 {:.warning}
 > You can't delete an AI Custom Policy while any AI Policy uses it as its `type`. The request returns a `400` error until you delete or change those AI Policies.
@@ -170,6 +178,7 @@ export LUA_SCHEMA="return{name='my-installed-custom-policy',fields={{config={typ
 {:.info}
 > This sample only works if a plugin named `my-installed-custom-policy` with this schema is installed on your data planes. In `installed` mode, {{site.konnect_short_name}} doesn't send any plugin code to data planes, so the AI Custom Policy only runs if the plugin is already installed.
 
+<!-- vale off -->
 {% entity_example %}
 type: custom_policy
 data:
@@ -182,6 +191,7 @@ variables:
     value: $LUA_SCHEMA
     description: Your Lua schema
 {% endentity_example %}
+<!-- vale on -->
 
 ### Use the AI Custom Policy in an AI Policy
 
@@ -207,6 +217,7 @@ Updates replace the whole definition, so send every required field:
 
 Send a `PUT` request to the `/v1/ai-gateways/{aiGatewayId}/custom-policies/{name|id}` endpoint:
 
+<!-- vale off -->
 {% konnect_api_request %}
 url: /v1/ai-gateways/$AI_GATEWAY_ID/custom-policies/my-streaming-custom-policy
 status_code: 200
@@ -221,6 +232,7 @@ body:
   schema: $LUA_SCHEMA
   handler: $LUA_HANDLER
 {% endkonnect_api_request %}
+<!-- vale on -->
 
 {% endnavtab %}
 {% navtab "kongctl" %}
