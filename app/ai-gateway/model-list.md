@@ -92,11 +92,9 @@ The list shows a caller only the AI Models that caller can use:
 > {{site.ai_gateway}} can't evaluate an access rule that depends on the request, such as one that reads `route.*` or `http.*`, for a list, so it shows that AI Model to every caller.
 > To keep it off the list, [hide it](#hide-an-ai-model-from-the-list).
 
-{:.info}
-> AI Models that use the [passthrough format](/ai-gateway/passthrough/) don't appear.
->
-> If every AI Model on a path uses the passthrough format, {{site.ai_gateway}} doesn't serve a list there and forwards the request to the provider's own model list.
-> AI Models in formats other than Anthropic and OpenAI, such as Gemini or Bedrock, don't appear either.
+AI Models that use the [passthrough format](/ai-gateway/passthrough/) don't appear.
+If every AI Model on a path uses the passthrough format, {{site.ai_gateway}} doesn't serve a list there and forwards the request to the provider's own model list.
+AI Models in formats other than Anthropic and OpenAI, such as Gemini or Bedrock, don't appear either.
 
 ## Hide an AI Model from the list
 
