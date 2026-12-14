@@ -104,7 +104,7 @@ To use AWS Glue Schema Registry instead of Confluent Schema Registry, set `schem
 
 Key behavior:
 
-* `region` is required. If you omit it, the gateway reads the `AWS_REGION` or `AWS_DEFAULT_REGION` environment variable.
+* `region` defines the Glue region. If you omit it, the gateway uses the region captured at startup from `AWS_REGION` or `AWS_DEFAULT_REGION`. Set it explicitly when the container does not define the variable.
 * The gateway uses the default AWS credential provider chain when `access_key` and `secret_key` are absent. This mode covers environment variables, the shared credentials file, an ECS task role, an EC2 instance role, and web identity, and works with IAM roles for Amazon MSK deployments.
 * `registry_name` defaults to `default-registry`.
 {% if include.workflow == 'producer' %}
@@ -116,6 +116,9 @@ Key behavior:
 
 {:.info}
 > **Note**: A plugin configuration can set `confluent` or `glue`, but not both.
+
+{:.warning}
+> **Warning**: A data plane older than 3.18 receives this configuration without the Glue registry. That data plane sends raw payloads to the same topic. Do not run a mixed-version cluster on topics that use Glue framing.
 {% endif %}
 
 {% if include.workflow == 'producer' %}
