@@ -4,6 +4,6 @@ curl -X {{ include.presenter.http_method | default: 'POST' }} {{ include.present
     --header "Content-Type: application/json" \
     --header "Authorization: Bearer ${{ include.presenter.pat }}" \
     --data '
-{{ include.presenter.data | json_prettify | escape_env_variables | indent: 4 }}
+{{ include.presenter.data | json_prettify | escape_env_variables: include.presenter.numeric_env_names | indent: 4 }}
     '
 ```

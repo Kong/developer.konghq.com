@@ -70,4 +70,13 @@ RSpec.describe Jekyll::Drops::EntityExample::AIGatewayPolicy do
       expect(drop.attach_example).to be_nil
     end
   end
+
+  describe '#variable_types' do
+    let(:example_file) { example_fixture('port-variable.yml') }
+    let(:scopes) { %w[global] }
+
+    it 'resolves a whole-value placeholder on a number field against the policy schema' do
+      expect(drop.variable_types['port']).to eq('number')
+    end
+  end
 end

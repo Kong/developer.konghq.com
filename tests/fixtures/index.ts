@@ -4,6 +4,7 @@ import { baseURL } from "../support/base-url.js";
 import { INDEX_PATH, type SkillsIndex } from "../support/agent-skills.js";
 import { MANIFEST_PATH, type ArdManifest } from "../support/ard.js";
 import { ArdPage } from "../pages/ard.page.js";
+import { EntityExamplePage } from "../pages/entity-example.page.js";
 import { HowToPage } from "../pages/how-to.page.js";
 import { SeoPage } from "../pages/seo.page.js";
 import { SnippetPage } from "../pages/snippet.page.js";
@@ -17,6 +18,7 @@ export type Fixtures = {
   signedIn: SignedInOptions;
   signedInPage: Page;
   ard: ArdPage;
+  entityExample: EntityExamplePage;
   howTo: HowToPage;
   seo: SeoPage;
   snippets: SnippetPage;
@@ -39,6 +41,10 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 
   ard: async ({ page }, use) => {
     await use(new ArdPage(page));
+  },
+
+  entityExample: async ({ page }, use) => {
+    await use(new EntityExamplePage(page));
   },
 
   howTo: async ({ page }, use) => {

@@ -51,7 +51,7 @@ module Jekyll
 
             def render
               tfData = data.clone
-              tfData.delete("name")
+              tfData.delete('name')
               output(
                 tfData,
                 1,
@@ -76,16 +76,16 @@ module Jekyll
               s = ''
               s += "\n" unless is_root
               s += line("#{key} = {", depth, eol)
-              s += output(input, (depth + 1), false, eol)
+              s += output(input, depth + 1, false, eol)
               s += line('}', depth, eol)
               s
             end
 
             def output_hash_in_list(input, depth)
               s = "\n"
-              s += line('{', (depth + 1))
-              s += output(input, (depth + 2), false, "\n")
-              s + line('}, ', (depth + 1))
+              s += line('{', depth + 1)
+              s += output(input, depth + 2, false, "\n")
+              s + line('}, ', depth + 1)
             end
 
             def output_list(key, input, depth)
@@ -96,7 +96,7 @@ module Jekyll
                      elsif v.is_a?(Array)
                        "#{render_inline_list(v)}, "
                      else
-                       "#{line(quote(v), (depth + 1), '').strip}, "
+                       "#{line(quote(v), depth + 1, '').strip}, "
                      end
               end
 
@@ -137,7 +137,7 @@ module Jekyll
                 end
               end
 
-              return input if input.is_a?(String) && input.start_with?("var.")
+              return input if input.is_a?(String) && input.start_with?('var.')
 
               return input if ['true', 'false', true, false].include?(input)
 
@@ -158,8 +158,8 @@ module Jekyll
               '/components/entity_example/format/terraform.md'
             end
 
-            def variable_names
-              variables.values.map { |v| v['value'].gsub('$', '').downcase }
+            def variable_declarations
+              @variable_declarations ||= @example_drop.variable_declarations
             end
           end
 

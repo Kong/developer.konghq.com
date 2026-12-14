@@ -14,11 +14,6 @@ title: Dynamically change the request URL via dynamic URL expression
 
 weight: 900
 
-variables: 
-  url:
-    description: The API endpoint to use to request a token.
-    value: $API_URL
-
 config:
   callouts:
   - name: call
