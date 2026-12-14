@@ -195,7 +195,7 @@ When you create or change an access rule, {{site.ai_gateway}} applies it as foll
 
 To control access per resource instead, set an ACL on the resource itself. You don't need the AI Access Policy Engine for this, but you still need an auth strategy on the resource, because {{site.ai_gateway}} evaluates ACLs after it identifies the caller:
 
-* **Models and MCP servers:** See [Restrict a model to an agent](#restrict-a-model-to-an-agent) for an example.
+* **Models and MCP servers:** Set `access.acls` with the API. See [CEL-based ACLs](/ai-gateway/entities/ai-model/#cel-based-acls). The {{site.konnect_short_name}} UI lists existing ACLs as rules marked **CEL**, but it adds new rules as access rules.
 * **[AI Agents](/ai-gateway/entities/ai-agent/):** Access rules don't cover AI Agents. Use an ACL on the AI Agent, or the [ACL AI Policy](/ai-gateway/policies/acl/). See [AI Agent access control](/ai-gateway/entities/ai-agent/#access-control).
 
 ## Spend limit
@@ -421,7 +421,7 @@ To deny access instead, set `effect` to `deny`.
 ### Restrict a model to an agent
 
 You can also add an access rule from the model's page, instead of from the agent identity's page.
-A call that matches no rule is denied, so if the only rule on a model allows one agent, only that agent can call the model.
+A call that doesn't match any rule is denied, so if the only rule on a model allows one agent, only that agent can call the model.
 Another rule that allows other users or agents, like a rule for a group, still lets them call the model, unless a deny rule matches them.
 
 Access rules need an [auth strategy](#authorize-an-agent-to-call-ai-gateway-resources) on the model that uses **Kong Identity**, so that the gateway looks up the agent identity.
