@@ -282,7 +282,8 @@ The following limitations apply to rate overrides:
 * A new custom rate for a model ends the model's earlier custom rate at the time the new one takes effect.
 * A custom rate can have at most one Batch, one Flex tier, and one Priority tier card, and at most one card for each region.
 * A custom rate can't have two long-context rate cards with the same threshold and **Applies to** value.
-* You can't edit an override, so to change one, you must delete the override and create a new one.
+* You can't edit an override. To change a custom rate, add a new one for the model.
+  To change a percentage off override, or a custom rate that hasn't taken effect yet, delete it and create a new one.
 
 ### Set up an override
 
