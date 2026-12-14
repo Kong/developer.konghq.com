@@ -43,10 +43,10 @@ On-prem {{site.ai_gateway}} Enterprise users manage AI Models, AI MCP Servers, a
 Kong AI Manager lets you build and edit that configuration in forms instead, and it writes the result back to files in the same format.
 
 Kong AI Manager runs on your machine, in your browser.
-It doesn't connect to a cluster, to {{site.konnect_short_name}}, or to the internet.
+By default, it doesn't connect to a cluster, to {{site.konnect_short_name}}, or to the internet.
 
 {:.warning}
-> Kong AI Manager **does not apply configuration changes**. It only reads and writes files. After you export your configuration, apply it yourself with [`deck ai sync`](/deck/ai/sync/) or `kubectl apply`.
+> Kong AI Manager **does not apply configuration changes** unless you start it with `--enable-live`. It only reads and writes files. After you export your configuration, apply it yourself with [`deck ai sync`](/deck/ai/sync/) or `kubectl apply`. To apply changes from the UI, see [Apply changes from the UI](#apply-changes-from-the-ui-tech-preview).
 
 ## Prerequisites
 
@@ -73,7 +73,7 @@ npx @kong/ai-manager
 
 The command starts a server on `http://127.0.0.1:3000`, prints the address with an access token, and opens your browser.
 The token in the URL is a bearer credential, so don't share the URL.
-The server listens on the loopback address only.
+Kong AI Manager listens on the loopback address only.
 
 To open a specific folder, use the `--dir` option:
 
@@ -96,8 +96,10 @@ rows:
     description: "Folder to open first. Default: the current directory."
   - option: "`--no-open`"
     description: "Don't open the browser."
+  - option: "`--enable-live`"
+    description: "Tech Preview. Shows **Apply to gateway** in the UI. See [Apply changes from the UI](#apply-changes-from-the-ui-tech-preview)."
   - option: "`--upstream-versions`"
-    description: "Print the upstream versions this build supports, and exit."
+    description: "Print the upstream versions this UI version supports and the compatibility table of every UI version, then exit."
   - option: "`-h, --help`"
     description: "Show the command help."
 {% endtable %}
@@ -134,7 +136,8 @@ A decK project doesn't show pages for resources that the decK format can't carry
 Kong AI Manager reads all files in a project together, so a resource in one file can reference a resource in another file.
 
 Import files from the **Files** panel on the **Overview** page.
-You can import individual `.yaml`, `.yml`, or `.json` files, or import a folder, which imports every YAML and JSON file in it and keeps each file's path.
+You can import individual `.yaml`, `.yml`, or `.json` files, or a whole folder.
+A folder import adds every YAML and JSON file in the folder and keeps each file's path.
 When the project is empty, Kong AI Manager asks you to choose the project format, for example **decK configuration**.
 
 To explore the UI before importing your own files, choose **Try sample project** in the empty **Files** panel.
@@ -185,6 +188,30 @@ Apply the exported file with the command for your project format:
 * **decK**: run [`deck ai sync`](/deck/ai/sync/) (decK v1.70.0 or later) against your on-prem {{site.ai_gateway}} deployment.
 * **{{site.operator_product_name}}**: run `kubectl apply` against the cluster that runs {{site.operator_product_name}}.
 
+## Apply changes from the UI (Tech preview)
+
+Kong AI Manager can apply your configuration to a gateway from the UI. The apply runs [`deck ai sync`](/deck/ai/sync/) against the {{site.base_gateway}} that your [decK settings](/deck/configuration/) name.
+To turn this on, set the gateway address in the shell and start Kong AI Manager with the `--enable-live` option:
+
+```sh
+export DECK_KONG_ADDR=http://localhost:8001
+npx @kong/ai-manager --enable-live
+```
+
+The **Apply to gateway** dialog reads the gateway address and credentials from your decK settings and checks that the gateway answers.
+
+To start an apply:
+
+1. In the header of a decK project, click **Apply to gateway**.
+1. Optional: In the **Workspace** field, enter `my-workspace`. Replace it with your workspace name, or leave the field empty for the default workspace.
+1. Click **Preview changes**.
+
+If a value in the dialog is wrong, change it in your decK settings, then click **Check again**.
+
+{:.info}
+> Applying from the UI works for decK projects only.
+> For {{site.operator_product_name}} projects, use `kubectl apply`.
+
 ## Supported versions
 
 Each Kong AI Manager release supports specific versions of {{site.ai_gateway}}, decK, and {{site.operator_product_name}}.
@@ -192,4 +219,22 @@ To see them, click the info icon in the header, or run:
 
 ```sh
 npx @kong/ai-manager --upstream-versions
+```
+
+The command prints the versions that your UI version supports, and a compatibility table for every UI version. For example:
+
+```sh
+Compatibility by UI version:
+  UI     AI Gateway  Kong Operator     decK
+  0.4.0  2.3.0       v2.4.0            v1.70.0  <- this build
+  0.3.0  2.3.0       v2.4.0            v1.70.0
+  0.2.0  2.3.0       v2.4.0-rapid.3.1  v1.70.0
+  0.1.0  2.2.0       v2.4.0-rapid.2.0  v1.68.0
+```
+
+Kong AI Manager can't read versions from your gateway, so choose the UI version that matches your own {{site.ai_gateway}}, {{site.operator_product_name}}, and decK versions.
+For example, to run UI version 0.1.0 for an {{site.ai_gateway}} 2.2.0 deployment:
+
+```sh
+npx @kong/ai-manager@0.1.0
 ```
