@@ -14,6 +14,9 @@ variables:
   host:
     description: The sanitizer service's host
     value: $SANITIZER_SERVICE_HOST
+  port:
+    description: The sanitizer service's port
+    value: $SANITIZER_SERVICE_PORT
 
 name: hide-sanitized-items-from-logs
 display_name: Hide sanitized items from logs
@@ -22,7 +25,7 @@ type: ai-sanitizer
 config:
   anonymize:
       - phone
-  port: 8080
+  port: ${port}
   host: ${host}
   redact_type: synthetic
   stop_on_error: true

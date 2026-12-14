@@ -46,6 +46,18 @@
       "scope": "Plugin"
     }
   ],
+  "3.16.0.5": [
+    {
+      "message": "Fixed an issue where elements converted by the `xml_to_json` node switched between array and object shape depending on how many times they occurred. Added the `force_array_paths` option (default `[]`), which keeps the listed paths as arrays.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed high memory use and long `configure()` times in the Datakit plugin. Each rebuild of the plugins iterator compiled the jq filter again for every `jq` node of every plugin instance. Now all `jq` nodes in a worker share one compiled jq state for each filter text.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.15.0.0": [
     {
       "message": "Added a `non_nil` config attribute to the `property` node. When set to `true`, GET operations fail with an error if the property is unset, and SET operations fail with an error if the input is nil/null.",

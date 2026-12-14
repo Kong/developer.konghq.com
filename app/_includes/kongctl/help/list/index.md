@@ -21,19 +21,20 @@ Examples:
   kongctl list extensions
 
 Available Commands:
-  ai            Inspect Konnect AI resources
-  ai-gateway    List or get Konnect AI Gateways
-  api           List or get Konnect APIs
-  auth-strategy List or get Konnect authentication strategies
-  dcr-provider  List or get Konnect DCR providers
-  extensions    List installed kongctl CLI extensions
-  gateway       Manage Konnect Kong Gateway resources
-  identity      Manage Kong Identity resources
-  konnect       Manage Konnect resources
-  organization  Get current organization information
-  portal        List or get Konnect portals
-  profile       Manage kongctl profiles
-  themes        List available color themes
+  ai             Inspect Konnect AI resources
+  ai-gateway     List or get Konnect AI Gateways
+  api            List or get Konnect APIs
+  auth-strategy  List or get Konnect authentication strategies
+  cloud-gateways List Konnect Cloud Gateways
+  dcr-provider   List or get Konnect DCR providers
+  extensions     List installed kongctl CLI extensions
+  gateway        Manage Konnect Kong Gateway resources
+  identity       Manage Kong Identity resources
+  konnect        Manage Konnect resources
+  organization   Get current organization information
+  portal         List or get Konnect portals
+  profile        Manage kongctl profiles
+  themes         List available color themes
 
 
 Flags:

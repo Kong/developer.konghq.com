@@ -11,23 +11,24 @@ Examples:
   kongctl get konnect gateway control-planes
 
 Available Commands:
-  ai            Inspect Konnect AI resources
-  ai-gateway    List or get Konnect AI Gateways
-  analytics     Manage Konnect Analytics resources
-  api           List or get Konnect APIs
-  audit-logs    Get Konnect organization audit logs
-  auth-strategy List or get Konnect authentication strategies
-  dcr-provider  List or get Konnect DCR providers
-  event-gateway List or get Konnect Event Gateways
-  gateway       Manage Konnect Kong Gateway resources
-  identity      Manage Kong Identity resources
-  me            Get current user information
-  mesh          Manage Kong Mesh control plane resources
-  organization  Get current organization information
-  pat           List or get Konnect personal access tokens
-  portal        List or get Konnect portals
-  regions       List available Konnect regions
-  spat          List or get Konnect system account access tokens
+  ai             Inspect Konnect AI resources
+  ai-gateway     List or get Konnect AI Gateways
+  analytics      Manage Konnect Analytics resources
+  api            List or get Konnect APIs
+  audit-logs     Get Konnect organization audit logs
+  auth-strategy  List or get Konnect authentication strategies
+  cloud-gateways List or get Konnect Cloud Gateways
+  dcr-provider   List or get Konnect DCR providers
+  event-gateway  List or get Konnect Event Gateways
+  gateway        Manage Konnect Kong Gateway resources
+  identity       Manage Kong Identity resources
+  me             Get current user information
+  mesh           Manage Kong Mesh control plane resources
+  organization   Get current organization information
+  pat            List or get Konnect personal access tokens
+  portal         List or get Konnect portals
+  regions        List available Konnect regions
+  spat           List or get Konnect system account access tokens
 
 
 Flags:

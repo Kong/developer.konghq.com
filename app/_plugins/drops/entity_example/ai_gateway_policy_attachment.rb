@@ -47,6 +47,10 @@ module Jekyll
           @variables ||= @example.raw_variables
         end
 
+        def variable_declarations
+          []
+        end
+
         private
 
         def config_name

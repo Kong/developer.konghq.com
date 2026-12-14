@@ -12,16 +12,16 @@ requirements:
 variables: 
   key:
     description: Your AWS access key ID.
-    value: AWS_KEY
+    value: $AWS_KEY
   secret:
     description: Your AWS secret access key.
-    value: AWS_SECRET
+    value: $AWS_SECRET
   region:
     description: Your AWS region.
-    value: AWS_REGION
+    value: $AWS_REGION
   function:
     description: The name or ARN of the Lambda function to invoke.
-    value: LAMBDA_FUNCTION
+    value: $LAMBDA_FUNCTION
 
 config: 
   aws_key: ${key}

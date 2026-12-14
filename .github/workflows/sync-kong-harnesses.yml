@@ -30,12 +30,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
       - name: Create GitHub App Token for the releases
-        uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: releases-token
         with:
           app-id: ${{ vars.GH_APP_KONG_DOCS_ID }}
@@ -45,7 +45,7 @@ jobs:
           permission-contents: read
 
       - name: Create GitHub App Token for the pull request
-        uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: pr-token
         with:
           app-id: ${{ vars.GH_APP_KONG_DOCS_ID }}
@@ -69,7 +69,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
           cache: npm
@@ -93,7 +93,7 @@ jobs:
           fi
           echo "version=$latest" >> "$GITHUB_OUTPUT"
 
-      - uses: Kong/setup-kong-harnesses@7eaf0b48d0bf57c589dc8aad5d105b904868c3f6 # v1.0.0
+      - uses: Kong/setup-kong-harnesses@d23f88dc6f7c393a68205ae8a100c0c60367b789 # v1.0.1
         with:
           kong-harnesses-version: ${{ steps.versions.outputs.version }}
           token: ${{ steps.releases-token.outputs.token }}

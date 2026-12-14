@@ -21,6 +21,7 @@ Examples:
 Available Commands:
   consumer                List or get Konnect Kong Gateway Consumers
   data-plane-certificates List or get Konnect Kong Gateway data plane certificates
+  plugins                 List configured Konnect Kong Gateway plugin instances
   route                   List or get Konnect Kong Gateway Routes
   service                 List or get Konnect Kong Gateway Services
   workspaces              List workspaces in a Konnect Gateway control plane
