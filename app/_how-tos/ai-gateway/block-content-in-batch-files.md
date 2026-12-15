@@ -111,13 +111,13 @@ The second file has a denied phrase in its second record.
 
 ```bash
 cat > clean.jsonl <<'EOF'
-{"custom_id":"request-1","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"What is DNS?"}]}}
-{"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"What is TLS?"}]}}
+{"custom_id":"request-1","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"What is DNS?"}]}}
+{"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"What is TLS?"}]}}
 EOF
 
 cat > denied.jsonl <<'EOF'
-{"custom_id":"request-1","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"What is DNS?"}]}}
-{"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Summarize this document marked internal use only."}]}}
+{"custom_id":"request-1","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"What is DNS?"}]}}
+{"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"Summarize this document marked internal use only."}]}}
 EOF
 ```
 
@@ -129,23 +129,41 @@ Upload both files to the `/files` endpoint.
 {% navtab "Allowed: file without denied content" %}
 
 The Policy reads both records, finds no match, and the provider stores the file.
-The response is a file object with an `id`:
+The response is a file object.
+The `id` identifies the stored file, and `status` is `processed` once the provider accepts it:
 
 <!--vale off-->
 {% validation custom-command %}
 command: |
   curl -s -X POST http://localhost:8000/files \
     -F purpose=batch \
-    -F file=@clean.jsonl | jq -r '.object, .purpose, .status'
+    -F file=@clean.jsonl | jq '{id, filename, bytes, purpose, status}'
 expected:
   return_code: 0
 render_output: false
 message: |
-  file
-  batch
-  processed
+  {
+    "id": "file-abc123",
+    "filename": "clean.jsonl",
+    "bytes": 310,
+    "purpose": "batch",
+    "status": "processed"
+  }
 {% endvalidation %}
 <!--vale on-->
+
+The output looks like the following:
+
+```json
+{
+  "id": "file-abc123",
+  "filename": "clean.jsonl",
+  "bytes": 310,
+  "purpose": "batch",
+  "status": "processed"
+}
+```
+{:.no-copy-code}
 
 {% endnavtab %}
 {% navtab "Denied: file with a denied record" %}
@@ -165,6 +183,13 @@ message: |
   {"error":{"message":"prompt pattern is blocked."}}
 {% endvalidation %}
 <!--vale on-->
+
+The output looks like the following:
+
+```json
+{"error":{"message":"prompt pattern is blocked."}}
+```
+{:.no-copy-code}
 
 The response follows the Policy's [rejection mode](/ai-gateway/policies/ai-prompt-guard/#rejection-modes).
 In the default `none` mode, the status code is `400`.

@@ -130,13 +130,13 @@ Create a file with allowed content and a file with a denied phrase:
 
 ```bash
 cat > clean.jsonl <<'EOF'
-{"custom_id":"request-1","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"What is DNS?"}]}}
-{"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"What is TLS?"}]}}
+{"custom_id":"request-1","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"What is DNS?"}]}}
+{"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"What is TLS?"}]}}
 EOF
 
 cat > denied.jsonl <<'EOF'
-{"custom_id":"request-1","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"What is DNS?"}]}}
-{"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Summarize this document marked internal use only."}]}}
+{"custom_id":"request-1","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"What is DNS?"}]}}
+{"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"Summarize this document marked internal use only."}]}}
 EOF
 ```
 
@@ -166,6 +166,13 @@ export BATCH_FILE_ID=$(curl -s -X POST http://localhost:8000/guarded/files \
 echo $BATCH_FILE_ID
 ```
 
+The output is the ID of the stored file:
+
+```
+file-abc123
+```
+{:.no-copy-code}
+
 ## Create the batch job
 
 Create the batch job from the uploaded file:
@@ -180,6 +187,13 @@ export BATCH_ID=$(curl -s -X POST http://localhost:8000/batches \
   }" | jq -r '.id')
 echo $BATCH_ID
 ```
+
+The output is the ID of the batch job:
+
+```
+batch_abc123
+```
+{:.no-copy-code}
 
 {{site.ai_gateway}} accepts the job without inspecting it and logs a warning.
 The Policy already checked the file at upload.
@@ -207,5 +221,13 @@ message: |
   true
 {% endvalidation %}
 <!--vale on-->
+
+The output looks like the following:
+
+```
+batch
+true
+```
+{:.no-copy-code}
 
 The job exists and uses the input file that the Policy checked.
