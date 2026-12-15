@@ -164,6 +164,7 @@ docker exec --detach kong-mesh-demo-app sh -c '
    on_prem_url: 'http://127.0.0.1:25050'
    method: POST
    status_code: 200
+   indent: 3
    {% endvalidation %}
 
    The response looks like this:
@@ -185,4 +186,5 @@ docker exec --detach kong-mesh-demo-app sh -c '
    expected:
      return_code: 0
    render_output: false
+   indent: 3
    {% endvalidation %}

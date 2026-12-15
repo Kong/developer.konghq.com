@@ -156,6 +156,7 @@ In this example:
 ## Check that the sidecar is connected
 
 1. Check that the `kv` data plane appears in the control plane:
+
    ```sh
    kongctl get mesh dataplanes \
      --control-plane-url "$KONG_MESH_CP" \
@@ -173,6 +174,7 @@ In this example:
    expected:
      return_code: 0
    render_output: false
+   indent: 3
    {% endvalidation %}
 
    If `kv` doesn't appear, check `$KONG_MESH_DEMO_DIR/logs-kv.log` for the reason.
