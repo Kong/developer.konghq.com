@@ -95,6 +95,27 @@ RSpec.describe Jekyll::Validation do
         expect(html).not_to have_css('div.content[data-deployment-topology="on-prem"][data-test-cleanup]')
       end
     end
+
+    context 'when the page is a Mesh how-to' do
+      let(:page) do
+        { 'output_format' => 'html', 'path' => 'test.md', 'products' => ['mesh'], 'works_on' => %w[on-prem] }
+      end
+      let(:template) do
+        <<~LIQUID
+          {% validation request-check %}
+          url: /api/counter
+          on_prem_url: 'http://127.0.0.1:25050'
+          method: POST
+          status_code: 200
+          {% endvalidation %}
+        LIQUID
+      end
+
+      it 'renders the assertion with the expected status code instead of raising' do
+        expect(html).to have_css('div.content[data-deployment-topology="on-prem"][data-test-step]')
+        expect(rendered).to include('http://127.0.0.1:25050/api/counter')
+      end
+    end
   end
 
   describe 'markdown output_format' do
