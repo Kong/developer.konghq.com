@@ -25,8 +25,8 @@
         "secret_v1": {
           "type": "string",
           "description": "Webhook secret",
-          "x-encrypted": true,
-          "x-referenceable": true
+          "x-referenceable": true,
+          "x-encrypted": true
         },
         "tolerance_second": {
           "type": "integer",

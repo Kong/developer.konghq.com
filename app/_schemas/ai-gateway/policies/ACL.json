@@ -24,6 +24,26 @@
     "config": {
       "type": "object",
       "properties": {
+        "allow_when": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1
+          },
+          "description": "Allow the request if it matches any of these CEL boolean expressions evaluated against the request context (consumer, principal, HTTP attributes, consumer groups, etc.). Exactly one of `config.allow`, `config.deny`, `config.allow_when`, or `config.deny_when` must be specified.",
+          "x-min-runtime-version": "2.1"
+        },
+        "deny_when": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1
+          },
+          "description": "Deny the request if it matches any of these CEL boolean expressions evaluated against the request context (consumer, principal, HTTP attributes, consumer groups, etc.). Exactly one of `config.allow`, `config.deny`, `config.allow_when`, or `config.deny_when` must be specified.",
+          "x-min-runtime-version": "2.1"
+        },
         "allow": {
           "type": "array",
           "items": {
@@ -52,26 +72,6 @@
           "type": "boolean",
           "description": "If enabled (`true`), the authenticated groups will always be used even when an authenticated consumer already exists. If the authenticated groups don't exist, it will fallback to use the groups associated with the consumer. By default the authenticated groups will only be used when there is no consumer or the consumer is anonymous. This option is ignored when `allow_when` or `deny_when` is effective.",
           "default": false
-        },
-        "allow_when": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "maxLength": 1024,
-            "minLength": 1
-          },
-          "description": "Allow the request if it matches any of these CEL boolean expressions evaluated against the request context (consumer, principal, HTTP attributes, consumer groups, etc.). Exactly one of `config.allow`, `config.deny`, `config.allow_when`, or `config.deny_when` must be specified.",
-          "x-min-runtime-version": "2.1"
-        },
-        "deny_when": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "maxLength": 1024,
-            "minLength": 1
-          },
-          "description": "Deny the request if it matches any of these CEL boolean expressions evaluated against the request context (consumer, principal, HTTP attributes, consumer groups, etc.). Exactly one of `config.allow`, `config.deny`, `config.allow_when`, or `config.deny_when` must be specified.",
-          "x-min-runtime-version": "2.1"
         }
       }
     },

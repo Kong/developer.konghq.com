@@ -19,6 +19,11 @@
     "config": {
       "type": "object",
       "properties": {
+        "inject_client_cert_details": {
+          "type": "boolean",
+          "description": "Enables TLS client certificate metadata values to be injected into HTTP headers.",
+          "default": false
+        },
         "client_cert_header_name": {
           "type": "string",
           "description": "Define the HTTP header name used for the PEM format URL encoded client certificate.",
@@ -43,23 +48,8 @@
           "type": "string",
           "description": "Define the HTTP header name used for the SHA1 fingerprint of the client certificate.",
           "default": "X-Client-Cert-Fingerprint"
-        },
-        "inject_client_cert_details": {
-          "type": "boolean",
-          "description": "Enables TLS client certificate metadata values to be injected into HTTP headers.",
-          "default": false
         }
       }
-    },
-    "service": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false,
-      "description": "If set, the policy will only activate when receiving requests via one of the routes belonging to the specified Service. Leave unset for the policy to activate regardless of the Service being matched."
     },
     "route": {
       "type": "object",
@@ -70,6 +60,16 @@
       },
       "additionalProperties": false,
       "description": "If set, the policy will only activate when receiving requests via the specified route. Leave unset for the policy to activate regardless of the route being used."
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "If set, the policy will only activate when receiving requests via one of the routes belonging to the specified Service. Leave unset for the policy to activate regardless of the Service being matched."
     }
   }
 }

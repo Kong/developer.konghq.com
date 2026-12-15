@@ -1,50 +1,39 @@
 {
   "properties": {
-    "protocols": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "grpc",
-          "grpcs",
-          "http",
-          "https"
-        ]
-      },
-      "description": "A set of strings representing HTTP protocols.",
-      "default": [
-        "grpc",
-        "grpcs",
-        "http",
-        "https"
-      ]
-    },
     "config": {
       "type": "object",
       "properties": {
         "session": {
           "type": "object",
           "properties": {
-            "host": {
-              "type": "string",
-              "description": "The IPv4 or IPv6 address or host name to connect to (see: https://docs.solace.com/API-Developer-Online-Ref-Documentation/c/index.html#host-entry).",
-              "x-referenceable": true
-            },
             "vpn_name": {
               "type": "string",
               "maxLength": 32,
               "description": "The name of the Message VPN to attempt to join when connecting to an event broker."
             },
+            "ssl_validate_certificate": {
+              "type": "boolean",
+              "description": "Indicates whether the API should validate server certificates with the trusted certificates.",
+              "default": true
+            },
+            "generate_rcv_timestamps": {
+              "type": "boolean",
+              "description": "When enabled, a receive timestamp is recorded for each message.",
+              "default": true
+            },
+            "generate_sender_id": {
+              "type": "boolean",
+              "description": "When enabled, a sender id is automatically included (if not already present) in the Solace-defined fields for each message sent.",
+              "default": true
+            },
+            "host": {
+              "type": "string",
+              "description": "The IPv4 or IPv6 address or host name to connect to (see: https://docs.solace.com/API-Developer-Online-Ref-Documentation/c/index.html#host-entry).",
+              "x-referenceable": true
+            },
             "authentication": {
               "type": "object",
               "properties": {
-                "username": {
-                  "type": "string",
-                  "maxLength": 189,
-                  "description": "The username used with `BASIC` authentication scheme when connecting to an event broker.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                },
                 "password": {
                   "type": "string",
                   "maxLength": 128,
@@ -85,6 +74,13 @@
                   ],
                   "description": "The client authentication scheme used when connection to an event broker.",
                   "default": "BASIC"
+                },
+                "username": {
+                  "type": "string",
+                  "maxLength": 189,
+                  "description": "The username used with `BASIC` authentication scheme when connecting to an event broker.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
                 }
               },
               "description": "Session authentication related configuration."
@@ -96,24 +92,9 @@
               "description": "The timeout period (in milliseconds) for a connect operation to a given host (per host).",
               "default": 3000
             },
-            "ssl_validate_certificate": {
-              "type": "boolean",
-              "description": "Indicates whether the API should validate server certificates with the trusted certificates.",
-              "default": true
-            },
             "calculate_message_expiry": {
               "type": "boolean",
               "description": "If this property is true and time-to-live has a positive value in a message, the expiration time is calculated when the message is sent or received",
-              "default": true
-            },
-            "generate_rcv_timestamps": {
-              "type": "boolean",
-              "description": "When enabled, a receive timestamp is recorded for each message.",
-              "default": true
-            },
-            "generate_sender_id": {
-              "type": "boolean",
-              "description": "When enabled, a sender id is automatically included (if not already present) in the Solace-defined fields for each message sent.",
               "default": true
             },
             "generate_send_timestamps": {
@@ -144,72 +125,20 @@
         "message": {
           "type": "object",
           "properties": {
-            "forward_method": {
+            "forward_headers": {
               "type": "boolean",
-              "description": "Include the request method in the message.",
+              "description": "Include the request headers in the message.",
+              "default": false
+            },
+            "forward_body": {
+              "type": "boolean",
+              "description": "Include the request body and the body arguments in the message.",
               "default": false
             },
             "forward_body_raw_only": {
               "type": "boolean",
               "description": "Forward only the raw request body without wrapping it in a JSON payload or adding extra fields.",
               "default": false
-            },
-            "default_content": {
-              "type": "string",
-              "description": "When not using `forward_method`, `forward_uri`, `forward_headers`, `forward_body` or `forward_body_raw_only`, this sets the message content."
-            },
-            "content_type": {
-              "type": "string",
-              "description": "Sets the HTTP Content-Type applied to the Solace message payload. If unset, the request Content-Type header is used when available."
-            },
-            "delivery_mode": {
-              "type": "string",
-              "enum": [
-                "DIRECT",
-                "PERSISTENT"
-              ],
-              "description": "Sets the message delivery mode.",
-              "default": "DIRECT"
-            },
-            "sender_id": {
-              "type": "string",
-              "description": "Allows the application to set the content of the sender identifier."
-            },
-            "tracing_sampled": {
-              "type": "boolean",
-              "description": "Forcibly turn on the tracing on all the messages for distributed tracing (tracing needs to be enabled as well).",
-              "default": false
-            },
-            "forward_headers": {
-              "type": "boolean",
-              "description": "Include the request headers in the message.",
-              "default": false
-            },
-            "destinations": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "The name of the destination. You can use $(uri_captures['<capture-identifier>']) in this field (replace `<capture-identifier>` with a real value, for example `$uri_captures[’queue’]` when the matched route has a path `~/(?<queue>[a-z]+)`)."
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "QUEUE",
-                      "TOPIC"
-                    ],
-                    "description": "The type of the destination.",
-                    "default": "QUEUE"
-                  }
-                },
-                "required": [
-                  "name"
-                ]
-              },
-              "minItems": 1,
-              "description": "The message destinations."
             },
             "priority": {
               "type": "integer",
@@ -228,14 +157,9 @@
               "description": "Enable or disable the tracing propagation. This is primarily used for distributed tracing and message correlation, especially in debugging or tracking message flows across multiple systems.",
               "default": false
             },
-            "forward_uri": {
-              "type": "boolean",
-              "description": "Include the request URI and the URI arguments (as in, query arguments) in the message.",
-              "default": false
-            },
-            "content_encoding": {
+            "default_content": {
               "type": "string",
-              "description": "Sets the HTTP Content-Encoding applied to the Solace message payload (for example, gzip). If unset, the request Content-Encoding header is used when available."
+              "description": "When not using `forward_method`, `forward_uri`, `forward_headers`, `forward_body` or `forward_body_raw_only`, this sets the message content."
             },
             "functions": {
               "type": "array",
@@ -243,6 +167,14 @@
                 "type": "string"
               },
               "description": "The Lua functions that manipulates (or generates) the message being sent to Solace. The `message` variable can be used to access the current message content, and the function can return a new content."
+            },
+            "sender_id": {
+              "type": "string",
+              "description": "Allows the application to set the content of the sender identifier."
+            },
+            "content_type": {
+              "type": "string",
+              "description": "Sets the HTTP Content-Type applied to the Solace message payload. If unset, the request Content-Type header is used when available."
             },
             "user_properties": {
               "type": "object",
@@ -286,6 +218,46 @@
               },
               "description": "User defined properties to be included in the message. Separate static properties from header mappings."
             },
+            "forward_uri": {
+              "type": "boolean",
+              "description": "Include the request URI and the URI arguments (as in, query arguments) in the message.",
+              "default": false
+            },
+            "destinations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name of the destination. You can use $(uri_captures['<capture-identifier>']) in this field (replace `<capture-identifier>` with a real value, for example `$uri_captures[’queue’]` when the matched route has a path `~/(?<queue>[a-z]+)`)."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "QUEUE",
+                      "TOPIC"
+                    ],
+                    "description": "The type of the destination.",
+                    "default": "QUEUE"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "minItems": 1,
+              "description": "The message destinations."
+            },
+            "delivery_mode": {
+              "type": "string",
+              "enum": [
+                "DIRECT",
+                "PERSISTENT"
+              ],
+              "description": "Sets the message delivery mode.",
+              "default": "DIRECT"
+            },
             "ttl": {
               "type": "integer",
               "description": "Sets the time to live (TTL) in milliseconds for the message. Setting the time to live to zero disables the TTL for the message.",
@@ -298,9 +270,18 @@
               "description": "When using a non-DIRECT guaranteed delivery mode, this property sets the message acknowledgement timeout in milliseconds (waiting time).",
               "default": 2000
             },
-            "forward_body": {
+            "forward_method": {
               "type": "boolean",
-              "description": "Include the request body and the body arguments in the message.",
+              "description": "Include the request method in the message.",
+              "default": false
+            },
+            "content_encoding": {
+              "type": "string",
+              "description": "Sets the HTTP Content-Encoding applied to the Solace message payload (for example, gzip). If unset, the request Content-Encoding header is used when available."
+            },
+            "tracing_sampled": {
+              "type": "boolean",
+              "description": "Forcibly turn on the tracing on all the messages for distributed tracing (tracing needs to be enabled as well).",
               "default": false
             }
           },
@@ -313,6 +294,25 @@
       "required": [
         "message",
         "session"
+      ]
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https"
+        ]
+      },
+      "description": "A set of strings representing HTTP protocols.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
       ]
     },
     "route": {
