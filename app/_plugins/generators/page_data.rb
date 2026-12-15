@@ -29,6 +29,7 @@ module Jekyll
         Data::Seo.new(site:, page:).process
         Data::SearchTags::Base.make_for(site:, page:).process
         Data::MinVersion.new(site:, page:).process
+        Data::MeshVersion.new(site:, page:).process
         Data::AddAllDocIndices.new(site:, page:).process
         Data::TitleTag.new(site:, page:).process
         Data::LlmMetadata.new(site:, page:).process
@@ -44,6 +45,7 @@ module Jekyll
         Data::Seo.new(site:, page:).process
         Data::SearchTags::Base.make_for(site:, page:).process
         Data::MinVersion.new(site:, page:).process
+        Data::MeshVersion.new(site:, page:).process
         Data::AddAllDocIndices.new(site:, page:).process
         Data::TitleTag.new(site:, page:).process
         Data::LlmMetadata.new(site:, page:).process
