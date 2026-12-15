@@ -25,7 +25,7 @@ Flags:
       --private-key file   Ed25519 PKCS#8 private key PEM file
 
 Global Flags:
-      --client client     the one agent client to work on: claude-code
+      --client client     the one coding harness (client) to work on: claude-code
       --log-file path     write the debug log to this path instead of stderr
       --log-level level   the log level: trace, debug, info, warn, error; debug and trace also write the debug log (default error)
       --verbose           print every row of a report on a terminal, also the rows that say nothing changed, and every field of a profile to import

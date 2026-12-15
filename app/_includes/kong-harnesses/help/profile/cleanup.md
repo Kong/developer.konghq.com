@@ -1,9 +1,9 @@
 ```ansi
-Remove the settings that kong-harnesses added to the agent CLIs.
+Remove the settings that kong-harnesses added to the coding harnesses.
 
-Without --client, cleanup removes them from every supported agent CLI, so no
-agent CLI is left half set up. With --client, it cleans up only that agent
-CLI: claude-code.
+Without --client, cleanup removes them from every supported coding
+harness, so no coding harness is left half set up. With --client, it cleans
+up only that coding harness: claude-code.
 With --profile, cleanup changes only settings owned by that profile.
 
 cleanup also removes the gateway rates for /cost that apply installed in
@@ -30,7 +30,7 @@ Flags:
       --remove-unrecorded-rates    remove the files with gateway rates alone at a drop-in name of this tool that no record shows this tool wrote
 
 Global Flags:
-      --client client     the one agent client to work on: claude-code
+      --client client     the one coding harness (client) to work on: claude-code
       --log-file path     write the debug log to this path instead of stderr
       --log-level level   the log level: trace, debug, info, warn, error; debug and trace also write the debug log (default error)
       --verbose           print every row of a report on a terminal, also the rows that say nothing changed, and every field of a profile to import
