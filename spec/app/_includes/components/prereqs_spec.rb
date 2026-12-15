@@ -133,6 +133,17 @@ RSpec.describe 'components/prereqs.html' do
     it 'adds no reader-visible text for the marker' do
       expect(html.find('[data-test-setup="mesh"]', visible: :all).text).to eq('')
     end
+
+    it 'wraps the marker outside an accordion item, so it leaves no empty prereq row' do
+      marker = Nokogiri::HTML(rendered).at_css('[data-test-setup="mesh"]')
+      expect(marker.ancestors('.accordion-item')).to be_empty
+
+      items = Nokogiri::HTML(rendered).css('.prerequisites > .accordion-item')
+      expect(items).not_to be_empty
+      items.each do |item|
+        expect(item.at_css('.accordion-trigger')).not_to be_nil
+      end
+    end
   end
 
   context 'a KIC how-to on on-prem' do
