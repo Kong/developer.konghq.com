@@ -3,145 +3,145 @@
     {
       "title": "GENERAL",
       "start": 22,
-      "end": 428,
+      "end": 448,
       "description": ""
     },
     {
       "title": "HYBRID MODE",
-      "start": 429,
-      "end": 529,
+      "start": 449,
+      "end": 549,
       "description": ""
     },
     {
       "title": "HYBRID MODE DATA PLANE",
-      "start": 530,
-      "end": 587,
+      "start": 550,
+      "end": 607,
       "description": ""
     },
     {
       "title": "HYBRID MODE CONTROL PLANE",
-      "start": 588,
-      "end": 704,
+      "start": 608,
+      "end": 724,
       "description": ""
     },
     {
       "title": "NGINX",
-      "start": 705,
-      "end": 1637,
+      "start": 725,
+      "end": 1577,
       "description": ""
     },
     {
       "title": "NGINX injected directives",
-      "start": 1638,
-      "end": 1792,
+      "start": 1578,
+      "end": 1732,
       "description": "Nginx directives can be dynamically injected in the runtime nginx.conf file\nwithout requiring a custom Nginx configuration template.\n\nAll configuration properties following the naming scheme\n`nginx_<namespace>_<directive>` will result in `<directive>` being injected in\nthe Nginx configuration block corresponding to the property's `<namespace>`.\nExample:\n`nginx_proxy_large_client_header_buffers = 8 24k`\n\nWill inject the following directive in Kong's proxy `server {}` block:\n\n`large_client_header_buffers 8 24k;`\n\nThe following namespaces are supported:\n\n- `nginx_main_<directive>`: Injects `<directive>` in Kong's configuration\n`main` context.\n- `nginx_events_<directive>`: Injects `<directive>` in Kong's `events {}`\nblock.\n- `nginx_http_<directive>`: Injects `<directive>` in Kong's `http {}` block.\n- `nginx_proxy_<directive>`: Injects `<directive>` in Kong's proxy\n`server {}` block.\n- `nginx_location_<directive>`: Injects `<directive>` in Kong's proxy `/`\nlocation block (nested under Kong's proxy `server {}` block).\n- `nginx_upstream_<directive>`: Injects `<directive>` in Kong's proxy\n`upstream {}` block.\n- `nginx_admin_<directive>`: Injects `<directive>` in Kong's Admin API\n`server {}` block.\n- `nginx_status_<directive>`: Injects `<directive>` in Kong's Status API\n`server {}` block (only effective if `status_listen` is enabled).\n- `nginx_debug_<directive>`: Injects `<directive>` in Kong's Debug API\n`server{}` block (only effective if `debug_listen` or `debug_listen_local`\nis enabled).\n- `nginx_stream_<directive>`: Injects `<directive>` in Kong's stream module\n`stream {}` block (only effective if `stream_listen` is enabled).\n- `nginx_sproxy_<directive>`: Injects `<directive>` in Kong's stream module\n`server {}` block (only effective if `stream_listen` is enabled).\n- `nginx_supstream_<directive>`: Injects `<directive>` in Kong's stream\nmodule `upstream {}` block.\n\nAs with other configuration properties, Nginx directives can be injected via\nenvironment variables when capitalized and prefixed with `KONG_`.\nExample:\n`KONG_NGINX_HTTP_SSL_PROTOCOLS` -> `nginx_http_ssl_protocols`\n\nWill inject the following directive in Kong's `http {}` block:\n\n`ssl_protocols <value>;`\n\nIf different sets of protocols are desired between the proxy and Admin API\nserver, you may specify `nginx_proxy_ssl_protocols` and/or\n`nginx_admin_ssl_protocols`, both of which take precedence over the\n`http {}` block.\n"
     },
     {
       "title": "DATASTORE",
-      "start": 1793,
-      "end": 2294,
+      "start": 1733,
+      "end": 2234,
       "description": "Kong can run with a database to store coordinated data between Kong nodes in\na cluster, or without a database, where each node stores its information\nindependently in memory.\n\nWhen using a database, Kong will store data for all its entities (such as\nroutes, services, consumers, and plugins) in PostgreSQL,\nand all Kong nodes belonging to the same cluster must connect to the same database.\n\nKong supports PostgreSQL versions 9.5 and above.\n\nWhen not using a database, Kong is said to be in \"DB-less mode\": it will keep\nits entities in memory, and each node needs to have this data entered via a\ndeclarative configuration file, which can be specified through the\n`declarative_config` property, or via the Admin API using the `/config`\nendpoint.\n\nWhen using Postgres as the backend storage, you can optionally enable Kong\nto serve read queries from a separate database instance.\nWhen the number of proxies is large, this can greatly reduce the load\non the main Postgres instance and achieve better scalability. It may also\nreduce the latency jitter if the Kong proxy node's latency to the main\nPostgres instance is high.\n\nThe read-only Postgres instance only serves read queries, and write\nqueries still go to the main connection. The read-only Postgres instance\ncan be eventually consistent while replicating changes from the main\ninstance.\n\nAt least the `pg_ro_host` config is needed to enable this feature.\nBy default, all other database config for the read-only connection is\ninherited from the corresponding main connection config described above but\nmay be optionally overwritten explicitly using the `pg_ro_*` config below.\n"
     },
     {
       "title": "DATASTORE CACHE",
-      "start": 2295,
-      "end": 2370,
+      "start": 2235,
+      "end": 2310,
       "description": "In order to avoid unnecessary communication with the datastore, Kong caches\nentities (such as APIs, consumers, credentials...) for a configurable period\nof time. It also handles invalidations if such an entity is updated.\n\nThis section allows for configuring the behavior of Kong regarding the\ncaching of such configuration entities.\n"
     },
     {
       "title": "DNS RESOLVER",
-      "start": 2371,
-      "end": 2452,
+      "start": 2311,
+      "end": 2392,
       "description": "By default, the DNS resolver will use the standard configuration files\n`/etc/hosts` and `/etc/resolv.conf`. The settings in the latter file will be\noverridden by the environment variables `LOCALDOMAIN` and `RES_OPTIONS` if\nthey have been set.\n\nKong will resolve hostnames as either `SRV` or `A` records (in that order, and\n`CNAME` records will be dereferenced in the process).\nIn case a name is resolved as an `SRV` record, it will also override any given\nport number with the `port` field contents received from the DNS server.\n\nThe DNS options `SEARCH` and `NDOTS` (from the `/etc/resolv.conf` file) will\nbe used to expand short names to fully qualified ones. So it will first try\nthe entire `SEARCH` list for the `SRV` type, if that fails it will try the\n`SEARCH` list for `A`, etc.\n\nFor the duration of the `ttl`, the internal DNS resolver will load balance each\nrequest it gets over the entries in the DNS record. For `SRV` records, the\n`weight` fields will be honored, but it will only use the lowest `priority`\nfield entries in the record.\n\nFor DNS records returned with a TTL value of 0, Kong will default to caching\nthese records for 1 second. Strict adherence to the requirement of not caching\nTTL 0 records could generate excessive query frequency to upstream DNS servers,\nleading to unsustainable load and potential service degradation. As a result,\nmost DNS resolver implementations deviate from this requirement in practice.\n"
     },
     {
       "title": "New DNS RESOLVER",
-      "start": 2453,
-      "end": 2551,
+      "start": 2393,
+      "end": 2491,
       "description": "This DNS resolver introduces global caching for DNS records across workers,\nsignificantly reducing the query load on DNS servers.\n\nIt provides observable statistics, you can retrieve them through the Admin API\n`/status/dns`.\n"
     },
     {
       "title": "VAULTS",
-      "start": 2552,
-      "end": 2942,
+      "start": 2492,
+      "end": 2882,
       "description": "A secret is any sensitive piece of information required for API gateway\noperations. Secrets may be part of the core Kong Gateway configuration,\nused in plugins, or part of the configuration associated with APIs serviced\nby the gateway.\n\nSome of the most common types of secrets used by Kong Gateway include:\n\n- Data store usernames and passwords, used with PostgreSQL and Redis\n- Private X.509 certificates\n- API keys\n\nSensitive plugin configuration fields are generally used for authentication,\nhashing, signing, or encryption. Kong Gateway lets you store certain values\nin a vault. Here are the vault specific configuration options.\n"
     },
     {
       "title": "AI",
-      "start": 2943,
-      "end": 2948,
+      "start": 2883,
+      "end": 2888,
       "description": ""
     },
     {
       "title": "TUNING & BEHAVIOR",
-      "start": 2949,
-      "end": 3168,
+      "start": 2889,
+      "end": 3108,
       "description": ""
     },
     {
       "title": "MISCELLANEOUS",
-      "start": 3169,
-      "end": 3290,
+      "start": 3109,
+      "end": 3230,
       "description": "Additional settings inherited from lua-nginx-module allowing for more\nflexibility and advanced usage.\n\nSee the lua-nginx-module documentation for more information:\n[lua-nginx-module](https://github.com/openresty/lua-nginx-module)\n"
     },
     {
       "title": "KONG MANAGER",
-      "start": 3291,
-      "end": 3566,
+      "start": 3231,
+      "end": 3506,
       "description": "\nThe Admin GUI for Kong Enterprise.\n\n"
     },
     {
       "title": "Konnect",
-      "start": 3567,
-      "end": 3572,
+      "start": 3507,
+      "end": 3512,
       "description": ""
     },
     {
       "title": "Analytics for Konnect",
-      "start": 3573,
-      "end": 3609,
+      "start": 3513,
+      "end": 3549,
       "description": ""
     },
     {
       "title": "ADMIN SMTP CONFIGURATION",
-      "start": 3610,
-      "end": 3624,
+      "start": 3550,
+      "end": 3564,
       "description": ""
     },
     {
       "title": "GENERAL SMTP CONFIGURATION",
-      "start": 3625,
-      "end": 3675,
+      "start": 3565,
+      "end": 3615,
       "description": ""
     },
     {
       "title": "DATA & ADMIN AUDIT",
-      "start": 3676,
-      "end": 3721,
+      "start": 3616,
+      "end": 3661,
       "description": "When enabled, Kong will store detailed audit data regarding Admin API and\ndatabase access. In most cases, updates to the database are associated with\nAdmin API requests. As such, database object audit log data is tied to a\ngiven HTTP request via a unique identifier, providing built-in association of\nAdmin API and database traffic.\n\n"
     },
     {
       "title": "ROUTE COLLISION DETECTION/PREVENTION",
-      "start": 3722,
-      "end": 3769,
+      "start": 3662,
+      "end": 3709,
       "description": ""
     },
     {
       "title": "DATABASE ENCRYPTION & KEYRING MANAGEMENT",
-      "start": 3770,
-      "end": 3978,
+      "start": 3710,
+      "end": 3918,
       "description": "When enabled, Kong will transparently encrypt sensitive fields, such as consumer\ncredentials, TLS private keys, and RBAC user tokens, among others. A full list\nof encrypted fields is available from the Kong Enterprise documentation site.\nEncrypted data is transparently decrypted before being displayed to the Admin\nAPI or made available to plugins or core routing logic.\n\nWhile this feature is GA, do note that we currently do not provide normal semantic\nversioning compatibility guarantees on the keyring feature's APIs in that Kong may\nmake a breaking change to the feature in a minor version. Also note that\nmismanagement of keyring data may result in irrecoverable data loss.\n\n"
     },
     {
       "title": "CLUSTER FALLBACK CONFIGURATION",
-      "start": 3979,
-      "end": 4061,
+      "start": 3919,
+      "end": 4001,
       "description": ""
     },
     {
       "title": "REQUEST DEBUGGING",
-      "start": 4062,
-      "end": 4124,
+      "start": 4002,
+      "end": 4064,
       "description": "Request debugging is a mechanism that allows admins to collect the timing of\nproxy path requests in the response header (X-Kong-Request-Debug-Output)\nand optionally, the error log.\n\nThis feature provides insights into the time spent within various components of Kong,\nsuch as plugins, DNS resolution, load balancing, and more. It also provides contextual\ninformation such as domain names tried during these processes.\n\n"
     }
   ],
@@ -236,6 +236,11 @@
       "description": "The maximum number of distinct values\nof the `kong.auth.credential.id`\nattribute that each worker records in\nOpenTelemetry metrics.\n\nThe OpenTelemetry plugin adds this attribute\nwhen `metrics.enable_credential_attribute`\nis enabled. Each distinct value creates new\nmetric series, and Kong keeps these series\nuntil it restarts.\n\nWhen a worker reaches the limit, the worker\nomits the attribute for new values. Values that\nthe worker already recorded remain.\n\nThe value must be an integer greater than 0.\n",
       "sectionTitle": "GENERAL"
     },
+    "opentelemetry_metrics_workspace_isolation": {
+      "defaultValue": "off",
+      "description": "When `on`, each OpenTelemetry plugin\ninstance with `metrics.endpoint` exports\nonly the metrics of its own workspace.\n\nWhen `off`, each instance exports the\nmetrics of all workspaces of the node.\n\nUse one instance for each workspace. Every\ninstance still exports the metrics that\nhave no `kong.workspace.name` attribute,\nfor example the node-level metrics and the\nMetrics PDK custom metrics.\n\nTurn this option on when the administrators\nof one workspace must not see the metrics of\nother workspaces.\n",
+      "sectionTitle": "GENERAL"
+    },
     "plugins": {
       "defaultValue": "bundled",
       "description": "Comma-separated list of plugins this node should load.\nBy default, only plugins bundled in official distributions\nare loaded via the `bundled` keyword.\n\nLoading a plugin does not enable it by default, but only\ninstructs Kong to load its source code and allows\nconfiguration via the various related Admin API endpoints.\n\nThe specified name(s) will be substituted as such in the\nLua namespace: `kong.plugins.{name}.*`.\n\nWhen the `off` keyword is specified as the only value,\nno plugins will be loaded.\n\n`bundled` and plugin names can be mixed together, as the\nfollowing examples suggest:\n\n- `plugins = bundled,custom-auth,custom-log`\n  will include the bundled plugins plus two custom ones.\n- `plugins = custom-auth,custom-log` will\n  *only* include the `custom-auth` and `custom-log` plugins.\n- `plugins = off` will not include any plugins.\n\n**Note:** Kong will not start if some plugins were previously\nconfigured (i.e. have rows in the database) and are not\nspecified in this list. Before disabling a plugin, ensure\nall instances of it are removed before restarting Kong.\n\n**Note:** Limiting the amount of available plugins can\nimprove P99 latency when experiencing LRU churning in the\ndatabase cache (i.e. when the configured `mem_cache_size`) is full.\n",
@@ -292,8 +297,8 @@
       "sectionTitle": "GENERAL"
     },
     "config_risk_detection": {
-      "defaultValue": "off",
-      "description": "Toggles the detection of risky\nconfiguration. When enabled, Kong checks\nthe properties of this file against the\nrules of the configuration risk catalog.\n`kong start` and `kong check` print each\nfinding, and Kong logs each finding at\n`warn` level at each start or reload.\n\nDetection never changes how Kong behaves.\nWhen disabled, Kong logs one `notice`\nline at start.\n",
+      "defaultValue": "on",
+      "description": "Toggles the detection of risky\nconfiguration. When enabled, Kong checks\nthe properties of this file and the\nentities against the rules of the\nconfiguration risk catalog.\n`kong start` and `kong check` print each\nfinding of this file, and Kong logs each\nfinding at `warn` level. The Admin API\nendpoint `/config-risks` lists the active\nfindings.\n\nDetection never changes how Kong behaves.\nWhen disabled, Kong logs one `notice`\nline at start.\n",
       "sectionTitle": "GENERAL"
     },
     "custom_plugin_streaming_enabled": {
@@ -529,7 +534,7 @@
     },
     "ssl_cipher_suite": {
       "defaultValue": "intermediate",
-      "description": "Defines the TLS ciphers served by Nginx.\nAccepted values are `modern`,\n`intermediate`, `old`, `pqc`, `fips` or\n`custom`.\nIf you want to enable TLSv1.1, this value has to be `old`.\n\n`pqc` enables post-quantum key exchange. It\nis `modern` (TLS 1.3 only, all TLS 1.3\nciphers) plus the group list\n`X25519MLKEM768:SecP256r1MLKEM768:X25519:\nP-256:P-384`, which it writes to\n`ssl_curves`.\n\nThe classical groups stay in that list, so a\nclient without post-quantum support still\ncompletes the handshake. `pqc` is therefore\nbest-effort post-quantum. To reject such a\nclient instead, also set\n`ssl_require_pqc = on`.\n\n`pqc`, an explicit `ssl_curves` and a raw\n`nginx_*_ssl_ecdh_curve` directive all set\nthe key-exchange groups. Kong refuses to\nstart when two of them disagree, instead of\npicking one and leaving the other to read\nback a value Nginx does not serve.\nTo choose your own group list, set\n`ssl_cipher_suite = custom` and write\n`ssl_ciphers`, `ssl_protocols` and\n`ssl_curves` yourself.\n\n`pqc` needs a non-FIPS build. Kong refuses\nto start when `fips` is on and\n`ssl_cipher_suite` is `pqc`.\n\nSee [Mozilla Server Side TLS](https://wiki.mozilla.org/Security/Server_Side_TLS)\nfor detailed descriptions of each cipher\nsuite. `fips` cipher suites are as described in\n[OpenSSL FIPS mode and TLS](https://wiki.openssl.org/index.php/FIPS_mode_and_TLS).\n",
+      "description": "Defines the TLS ciphers served by Nginx.\nAccepted values are `modern`, `intermediate`,\n`old`, `cnsa2-transitional`, `cnsa2`,\n`fips` or `custom`. If you want to enable\nTLSv1.1, this value has to be `old`.\n\n`cnsa2-transitional` and `cnsa2` apply to the\nproxy listeners and the upstream connections\nonly. The other listeners keep\n`ssl_protocols` and their own groups.\n\n- `cnsa2-transitional` is the CNSA 2.0\n  transition mode. Kong uses the CNSA 2.0\n  algorithms when the peer supports them,\n  and else the settings of `intermediate`.\n  It puts `MLKEM1024` and\n  `SecP384r1MLKEM1024` before the OpenSSL\n  default groups, AES-256 before the other\n  ciphers, and `mldsa87` before the other\n  signature algorithms. It allows TLS 1.2\n  and TLS 1.3.\n  `ssl_curves` and `proxy_ssl_curves`\n  replace the group lists of the preset.\n- `cnsa2` is the CNSA 2.0 strict mode\n  (draft-becker-cnsa2-tls-profile). A peer\n  that does not use the CNSA 2.0 algorithms\n  fails the handshake, in both directions.\n  It sets TLS 1.3, the cipher\n  `TLS_AES_256_GCM_SHA384`, the group\n  `MLKEM1024`, the signature algorithm\n  `mldsa87` (also for the client\n  certificate) and `@SECLEVEL=5`. For mutual\n  TLS, use `ssl_verify_client on`: a client\n  certificate that is missing or fails the\n  check aborts the handshake. Kong refuses\n  to start with `optional` or\n  `optional_no_ca`. The mtls-auth plugin\n  checks the client certificate after the\n  handshake.\n\nWith `cnsa2`, `ssl_cert` and\n`client_ssl_cert` must be ML-DSA-87\ncertificates.\n\nWith `cnsa2-transitional`, raw `nginx_*` TLS\ndirectives (for example\n`nginx_proxy_ssl_conf_command`) can change\nthe settings of the preset. `cnsa2` does not\nallow such changes. To choose\nevery TLS setting yourself, set\n`ssl_cipher_suite = custom`.\n\nSee [Mozilla Server Side TLS](https://wiki.mozilla.org/Security/Server_Side_TLS)\nfor detailed descriptions of each cipher\nsuite. `fips` cipher suites are as described in\n[OpenSSL FIPS mode and TLS](https://wiki.openssl.org/index.php/FIPS_mode_and_TLS).\n",
       "sectionTitle": "NGINX"
     },
     "ssl_ciphers": {
@@ -539,7 +544,7 @@
     },
     "ssl_protocols": {
       "defaultValue": "TLSv1.2 TLSv1.3",
-      "description": "Enables the specified protocols for\nclient-side connections. The set of\nsupported protocol versions also depends\non the version of OpenSSL Kong was built\nwith. This value is ignored if\n`ssl_cipher_suite` is not `custom`.\nIf you want to enable TLSv1.1, you should\nset `ssl_cipher_suite` to `old`.\n\nSee [Nginx ssl_protocols directive](http://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_protocols)\n",
+      "description": "Enables the specified protocols for\nclient-side connections. The set of\nsupported protocol versions also depends\non the version of OpenSSL Kong was built\nwith. A suite other than `custom` sets the\nprotocols instead, except `cnsa2` and\n`cnsa2-transitional`: they set the protocols\non the proxy listeners only, and the other\nlisteners keep this value. `cnsa2` sets\nTLS 1.3, and `cnsa2-transitional` sets\nTLS 1.2 and TLS 1.3.\nIf you want to enable TLSv1.1, you should\nset `ssl_cipher_suite` to `old`.\n\n`modern`, `intermediate`, `old` and `fips`\noverwrite a raw `nginx_http_ssl_protocols`\nor `nginx_stream_ssl_protocols` directive,\nand Kong logs a warning when they disagree.\nTo use the directive, set\n`ssl_cipher_suite = custom`. `cnsa2` and\n`cnsa2-transitional` leave these directives\nto the other listeners.\n\nSee [Nginx ssl_protocols directive](http://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_protocols)\n",
       "sectionTitle": "NGINX"
     },
     "ssl_prefer_server_ciphers": {
@@ -549,22 +554,17 @@
     },
     "ssl_curves": {
       "defaultValue": null,
-      "description": "Specifies the curves/groups offered for the\nTLS key exchange, as a colon-separated list\nrendered as Nginx `ssl_ecdh_curve` in both\nthe HTTP and Stream subsystems. Kong refuses\nto start when a raw `ssl_ecdh_curve`\ndirective of a proxy listener carries a\ndifferent list, because only one of the two\ncan reach OpenSSL. A different list on\nanother listener, such as\n`nginx_admin_ssl_ecdh_curve`, is a\nper-listener override and is accepted. When\nunset, the\nOpenSSL default group list (`auto`) is used.\nThat default puts a hybrid post-quantum\ngroup first from OpenSSL 3.5, but an OpenSSL\nconfiguration file can narrow it\n(`[system_default_sect] Groups`), and\nOpenSSL offers no way to read the result\nback. Set this option to be certain of the\nlist.\n\n`ssl_cipher_suite = pqc` sets this option\nfor you. Kong refuses to start when both are\nset to different values.\n\nTo enable hybrid post-quantum key exchange\n(TLS 1.3 only), list a post-quantum group\nfirst, e.g.\n`X25519MLKEM768:X25519:P-256`. Classical\ngroups should be kept in the list so that\nclients without post-quantum support can still\nnegotiate a shared group.\n\nThe set of supported groups depends on the\nversion of OpenSSL Kong was built with. Kong\nasks OpenSSL to parse the list at start and\nrefuses to start on a name it does not know,\nso a typo is reported here instead of\nfailing Nginx later. Note the spelling of\nthe hybrid group: `X25519MLKEM768`, with no\nunderscore.\n\nA post-quantum group exists only in the TLS\n1.3 key agreement. Kong refuses to start\nwhen the list holds one and `ssl_protocols`\ndoes not allow `TLSv1.3`, because no session\nwould ever use it.\n\nPost-quantum cryptography needs a non-FIPS\nbuild. FIPS mode does not support it yet, so\nKong refuses to start when `fips` is on and\nthe configuration requests a post-quantum\ngroup or certificate. Both are opt-in, so the\ncombination is a configuration mistake: turn\noff one of them.\n\n`fips = off` is not enough on a FIPS build.\nSuch a build loads the FIPS provider from its\nOpenSSL configuration whatever `fips` says,\nand that provider cannot generate an ML-KEM\nkey. Kong asks OpenSSL for one at start and\nrefuses to start when it fails, because the\nalternative is a gateway that offers the\nhybrid group and then fails every handshake\nthat accepts it, with no fallback to a\nclassical group.\n\nSee [Nginx ssl_ecdh_curve directive](http://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_ecdh_curve)\n",
+      "description": "Specifies the TLS key-exchange groups of the\nproxy listeners (the HTTP proxy server block\nand the Stream TLS terminator), as an\nOpenSSL group list.\n\nTo enable hybrid post-quantum key exchange\n(TLS 1.3 only), list a post-quantum group\nfirst, e.g. `X25519MLKEM768:X25519:P-256`.\n\nWhen unset, the proxy listeners use the list\nof `ssl_cipher_suite`,\n`nginx_http_ssl_ecdh_curve`, or the OpenSSL\ndefault.\n\nSee [Nginx ssl_ecdh_curve directive](http://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_ecdh_curve)\n",
       "sectionTitle": "NGINX"
     },
     "proxy_ssl_curves": {
       "defaultValue": null,
-      "description": "Specifies the curves/groups offered when Kong\nacts as a TLS client connecting to upstream\nservices, as a colon-separated list. Because\nNginx has no `proxy_ssl_ecdh_curve` directive,\nthis is applied via\n`proxy_ssl_conf_command Groups <curves>` for\nboth the HTTP and Stream subsystems. When\nunset, the OpenSSL default group list is used.\n\nUse this to negotiate hybrid post-quantum key\nexchange with post-quantum-capable upstreams,\ne.g. `X25519MLKEM768:X25519:P-256`.\n\nThis applies to every upstream connection\nNginx makes: HTTP, HTTPS, gRPC and Stream.\nThe gRPC path reads its own `grpc_ssl_*`\ndirectives, so Kong renders the group list\nthere as well.\n\nIt does not apply to the connections Kong\nopens from Lua, such as the database, Redis,\nthe hybrid mode connection, and plugins that\ncall out. Those keep the OpenSSL default\ngroup list.\n",
-      "sectionTitle": "NGINX"
-    },
-    "ssl_require_pqc": {
-      "defaultValue": "off",
-      "description": "Post-quantum fail-closed policy for the\nproxy listeners. It does not apply to the\nAdmin API, Kong Manager, Dev Portal, Status,\nDebug or cluster listeners: those still use\nthe groups from `ssl_curves`, but they accept\na client that offers no post-quantum group.\n\nWhen `off` (the default), clients that do not\nsupport a post-quantum key-exchange group\nfall back to a classical group listed in\n`ssl_curves`.\n\nWhen `on`, Kong rejects the TLS handshake of\nany client that does not advertise both a\nsupported post-quantum group (hybrid ML-KEM\nor pure ML-KEM) and TLS 1.3, instead of\nfalling back to classical cryptography.\nBoth are required because ML-KEM exists only\nin the TLS 1.3 key agreement: a client that\nadvertises a post-quantum group while capping\nbelow TLS 1.3 cannot use it.\n\n`ssl_curves` must list at least one\npost-quantum group, or be left unset so that\nthe OpenSSL default list applies. Kong\nrefuses to start when the policy is `on` and\nthe configured group list holds no\npost-quantum group, because every client\nwould pass the check and then negotiate a\nclassical group.\n\n`ssl_protocols` must allow `TLSv1.3` for the\nsame reason. The server settles the version,\nso a gateway that caps below TLS 1.3 admits\nevery post-quantum client and then\nnegotiates a classical session with it. Kong\nrefuses to start on that combination.\n\nRejected handshakes are logged at `notice`\nlevel. When fallback is allowed (`off`) and a\npost-quantum group is configured, sessions\nthat fall back to classical cryptography are\nlogged at `debug` level; the negotiated group\nis also recorded per session in the log\nserializer (`tls.curve`).\n\nFIPS mode does not support post-quantum\ncryptography yet, so Kong refuses to start\nwhen `fips` and `ssl_require_pqc` are both\non.\n",
+      "description": "Specifies the TLS key-exchange groups that\nKong offers to upstream services, in the\nsame syntax as `ssl_curves`. Kong renders it\nas `proxy_ssl_conf_command Groups` and\n`grpc_ssl_conf_command Groups`. When unset,\nKong uses the list of `ssl_cipher_suite`, or\nthe OpenSSL default.\n\nIt applies to HTTPS, gRPCS and Stream TLS\nupstreams. It does not apply to plaintext\nupstreams, Stream `tls_passthrough` routes,\nor the connections that Kong opens from Lua\n(database, Redis, hybrid mode, plugins).\n",
       "sectionTitle": "NGINX"
     },
     "ssl_dhparam": {
       "defaultValue": null,
-      "description": "Defines DH parameters for DHE ciphers from the\npredefined groups: `ffdhe2048`, `ffdhe3072`,\n`ffdhe4096`, `ffdhe6144`, `ffdhe8192`,\nfrom the absolute path to a parameters file, or\ndirectly from the parameters content.\n\nThis value is ignored if `ssl_cipher_suite`\nis `modern` or `intermediate`. The reason is\nthat `modern` has no ciphers that need this,\nand `intermediate` uses `ffdhe2048`.\n\nSee [Nginx ssl_dhparam directive](http://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_dhparam)\n",
+      "description": "Defines DH parameters for DHE ciphers from the\npredefined groups: `ffdhe2048`, `ffdhe3072`,\n`ffdhe4096`, `ffdhe6144`, `ffdhe8192`,\nfrom the absolute path to a parameters file, or\ndirectly from the parameters content.\n\nThis value is ignored if `ssl_cipher_suite`\nis `modern`, `intermediate`, `cnsa2` or\n`cnsa2-transitional`. The reason is\nthat `modern` has no ciphers that need this,\n`intermediate` and `cnsa2-transitional` use\n`ffdhe2048`, and `cnsa2` uses `ffdhe3072`\nfor the listeners other than the proxy\nlisteners.\n\nSee [Nginx ssl_dhparam directive](http://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_dhparam)\n",
       "sectionTitle": "NGINX"
     },
     "ssl_session_tickets": {
