@@ -123,7 +123,6 @@ applies to them.
    ```sh
    docker exec kong-mesh-demo-app curl -s -XPOST http://127.0.0.1:5050/api/counter
    ```
-   {: data-test-step="block" }
 
    The request fails. Proxies now have identities, so `MeshTrafficPermission` applies, and no
    permission exists yet, so the `kv` proxy rejects the call from `demo-app`.
@@ -133,7 +132,6 @@ applies to them.
    ```sh
    curl -XPOST http://127.0.0.1:25050/api/counter
    ```
-   {: data-test-step="block" }
 
    This request also fails. Inbounds are `Strict` unless a [MeshTLS](/mesh/policies/meshtls/)
    policy says otherwise, so the `demo-app` proxy rejects plaintext from outside the mesh.
@@ -194,7 +192,6 @@ To let traffic from outside the mesh reach the demo application, see
    ```sh
    docker exec kong-mesh-demo-app curl -s -XPOST http://127.0.0.1:5050/api/counter
    ```
-   {: data-test-step="block" }
 
    The response returns the incremented counter and the `local-demo-zone` zone name. The
    application reached `kv` over mTLS, and the `kv` proxy admitted it because `demo-app`'s SPIFFE
@@ -208,7 +205,6 @@ To let traffic from outside the mesh reach the demo application, see
    ```sh
    curl -XPOST http://127.0.0.1:25050/api/counter
    ```
-   {: data-test-step="block" }
 
    It still fails: `curl` presents no mesh identity, and the inbound is `Strict`. Traffic between
    the two workloads is encrypted and authorized, and traffic from outside the mesh isn't admitted.
