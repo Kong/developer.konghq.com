@@ -6,7 +6,6 @@ products:
   - gateway
 works_on:
   - on-prem
-  - konnect
 related_resources:
   - text: the related pull request
     url: https://github.com/Kong/kong/pull/4565

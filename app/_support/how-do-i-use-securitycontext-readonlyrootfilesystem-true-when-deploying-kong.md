@@ -3,7 +3,7 @@ title: "\"Cannot mkdir ...: Read-only file system\" error when deploying Kong wi
 content_type: support
 description: "Why Kong fails to start with a `Cannot mkdir ... Read-only file system` error when `readOnlyRootFilesystem: true` is set, and how to fix it by mounting `emptyDir` volumes for `/tmp` and `/kong_prefix`."
 products:
-  - kic
+  - gateway
 works_on:
   - on-prem
   - konnect

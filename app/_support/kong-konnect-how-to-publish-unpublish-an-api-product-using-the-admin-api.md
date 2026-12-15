@@ -3,9 +3,8 @@ title: "{{site.konnect_product_name}}: How to publish/unpublish an API Product u
 content_type: support
 description: Publish or unpublish an API Product without specifying a version by using the Konnect Admin API's v2 API Products endpoint.
 products:
-  - gateway
+  - konnect
 works_on:
-  - on-prem
   - konnect
 tags:
   - api-products

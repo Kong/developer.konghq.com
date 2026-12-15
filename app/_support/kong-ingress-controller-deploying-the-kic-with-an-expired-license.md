@@ -4,6 +4,7 @@ content_type: support
 description: This error occurs when no Enterprise license (not an expired one) is present, so enterprise-only plugins are rejected.
 products:
   - gateway
+  - kic
 works_on:
   - on-prem
   - konnect

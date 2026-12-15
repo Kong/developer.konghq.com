@@ -3,7 +3,7 @@ title: OPA errors seen in Mesh after launching an Egress
 content_type: support
 description: OPA isn't supported on {{site.mesh_product_name}} Zone Egress data planes, which causes a `could not receive OPA Config` error; disabling the OPA policy for the Egress data plane resolves it.
 products:
-  - gateway
+  - mesh
 works_on:
   - on-prem
   - konnect

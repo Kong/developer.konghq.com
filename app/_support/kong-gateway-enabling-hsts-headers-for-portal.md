@@ -4,6 +4,7 @@ content_type: support
 description: "Enabling HSTS headers for the Dev Portal GUI requires a custom Nginx template, since `NGINX_PROXY_ADD_HEADER` doesn't affect the Portal."
 products:
   - gateway
+  - dev-portal
 works_on:
   - on-prem
   - konnect

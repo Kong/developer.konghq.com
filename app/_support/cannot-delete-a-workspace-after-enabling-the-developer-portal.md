@@ -4,6 +4,7 @@ content_type: support
 description: Enabling the Developer Portal seeds a workspace with Pages, Partials, and Specs entities that must be deleted (along with associated `rbac_roles`) before the workspace can be removed.
 products:
   - gateway
+  - dev-portal
 works_on:
   - on-prem
   - konnect

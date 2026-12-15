@@ -3,7 +3,7 @@ title: How to enable debug logging for kuma sidecar without using port-forward
 content_type: support
 description: Steps to enable debug logging on the kuma sidecar by logging in to the container and sending an HTTP POST request to its admin API with the `wget` command.
 products:
-  - gateway
+  - mesh
 works_on:
   - on-prem
   - konnect

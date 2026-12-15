@@ -6,7 +6,6 @@ products:
   - gateway
 works_on:
   - on-prem
-  - konnect
 related_resources:
   - text: the Kong docs
     url: /gateway/configuration/#admin-gui-auth-password-complexity

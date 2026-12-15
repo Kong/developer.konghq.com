@@ -4,7 +4,6 @@ content_type: support
 description: "This occurs when the claim defined in the OIDC `consumer_claim` field is not found in the token provided."
 products:
   - gateway
-  - kic
 works_on:
   - on-prem
   - konnect

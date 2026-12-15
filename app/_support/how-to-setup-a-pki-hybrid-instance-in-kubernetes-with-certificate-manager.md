@@ -4,10 +4,8 @@ content_type: support
 description: How to configure {{site.base_gateway}} Hybrid mode to use PKI mutual TLS with certificates issued by cert-manager and a private CA in Kubernetes.
 products:
   - gateway
-  - kic
 works_on:
   - on-prem
-  - konnect
 related_resources:
   - text: "cert-manager Kubernetes installation documentation"
     url: "https://cert-manager.io/docs/installation/kubectl/"

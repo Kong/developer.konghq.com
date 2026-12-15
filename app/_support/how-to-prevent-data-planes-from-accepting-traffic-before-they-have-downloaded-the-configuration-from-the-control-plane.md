@@ -3,7 +3,7 @@ title: How to prevent data planes from accepting traffic before they have downlo
 content_type: support
 description: An easy way to address this issue is to change the default readiness probe to use a health check route.
 products:
-  - kic
+  - gateway
 works_on:
   - on-prem
   - konnect

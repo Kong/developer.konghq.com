@@ -6,7 +6,6 @@ products:
   - gateway
 works_on:
   - on-prem
-  - konnect
 related_resources:
   - text: "more detail on the `login_action` config"
     url: "/plugins/openid-connect/reference/#schema--config-login_action"

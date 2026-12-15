@@ -6,7 +6,6 @@ products:
   - gateway
 works_on:
   - on-prem
-  - konnect
 tldr:
   q: How do I create a new Kong admin with RBAC credentials without using Kong Manager?
   a: |

@@ -6,7 +6,6 @@ products:
   - gateway
 works_on:
   - on-prem
-  - konnect
 related_resources:
   - text: Configuring ingress cluster traffic - Using HTTP/2 (Red Hat OpenShift documentation)
     url: https://access.redhat.com/documentation/zh-cn/openshift_container_platform/4.5/html/networking/nw-http2-haproxy_configuring-ingress

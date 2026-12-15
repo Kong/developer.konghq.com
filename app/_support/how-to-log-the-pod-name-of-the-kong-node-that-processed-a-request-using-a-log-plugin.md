@@ -3,7 +3,7 @@ title: How to log the pod name of the {{site.base_gateway}} node that processed 
 content_type: support
 description: Add the data plane pod name to {{site.base_gateway}} logging plugin output by exposing the container HOSTNAME variable through the config.custom_fields_by_lua property.
 products:
-  - kic
+  - gateway
 works_on:
   - on-prem
   - konnect

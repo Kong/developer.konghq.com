@@ -4,7 +4,6 @@ content_type: support
 description: "How to resolve `lua_max_running_timers are not enough` alerts in {{site.base_gateway}} logs by increasing the timer limit, disabling Vitals, or resolving upstream DNS and latency issues."
 products:
   - gateway
-  - kic
 works_on:
   - on-prem
   - konnect

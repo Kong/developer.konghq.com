@@ -3,10 +3,8 @@ title: '{{site.konnect_product_name}} Terraform provider "no version is selected
 content_type: support
 description: This will occur when you have not yet initialized the Konnect provider.
 products:
-  - gateway
   - konnect
 works_on:
-  - on-prem
   - konnect
 tags:
   - konnect

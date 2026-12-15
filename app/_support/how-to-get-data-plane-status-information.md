@@ -4,8 +4,8 @@ content_type: support
 description: "How to check a Control Plane's Data Plane status in {{site.konnect_product_name}}, and why to use the documented PAT-based Konnect API instead of an internal session-cookie endpoint."
 products:
   - gateway
+  - konnect
 works_on:
-  - on-prem
   - konnect
 related_resources:
   - text: generating a PAT

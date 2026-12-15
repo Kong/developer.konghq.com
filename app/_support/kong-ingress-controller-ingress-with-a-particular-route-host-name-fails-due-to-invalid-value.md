@@ -3,7 +3,6 @@ title: "{{site.kic_product_name}}: Ingress with a particular route host name fai
 content_type: support
 description: "{{site.kic_product_name}} rejects an Ingress `host` value containing an underscore because Kubernetes enforces RFC 1123 hostname rules."
 products:
-  - gateway
   - kic
 works_on:
   - on-prem

@@ -4,6 +4,7 @@ content_type: support
 description: Enable Dynatrace runtime instrumentation for Kong's NGINX proxy in a Helm-based Kubernetes deployment by setting `DT_NGINX_FORCE_RUNTIME_INSTRUMENTATION` as a quoted string under `customEnv`.
 products:
   - gateway
+  - observability
 works_on:
   - on-prem
   - konnect

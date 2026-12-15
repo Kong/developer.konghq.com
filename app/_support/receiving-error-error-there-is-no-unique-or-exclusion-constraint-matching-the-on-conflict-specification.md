@@ -6,7 +6,6 @@ products:
   - gateway
 works_on:
   - on-prem
-  - konnect
 related_resources:
   - text: Upgrade {{site.base_gateway}}
     url: /gateway/upgrade/

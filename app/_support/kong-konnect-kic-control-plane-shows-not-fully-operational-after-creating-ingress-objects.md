@@ -4,8 +4,9 @@ content_type: support
 description: KIC's "Failed pushing configuration to Konnect" validation error is a blanket message that, in this case, is caused by route/service names generated from Ingress objects exceeding Konnect's character limit.
 products:
   - gateway
+  - kic
+  - konnect
 works_on:
-  - on-prem
   - konnect
 tags:
   - konnect

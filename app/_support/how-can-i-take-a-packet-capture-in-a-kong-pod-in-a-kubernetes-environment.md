@@ -3,7 +3,7 @@ title: Taking a packet capture in a Kong pod in a Kubernetes environment
 content_type: support
 description: "Add a sidecar container running a `tcpdump` image to the Kong pod to capture packet traffic in a Kubernetes environment where the standard Kong image doesn't include `tcpdump` or root access."
 products:
-  - kic
+  - gateway
 works_on:
   - on-prem
   - konnect

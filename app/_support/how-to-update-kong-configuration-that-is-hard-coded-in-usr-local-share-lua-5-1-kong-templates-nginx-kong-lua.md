@@ -3,7 +3,7 @@ title: How to update Kong configuration that is hard coded in `/usr/local/share/
 content_type: support
 description: Use the Helm chart's `userDefinedVolumes` and `userDefinedVolumeMounts` to mount a custom `nginx_kong.lua` template, overriding hard-coded Nginx configuration options that Kong's default template doesn't expose.
 products:
-  - kic
+  - gateway
 works_on:
   - on-prem
   - konnect

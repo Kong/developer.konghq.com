@@ -4,6 +4,7 @@ content_type: support
 description: Configure the HTTP Log plugin to send Kong logs to a Splunk HTTP Event Collector (HEC) raw endpoint using a secure token.
 products:
   - gateway
+  - observability
 works_on:
   - on-prem
   - konnect

@@ -3,7 +3,8 @@ title: How to send metrics and logs to Datadog in a Kubernetes environment
 content_type: support
 description: Steps to send Kong metrics and logs to Datadog in a Kubernetes environment, using the Datadog Agent, the `prometheus` plugin, and Autodiscovery pod annotations.
 products:
-  - kic
+  - gateway
+  - observability
 works_on:
   - on-prem
   - konnect

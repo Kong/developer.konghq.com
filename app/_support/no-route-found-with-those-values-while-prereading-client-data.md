@@ -4,7 +4,6 @@ content_type: support
 description: "This error is the TCP equivalent of \"no Route matched with those values,\" indicating that no suitable route was found for the connection."
 products:
   - gateway
-  - kic
 works_on:
   - on-prem
   - konnect

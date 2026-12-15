@@ -4,7 +4,6 @@ content_type: support
 description: Extend the standard Kong Docker image with a custom `Dockerfile` to install additional CLI tools and Lua libraries for a custom plugin.
 products:
   - gateway
-  - kic
 works_on:
   - on-prem
   - konnect

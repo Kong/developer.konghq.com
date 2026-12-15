@@ -4,6 +4,7 @@ content_type: support
 description: "How to configure the Request Transformer Advanced plugin's `config.replace.uri` parameter in Kubernetes using a `KongClusterPlugin` resource."
 products:
   - gateway
+  - kic
 works_on:
   - on-prem
   - konnect

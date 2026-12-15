@@ -4,6 +4,7 @@ content_type: support
 description: "Why an Nginx `400 Bad Request - Request Header Or Cookie Too Large` error can occur when users log in to the Kong Developer Portal or Kong Manager via Azure AD SSO, and how to increase Nginx's header buffer size to fix it."
 products:
   - gateway
+  - dev-portal
 works_on:
   - on-prem
   - konnect

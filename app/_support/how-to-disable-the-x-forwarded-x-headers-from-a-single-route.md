@@ -4,7 +4,6 @@ content_type: support
 description: Explains how to use the `post-function` plugin to disable specific `X-Forwarded-*` headers, such as `x-forwarded-proto` or `x-forwarded-host`, on a single route.
 products:
   - gateway
-  - kic
 works_on:
   - on-prem
   - konnect

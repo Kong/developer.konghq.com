@@ -3,9 +3,8 @@ title: Resolving Connection Reset Errors When Configuring Kong Audit Logs with W
 content_type: support
 description: "Webhook requests to Splunk can fail with a `\"connection reset by peer\"` error; allowlisting {{site.konnect_product_name}}'s egress IP addresses on the Splunk side typically resolves it."
 products:
-  - gateway
+  - konnect
 works_on:
-  - on-prem
   - konnect
 tags:
   - allowlist

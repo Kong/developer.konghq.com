@@ -6,7 +6,6 @@ products:
   - gateway
 works_on:
   - on-prem
-  - konnect
 related_resources:
   - text: Kong cluster telemetry endpoint configuration
     url: /gateway/configuration/#cluster-telemetry-endpoint

@@ -6,7 +6,6 @@ products:
   - gateway
 works_on:
   - on-prem
-  - konnect
 related_resources: []
 tldr:
   q: Why does Kong fail to start with a "password authentication failed for user" error?

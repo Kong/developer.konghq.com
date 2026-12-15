@@ -4,6 +4,7 @@ content_type: support
 description: Switching embedding models to a different dimension size after the `ai-semantic-cache` plugin's vector table was created causes a Postgres dimension-mismatch error in the background cache-store logs.
 products:
   - gateway
+  - ai-gateway
 works_on:
   - on-prem
   - konnect

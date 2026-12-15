@@ -4,6 +4,7 @@ content_type: support
 description: "The reason you're seeing the error logs is because `cluster` strategy is not supported in rate limiting advanced plugin for k4k8s DB-less or Kong deployed in hybrid mode."
 products:
   - kic
+  - gateway
 works_on:
   - on-prem
   - konnect

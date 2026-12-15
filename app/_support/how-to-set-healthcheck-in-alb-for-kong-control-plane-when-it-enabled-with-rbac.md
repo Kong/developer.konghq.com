@@ -6,7 +6,6 @@ products:
   - gateway
 works_on:
   - on-prem
-  - konnect
 related_resources:
   - text: AWS Application Load Balancer introduction
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html

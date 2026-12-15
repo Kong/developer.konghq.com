@@ -3,7 +3,7 @@ title: Azure Load Balancer health probe fails for Kong proxy service
 content_type: support
 description: When running Kong on Kubernetes v1.24 or higher with Azure Load Balancer, the health probe created by the Load Balancer fails and causes the Azure Kubernetes service to restart the Kong proxy service repeatedly, typically when HTTP is enabled for the proxy service.
 products:
-  - kic
+  - gateway
 works_on:
   - on-prem
   - konnect

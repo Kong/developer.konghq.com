@@ -4,6 +4,7 @@ content_type: support
 description: "Kong doesn't have a built-in JSON `error_log` format, but JSON access logs can be produced using Kong logging plugins (`tcp-log`, `http-log`) or a custom Nginx `log_format`."
 products:
   - gateway
+  - observability
 works_on:
   - on-prem
   - konnect

@@ -7,7 +7,6 @@ products:
   - konnect
   - kic
 works_on:
-  - on-prem
   - konnect
 tags:
   - control-plane

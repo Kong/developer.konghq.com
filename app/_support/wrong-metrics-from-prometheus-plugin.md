@@ -4,6 +4,7 @@ content_type: support
 description: "Metrics reported by the Prometheus plugin can be missing or incomplete because `status_code_metrics`/`latency_metrics` aren't enabled, or because the `prometheus_metrics` shared dictionary has reached its default size limit and is dropping older metrics."
 products:
   - gateway
+  - observability
 works_on:
   - on-prem
   - konnect

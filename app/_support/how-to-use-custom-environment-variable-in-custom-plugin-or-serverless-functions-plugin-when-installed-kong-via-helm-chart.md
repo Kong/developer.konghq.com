@@ -4,7 +4,6 @@ content_type: support
 description: "Use the `kong.vault.get()` method to load a custom environment variable set via a Helm chart's `customEnv` values into a custom or serverless-functions plugin."
 products:
   - gateway
-  - kic
 works_on:
   - on-prem
   - konnect

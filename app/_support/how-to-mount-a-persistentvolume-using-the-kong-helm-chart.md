@@ -3,7 +3,7 @@ title: How to mount a PersistentVolume using the Kong Helm Chart
 content_type: support
 description: To mount a `PersistentVolume` using the Kong Helm chart, declare the volume under `deployment.userDefinedVolumes` and `deployment.userDefinedVolumeMounts` in `values.yaml`.
 products:
-  - kic
+  - gateway
 works_on:
   - on-prem
   - konnect

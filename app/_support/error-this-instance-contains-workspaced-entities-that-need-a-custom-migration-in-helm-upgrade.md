@@ -3,10 +3,9 @@ title: "Error: This instance contains workspaced entities that need a custom mig
 content_type: support
 description: "If this error appears during a Helm upgrade, it usually means you are using an older chart version; update the Helm repo and rerun the upgrade."
 products:
-  - kic
+  - gateway
 works_on:
   - on-prem
-  - konnect
 
 tags:
   - helm

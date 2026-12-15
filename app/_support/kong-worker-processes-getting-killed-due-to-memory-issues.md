@@ -4,7 +4,6 @@ content_type: support
 description: A common reason why the OOMKiller may kick in on a kong node is due to the configuration of the number of worker processes in kong.
 products:
   - gateway
-  - kic
 works_on:
   - on-prem
   - konnect
