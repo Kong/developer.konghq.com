@@ -68,7 +68,7 @@ jobs:
           KONG_IMAGE_NAME: ${{ env.KONG_IMAGE_NAME }}
           TESTS_SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          DEBUG=tests:*,debug npm run run-tests
+          DEBUG=tests:* npm run run-tests
 
       - name: Publish Test Report
         uses: './.github/reusable-steps/publish-test-report'
