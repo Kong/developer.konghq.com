@@ -79,14 +79,8 @@ export function base64EnvLine(name, quotedValue) {
   return `export ${name}_BASE64=${quotedValue}`;
 }
 
-// A command that assigns from a substitution reports the status of the
-// assignment, not of the substituted command, so `export TOKEN="$(wget ...)"`
-// exits 0 even when `wget` failed and left TOKEN empty. The empty value is the
-// only signal that the command has not really succeeded, and without a guard a
-// retried step stops after one attempt and every later step reads a blank
-// value. `requireNonEmpty` names the variables whose emptiness must fail the
-// command, so the runner retries them.
 export function buildPersistCommand(cmd, names, requireNonEmpty = []) {
+  // names is an array of assignment names (or a single name string).
   const nameList = Array.isArray(names) ? names : [names];
   const persistLines = nameList.map((name) => {
     const inShellValue = `\\"$(printf %s "$${name}" | base64 -w0)\\"`;

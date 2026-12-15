@@ -174,11 +174,6 @@ export async function executeCommand(container, cmd, displayCmd = cmd, timeoutMs
 // doc block that exports a placeholder must not overwrite the real value.
 // Infra commands (runtime setup/reset/cleanup, tests.yaml before/after) keep
 // calling executeCommand directly, so their behavior is unchanged.
-//
-// `requireNonEmpty` fails the command when a substitution assignment resolves
-// to an empty value. A retried step sets it, because `export X="$(...)` exits
-// 0 whatever the substituted command did: without it the retry stops after the
-// first attempt and every later step reads a blank value.
 export async function executeDocCommand(
   container,
   cmd,

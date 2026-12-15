@@ -55,8 +55,6 @@ export async function retryWithBackoff(
   }
 }
 
-// `execute` and `sleepFn` are seams for the spec: the default is
-// executeDocCommand, which talks to a container.
 export async function executeDocCommandWithRetry(
   container,
   command,
