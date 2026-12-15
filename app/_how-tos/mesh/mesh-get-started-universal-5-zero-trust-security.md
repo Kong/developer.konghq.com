@@ -125,7 +125,17 @@ applies to them.
    ```
 
    The request fails. Proxies now have identities, so `MeshTrafficPermission` applies, and no
-   permission exists yet, so the `kv` proxy rejects the call from `demo-app`.
+   permission exists yet, so the `kv` proxy rejects the call from `demo-app` with `403 Forbidden`
+   and the body `RBAC: access denied`.
+
+   {% validation custom-command %}
+   command: |
+     docker exec kong-mesh-demo-app curl -s -XPOST http://127.0.0.1:5050/api/counter
+   expected:
+     return_code: 0
+     message: '"status":500'
+   render_output: false
+   {% endvalidation %}
 
 1. Send the same request from your host, outside the mesh:
 
@@ -133,8 +143,17 @@ applies to them.
    curl -XPOST http://127.0.0.1:25050/api/counter
    ```
 
-   This request also fails. Inbounds are `Strict` unless a [MeshTLS](/mesh/policies/meshtls/)
-   policy says otherwise, so the `demo-app` proxy rejects plaintext from outside the mesh.
+   This request also fails. Inbounds are `Strict` unless a
+   [MeshTLS](/mesh/policies/meshtls/) policy says otherwise, so the `demo-app` proxy rejects
+   plaintext from outside the mesh.
+
+   {% validation custom-command %}
+   command: |
+     curl -sS -o /dev/null -XPOST http://127.0.0.1:25050/api/counter
+   expected:
+     return_code: 52
+   render_output: false
+   {% endvalidation %}
 
 ## Allow the demo app to reach the key/value store
 
@@ -200,6 +219,15 @@ To let traffic from outside the mesh reach the demo application, see
    {:.info}
    > It can take a few seconds for the `MeshTrafficPermission` to be applied. If the request still fails, wait and try again.
 
+   {% validation custom-command %}
+   command: |
+     docker exec kong-mesh-demo-app curl -s -XPOST http://127.0.0.1:5050/api/counter
+   expected:
+     return_code: 0
+     message: local-demo-zone
+   render_output: false
+   {% endvalidation %}
+
 1. Send the same request from your host again:
 
    ```sh
@@ -208,3 +236,11 @@ To let traffic from outside the mesh reach the demo application, see
 
    It still fails: `curl` presents no mesh identity, and the inbound is `Strict`. Traffic between
    the two workloads is encrypted and authorized, and traffic from outside the mesh isn't admitted.
+
+   {% validation custom-command %}
+   command: |
+     curl -sS -o /dev/null -XPOST http://127.0.0.1:25050/api/counter
+   expected:
+     return_code: 52
+   render_output: false
+   {% endvalidation %}
