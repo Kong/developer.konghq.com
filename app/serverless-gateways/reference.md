@@ -298,11 +298,13 @@ rows:
 
 Once a Serverless Gateway custom DNS record has been validated, it will _not_ be refreshed or re-validated. Remove and re-add the custom domain in {{site.konnect_short_name}} to force a re-validation.
 
-## Securing backend communication for {{site.base_gateway}} Serverless Gateways
+## Securing backend communication for Serverless Gateways
+
+This section applies to both Serverless {{site.base_gateway}} and Serverless {{site.ai_gateway}}.
 
 Serverless Gateways only support public networking. If your use case requires private connectivity, consider using [Dedicated Cloud Gateways](/dedicated-cloud-gateways/) with AWS Transit Gateways.
 
-To securely connect a Serverless Gateway to your backend, you can inject a shared secret into each request using the [Request Transformer plugin](/plugins/request-transformer).
+To securely connect a Serverless {{site.base_gateway}} to your backend, you can inject a shared secret into each request using the [Request Transformer plugin](/plugins/request-transformer).
 
 1. Ensure the backend accepts a known token like an Authorization header.
 2. Attach a new plugin to the control plane and Gateway Service that you want to secure:
@@ -325,9 +327,11 @@ body:
 {% endcontrol_plane_request %}
 <!--vale on-->
 
+For Serverless {{site.ai_gateway}}, use the [Request Transformer Policy](/ai-gateway/policies/request-transformer/) instead. Attach it through an [AI Policy](/ai-gateway/entities/ai-policy/) scoped to the AI Model, AI Agent, or other entity you want to secure.
+
 ### Egress IPs
 
-If you're using Serverless Gateways V1 (US and EU regions only), you can use egress IPs to filter IP addresses for your upstream Serverless Gateway applications.
+If you're using Serverless Gateways V1 (US and EU regions only), including Serverless {{site.ai_gateway}}, you can use egress IPs to filter IP addresses for your upstream Serverless Gateway applications.
 
 {% navtabs "serverless-egress-ips" %}
 {% navtab "US" %}
@@ -360,9 +364,12 @@ The Serverless V1 EU egress IPs are:
 {% endnavtab %}
 {% endnavtabs %}
 
-## Serverless {{site.base_gateway}} limitations
-Serverless Gateways have the following limits:
-* Request rate limit: Serverless Gateways support up to 100 requests per second (RPS) per gateway.
+## Serverless Gateway limitations
+
+Serverless Gateways, including Serverless {{site.ai_gateway}}, have the following limits:
+* Request rate limit:
+  * {{site.base_gateway}}: Up to 100 requests per second (RPS) per gateway.
+  * {{site.ai_gateway}}: Up to 100 concurrent connections per gateway.
 * Maximum request size: Incoming requests are limited to a maximum payload size of 10MB.
 * File system vault: The file system vault backend is not supported on Serverless Gateways.
 * Custom plugin streaming: Custom plugin streaming is not supported on Serverless Gateways.
