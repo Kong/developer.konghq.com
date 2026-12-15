@@ -21,3 +21,14 @@ gh workflow run event-gateway-tests.yaml --repo Kong/developer.konghq.com
 ```
 
 The `Scheduled Automated Tests` workflow runs the on-prem Gateway suite against the version in its matrix; it takes no inputs. Use the product-specific workflows when you need control over the image or target environment.
+
+## Mesh pilot
+
+The Kong Mesh how-tos run only in product mode, from a local or CI shell, and are not part of any scheduled workflow or of the full scan:
+
+```bash
+cd tools/automated-tests
+MESH_VERSION=3.0.0 PRODUCTS=mesh DEPLOYMENT_MODEL=on-prem npm run run-tests
+```
+
+`MESH_VERSION` must be set on the build step, because the harness scrapes the rendered site: `MESH_VERSION=3.0.0 CONTENT_TYPE=how_to make run` (or the same variable passed to `exe/build`) makes every Mesh page render that version. An on-prem Mesh run needs no Gateway license. See the [harness README](../tools/automated-tests/README.md) for the pilot's scope.
