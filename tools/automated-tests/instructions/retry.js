@@ -69,9 +69,8 @@ export async function executeDocCommandWithRetry(
       count: attempts,
       sleepFn,
       onRetry: ({ attempt, delay }) => {
-        const firstLine = command.split("\n")[0];
         log(
-          `Retry attempt ${attempt + 1}/${attempts} - command "${firstLine}" failed, retrying in ${delay}ms...`,
+          `Retry attempt ${attempt + 1}/${attempts} - command failed, retrying in ${delay}ms...`,
         );
       },
     },
