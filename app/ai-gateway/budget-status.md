@@ -42,7 +42,7 @@ Budget status is off by default. You can turn it on for each {{site.ai_gateway}}
 
 ## Turn on budget status
 
-Before you turn on budget status, turn on principals in the AI Auth Strategies that your developers use, as described in [Requirements for developers](#requirements-for-developers).
+Before you turn on budget status, enable principals in the AI Auth Strategies that your developers use, as described in [Requirements for developers](#requirements-for-developers).
 Then turn on budget status in {{site.konnect_short_name}} or with the settings endpoint:
 
 {% navtabs "turn-on-budget-status" %}
@@ -93,9 +93,9 @@ Without a principal, budget status requests get a `403` response.
 A request without a valid credential gets a `401` response.
 
 {:.warning}
-> If budget status is on and a caller can't resolve to a principal, for example because an AI Auth Strategy on the gateway doesn't have principals turned on, {{site.konnect_short_name}} shows the gateway's data plane nodes as **Compatible with limitations**.
+> If budget status is enabled and a caller can't resolve to a principal, for example because an AI Auth Strategy on the gateway doesn't have principals turned on, {{site.konnect_short_name}} shows the gateway's data plane nodes as **Compatible with limitations**.
 > The issue names the {{site.ai_gateway}} settings and the reason. Model requests still work.
-> To clear it, turn on principals in the AI Auth Strategy, or turn off budget status.
+> To fix the issue, enable principals in the AI Auth Strategy, or disable budget status.
 
 The budget status path uses the AI Auth Strategies of every AI Model on the gateway, so a developer uses the same credential as for model requests.
 
