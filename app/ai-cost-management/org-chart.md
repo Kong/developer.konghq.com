@@ -341,7 +341,7 @@ The following rules apply to limits set from the org chart:
   Use the details page of the user or [group](/ai-access-management/concepts/#groups) instead.
   Both pages offer daily, weekly, and monthly periods and **Remove limit**.
 * The org chart shows only the limit set directly on the selected team or user. It doesn't show limits that apply through a parent team, a group, or an organization-wide budget.
-* If several limits cover a user, each one tracks the user's spend and sends its own alerts.
+* If several limits apply to a user, the lowest limit applies. Each limit still tracks the user's spend and sends its own alerts.
 * Like any budget, a spend limit tracks spend but doesn't block requests.
   It sends alerts only when the budget has notification thresholds and channels, which you set in **Cost Management** > **Budgets**.
   See [Budgets in {{site.ai_cost_management}}](/ai-cost-management/budgets/).

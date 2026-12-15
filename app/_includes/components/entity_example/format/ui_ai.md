@@ -93,7 +93,8 @@ The following creates a new model. Suggested values are shown in backticks:
 1. In **Capabilities**, select the capabilities and API formats that the model supports.
 {% endif %}
 1. In **Routing**, in the **Base path** field, enter `{{ include.presenter.data['config']['route']['paths'][0] | default: '/' }}`.
-1. Optional: In **Authentication and access**, select an auth strategy and enable **Restrict access with an ACL**.
+1. Optional: In **Authentication**, select an auth strategy.
+1. Optional: In **Policies**, click **Add access rule** to control who can call the model.
 1. Click **Create**.
 {% when 'agent' %}
 The following creates a new agent. Suggested values are shown in backticks:
@@ -202,7 +203,7 @@ The following creates a new AI MCP Server. Suggested values are shown in backtic
 1. Optional: In **Authentication**, select an inbound auth strategy and configure outbound authentication.
 {% endif %}
 {% if source == '' %}
-1. Optional: In **Access control**, enable **Restrict access with an ACL** and add default tool ACLs.
+1. Optional: In **Policies**, click **Add access rule** to control who can call the MCP server.
 {% endif %}
 1. Click **Create**.
 {% when 'vault' %}

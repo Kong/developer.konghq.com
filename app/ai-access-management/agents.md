@@ -182,7 +182,7 @@ Access rules define what your agent can call in {{site.ai_gateway}}. An allow ru
 
 You can create access rules on the agent identity page, so all of the agent's rules live in one place. For the rules to apply, you need the following requirements: 
 
-* **{{site.ai_gateway}}:** Add the [Access Policy Engine](/ai-gateway/policies/access-policy-engine/) as a global Access Policy in **Policies** > **Access**. Without it, {{site.ai_gateway}} doesn't enforce access rules, and any agent that passes the auth strategy of a model or MCP server can call that model or MCP server. The AI Access Policy Engine checks calls to both models and MCP servers.
+* **{{site.ai_gateway}}:** Opt the gateway in to the [Access Policy Engine](/ai-gateway/policies/access-policy-engine/). In **Policies** > **Access**, click **Manage**, then in the gateway's row, click **Opt in**. Only gateways on 2.4 or later can opt in. Without it, {{site.ai_gateway}} doesn't enforce access rules, and any agent that passes the auth strategy of a model or MCP server can call that model or MCP server. The AI Access Policy Engine checks calls to both models and MCP servers.
 * **Models or MCP servers:** An [auth strategy](#authorize-an-agent-to-call-ai-gateway-resources) that looks up callers in {{site.identity}} on the model or the MCP server.
 Without one, {{site.ai_gateway}} can't identify the agent, so it doesn't check the agent identity's rules.
 
@@ -195,7 +195,7 @@ When you create or change an access rule, {{site.ai_gateway}} applies it as foll
 
 To control access per resource instead, set an ACL on the resource itself. You don't need the AI Access Policy Engine for this, but you still need an auth strategy on the resource, because {{site.ai_gateway}} evaluates ACLs after it identifies the caller:
 
-* **Models and MCP servers:** See [Restrict a model to an agent](#restrict-a-model-to-an-agent) for an example.
+* **Models and MCP servers:** See [Restrict a model to an agent](#restrict-a-model-to-an-agent) for an example, or set `access.acls` with the API. See [CEL-based ACLs](/ai-gateway/entities/ai-model/#cel-based-acls).
 * **[AI Agents](/ai-gateway/entities/ai-agent/):** Access rules don't cover AI Agents. Use an ACL on the AI Agent, or the [ACL AI Policy](/ai-gateway/policies/acl/). See [AI Agent access control](/ai-gateway/entities/ai-agent/#access-control).
 
 ## Spend limit
@@ -294,6 +294,7 @@ The kind can't be changed after creation, so a user can't be converted into an a
 1. In the **Name** field, enter a name for the agent, like `booking-agent`.
 1. Optional: In the **Cost center** field, enter where the agent's spend is charged, like `Customer support`.
 1. Optional: To add a credential now, click **Add identity source**. See [Identity sources](#identity-sources).
+   This saves the agent identity right away, before you click **New agent**.
 1. Click **New agent**.
 
 To change the agent identity later, select "Edit" from the identity's **Actions** dropdown menu.
@@ -419,73 +420,30 @@ To deny access instead, set `effect` to `deny`.
 
 ### Restrict a model to an agent
 
-Access rules decide what an agent can call. To decide who can call a model, add an ACL to the [AI Model](/ai-gateway/entities/ai-model/) instead.
-An ACL that allows a principal only lets that agent identity call the model, even if access rules allow other users and agents.
+You can also add an access rule from the model's page, instead of from the agent identity's page.
+A call that doesn't match any rule is denied, so if the only rule on a model allows one agent, only that agent can call the model.
+Another rule that allows other users or agents, like a rule for a group, still lets them call the model, unless a deny rule matches them.
 
-Principal ACL rules need an [auth strategy](#authorize-an-agent-to-call-ai-gateway-resources) on the model that uses **Kong Identity**, so that the gateway looks up the agent identity. Find the agent's ID in **Access Management** > **Agents**, and the agent identity details page.
+Access rules need an [auth strategy](#authorize-an-agent-to-call-ai-gateway-resources) on the model that uses **Kong Identity**, so that the gateway looks up the agent identity.
 
 {% navtabs "restrict-model-to-agent" %}
 {% navtab "UI" %}
-1. In the {{site.konnect_short_name}} sidebar, click **{{site.ai_gateway}}**.
-1. Click **Models**.
+1. In the {{site.konnect_short_name}} sidebar, click **Models**.
 1. Click the model.
 1. From the **Actions** dropdown menu, select "Edit".
-1. In the **Authentication and access** section, enable **Restrict access with an ACL**.
-1. From the dropdown menu, select "Allow".
-1. Click **Builder**.
-1. From the **Type** dropdown menu, select "Principal".
-1. In the **Subject** field, enter the ID of the agent identity.
+1. In the **Policies** section, click **Add access rule** (or **Add**, if the model already has access rules). 
+1. From the **Applies to** dropdown menu, select "Agent".
+1. From the **Agent** dropdown menu, select the agent identity.
+1. In the **Effect** section, select **Allow**.
+1. In the **Display name** field, enter a name for the rule, like `Booking agent: OpenAI Chat`.
+1. Click **Add rule**.
 1. Click **Save**.
+
+If the model has legacy ACLs, the **Policies** section lists them as rules marked **CEL**.
+Legacy ACLs still work, but running them together with access rules can disrupt access, so use access rules for new access control.
 {% endnavtab %}
 {% navtab "API" %}
-Send a `PUT` request to the [`/v1/ai-gateways/{gatewayId}/models/{modelIdOrName}` endpoint](/api/konnect/ai-gateway/v1/) with `access.acls.allow_when` set to a [CEL expression](/ai-gateway/entities/ai-model/#cel-based-acls) that matches the agent identity's ID.
-A `PUT` request replaces the whole model, so send every field of the model, not only `access`:
-
-<!--vale off-->
-{% konnect_api_request %}
-url: /v1/ai-gateways/$AI_GATEWAY_ID/models/$MODEL_NAME
-status_code: 200
-method: PUT
-headers:
-  - 'Content-Type: application/json'
-body:
-  name: $MODEL_NAME
-  display_name: $MODEL_NAME
-  type: model
-  enabled: true
-  formats:
-    - type: openai
-  access:
-    auth_strategies:
-      - $AUTH_STRATEGY_NAME
-    acls:
-      allow_when:
-        - 'principal.id == "$AGENT_ID"'
-  config:
-    route:
-      paths:
-        - /
-      model:
-        body_param: model
-        values:
-          - $MODEL_NAME
-  capabilities:
-    - generate
-  targets:
-    - name: $TARGET_MODEL
-      provider: $PROVIDER_NAME
-      config:
-        type: openai
-{% endkonnect_api_request %}
-<!--vale on-->
-
-Replace the following with your actual values:
-* `$AI_GATEWAY_ID`: The ID of the {{site.ai_gateway}} that serves the model.
-* `$MODEL_NAME`: The name of the AI Model, which clients send in the `model` field of their requests.
-* `$AUTH_STRATEGY_NAME`: The name of the auth strategy that uses **Kong Identity**.
-* `$AGENT_ID`: The ID of the agent identity.
-* `$TARGET_MODEL`: The name of the model at the provider, like `gpt-5-mini`.
-* `$PROVIDER_NAME`: The name of the AI Model Provider that serves the target model.
+Send the same request as in [Create access rules](#create-access-rules), with the model in `resources`.
 {% endnavtab %}
 {% endnavtabs %}
 

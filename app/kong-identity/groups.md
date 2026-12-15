@@ -161,8 +161,7 @@ Before you add members to a group, the principals must [exist in the directory](
 
 1. In the {{site.konnect_short_name}} sidebar, click **Access Management**.
 1. In the Access Management sidebar, click [**Groups**](https://cloud.konghq.com/identity/access-management/groups).
-1. Click **New Group**.
-1. From the **Type** dropdown menu, select "Group".
+1. Click **New**, then select "New group".
 1. In the **Name** field, enter `PlatformEngineers`.
 1. In the **Description** field, enter `Members of the platform engineering team`.
 1. From the **Users and agents** dropdown menu, select the users and agents to add to the group.
@@ -171,7 +170,7 @@ Before you add members to a group, the principals must [exist in the directory](
 To create a project:
 
 1. In the Access Management sidebar, click [**Groups**](https://cloud.konghq.com/identity/access-management/groups).
-1. In the **Projects** section, click **New Project**.
+1. Click **New**, then select "New project".
 1. In the **Name** field, enter `Hackathon2026`.
 1. In the **Description** field, enter `Members of the autumn hackathon`.
 1. From the **Users and agents** dropdown menu, select the users and agents to add to the project.

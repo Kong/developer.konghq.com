@@ -94,7 +94,7 @@ To create an email or Slack channel:
 1. Click the **Channels** tab.
 1. Click **New channel**.
 1. In the **Name** field, enter a name for the channel.
-1. From the **Channel type** dropdown menu, select "Email" or "Slack".
+1. From the **Type** dropdown menu, select "Email" or "Slack".
 1. Enter the delivery details for the channel type:
    * For an email channel, in the **Recipients** field, enter an email address. Repeat for each address that should receive alerts.
    * For a Slack channel, in the **Webhook URL** field, enter the webhook URL from your [Slack incoming webhook](/ai-cost-management/set-up-a-budget-with-slack-alerts/#prerequisites).
@@ -231,7 +231,7 @@ To create a webhook channel:
 1. Click the **Channels** tab.
 1. Click **New channel**.
 1. In the **Name** field, enter a name for the channel.
-1. From the **Channel type** dropdown menu, select "Webhook".
+1. From the **Type** dropdown menu, select "Webhook".
 1. From the **Destination** dropdown menu, select your destination.
 1. Optional: Click **Send a test** to send a test event to the destination. See [Test a webhook channel](#test-a-webhook-channel).
 1. Click **Create channel**.
