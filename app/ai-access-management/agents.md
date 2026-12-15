@@ -238,7 +238,8 @@ body:
 {% endkonnect_api_request %}
 <!--vale on-->
 
-Replace `$DIRECTORY_ID` with your directory ID. The response returns the agent identity's ID in its `id` field.
+Replace `$DIRECTORY_ID` with your directory ID.
+The response returns the agent identity's ID in its `id` field.
 
 {:.success}
 > You can find the directory ID in the URL of the **Access Management** pages, which has the format `/identity/access-management/{directoryId}/agents`.
