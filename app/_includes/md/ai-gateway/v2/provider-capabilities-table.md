@@ -61,6 +61,12 @@ rows:
 {%- when 'skills' -%}{%- assign cap_label = "Skills" -%}{%- assign cap_path_template = "`/skills`" -%}
 {%- when 'decisions' -%}{%- assign cap_label = "Decisions" -%}{%- assign cap_path_template = "`/v1/systemone`" -%}
 {%- endcase -%}
+{%- if cap != 'generate' and capability.paths and capability.paths != empty -%}
+{%- assign cap_path_template = "" -%}
+{%- for p in capability.paths -%}
+{%- if forloop.first -%}{%- assign cap_path_template = "`" | append: p | append: "`" -%}{%- else -%}{%- assign cap_path_template = cap_path_template | append: " or `" | append: p | append: "`" -%}{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
 {%- assign cap_sup = "" -%}
 {%- if capability.note.content -%}
 {%- assign note_num = note_num | plus: 1 -%}

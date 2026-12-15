@@ -382,6 +382,8 @@ providers:
       agentic:
         supported: true
         streaming: false
+        paths:
+          - '/responses'
         upstream_path: '`/openai/v1/responses`'
         model_example: 'gpt-4.1'
         min_version: '2.0'
