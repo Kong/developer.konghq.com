@@ -4,10 +4,8 @@ content_type: support
 description: Kong publishes two Grafana dashboards, a legacy Vitals-based one and a current Prometheus plugin one, and only the Prometheus plugin dashboard has data on {{site.base_gateway}} 3.11.0.0 and later, since Vitals is deprecated and gated behind an extra license entitlement.
 products:
   - gateway
-  - observability
 works_on:
   - on-prem
-  - konnect
 tags:
   - grafana
   - metrics

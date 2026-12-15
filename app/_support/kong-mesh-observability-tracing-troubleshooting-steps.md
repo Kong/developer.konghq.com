@@ -4,7 +4,6 @@ content_type: support
 description: General troubleshooting steps for diagnosing why {{site.mesh_product_name}} Observability/tracing isn't collecting the expected data, using the `kuma-demo` app and Envoy config dumps.
 products:
   - mesh
-  - observability
 works_on:
   - on-prem
   - konnect

@@ -4,7 +4,6 @@ content_type: support
 description: A pre-function plugin can set the OpenTelemetry trace name to include the request method and path, working around Kong naming all transactions statically as "kong".
 products:
   - gateway
-  - observability
 works_on:
   - on-prem
   - konnect

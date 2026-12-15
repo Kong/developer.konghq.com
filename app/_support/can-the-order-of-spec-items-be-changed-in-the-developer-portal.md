@@ -4,7 +4,6 @@ content_type: support
 description: Set an `operationsSorter` (for example `alpha`) in the Developer Portal's spec-renderer layout to control the order spec items are displayed in.
 products:
   - gateway
-  - dev-portal
 works_on:
   - on-prem
 tags:

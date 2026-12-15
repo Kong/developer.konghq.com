@@ -4,10 +4,8 @@ content_type: support
 description: The Developer Portal's "Try It Out" feature sends a CORS preflight request that other clients like curl or Insomnia don't, so a CORS error appears unless a CORS plugin is added to the Route to provide the required Access-Control headers.
 products:
   - gateway
-  - dev-portal
 works_on:
   - on-prem
-  - konnect
 tldr:
   q: Why does the Developer Portal's "Try It Out" function return a CORS error?
   a: |

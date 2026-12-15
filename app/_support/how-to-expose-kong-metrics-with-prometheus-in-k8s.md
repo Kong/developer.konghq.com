@@ -4,7 +4,6 @@ content_type: support
 description: "Install Prometheus and configure a Kong Helm deployment with `serviceMonitor.enabled: true` so the Prometheus Operator can scrape Kong's metrics endpoint."
 products:
   - gateway
-  - observability
 works_on:
   - on-prem
   - konnect

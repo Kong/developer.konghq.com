@@ -4,7 +4,6 @@ content_type: support
 description: Add a custom SwaggerUI filter plugin to the Developer Portal to make tag search match regardless of case.
 products:
   - gateway
-  - dev-portal
 works_on:
   - on-prem
 related_resources: []

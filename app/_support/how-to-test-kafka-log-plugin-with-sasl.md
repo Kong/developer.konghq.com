@@ -4,7 +4,6 @@ content_type: support
 description: "Use `kafkacat` and a local Kafka broker configured for SASL authentication to verify that the `kafka-log` plugin is sending request and response logs to Kong."
 products:
   - gateway
-  - observability
 works_on:
   - on-prem
   - konnect

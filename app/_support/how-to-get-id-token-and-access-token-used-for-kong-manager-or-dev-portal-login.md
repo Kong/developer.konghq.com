@@ -4,7 +4,6 @@ content_type: support
 description: "Configure `downstream_id_token_header` and `downstream_access_token_header` in the OpenID Connect config, then inspect the browser's network tab to find the id token and access token used for Kong Manager or Dev Portal login."
 products:
   - gateway
-  - dev-portal
 works_on:
   - on-prem
 related_resources: []

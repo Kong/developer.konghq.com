@@ -4,6 +4,7 @@ content_type: support
 description: Publish or unpublish an API Product without specifying a version by using the Konnect Admin API's v2 API Products endpoint.
 products:
   - konnect
+  - dev-portal
 works_on:
   - konnect
 tags:

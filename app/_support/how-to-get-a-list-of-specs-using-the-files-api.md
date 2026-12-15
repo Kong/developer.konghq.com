@@ -4,7 +4,6 @@ content_type: support
 description: "Use the files API with `jq` to list all spec files, since the `/specs` endpoint only returns a single `.yaml` or `.json` file."
 products:
   - gateway
-  - dev-portal
 works_on:
   - on-prem
 related_resources: []

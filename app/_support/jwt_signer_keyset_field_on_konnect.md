@@ -5,7 +5,6 @@ description: How to fix the JWT Signer plugin keyset field warning when running 
 products:
   - gateway
   - konnect
-  - konnect-reference-platform
 works_on:
   - konnect
 tags:

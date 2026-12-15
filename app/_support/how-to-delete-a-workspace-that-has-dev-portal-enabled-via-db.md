@@ -4,7 +4,6 @@ content_type: support
 description: How to delete a Dev-Portal-enabled workspace directly via the database when it reports `Workspace is not empty` due to remaining files.
 products:
   - gateway
-  - dev-portal
 works_on:
   - on-prem
 related_resources: []

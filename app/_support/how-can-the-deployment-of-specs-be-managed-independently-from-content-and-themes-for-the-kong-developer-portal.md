@@ -4,10 +4,8 @@ content_type: support
 description: "How to manage spec file deployments independently from Developer Portal content and theme updates by retrieving, deleting, or updating existing spec files to avoid unique constraint violations."
 products:
   - gateway
-  - dev-portal
 works_on:
   - on-prem
-  - konnect
 tldr:
   q: How can the deployment of specs be managed independently from content and themes for the Kong Developer Portal?
   a: |

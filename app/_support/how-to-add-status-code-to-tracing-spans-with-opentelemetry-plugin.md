@@ -4,7 +4,6 @@ content_type: support
 description: Add a `pre-function` plugin that sets the `http.status_code` attribute on the OpenTelemetry root tracing span, since the OpenTelemetry plugin doesn't include it by default.
 products:
   - gateway
-  - observability
 works_on:
   - on-prem
   - konnect

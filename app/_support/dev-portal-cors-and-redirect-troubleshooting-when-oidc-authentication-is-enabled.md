@@ -4,10 +4,8 @@ content_type: support
 description: A CORS error in the Dev Portal browser console can be benign, appearing during a routine session check against the IdP before any login is attempted, but it can also point to the portal API failing to save its session.
 products:
   - gateway
-  - dev-portal
 works_on:
   - on-prem
-  - konnect
 related_resources: []
 tags:
   - authentication

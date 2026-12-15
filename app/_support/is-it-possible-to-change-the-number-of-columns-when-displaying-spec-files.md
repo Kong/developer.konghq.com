@@ -4,7 +4,6 @@ content_type: support
 description: How to change the number of columns used to display spec files in the Developer Portal by editing the `.catalog-list` styles in `site.css`.
 products:
   - gateway
-  - dev-portal
 works_on:
   - on-prem
 tags:
