@@ -1,37 +1,69 @@
 // Owns the export-assignment persistence contract for doc-sourced commands.
 //
 // Commands that assign a variable from a command substitution (e.g.
-// `export ID="$(kongctl get ...)"`) run in a throwaway `bash -c` exec, so the
-// variable evaporates before the next step reads it. buildPersistCommand wraps
-// the original command verbatim and, on success, appends the resulting value to
-// /env-vars.sh base64-encoded. docker-helper.js getLiveEnv decodes such a
-// `NAME_BASE64` entry when it is the last writer of NAME in the file, so a
-// persisted value wins over the plain placeholder it replaces, while a plain
-// entry written later (by a later step, or a later instruction file) wins - the
-// same resolution `source` performs. See instructions/env-vars.js.
+// `export ID="$(kongctl get ...)"`) or from a plain literal (e.g.
+// `export NAME=value`, `export DIR="$PWD/demo"`) run in a throwaway
+// `bash -c` exec, so the variable evaporates before the next step reads it.
+// buildPersistCommand wraps the original command verbatim and, on success,
+// appends the resulting value to /env-vars.sh base64-encoded. docker-helper.js
+// getLiveEnv decodes such a `NAME_BASE64` entry when it is the last writer of
+// NAME in the file, so a persisted value wins over the plain placeholder it
+// replaces, while a plain entry written later (by a later step, or a later
+// instruction file) wins - the same resolution `source` performs. See
+// instructions/env-vars.js.
 // The line format lives in base64EnvLine; docker-helper.js setEnvVariable uses
 // the same formatter, so the file convention has a single owner.
 
 const ASSIGNMENT_FROM_SUBSTITUTION =
   /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*["']?\$\(/;
+const LITERAL_EXPORT = /^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/;
 
-// Every line of a doc-sourced command that starts an assignment from a command
-// substitution (e.g. the control-plane/config-store ID fetch blocks export
-// several variables in one command). Lines that merely continue a previous
-// command (or carry a YAML payload) never match, because the assignment must
-// start the line.
-export function parseExportAssignments(cmd) {
+export const SUBSTITUTION = "substitution";
+export const LITERAL = "literal";
+
+// Every line can start a substitution assignment, because a doc block may
+// export several variables in one command (the control-plane and config-store
+// ID fetch blocks do). A line that merely continues a previous command, or
+// carries a YAML payload, never matches: the assignment must start the line.
+function substitutionAssignments(cmd) {
+  const assignments = [];
+  for (const line of cmd.split("\n")) {
+    const match = line.match(ASSIGNMENT_FROM_SUBSTITUTION);
+    if (match && !assignments.some((a) => a.name === match[1])) {
+      assignments.push({ name: match[1], shape: SUBSTITUTION });
+    }
+  }
+  return assignments;
+}
+
+// A literal assignment is read from the first line only, and only behind the
+// `export` keyword. That is what keeps a heredoc body from being mistaken for
+// an assignment the command never made: a `cat <<'EOF'` block whose body holds
+// `export FOO=bar` is a plain command, because its first line is not one.
+// The value is never inspected beyond its shape, so `$PWD`, a tilde or nested
+// quoting all resolve in the shell that just set the variable.
+function literalAssignment(cmd) {
+  const match = cmd.split("\n")[0].match(LITERAL_EXPORT);
+  if (match && match[2].trimStart().startsWith("$(")) {
+    return null;
+  }
+  return match ? { name: match[1], shape: LITERAL } : null;
+}
+
+export function parseAssignments(cmd) {
   if (typeof cmd !== "string") {
     return [];
   }
-  const names = [];
-  for (const line of cmd.split("\n")) {
-    const match = line.match(ASSIGNMENT_FROM_SUBSTITUTION);
-    if (match && !names.includes(match[1])) {
-      names.push(match[1]);
-    }
+  const assignments = substitutionAssignments(cmd);
+  const literal = literalAssignment(cmd);
+  if (literal && !assignments.some((a) => a.name === literal.name)) {
+    assignments.push(literal);
   }
-  return names;
+  return assignments;
+}
+
+export function parseExportAssignments(cmd) {
+  return parseAssignments(cmd).map((assignment) => assignment.name);
 }
 
 export function parseExportAssignment(cmd) {

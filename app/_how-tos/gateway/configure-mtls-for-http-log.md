@@ -144,12 +144,12 @@ Pass the CA certificate to {{site.base_gateway}} at startup so {{site.base_gatew
    ```bash
    export KONG_LICENSE_DATA='LICENSE-CONTENTS-GO-HERE'
    ```
-   {: data-deployment-topology="on-prem" data-test-step="block" }
+   {: data-deployment-topology="on-prem" }
 
    ```bash
    export KONNECT_TOKEN='YOUR_KONNECT_PAT'
    ```
-   {: data-deployment-topology="konnect" data-test-step="block" }
+   {: data-deployment-topology="konnect" }
 
 1. Start {{site.base_gateway}} using the quickstart script, mounting the CA certificate and configuring it as a trusted CA:
 

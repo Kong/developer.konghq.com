@@ -6,6 +6,7 @@ import {
   base64EnvLine,
 } from "./instructions/export-assignment.js";
 import { resolveEnvVars } from "./instructions/env-vars.js";
+import { skipEnvVariables } from "./instructions/skip-env-variables.js";
 import { withTimeout } from "./instructions/command-timeout.js";
 
 const debugCmd = debug("debug:request");
@@ -161,17 +162,25 @@ export async function executeCommand(container, cmd, displayCmd = cmd, timeoutMs
 // side of a pipeline fails the whole step instead of being masked by the
 // last command's exit code. Failures still report the original doc command,
 // not the guarded script. Commands that assign a variable from a command
-// substitution run in the throwaway exec, so the variable would evaporate
-// before the next step reads it. Wrap those so the value is persisted to
-// /env-vars.sh; the persistence contract lives in
+// substitution or from a plain literal run in the throwaway exec, so the
+// variable would evaporate before the next step reads it. Wrap those so the
+// value is persisted to /env-vars.sh; the persistence contract lives in
 // instructions/export-assignment.js (the guard line never matches the
 // assignment regex, so a failing assignment exits before anything is
-// persisted and its exit code propagates). Infra commands (runtime
-// setup/reset/cleanup, tests.yaml before/after) keep calling executeCommand
-// directly, so their behavior is unchanged.
-export async function executeDocCommand(container, cmd, exec = executeCommand) {
+// persisted and its exit code propagates). Detection reads the unguarded
+// command, because a literal assignment is only recognised on the first
+// line. A name the harness supplies itself is never persisted: executing a
+// doc block that exports a placeholder must not overwrite the real value.
+// Infra commands (runtime setup/reset/cleanup, tests.yaml before/after) keep
+// calling executeCommand directly, so their behavior is unchanged.
+export async function executeDocCommand(
+  container,
+  cmd,
+  exec = executeCommand,
+  skip = skipEnvVariables(),
+) {
+  const names = parseExportAssignments(cmd).filter((name) => !skip.has(name));
   const guarded = `set -eo pipefail\n${cmd}`;
-  const names = parseExportAssignments(guarded);
   if (names.length === 0) {
     return exec(container, guarded, cmd);
   }
