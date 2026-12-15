@@ -45,11 +45,12 @@ prereqs:
            ```sh
            export KONNECT_TOKEN='YOUR_KONNECT_PAT'
            ```
-        1. Export your {{site.konnect_short_name}} region and the {{site.ai_gateway}} ID:
+        1. Export the {{site.ai_gateway}} ID:
            ```sh
-           export KONNECT_REGION='us'
            export AI_GATEWAY_ID='YOUR_AI_GATEWAY_ID'
            ```
+
+        The {{site.konnect_short_name}} API examples use the `us` region. If your organization is in another region, replace `us` in the API URLs.
     - title: AWS
       content: |
         This guide requires an AWS account and credentials that can launch and stop instances, create images and snapshots, create temporary key pairs and security groups, and create secrets in AWS Secrets Manager, IAM roles, and instance profiles.
@@ -820,7 +821,7 @@ Register the certificate on the {{site.ai_gateway}} using the [`/v1/ai-gateways/
 Only the certificate is sent to {{site.konnect_short_name}}:
 
 ```sh
-curl -s --fail-with-body -X POST "https://$KONNECT_REGION.api.konghq.com/v1/ai-gateways/$AI_GATEWAY_ID/data-plane-certificates" \
+curl -s --fail-with-body -X POST "https://us.api.konghq.com/v1/ai-gateways/$AI_GATEWAY_ID/data-plane-certificates" \
   --header "Authorization: Bearer $KONNECT_TOKEN" \
   --header "Content-Type: application/json" \
   --data "$(jq -n --rawfile cert cluster.crt '{cert: $cert, title: "ec2-data-planes"}')"
@@ -864,9 +865,17 @@ If the secrets are encrypted with a customer managed KMS key, the role also need
 Each data plane connects to the {{site.ai_gateway}}'s configuration and telemetry endpoints.
 Export the endpoints from the {{site.ai_gateway}}, without the `https://` scheme:
 
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-gateways/$AI_GATEWAY_ID
+status_code: 200
+capture:
+  - variable: ENDPOINTS
+    jq: ".endpoints"
+{% endkonnect_api_request %}
+<!--vale on-->
+
 ```sh
-ENDPOINTS=$(curl -s --fail-with-body "https://$KONNECT_REGION.api.konghq.com/v1/ai-gateways/$AI_GATEWAY_ID" \
-  --header "Authorization: Bearer $KONNECT_TOKEN" | jq '.endpoints')
 export CONTROL_PLANE_HOST=$(jq -r '.configuration' <<<"$ENDPOINTS" | sed 's#https://##')
 export TELEMETRY_HOST=$(jq -r '.telemetry' <<<"$ENDPOINTS" | sed 's#https://##')
 ```
@@ -941,10 +950,12 @@ Keep port `22` closed; instances launched without a key pair don't need SSH.
 List the {{site.ai_gateway}}'s data plane nodes using the [`/v1/ai-gateways/{aiGatewayId}/nodes` endpoint](/api/konnect/ai-gateway/).
 The instance appears as a node with version 2.3.3 within a few minutes of starting:
 
-```sh
-curl -s --fail-with-body "https://$KONNECT_REGION.api.konghq.com/v1/ai-gateways/$AI_GATEWAY_ID/nodes" \
-  --header "Authorization: Bearer $KONNECT_TOKEN" | jq '.data[] | {id, hostname, version}'
-```
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-gateways/$AI_GATEWAY_ID/nodes
+status_code: 200
+{% endkonnect_api_request %}
+<!--vale on-->
 
 The status API listens on port `8100` on all interfaces, so the load balancer health check and hosts in the VPC that the security group allows can check that the instance is ready:
 
