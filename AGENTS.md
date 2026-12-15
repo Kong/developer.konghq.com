@@ -67,6 +67,16 @@ These files are auto-generated from external sources:
 
 When writing UI steps, follow the formats in `docs/ui-steps-standards.md`.
 
+## Liquid blocks inside list steps
+
+A block tag inside a numbered or bulleted step renders its closing `</div>` at column 0. Kramdown then ends the list early: the block and the text after it leave the `<li>`, and the page shows a literal `</div>`.
+
+Set `indent:` to the column where the step text starts. A step whose text starts at column 3 uses `indent: 3`.
+
+This applies to every block tag in a list step: `{% validation %}`, `{% konnect_api_request %}`, `{% konnect_crd %}`, `{% on_prem_crd %}`, `{% entity_example %}`, `{% env_variables %}`.
+
+Not needed inside `{% capture %}`, which pairs with the `indent` filter.
+
 ## Tags
 
 When adding frontmatter `tags:`, follow the schema in `docs/update-tag-schema.md`.
