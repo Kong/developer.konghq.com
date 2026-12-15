@@ -338,7 +338,7 @@ Now, any request made with an email address in it will no longer be logged.
 
 ## {{site.ai_gateway}} logs
 
-{% include md/ai-gateway/v1/ai-gateway-logs.md %}
+{% include md/gateway/ai-gateway-logs.md %}
 
 <!--
 ## Next steps
