@@ -169,6 +169,7 @@ ai_tools:
   - text: kong-harnesses
     url: /kong-harnesses/
     icon: /assets/icons/code.svg
+    badge: New
   - text: Inso CLI
     url: /inso-cli/
     icon: /assets/icons/code.svg
