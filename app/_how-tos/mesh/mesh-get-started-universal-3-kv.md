@@ -197,7 +197,7 @@ The control plane generates a `MeshService` from the `kuma.io/workload: kv` labe
      --control-plane-url "$KONG_MESH_CP" \
      --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
    ```
-   {: data-test-step="block" }
+   {: data-test-step="block" data-test-retry-count="6" }
 
 The selector matches on the workload label, the port carries the `protocol` you set on the
 inbound, and the status reports the VIP and the `kv.svc.mesh.local` hostname the demo app will
