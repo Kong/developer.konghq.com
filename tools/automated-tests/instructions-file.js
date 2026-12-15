@@ -12,6 +12,18 @@ function logSkip(file, message) {
   console.log(`Skipping file: ${file.replace("../../", "")}. ${message}`);
 }
 
+const FULL_SCAN_TESTABLE_PRODUCTS = [
+  "gateway",
+  "ai-gateway",
+  "event-gateway",
+  "operator",
+];
+
+// Products whose corpus is not annotated yet. They run only when a run names
+// them with `--product`, so an unannotated page and a frozen `vN/` snapshot
+// can never enter the scheduled full scan by accident.
+const PRODUCT_SCOPED_TESTABLE_PRODUCTS = ["mesh"];
+
 function deriveSkipProducts(products) {
   // Mirrors extractor.js's deriveProduct special case: ai-gateway v1 how-tos are
   // tagged with both "gateway" and "ai-gateway" but only ever run as "gateway".
@@ -90,6 +102,7 @@ export async function testeableUrlsFromFiles(
     imageTag,
     eventGatewayMinVersion,
     aiGatewayMinVersion,
+    productScope = null,
   } = {},
 ) {
   const howTosUrls = [];
@@ -102,6 +115,10 @@ export async function testeableUrlsFromFiles(
     imageTag,
     aiGatewayMinVersion,
   );
+  const testableProducts = new Set([
+    ...FULL_SCAN_TESTABLE_PRODUCTS,
+    ...PRODUCT_SCOPED_TESTABLE_PRODUCTS.filter((p) => p === productScope),
+  ]);
 
   const parsedFiles = files.map((file) => {
     const { data: frontmatter, content } = matter.read(file);
@@ -118,10 +135,7 @@ export async function testeableUrlsFromFiles(
   for (const { file, frontmatter, content } of parsedFiles) {
     const isTesteable =
       frontmatter.products &&
-      (frontmatter.products.includes("gateway") ||
-        frontmatter.products.includes("ai-gateway") ||
-        frontmatter.products.includes("event-gateway") ||
-        frontmatter.products.includes("operator"));
+      frontmatter.products.some((product) => testableProducts.has(product));
 
     if (isTesteable) {
       const isNonFirstSeriesPage =

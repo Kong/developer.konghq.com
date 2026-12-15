@@ -49,6 +49,23 @@ test("it excludes frozen version folders", () => {
   );
 });
 
+test("a mesh collection excludes the v2 snapshot and returns the current pages", () => {
+  const { files } = collectHowToFiles("mesh", { repoRoot: tmpRoot });
+
+  assert.deepEqual(files, ["../../app/_how-tos/mesh/testable.md"]);
+});
+
+test("the real mesh corpus collects 25 files with none from the v2 snapshot", () => {
+  const { files } = collectHowToFiles("mesh");
+
+  assert.equal(files.length, 25);
+  assert.equal(
+    files.some((file) => file.includes("/v2/")),
+    false,
+  );
+  assert.equal(files.includes("../../app/_how-tos/mesh/mesh-get-started-universal-1-install.md"), true);
+});
+
 test("a nonexistent product folder is an error", () => {
   assert.throws(
     () => collectHowToFiles("nope", { repoRoot: tmpRoot }),

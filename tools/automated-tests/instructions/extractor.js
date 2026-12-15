@@ -256,7 +256,7 @@ async function extractSteps(page, config, product) {
   return instructions;
 }
 
-function deriveProduct(setup, products) {
+export function deriveProduct(setup, products) {
   // The setup config tells us the product:
   // - Object like {"gateway": "3.9"} -> product is the key (e.g., "gateway")
   // - String like "operator" -> product is the string itself
@@ -292,7 +292,10 @@ function deriveProduct(setup, products) {
   }
   // String value
   if (setupEntry === "konnect") {
-    // For konnect, determine the product from the products list
+    // For konnect, determine the product from the products list. A recognised
+    // product wins, so a Mesh page never derives as Gateway: the instruction
+    // file is named after the product, and a wrong name selects a Gateway
+    // runtime that reports a pass against the wrong data plane.
     // Special case for ai-gateway v1
     if (products.includes("ai-gateway") && products.includes("gateway")) {
       return "gateway";
@@ -300,8 +303,15 @@ function deriveProduct(setup, products) {
       return "ai-gateway";
     } else if (products.includes("event-gateway")) {
       return "event-gateway";
+    } else if (products.includes("mesh")) {
+      return "mesh";
+    } else if (products.includes("operator")) {
+      return "operator";
     }
-    return "gateway";
+    // No known product in the list. Name the file after what the page
+    // declares rather than falling back to Gateway, which would run the page
+    // against the wrong runtime and still report a pass.
+    return products[0] ?? "gateway";
   }
   // e.g., "operator"
   return setupEntry;

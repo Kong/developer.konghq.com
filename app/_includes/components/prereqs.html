@@ -87,7 +87,7 @@
           </div>
           {% endif %}
            {% if page.works_on contains 'on-prem' %}
-            <div class="flex flex-col gap-1.5 border-b border-primary accordion-item last:border-b-0" data-deployment-topology="on-prem" data-test-setup='{ "gateway": "{{page.min_version.gateway}}" }'>
+            <div class="flex flex-col gap-1.5 border-b border-primary accordion-item last:border-b-0" data-deployment-topology="on-prem"{% if product == 'gateway' %} data-test-setup='{ "gateway": "{{page.min_version.gateway}}" }'{% endif %}>
               {% include {{ product_include }} prereqs=prereqs topology="on-prem" %}
             </div>
           {% endif %}
