@@ -151,7 +151,7 @@ test("wrapper bakes the computed value into the env file line", () => {
 test("executeDocCommand wraps assignment commands for persistence", async () => {
   const calls = [];
   const cmd = 'export FOO="$(printf abc123)"';
-  await executeDocCommand({}, cmd, recordingExec(calls), new Set());
+  await executeDocCommand({}, cmd, { exec: recordingExec(calls), skip: new Set() });
   assert.equal(calls.length, 1);
   assert.ok(
     calls[0][0].startsWith("set -eo pipefail\n"),
@@ -165,7 +165,7 @@ test("executeDocCommand wraps assignment commands for persistence", async () => 
 test("executeDocCommand wraps a literal export for persistence", async () => {
   const calls = [];
   const cmd = "export GREETING=hello";
-  await executeDocCommand({}, cmd, recordingExec(calls), new Set());
+  await executeDocCommand({}, cmd, { exec: recordingExec(calls), skip: new Set() });
   assert.equal(calls.length, 1);
   assert.ok(
     calls[0][0].startsWith("set -eo pipefail\n"),
@@ -177,7 +177,7 @@ test("executeDocCommand wraps a literal export for persistence", async () => {
 
 test("executeDocCommand persists the value the shell resolved, not the source text", async () => {
   const calls = [];
-  await executeDocCommand({}, 'export DEMO_DIR="$PWD/demo"', recordingExec(calls), new Set());
+  await executeDocCommand({}, 'export DEMO_DIR="$PWD/demo"', { exec: recordingExec(calls), skip: new Set() });
   assert.equal(calls.length, 1);
   assert.match(calls[0][0], /echo "export DEMO_DIR_BASE64=\\"/);
   assert.match(
@@ -195,12 +195,10 @@ test("executeDocCommand persists the value the shell resolved, not the source te
 test("executeDocCommand runs an exported skip-listed name without persisting it", async () => {
   const calls = [];
   const cmd = "export KONG_LICENSE_DATA='LICENSE-CONTENTS-GO-HERE'";
-  await executeDocCommand(
-    {},
-    cmd,
-    recordingExec(calls),
-    new Set(["KONG_LICENSE_DATA"]),
-  );
+  await executeDocCommand({}, cmd, {
+    exec: recordingExec(calls),
+    skip: new Set(["KONG_LICENSE_DATA"]),
+  });
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], `set -eo pipefail\n${cmd}`);
   assert.equal(
@@ -214,12 +212,10 @@ test("executeDocCommand still persists a non-skipped name beside a skipped one",
   const calls = [];
   const cmd = `export KONG_LICENSE_DATA='placeholder'
 export MY_DIR="$(printf /demo)"`;
-  await executeDocCommand(
-    {},
-    cmd,
-    recordingExec(calls),
-    new Set(["KONG_LICENSE_DATA"]),
-  );
+  await executeDocCommand({}, cmd, {
+    exec: recordingExec(calls),
+    skip: new Set(["KONG_LICENSE_DATA"]),
+  });
   const script = calls[0][0];
   assert.equal(script.includes("KONG_LICENSE_DATA_BASE64"), false);
   assert.equal(script.includes("MY_DIR_BASE64"), true);
@@ -231,7 +227,10 @@ test("executeDocCommand persists nothing when an assignment fails", async () => 
     calls.push([command, displayCmd]);
     return { exitCode: 1, output: "boom" };
   };
-  await executeDocCommand({}, "export FOO=$(false)", failingExec, new Set());
+  await executeDocCommand({}, "export FOO=$(false)", {
+    exec: failingExec,
+    skip: new Set(),
+  });
   assert.equal(calls.length, 1);
   assert.match(
     calls[0][0],
@@ -241,10 +240,77 @@ test("executeDocCommand persists nothing when an assignment fails", async () => 
   assert.match(calls[0][0], /^exit "\$__doc_cmd_status"$/m);
 });
 
+test("executeDocCommand persists an empty substitution assignment unless the step retries", async () => {
+  const calls = [];
+  await executeDocCommand({}, 'export TOKEN="$(false)"', {
+    exec: recordingExec(calls),
+    skip: new Set(),
+  });
+  assert.equal(
+    calls[0][0].includes('resolved to an empty value'),
+    false,
+    "a step without a retry count keeps today's behaviour",
+  );
+});
+
+test("executeDocCommand fails a retried substitution assignment that resolved to nothing", async () => {
+  const calls = [];
+  await executeDocCommand({}, 'export TOKEN="$(false)"', {
+    exec: recordingExec(calls),
+    skip: new Set(),
+    requireNonEmpty: true,
+  });
+  assert.equal(calls.length, 1);
+  assert.match(
+    calls[0][0],
+    /^if \[ "\$__doc_cmd_status" -eq 0 \] && \[ -z "\$TOKEN" \]; then\n  echo "TOKEN resolved to an empty value" >&2\n  __doc_cmd_status=1\nfi$/m,
+  );
+  assert.match(calls[0][0], /^exit "\$__doc_cmd_status"$/m);
+});
+
+test("executeDocCommand keeps a retried literal assignment that resolved to nothing", async () => {
+  const calls = [];
+  await executeDocCommand({}, "export GREETING=", {
+    exec: recordingExec(calls),
+    skip: new Set(),
+    requireNonEmpty: true,
+  });
+  assert.equal(
+    calls[0][0].includes("resolved to an empty value"),
+    false,
+    "only a substitution hides a failed command, so only it is guarded",
+  );
+});
+
+test("executeDocCommand guards every substitution name in a retried multi-assignment block", async () => {
+  const calls = [];
+  const cmd = `export A=$(curl -s http://x/a)
+export B="$(curl -s http://x/b)"
+echo "$A $B"`;
+  await executeDocCommand({}, cmd, {
+    exec: recordingExec(calls),
+    skip: new Set(),
+    requireNonEmpty: true,
+  });
+  assert.match(calls[0][0], /\[ -z "\$A" \]/);
+  assert.match(calls[0][0], /\[ -z "\$B" \]/);
+});
+
+test("executeDocCommand skips the empty guard for a skip-listed name", async () => {
+  const calls = [];
+  await executeDocCommand({}, 'export KONG_LICENSE_DATA="$(false)"', {
+    exec: recordingExec(calls),
+    skip: new Set(["KONG_LICENSE_DATA"]),
+    requireNonEmpty: true,
+  });
+  assert.equal(calls[0][0], `set -eo pipefail\nexport KONG_LICENSE_DATA="$(false)"`);
+  assert.equal(calls[0][0].includes("resolved to an empty value"), false);
+});
+
 test("executeDocCommand guards non-assignment commands with errexit and pipefail", async () => {
   const calls = [];
   const cmd = "curl -s http://localhost:8000/routes";
-  await executeDocCommand({}, cmd, recordingExec(calls), new Set());
+  await executeDocCommand({}, cmd, { exec: recordingExec(calls), skip: new Set() });
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], `set -eo pipefail\n${cmd}`);
   assert.equal(calls[0][1], cmd, "failures must report the original doc command");
@@ -253,7 +319,7 @@ test("executeDocCommand guards non-assignment commands with errexit and pipefail
 test("executeDocCommand guards a multi-line command on the first line only", async () => {
   const calls = [];
   const cmd = "kubectl wait --for=condition=Valid gateway/kong --timeout=60s\necho $PROXY_IP";
-  await executeDocCommand({}, cmd, recordingExec(calls), new Set());
+  await executeDocCommand({}, cmd, { exec: recordingExec(calls), skip: new Set() });
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], `set -eo pipefail\n${cmd}`);
   assert.equal(calls[0][1], cmd, "failures must report the original doc command");
@@ -301,7 +367,7 @@ test("executeDocCommand wraps multi-assignment commands and reports the original
   const calls = [];
   const cmd = `export A=$(curl -s http://x/a)
 export B=$(curl -s http://x/b)`;
-  await executeDocCommand({}, cmd, recordingExec(calls), new Set());
+  await executeDocCommand({}, cmd, { exec: recordingExec(calls), skip: new Set() });
   assert.equal(calls.length, 1);
   assert.ok(
     calls[0][0].startsWith("set -eo pipefail\n"),

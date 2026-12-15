@@ -1,9 +1,10 @@
 import debug from "debug";
 
 import {
-  parseExportAssignments,
+  parseAssignments,
   buildPersistCommand,
   base64EnvLine,
+  SUBSTITUTION,
 } from "./instructions/export-assignment.js";
 import { resolveEnvVars } from "./instructions/env-vars.js";
 import { skipEnvVariables } from "./instructions/skip-env-variables.js";
@@ -173,19 +174,33 @@ export async function executeCommand(container, cmd, displayCmd = cmd, timeoutMs
 // doc block that exports a placeholder must not overwrite the real value.
 // Infra commands (runtime setup/reset/cleanup, tests.yaml before/after) keep
 // calling executeCommand directly, so their behavior is unchanged.
+//
+// `requireNonEmpty` fails the command when a substitution assignment resolves
+// to an empty value. A retried step sets it, because `export X="$(...)` exits
+// 0 whatever the substituted command did: without it the retry stops after the
+// first attempt and every later step reads a blank value.
 export async function executeDocCommand(
   container,
   cmd,
-  exec = executeCommand,
-  skip = skipEnvVariables(),
+  {
+    exec = executeCommand,
+    skip = skipEnvVariables(),
+    requireNonEmpty = false,
+  } = {},
 ) {
-  const names = parseExportAssignments(cmd).filter((name) => !skip.has(name));
+  const assignments = parseAssignments(cmd).filter(({ name }) => !skip.has(name));
+  const names = assignments.map(({ name }) => name);
   const guarded = `set -eo pipefail\n${cmd}`;
   if (names.length === 0) {
     return exec(container, guarded, cmd);
   }
+  const nonEmpty = requireNonEmpty
+    ? assignments
+        .filter(({ shape }) => shape === SUBSTITUTION)
+        .map(({ name }) => name)
+    : [];
   // Report failures against the original doc command, not the wrapped script.
-  return exec(container, buildPersistCommand(guarded, names), cmd);
+  return exec(container, buildPersistCommand(guarded, names, nonEmpty), cmd);
 }
 
 export async function stopContainer(container) {
