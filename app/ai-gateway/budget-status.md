@@ -22,7 +22,7 @@ tags:
 min_version:
   ai-gateway: '2.4'
 
-description: "Budget status lets developers and coding harnesses such as Claude Code read their own {{site.ai_cost_management}} budgets through {{site.ai_gateway}}. Covers how to turn it off, what developers need to read budgets, the paths clients call, and what the response holds."
+description: "Budget status lets developers and coding harnesses such as Claude Code read their own {{site.ai_cost_management}} budgets through {{site.ai_gateway}}. Covers how to turn it on, what developers need to read budgets, the paths clients call, and what the response holds."
 
 related_resources:
 
@@ -38,24 +38,25 @@ Budget status lets a developer see how much of their [budgets](/ai-cost-manageme
 A coding harness, such as Claude Code with [kong-harnesses](/kong-harnesses/budget/), calls {{site.ai_gateway}} with the credential the developer already uses for AI Models.
 {{site.ai_gateway}} reads the developer's budgets from {{site.ai_cost_management}} and returns them.
 
-Budget status is on by default for each {{site.ai_gateway}} on version 2.4 or later.
+Budget status is off by default. You can turn it on for each {{site.ai_gateway}} on version 2.4 or later.
 
-## Turn off budget status
+## Turn on budget status
 
-Turn off budget status in {{site.konnect_short_name}} or with the settings endpoint:
+Before you turn on budget status, turn on principals in the AI Auth Strategies that your developers use, as described in [Requirements for developers](#requirements-for-developers).
+Then turn on budget status in {{site.konnect_short_name}} or with the settings endpoint:
 
-{% navtabs "turn-off-budget-status" %}
+{% navtabs "turn-on-budget-status" %}
 {% navtab "Konnect UI" %}
 1. In the {{site.konnect_short_name}} sidebar, click **{{site.ai_gateway}}**.
 1. In the {{site.ai_gateway}} sidebar, click **Gateways**.
 1. Click your {{site.ai_gateway}}.
 1. Click the **Overview** tab.
 1. In the **About AI gateway** section, click the edit icon next to **Budget status**.
-1. Disable **Let developers read their budgets**.
+1. Enable **Let developers read their budgets**.
 1. Click **Save**.
 {% endnavtab %}
 {% navtab "Konnect API" %}
-The following request sets `budget_status.exposed` to `false`:
+The following request sets `budget_status.exposed` to `true`:
 
 <!--vale off-->
 {% konnect_api_request %}
@@ -69,7 +70,7 @@ headers:
 
 body:
   budget_status:
-    exposed: false
+    exposed: true
 {% endkonnect_api_request %}
 <!--vale on-->
 {% endnavtab %}
@@ -77,7 +78,8 @@ body:
 
 {:.info}
 > When budget status is off, {{site.ai_gateway}} doesn't serve the budget status paths.
-> Developers can no longer read their budgets through the gateway, but admins can still see them in {{site.konnect_short_name}}.
+> Developers can't read their budgets through the gateway, but admins can still see them in {{site.konnect_short_name}}.
+> To turn budget status off again, disable **Let developers read their budgets**, or set `budget_status.exposed` to `false`.
 
 ## Requirements for developers
 
@@ -89,6 +91,11 @@ To make this work, turn on principals in each [AI Auth Strategy](/ai-gateway/ent
 
 Without a principal, budget status requests get a `403` response.
 A request without a valid credential gets a `401` response.
+
+{:.warning}
+> If budget status is on and a caller can't resolve to a principal, for example because an AI Auth Strategy on the gateway doesn't have principals turned on, {{site.konnect_short_name}} shows the gateway's data plane nodes as **Compatible with limitations**.
+> The issue names the {{site.ai_gateway}} settings and the reason. Model requests still work.
+> To clear it, turn on principals in the AI Auth Strategy, or turn off budget status.
 
 The budget status path uses the AI Auth Strategies of every AI Model on the gateway, so a developer uses the same credential as for model requests.
 
