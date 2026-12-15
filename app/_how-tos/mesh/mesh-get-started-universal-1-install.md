@@ -86,7 +86,8 @@ set -e
 apt-get update
 apt-get install --yes curl iptables
 cd /tmp
-curl -L https://developer.konghq.com/mesh/installer.sh | VERSION={{page.latest_release.version}} sh -
+curl -fsSL https://developer.konghq.com/mesh/installer.sh -o installer.sh
+VERSION={{page.latest_release.version}} sh installer.sh
 mv kong-mesh-*/bin/* /usr/local/bin/
 useradd --uid 5678 --user-group kuma-dp
 EOF
@@ -95,6 +96,7 @@ EOF
 
 The script performs the following actions:
 * Installs `curl` and `iptables`
+* Downloads the installer and runs it
 * Downloads the Linux binaries for the container's architecture
 * Creates the `kuma-dp` user (UID `5678`) that the sidecar runs as
 
