@@ -968,20 +968,32 @@ ai_gateway_auth_strategies:
 
 ##### DPoP nonces
 
-Set [`config.dpop_use_nonce`](/plugins/openid-connect/reference/#schema--config-dpop-use-nonce) to `true` to require a server-provided nonce in each DPoP proof, as described in [RFC 9449, section 9](https://www.rfc-editor.org/rfc/rfc9449#section-9).
-If a proof has no valid nonce, {{site.ai_gateway}} rejects the request with a `401` response, an `error="use_dpop_nonce"` challenge, and a new nonce in the `DPoP-Nonce` response header.
-The client must send the request again with this nonce in a new proof.
-A nonce is valid for [`config.dpop_proof_lifetime`](/plugins/openid-connect/reference/#schema--config-dpop-proof-lifetime) seconds.
+A DPoP nonce is a value that {{site.ai_gateway}} sends to the client, and that the client must put in its next DPoP proof, as described in [RFC 9449, section 9](https://www.rfc-editor.org/rfc/rfc9449#section-9).
+Nonces stop a client from creating proofs in advance.
+To require a nonce in each DPoP proof, set [`config.dpop_use_nonce`](/plugins/openid-connect/reference/#schema--config-dpop-use-nonce) to `true`.
 
-{{site.ai_gateway}} doesn't store nonces. It signs each nonce with the private key in [`config.client_jwk`](/plugins/openid-connect/reference/#schema--config-client-jwk), and accepts a nonce only if the same key verifies it.
+When a proof doesn't contain a nonce, {{site.ai_gateway}} rejects the request with a `401` response and `error="use_dpop_nonce"` in the `WWW-Authenticate` header.
+The `DPoP-Nonce` response header contains a new nonce.
+The client must send the request again with a new proof that contains this nonce.
+Every `401` response for a failed DPoP check contains a new nonce in the `DPoP-Nonce` header.
+A nonce is valid for [`config.dpop_proof_lifetime`](/plugins/openid-connect/reference/#schema--config-dpop-proof-lifetime) seconds.
+When less than 60 seconds remain, a successful response also contains a new nonce.
+
+{{site.ai_gateway}} doesn't store nonces.
+It signs each nonce with the private key in [`config.client_jwk`](/plugins/openid-connect/reference/#schema--config-client-jwk), and accepts a nonce only if the same key verifies it.
 If `config.client_jwk` isn't set, each data plane node generates its own default key in memory when it starts.
-A nonce from one node then fails on all other nodes with `error="invalid_dpop_proof"` and a new nonce, and all nonces of a node become invalid when the node restarts.
+A nonce from one node then fails on all other nodes with `error="invalid_dpop_proof"`.
+All nonces from a node also become invalid when the node restarts.
 
 {:.warning}
-> If you enable `config.dpop_use_nonce`, set `config.client_jwk` in the auth strategy. With more than one data plane node, for example behind a load balancer, this is the only way for all nodes to accept the same nonces.
-> If you set more than one [`config.client_id`](/plugins/openid-connect/reference/#schema--config-client-id), set the same key at each position in `config.client_jwk`, because {{site.ai_gateway}} uses the key at the position of the selected client.
->
-> {{site.ai_gateway}} also uses this key for `private_key_jwt` client authentication. If the auth strategy authenticates to the IdP with `private_key_jwt`, the IdP must know the public part of the key. Otherwise, you can use a new key that only signs nonces, for example an `ES256` key.
+> If you enable `config.dpop_use_nonce`, set `config.client_jwk` in the auth strategy.
+> All data plane nodes then sign and verify nonces with the same key, and nonces stay valid when a node restarts.
+> If you set more than one [`config.client_id`](/plugins/openid-connect/reference/#schema--config-client-id), set the same key at each position in `config.client_jwk`.
+> {{site.ai_gateway}} uses the key at the position of the client that it selects.
+
+{{site.ai_gateway}} also uses `config.client_jwk` for `private_key_jwt` client authentication, and you can use the same key for both purposes.
+If the auth strategy authenticates to the IdP with `private_key_jwt`, the IdP must have the public key.
+If the auth strategy doesn't use `private_key_jwt`, you can use a new key that only signs nonces, for example an `ES256` key.
 
 ### Multi-IdP support
 
