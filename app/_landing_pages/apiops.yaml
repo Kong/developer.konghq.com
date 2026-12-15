@@ -1,0 +1,314 @@
+metadata:
+  title: APIOps
+  content_type: landing_page
+  description: Learn how to automate the API lifecycle with {{site.insomnia}}, Inso CLI, decK, {{site.dev_portal}}, and the OAS Validation plugin, from designing the spec to running it in production.
+  products:
+    - gateway
+    - insomnia
+    - dev-portal
+  tools:
+    - deck
+    - inso-cli
+  works_on:
+    - on-prem
+    - konnect
+  tags:
+    - apiops
+    - ci/cd
+
+rows:
+  - header:
+      type: h1
+      text: "APIOps"
+      sub_text: Automate your API lifecycle, from designing the spec to running it in production
+
+  - header:
+      type: h2
+      text: What is APIOps?
+    columns:
+      - blocks:
+        - type: text
+          config: |
+            APIOps is the practice of applying GitOps practices to APIs. You store your OpenAPI spec and your {{site.base_gateway}} configuration in Git,
+            review every change in a pull request, and let a CI/CD pipeline test and deploy it.
+            The OpenAPI spec is the source of truth for every stage: it powers linting, tests, the {{site.base_gateway}} configuration,
+            the API docs in {{site.dev_portal}}, and request validation at runtime.
+
+            Kong provides a tool for each stage of the lifecycle:
+
+            * **[{{site.insomnia}}](/insomnia/)**: Design and lint the spec, and write tests for it.
+            * **[Inso CLI](/inso-cli/)**: Run {{site.insomnia}} linting and tests in your CI/CD pipeline.
+            * **[decK](/deck/)**: Generate, lint, validate, and deploy {{site.base_gateway}} configuration.
+            * **[{{site.dev_portal}}](/dev-portal/)**: Publish the API and its spec for developers to discover.
+            * **[OAS Validation plugin](/plugins/oas-validation/)**: Validate requests against the spec in {{site.base_gateway}}.
+
+  - header:
+      type: h2
+      text: The APIOps lifecycle
+      description: Click a step in the diagram to open the related documentation.
+    columns:
+      - blocks:
+        - type: mermaid
+          config:
+            diagram: |
+              flowchart LR
+                  A("`fa:fa-design **1. Design**
+                  Write the spec in Insomnia
+                  and lint it`")
+                  B("`fa:fa-github-actions **2. CI/CD**
+                  Lint, test, and validate
+                  on each pull request`")
+                  C("`fa:fa-deployment **3. Deploy**
+                  Back up, diff, and sync
+                  with decK`")
+                  D("`fa:fa-dev-portal **4. Publish**
+                  Publish the API and spec
+                  to Dev Portal`")
+                  E("`fa:fa-security **5. Enforce**
+                  OAS Validation checks
+                  requests against the spec`")
+                  A -- pull request --> B
+                  B -- merge --> C
+                  C --> D
+                  C -. at runtime .-> E
+                  B -. checks fail .-> A
+                  click A "#1-design"
+                  click B "#2-ci-cd"
+                  click C "#3-deploy"
+                  click D "#4-publish"
+                  click E "#5-enforce"
+
+  - header:
+      type: h2
+      text: "1. Design"
+      description: |
+        Write the OpenAPI spec in {{site.insomnia}} and lint it against a ruleset that all your API teams share.
+        Store the spec in Git so that every change goes through a pull request.
+    column_count: 3
+    columns:
+      - blocks:
+        - type: card
+          config:
+            title: API specs in {{site.insomnia}}
+            description: Learn how {{site.insomnia}} parses, lints, and previews your OpenAPI specs.
+            icon: /assets/icons/design.svg
+            cta:
+              text: Design your spec
+              url: /insomnia/api-specs/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Custom linting rules
+            description: Write a Spectral ruleset that encodes your API design guidelines, and lint specs against it in {{site.insomnia}} and Inso CLI.
+            icon: /assets/icons/check.svg
+            cta:
+              text: Add custom linting rules
+              url: /how-to/add-custom-linting-rules/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Git Sync
+            description: Store your {{site.insomnia}} project in a Git repository so that your CI/CD pipeline can read the spec.
+            icon: /assets/icons/git.svg
+            cta:
+              text: Synchronize with Git
+              url: /how-to/synchronize-with-git/
+              align: end
+
+  - header:
+      type: h2
+      text: "2. CI/CD"
+      description: |
+        On each pull request, lint and test the spec with Inso CLI, then convert it to decK configuration and lint and validate that configuration.
+        Inso CLI and `deck file lint` return a failure exit code when a check fails, so you can make them required status checks that block the merge.
+    column_count: 3
+    columns:
+      - blocks:
+        - type: card
+          config:
+            title: Continuous integration with Inso CLI
+            description: Run spec linting and tests in GitHub Actions with the Setup Inso action.
+            icon: /assets/icons/github-actions.svg
+            cta:
+              text: Run Inso CLI in CI
+              url: /inso-cli/continuous-integration/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Response tests
+            description: Write after-response scripts that check status codes, headers, and response bodies, then run them with `inso run collection` against a staging gateway or a mock server.
+            icon: /assets/icons/code.svg
+            cta:
+              text: Write HTTP status tests
+              url: /how-to/write-http-status-tests/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Continuous integration with decK
+            description: Install decK in GitHub Actions with the Setup decK action.
+            icon: /assets/icons/github-actions.svg
+            cta:
+              text: Run decK in CI
+              url: /deck/apiops/continuous-integration/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: deck file openapi2kong
+            description: Generate {{site.base_gateway}} configuration from your OpenAPI spec.
+            icon: /assets/icons/terminal.svg
+            cta:
+              text: Convert your spec
+              url: /deck/file/openapi2kong/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: deck file lint
+            description: Lint decK configuration against a ruleset, for example to require HTTPS on every Gateway Service.
+            icon: /assets/icons/terminal.svg
+            cta:
+              text: Lint decK files
+              url: /deck/file/lint/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: deck file validate
+            description: Validate decK configuration offline, without connecting to {{site.base_gateway}}.
+            icon: /assets/icons/terminal.svg
+            cta:
+              text: Validate decK files
+              url: /deck/file/validate/
+              align: end
+
+  - header:
+      type: h2
+      text: "3. Deploy"
+      description: |
+        After the pull request merges, back up the current state of {{site.base_gateway}}, preview the changes, then apply the configuration with decK.
+    column_count: 3
+    columns:
+      - blocks:
+        - type: card
+          config:
+            title: deck gateway dump
+            description: Back up the current {{site.base_gateway}} configuration so that you can roll back if needed.
+            icon: /assets/icons/download.svg
+            cta:
+              text: Back up your configuration
+              url: /deck/gateway/dump/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: deck gateway diff
+            description: Preview the changes that a sync will make before you apply them.
+            icon: /assets/icons/search.svg
+            cta:
+              text: Preview changes
+              url: /deck/gateway/diff/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: deck gateway sync
+            description: Apply your configuration to {{site.base_gateway}} or a {{site.konnect_short_name}} control plane.
+            icon: /assets/icons/deployment.svg
+            cta:
+              text: Sync your configuration
+              url: /deck/gateway/sync/
+              align: end
+  - columns:
+      - blocks:
+        - type: text
+          config: |
+            For a complete decK pipeline, including how a platform team merges shared plugins into each API team's configuration, see [APIOps with decK](/deck/apiops/).
+
+  - header:
+      type: h2
+      text: "4. Publish"
+      description: |
+        Publish the API and its spec to {{site.dev_portal}} so that developers can find it, read the docs, and request access.
+        {{site.dev_portal}} is available in {{site.konnect_short_name}}.
+    column_count: 3
+    columns:
+      - blocks:
+        - type: card
+          config:
+            title: API catalog
+            description: Learn how APIs, API versions, and specs work in {{site.dev_portal}}, and what it takes to publish an API.
+            icon: /assets/icons/dev-portal.svg
+            cta:
+              text: Publish your API
+              url: /catalog/apis/#publish-your-api-to-dev-portal
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: APIOps with kongctl
+            description: Declare your {{site.dev_portal}} and API in Git, and publish changes from GitHub Actions on each merge.
+            icon: /assets/icons/github-actions.svg
+            cta:
+              text: Publish from CI/CD
+              url: /kongctl/ci-cd/github-actions/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Automate your API catalog
+            description: Create an API, upload its spec, and publish it to {{site.dev_portal}} with the {{site.konnect_short_name}} API.
+            icon: /assets/icons/api.svg
+            cta:
+              text: Use the {{site.konnect_short_name}} API
+              url: /how-to/automate-api-catalog/
+              align: end
+  - columns:
+      - blocks:
+        - type: text
+          config: |
+            If you manage {{site.konnect_short_name}} with Terraform, see [Automate your API catalog with Terraform](/how-to/automate-api-catalog-with-terraform/).
+
+  - header:
+      type: h2
+      text: "5. Enforce"
+      description: |
+        Validate requests against the same spec at runtime, so that {{site.base_gateway}} rejects requests that don't match the contract before they reach your upstream service.
+        You add the OAS Validation plugin to your decK configuration during CI/CD, and it starts validating requests when you deploy.
+    column_count: 3
+    columns:
+      - blocks:
+        - type: plugin
+          config:
+            slug: oas-validation
+      - blocks:
+        - type: card
+          config:
+            title: Manage plugins with decK
+            description: Add the OAS Validation plugin to your generated configuration with `deck file add-plugins`.
+            icon: /assets/icons/plug.svg
+            cta:
+              text: Add plugins with decK
+              url: /deck/file/manipulation/plugins/
+              align: end
+
+  - header:
+      type: h2
+      text: "Related resources"
+    columns:
+      - blocks:
+        - type: related_resources
+          config:
+            - text: APIOps with decK
+              url: /deck/apiops/
+            - text: Federated configuration with decK
+              url: /deck/apiops/federated-configuration/
+            - text: Inso CLI reference
+              url: /inso-cli/reference/
+            - text: KongAir demo app
+              type: github
+              url: https://github.com/Kong/KongAir
