@@ -71,7 +71,7 @@ export KONG_MESH_ADMIN_TOKEN="$(
     wget --quiet --output-document - \
     http://127.0.0.1:5681/global-secrets/admin-user-token \
     | sed -n 's/.*"data": *"\([^"]*\)".*/\1/p' \
-    | base64 --decode
+    | base64 -d
 )"
 ```
 
