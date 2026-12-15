@@ -1,5 +1,5 @@
-1. [Create a {{site.mistral}} account](https://console.mistral.ai/).
-1. [Get your API key](https://docs.mistral.ai/getting-started/quickstart/#account-setup).
+1. [Create a Mistral account](https://console.mistral.ai/).
+1. [Get an API key](https://console.mistral.ai/api-keys).
 1. Export the API key as a variable:
     ```bash
     export MISTRAL_API_KEY="<YOUR_MISTRAL_API_KEY>"

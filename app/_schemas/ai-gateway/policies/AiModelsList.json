@@ -1,5 +1,15 @@
 {
   "properties": {
+    "model": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "description": "Custom type for representing a foreign key with a null value allowed.",
+      "x-foreign": true
+    },
     "protocols": {
       "type": "array",
       "items": {
@@ -27,21 +37,25 @@
           "items": {
             "type": "object",
             "properties": {
-              "name": {
-                "type": "string",
-                "description": "The model identifier that the list serves. It is the name a caller sends to the inference route."
-              },
-              "format": {
-                "type": "string",
-                "enum": [
-                  "anthropic",
-                  "openai"
-                ],
-                "description": "The list format that serves this entry. A request with an 'anthropic-version' header reads the anthropic entries. Every other request reads the openai entries."
-              },
               "access": {
                 "type": "object",
                 "properties": {
+                  "allow": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "Group names that see this entry. The list reads the same group sources as the acl policy."
+                  },
+                  "deny": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "Group names that do not see this entry. The list reads the same group sources as the acl policy."
+                  },
                   "allow_when": {
                     "type": "array",
                     "items": {
@@ -61,22 +75,6 @@
                     },
                     "minItems": 1,
                     "description": "Show this entry only if every CEL expression evaluates to false on the list route. An expression that reads http, net, route, service, or kong.ctx.shared variables counts as false."
-                  },
-                  "allow": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "minItems": 1,
-                    "description": "Group names that see this entry. The list reads the same group sources as the acl policy."
-                  },
-                  "deny": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "minItems": 1,
-                    "description": "Group names that do not see this entry. The list reads the same group sources as the acl policy."
                   }
                 },
                 "description": "The access rule of the model. The control plane copies it from the ACL policy on the inference route. The list route cannot read http, net, route, service, or kong.ctx.shared variables, so such an expression counts as true in allow_when and false in deny_when and the entry stays listed. The inference route still enforces the rule."
@@ -114,6 +112,18 @@
                 },
                 "minItems": 1,
                 "description": "The ai-proxy-advanced provider types that serve this entry. The entry is listed only when the policies allow each of them. Without this field, a policy on the provider does not apply to the entry on the list, so the list can show a model that such a policy denies on a call."
+              },
+              "name": {
+                "type": "string",
+                "description": "The model identifier that the list serves. It is the name a caller sends to the inference route."
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "anthropic",
+                  "openai"
+                ],
+                "description": "The list format that serves this entry. A request with an 'anthropic-version' header reads the anthropic entries. Every other request reads the openai entries."
               }
             },
             "required": [
@@ -128,16 +138,6 @@
       "required": [
         "models"
       ]
-    },
-    "model": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "description": "Custom type for representing a foreign key with a null value allowed.",
-      "x-foreign": true
     }
   },
   "required": [

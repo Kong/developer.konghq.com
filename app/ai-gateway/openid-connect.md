@@ -1084,80 +1084,6 @@ This works best when token formats are consistent across IdPs.
 The backend always receives tokens from a single issuer regardless of which IdP the client used.
 This works best when backends must trust one issuer, or when you need to normalize scopes and claims across IdPs.
 
-{% comment %}
-NOT SUPPORTED CURRENTLY
-### Protected resource metadata
-
-Some clients, including MCP (Model Context Protocol) clients that follow the [MCP authorization specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization), need to know which authorization server protects an API before they can request a token.
-
-[RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) (OAuth 2.0 Protected Resource Metadata) solves this by letting a resource server advertise itself, including which authorization servers protect it and what scopes it supports, at a well-known URI that clients can discover automatically.
-
-When you configure [`config.protected_resource_metadata`](/plugins/openid-connect/reference/#schema--config-protected-resource-metadata), the OIDC auth strategy:
-* Serves an RFC 9728 metadata document at a well-known URI, with no authentication required.
-* Rejects a request with no bearer token with a `401 Unauthorized` response instead of `403 Forbidden`, and adds a `resource_metadata` attribute, and optionally a `scope` attribute, to its `WWW-Authenticate` header, so clients that receive a challenge can locate the metadata document.
-
-{:.info}
-> Configuring this setting only advertises protected resource metadata and adds it to unauthorized responses.
-It doesn't change how the OIDC auth strategy authenticates requests, and the authorization server URLs you configure here aren't validated against `config.issuer`.
-
-#### Well-known metadata endpoint
-
-By default, the OIDC auth strategy derives the metadata document's path from [`config.protected_resource_metadata.resource`](/plugins/openid-connect/reference/#schema--config-protected-resource-metadata-resource) by appending `/.well-known/oauth-protected-resource` to its path component. For example:
-
-* `resource`: `https://api.example.com/mcp`
-* Metadata document served at: `https://api.example.com/mcp/.well-known/oauth-protected-resource`
-
-To serve the document at a different path, set [`config.protected_resource_metadata.metadata_endpoint`](/plugins/openid-connect/reference/#schema--config-protected-resource-metadata-metadata-endpoint).
-
-{{ site.ai_gateway }} intercepts requests to this path before any authentication logic runs:
-* `GET` requests receive a `200` response with the metadata document as a JSON body (`Content-Type: application/json`, `Cache-Control: no-store`).
-The document always includes `resource`, and includes `authorization_servers` and `scopes_supported` when they're configured.
-* Requests using any other method receive a `405` response with an `Allow: GET` header.
-
-For example, with `resource` set to `https://api.example.com/mcp`:
-
-```sh
-curl -s https://api.example.com/mcp/.well-known/oauth-protected-resource
-```
-
-The response is the metadata document, and doesn't require an `Authorization` header since a client fetches it before it has a token:
-
-```json
-{
-  "resource": "https://api.example.com/mcp",
-  "authorization_servers": ["https://idp.example.com"],
-  "scopes_supported": ["openid", "profile"]
-}
-```
-{:.no-copy-code}
-
-{:.info}
-> {{ site.ai_gateway }} doesn't handle CORS for the metadata endpoint.
-If MCP or browser-based clients need to fetch the metadata document cross-origin, add the [CORS policy](/ai-gateway/policies/cors/) to the same route.
-
-#### WWW-Authenticate header
-
-When a request is rejected with a `401 Unauthorized` response, the OIDC auth strategy adds a `resource_metadata` attribute to the `WWW-Authenticate` header, pointing to the well-known metadata endpoint.
-If [`config.protected_resource_metadata.scopes_supported`](/plugins/openid-connect/reference/#schema--config-protected-resource-metadata-scopes-supported) is set, the header also includes a `scope` attribute listing the supported scopes.
-This only applies to `401` responses.
-
-For example, a request without a bearer token:
-
-```sh
-curl -s -i https://api.example.com/mcp
-```
-
-Returns a `401` response whose `WWW-Authenticate` header carries the discovery information:
-
-```
-HTTP/1.1 401 Unauthorized
-WWW-Authenticate: Bearer realm="idp.example.com", resource_metadata="https://api.example.com/mcp/.well-known/oauth-protected-resource", scope="openid profile", error="invalid_token"
-
-{"message":"Unauthorized"}
-```
-{:.no-copy-code}
-{% endcomment %}
-
 ### Token exchange
 
 The [OAuth 2.0 Token Exchange](https://oauth.net/2/token-exchange/) (RFC 8693) is an extension to the OAuth 2.0 framework that allows exchanging an existing security token for a new one.
@@ -1311,28 +1237,6 @@ To map AI Consumers and AI Consumer Groups from the claims of the caller's origi
 {:.info}
 > **Note**: As with the other token exchange flows, the On-Behalf-Of flow isn't supported on AI MCP Servers that set `access.metadata`, because those generate an [AI MCP OAuth2 Policy](/ai-gateway/policies/ai-mcp-oauth2/) configuration instead of a plain auth-strategy check.
 
-{% comment %}
-NOT SUPPORTED CURRENTLY
-#### Subject token signature verification
-
-By default, {{ site.ai_gateway }} validates the `iss`, `exp`, and `nbf` claims of an incoming subject token but doesn't verify its cryptographic signature before sending the exchange request to the IdP.
-The IdP performs its own signature check, so validation happens eventually.
-
-Enabling signature verification in {{ site.ai_gateway }} adds an earlier check that rejects tokens with invalid signatures before they reach the IdP.
-This reduces unnecessary round-trips to the IdP and keeps {{ site.ai_gateway }}'s security posture consistent with other authentication flows.
-
-You can configure this setting per issuer on each entry in [`config.token_exchange.subject_token_issuers`](/plugins/openid-connect/reference/#schema--config-token-exchange-subject-token-issuers):
-
-* [`config.token_exchange.subject_token_issuers[].verify_signature`](/plugins/openid-connect/reference/#schema--config-token-exchange-subject-token-issuers-verify-signature): Set to `true` to enable signature verification for that issuer.
-Defaults to `false` for backward compatibility.
-We recommend enabling this for all subject token issuers to prevent tokens with invalid signatures from consuming IdP resources.
-* [`config.token_exchange.subject_token_issuers[].jwks_uri`](/plugins/openid-connect/reference/#schema--config-token-exchange-subject-token-issuers-jwks-uri): An optional explicit JWKS endpoint for fetching the signing keys for this issuer.
-If not set, {{ site.ai_gateway }} resolves the JWKS URI from OIDC discovery using the issuer URL.
-Set this when the issuer doesn't publish a discovery document or when you want to pin to a specific key endpoint.
-{% endcomment %}
-
-{% comment %}
-NOT SUPPORTED CURRENTLY
 #### Actor tokens
 
 An actor token represents the identity of the party acting on behalf of the subject in a token exchange, as defined by [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693#name-actor-token-and-actor-toke).
@@ -1341,9 +1245,9 @@ Some identity providers require an actor token to be present for certain token e
 
 Configure [`config.token_exchange.request.actor_token`](/plugins/openid-connect/reference/#schema--config-token-exchange-request-actor-token) to include an actor token in the exchange request.
 
+Set [`config.token_exchange.request.actor_token.source`](/plugins/openid-connect/reference/#schema--config-token-exchange-request-actor-token-source) to `header` or `config` to supply an actor token.
 Use [`config.token_exchange.request.actor_token.type`](/plugins/openid-connect/reference/#schema--config-token-exchange-request-actor-token-type) to set the token type identifier sent as `actor_token_type`.
 This defaults to `urn:ietf:params:oauth:token-type:access_token`.
-{% endcomment %}
 
 ### Using cloud authentication with Redis
 
@@ -1424,30 +1328,6 @@ The OpenID Connect AI Auth Strategy passes its `config` object to {{site.base_ga
 
 * [Protected resource metadata](/plugins/openid-connect/reference/#schema--config-protected-resource-metadata) (`config.protected_resource_metadata`)
 * [Subject token signature verification](/plugins/openid-connect/reference/#schema--config-token-exchange-subject-token-issuers-verify-signature) for [token exchange](#token-exchange) (`config.token_exchange.subject_token_issuers[].verify_signature`)
-* [Actor tokens](/plugins/openid-connect/reference/#schema--config-token-exchange-request-actor-token) for token exchange (`config.token_exchange.request.actor_token`)
-
-<!--vale off-->
-{% comment %}
-TODO (actors, AI Gateway 2.4): is the actor token limitation above still true?
-
-`config.token_exchange.request.actor_token` is present in the AI Gateway OIDC
-schema (app/_schemas/ai-gateway/policies/OpenidConnect.json) with four
-properties: source (config|header|none, default none), header_name,
-static_token, and type. The schema JSON carries everything passed through to
-the plugin, so its presence there isn't proof the AI Auth Strategy honors it.
-Confirm with the AI Gateway team or against the RC.
-
-If it IS supported: remove this bullet, but don't just uncomment the Actor
-tokens block further up this page. That block documents only actor_token and
-actor_token.type and predates the other three properties, including source
-defaulting to none, which means the feature is off unless it's set.
-
-Either way, add one sentence connecting the two directions of RFC 8693: an
-actor token is this strategy sending an actor identity outbound in an exchange
-request, while the Actors section is this strategy reading an inbound act
-claim. Readers who find one will look for the other.
-{% endcomment %}
-<!--vale on-->
 
 ## Schema
 

@@ -22,12 +22,25 @@
     "config": {
       "type": "object",
       "properties": {
+        "window_type": {
+          "type": "string",
+          "enum": [
+            "fixed",
+            "sliding"
+          ],
+          "description": "Sets the time window type to either `sliding` (default) or `fixed`. Sliding windows apply the rate limiting logic while taking into account previous hit rates (from the window that immediately precedes the current) using a dynamic weight. Fixed windows consist of buckets that are statically assigned to a definitive time range, each request is mapped to only one fixed window based on its timestamp and will affect only that window's counters.",
+          "default": "sliding"
+        },
         "limit": {
           "type": "array",
           "items": {
             "type": "number"
           },
           "description": "One or more requests-per-window limits to apply. There must be a matching number of window limits and sizes specified."
+        },
+        "sync_rate": {
+          "type": "number",
+          "description": "How often to sync counter data to the central data store. A value of 0 results in synchronous behavior; a value of -1 ignores sync behavior entirely and only stores counters in node memory. A value greater than 0 will sync the counters in the specified number of seconds. The minimum allowed interval is 0.02 seconds (20ms)."
         },
         "dictionary_name": {
           "type": "string",
@@ -44,64 +57,9 @@
           "description": "The upper bound of a jitter (random delay) in seconds to be added to the `Retry-After` header of denied requests (status = `429`) in order to prevent all the clients from coming back at the same time. The lower bound of the jitter is `0`; in this case, the `Retry-After` header is equal to the `RateLimit-Reset` header.",
           "default": 0
         },
-        "error_message": {
-          "type": "string",
-          "description": "Set a custom error message to return when the rate limit is exceeded.",
-          "default": "API rate limit exceeded"
-        },
-        "window_size": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          },
-          "description": "One or more window sizes to apply a limit to (defined in seconds). There must be a matching number of window limits and sizes specified."
-        },
-        "sync_rate": {
-          "type": "number",
-          "description": "How often to sync counter data to the central data store. A value of 0 results in synchronous behavior; a value of -1 ignores sync behavior entirely and only stores counters in node memory. A value greater than 0 will sync the counters in the specified number of seconds. The minimum allowed interval is 0.02 seconds (20ms)."
-        },
-        "namespace": {
-          "type": "string",
-          "description": "The rate limiting library namespace to use for this policy instance. Counter data and sync configuration is isolated in each namespace. NOTE: For the policy instances sharing the same namespace, all the configurations that are required for synchronizing counters, e.g. `strategy`, `redis`, `sync_rate`, `dictionary_name`, need to be the same."
-        },
-        "strategy": {
-          "type": "string",
-          "enum": [
-            "cluster",
-            "local",
-            "redis"
-          ],
-          "description": "The rate-limiting strategy to use for retrieving and incrementing the limits. Available values are: `local`, `redis` and `cluster`.",
-          "default": "local"
-        },
-        "lock_dictionary_name": {
-          "type": "string",
-          "description": "The shared dictionary where concurrency control locks are stored. The default shared dictionary is `kong_locks`. The shared dictionary should be declared in nginx-kong.conf.",
-          "default": "kong_locks"
-        },
         "redis": {
           "type": "object",
           "properties": {
-            "sentinel_role": {
-              "type": "string",
-              "enum": [
-                "any",
-                "master",
-                "slave"
-              ],
-              "description": "Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel."
-            },
-            "server_name": {
-              "type": "string",
-              "description": "A string representing an SNI (server name indication) value for TLS.",
-              "x-referenceable": true
-            },
-            "host": {
-              "type": "string",
-              "description": "A string representing a host name, such as example.com.",
-              "default": "127.0.0.1",
-              "x-referenceable": true
-            },
             "port": {
               "type": "integer",
               "maximum": 65535,
@@ -110,11 +68,34 @@
               "default": 6379,
               "x-referenceable": true
             },
-            "sentinel_password": {
+            "connect_timeout": {
+              "type": "integer",
+              "maximum": 2147483646,
+              "minimum": 0,
+              "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.",
+              "default": 2000
+            },
+            "username": {
               "type": "string",
-              "description": "Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.",
-              "x-encrypted": true,
+              "description": "Username to use for Redis connections. If undefined, ACL authentication won't be performed. This requires Redis v6.0.0+. To be compatible with Redis v5.x.y, you can set it to `default`.",
               "x-referenceable": true
+            },
+            "sentinel_username": {
+              "type": "string",
+              "description": "Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won't be performed. This requires Redis v6.2.0+.",
+              "x-referenceable": true
+            },
+            "database": {
+              "type": "integer",
+              "description": "Database to use for the Redis connection when using the `redis` strategy",
+              "default": 0
+            },
+            "keepalive_pool_size": {
+              "type": "integer",
+              "maximum": 2147483646,
+              "minimum": 1,
+              "description": "The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `keepalive_pool_size` nor `keepalive_backlog` is specified, no pool is created. If `keepalive_pool_size` isn't specified but `keepalive_backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.",
+              "default": 256
             },
             "keepalive_backlog": {
               "type": "integer",
@@ -126,7 +107,20 @@
               "type": "string",
               "description": "Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel."
             },
+            "host": {
+              "type": "string",
+              "description": "A string representing a host name, such as example.com.",
+              "default": "127.0.0.1",
+              "x-referenceable": true
+            },
             "send_timeout": {
+              "type": "integer",
+              "maximum": 2147483646,
+              "minimum": 0,
+              "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.",
+              "default": 2000
+            },
+            "read_timeout": {
               "type": "integer",
               "maximum": 2147483646,
               "minimum": 0,
@@ -139,9 +133,39 @@
               "x-referenceable": true,
               "x-encrypted": true
             },
+            "sentinel_password": {
+              "type": "string",
+              "description": "Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.",
+              "x-referenceable": true,
+              "x-encrypted": true
+            },
             "cloud_authentication": {
               "type": "object",
               "properties": {
+                "aws_role_session_name": {
+                  "type": "string",
+                  "description": "The session name for the temporary credentials when assuming the IAM role.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "gcp_service_account_json": {
+                  "type": "string",
+                  "description": "GCP Service Account JSON to be used for authentication when `auth_provider` is set to `gcp`.",
+                  "x-encrypted": true,
+                  "x-referenceable": true
+                },
+                "azure_client_secret": {
+                  "type": "string",
+                  "description": "Azure Client Secret to be used for authentication when `auth_provider` is set to `azure`.",
+                  "x-encrypted": true,
+                  "x-referenceable": true
+                },
+                "azure_tenant_id": {
+                  "type": "string",
+                  "description": "Azure Tenant ID to be used for authentication when `auth_provider` is set to `azure`.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
                 "auth_provider": {
                   "type": "string",
                   "enum": [
@@ -152,21 +176,14 @@
                   "description": "Auth providers to be used to authenticate to a Cloud Provider's Redis instance.",
                   "x-referenceable": true
                 },
-                "aws_access_key_id": {
+                "aws_cache_name": {
                   "type": "string",
-                  "description": "AWS Access Key ID to be used for authentication when `auth_provider` is set to `aws`.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
+                  "description": "The name of the AWS Elasticache cluster when `auth_provider` is set to `aws`.",
+                  "x-referenceable": true
                 },
-                "aws_role_session_name": {
+                "aws_secret_access_key": {
                   "type": "string",
-                  "description": "The session name for the temporary credentials when assuming the IAM role.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                },
-                "gcp_service_account_json": {
-                  "type": "string",
-                  "description": "GCP Service Account JSON to be used for authentication when `auth_provider` is set to `gcp`.",
+                  "description": "AWS Secret Access Key to be used for authentication when `auth_provider` is set to `aws`.",
                   "x-referenceable": true,
                   "x-encrypted": true
                 },
@@ -175,23 +192,6 @@
                   "description": "Azure Client ID to be used for authentication when `auth_provider` is set to `azure`.",
                   "x-referenceable": true,
                   "x-encrypted": true
-                },
-                "azure_client_secret": {
-                  "type": "string",
-                  "description": "Azure Client Secret to be used for authentication when `auth_provider` is set to `azure`.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
-                },
-                "azure_tenant_id": {
-                  "type": "string",
-                  "description": "Azure Tenant ID to be used for authentication when `auth_provider` is set to `azure`.",
-                  "x-encrypted": true,
-                  "x-referenceable": true
-                },
-                "aws_cache_name": {
-                  "type": "string",
-                  "description": "The name of the AWS Elasticache cluster when `auth_provider` is set to `aws`.",
-                  "x-referenceable": true
                 },
                 "aws_region": {
                   "type": "string",
@@ -203,11 +203,11 @@
                   "description": "This flag specifies whether the cluster is serverless when auth_provider is set to `aws`.",
                   "default": true
                 },
-                "aws_secret_access_key": {
+                "aws_access_key_id": {
                   "type": "string",
-                  "description": "AWS Secret Access Key to be used for authentication when `auth_provider` is set to `aws`.",
-                  "x-referenceable": true,
-                  "x-encrypted": true
+                  "description": "AWS Access Key ID to be used for authentication when `auth_provider` is set to `aws`.",
+                  "x-encrypted": true,
+                  "x-referenceable": true
                 },
                 "aws_assume_role_arn": {
                   "type": "string",
@@ -217,11 +217,6 @@
                 }
               },
               "description": "Cloud auth related configs for connecting to a Cloud Provider's Redis instance."
-            },
-            "database": {
-              "type": "integer",
-              "description": "Database to use for the Redis connection when using the `redis` strategy",
-              "default": 0
             },
             "cluster_nodes": {
               "type": "array",
@@ -245,34 +240,24 @@
               "minItems": 1,
               "description": "Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element."
             },
-            "cluster_max_redirections": {
-              "type": "integer",
-              "description": "Maximum retry attempts for redirection.",
-              "default": 5
-            },
-            "connection_is_proxied": {
+            "ssl": {
               "type": "boolean",
-              "description": "If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.",
+              "description": "If set to true, uses SSL to connect to Redis.",
               "default": false
             },
-            "connect_timeout": {
-              "type": "integer",
-              "maximum": 2147483646,
-              "minimum": 0,
-              "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.",
-              "default": 2000
-            },
-            "sentinel_username": {
+            "server_name": {
               "type": "string",
-              "description": "Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won't be performed. This requires Redis v6.2.0+.",
+              "description": "A string representing an SNI (server name indication) value for TLS.",
               "x-referenceable": true
             },
-            "keepalive_pool_size": {
-              "type": "integer",
-              "maximum": 2147483646,
-              "minimum": 1,
-              "description": "The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `keepalive_pool_size` nor `keepalive_backlog` is specified, no pool is created. If `keepalive_pool_size` isn't specified but `keepalive_backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.",
-              "default": 256
+            "sentinel_role": {
+              "type": "string",
+              "enum": [
+                "any",
+                "master",
+                "slave"
+              ],
+              "description": "Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel."
             },
             "sentinel_nodes": {
               "type": "array",
@@ -296,27 +281,20 @@
               "minItems": 1,
               "description": "Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element."
             },
-            "ssl": {
-              "type": "boolean",
-              "description": "If set to true, uses SSL to connect to Redis.",
-              "default": false
-            },
             "ssl_verify": {
               "type": "boolean",
               "description": "If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_trusted_certificate` in `kong.conf` to specify the CA (or server) certificate used by your Redis server. You may also need to configure `lua_ssl_verify_depth` accordingly.",
               "default": true
             },
-            "read_timeout": {
+            "cluster_max_redirections": {
               "type": "integer",
-              "maximum": 2147483646,
-              "minimum": 0,
-              "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.",
-              "default": 2000
+              "description": "Maximum retry attempts for redirection.",
+              "default": 5
             },
-            "username": {
-              "type": "string",
-              "description": "Username to use for Redis connections. If undefined, ACL authentication won't be performed. This requires Redis v6.0.0+. To be compatible with Redis v5.x.y, you can set it to `default`.",
-              "x-referenceable": true
+            "connection_is_proxied": {
+              "type": "boolean",
+              "description": "If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.",
+              "default": false
             }
           }
         },
@@ -325,19 +303,41 @@
           "description": "If set to `true`, this doesn't count denied requests (status = `429`). If set to `false`, all requests, including denied ones, are counted. This parameter only affects the `sliding` window_type.",
           "default": false
         },
+        "window_size": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "One or more window sizes to apply a limit to (defined in seconds). There must be a matching number of window limits and sizes specified."
+        },
+        "namespace": {
+          "type": "string",
+          "description": "The rate limiting library namespace to use for this policy instance. Counter data and sync configuration is isolated in each namespace. NOTE: For the policy instances sharing the same namespace, all the configurations that are required for synchronizing counters, e.g. `strategy`, `redis`, `sync_rate`, `dictionary_name`, need to be the same."
+        },
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "cluster",
+            "local",
+            "redis"
+          ],
+          "description": "The rate-limiting strategy to use for retrieving and incrementing the limits. Available values are: `local`, `redis` and `cluster`.",
+          "default": "local"
+        },
+        "lock_dictionary_name": {
+          "type": "string",
+          "description": "The shared dictionary where concurrency control locks are stored. The default shared dictionary is `kong_locks`. The shared dictionary should be declared in nginx-kong.conf.",
+          "default": "kong_locks"
+        },
         "error_code": {
           "type": "number",
           "description": "Set a custom error code to return when the rate limit is exceeded.",
           "default": 429
         },
-        "window_type": {
+        "error_message": {
           "type": "string",
-          "enum": [
-            "fixed",
-            "sliding"
-          ],
-          "description": "Sets the time window type to either `sliding` (default) or `fixed`. Sliding windows apply the rate limiting logic while taking into account previous hit rates (from the window that immediately precedes the current) using a dynamic weight. Fixed windows consist of buckets that are statically assigned to a definitive time range, each request is mapped to only one fixed window based on its timestamp and will affect only that window's counters.",
-          "default": "sliding"
+          "description": "Set a custom error message to return when the rate limit is exceeded.",
+          "default": "API rate limit exceeded"
         }
       },
       "required": [

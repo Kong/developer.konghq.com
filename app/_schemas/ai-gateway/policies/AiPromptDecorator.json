@@ -1,38 +1,30 @@
 {
   "properties": {
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https"
+        ]
+      },
+      "description": "A set of strings representing HTTP protocols.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
+      ]
+    },
     "config": {
       "type": "object",
       "properties": {
         "prompts": {
           "type": "object",
           "properties": {
-            "append": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "role": {
-                    "type": "string",
-                    "enum": [
-                      "assistant",
-                      "system",
-                      "user"
-                    ],
-                    "default": "system"
-                  },
-                  "content": {
-                    "type": "string",
-                    "maxLength": 100000,
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "content"
-                ]
-              },
-              "maxItems": 15,
-              "description": "Insert chat messages at the end of the chat message array. This array preserves exact order when adding messages."
-            },
             "prepend": {
               "type": "array",
               "items": {
@@ -59,6 +51,33 @@
               },
               "maxItems": 15,
               "description": "Insert chat messages at the beginning of the chat message array. This array preserves exact order when adding messages."
+            },
+            "append": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "maxLength": 100000,
+                    "minLength": 1
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "assistant",
+                      "system",
+                      "user"
+                    ],
+                    "default": "system"
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              },
+              "maxItems": 15,
+              "description": "Insert chat messages at the end of the chat message array. This array preserves exact order when adding messages."
             }
           }
         },
@@ -82,25 +101,6 @@
           "default": "openai"
         }
       }
-    },
-    "protocols": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "grpc",
-          "grpcs",
-          "http",
-          "https"
-        ]
-      },
-      "description": "A set of strings representing HTTP protocols.",
-      "default": [
-        "grpc",
-        "grpcs",
-        "http",
-        "https"
-      ]
     },
     "consumer": {
       "type": "object",

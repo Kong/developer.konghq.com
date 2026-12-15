@@ -1,13 +1,13 @@
 openapi: 3.0.3
 info:
   title: Portal Management V3
-  version: 3.22.3
+  version: 3.23.2
   description: The management API for Portals
   contact:
     name: Kong
     url: 'https://konghq.com'
-  x-oas-source: kong/platform-api@c2d8ade8903c1acdc11f4edba6489be27872a339
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/c2d8ade8903c1acdc11f4edba6489be27872a339'
+  x-oas-source: kong/platform-api@94a40a6faf77ed922cee31854e9fd64011357e2e
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/94a40a6faf77ed922cee31854e9fd64011357e2e'
 servers:
   - url: 'https://us.api.konghq.com/v3'
     description: United-States Production region
@@ -972,7 +972,7 @@ paths:
           description: Filter applications returned in the response.
           required: false
           schema:
-            $ref: '#/components/schemas/FilterApplications'
+            $ref: '#/components/schemas/ApplicationFilterParameters'
           style: deepObject
       responses:
         '200':
@@ -6448,7 +6448,7 @@ components:
         - description
         - scope
         - example
-    FilterApplications:
+    ApplicationFilterParameters:
       type: object
       properties:
         developer_id:
@@ -6457,6 +6457,7 @@ components:
           $ref: '#/components/schemas/StringFieldFilter'
         team_id:
           $ref: '#/components/schemas/UuidFieldFilter'
+      title: Application Filter Parameters
     StringFieldEqualsFilter:
       description: Filters on the given string field value by exact match.
       properties:
@@ -11612,7 +11613,7 @@ components:
                 type: boolean
                 default: false
               theme_name:
-                description: 'Name of the theme to use for the default content created upon creation of this portal. Must match an available theme name; if omitted or unrecognized, the default theme is used. Only applies when `create_default_content` is true.'
+                description: 'Name of the theme to use for the default content created upon creation of this portal. Must match an available theme name; if omitted or unrecognized, the default theme is used.'
                 type: string
             additionalProperties: false
             required:

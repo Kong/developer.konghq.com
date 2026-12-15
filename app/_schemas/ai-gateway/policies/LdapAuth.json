@@ -1,5 +1,28 @@
 {
   "properties": {
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https",
+          "ws",
+          "wss"
+        ]
+      },
+      "description": "A list of the request protocols that will trigger this policy. The default value, as well as the possible values allowed on this field, may change depending on the policy type. For example, policies that only work in stream mode will only support tcp and tls.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https",
+        "ws",
+        "wss"
+      ]
+    },
     "model": {
       "type": "object",
       "properties": {
@@ -13,12 +36,28 @@
     "config": {
       "type": "object",
       "properties": {
-        "ldap_port": {
-          "type": "integer",
-          "maximum": 65535,
-          "minimum": 0,
-          "description": "An integer representing a port number between 0 and 65535, inclusive.",
-          "default": 389
+        "timeout": {
+          "type": "number",
+          "description": "An optional timeout in milliseconds when waiting for connection with LDAP server.",
+          "default": 10000
+        },
+        "keepalive": {
+          "type": "number",
+          "description": "An optional value in milliseconds that defines how long an idle connection to LDAP server will live before being closed.",
+          "default": 60000
+        },
+        "header_type": {
+          "type": "string",
+          "description": "An optional string to use as part of the Authorization header",
+          "default": "ldap"
+        },
+        "realm": {
+          "type": "string",
+          "description": "When authentication fails the policy sends `WWW-Authenticate` header with `realm` attribute value."
+        },
+        "ldap_host": {
+          "type": "string",
+          "description": "A string representing a host name, such as example.com."
         },
         "ldaps": {
           "type": "boolean",
@@ -49,36 +88,20 @@
           "description": "An optional boolean value telling the policy to hide the credential to the upstream server. It will be removed by Kong before proxying the request.",
           "default": true
         },
-        "attribute": {
-          "type": "string",
-          "description": "Attribute to be used to search the user; e.g. cn"
-        },
-        "timeout": {
-          "type": "number",
-          "description": "An optional timeout in milliseconds when waiting for connection with LDAP server.",
-          "default": 10000
-        },
-        "keepalive": {
-          "type": "number",
-          "description": "An optional value in milliseconds that defines how long an idle connection to LDAP server will live before being closed.",
-          "default": 60000
-        },
         "anonymous": {
           "type": "string",
           "description": "An optional string (consumer UUID or username) value to use as an “anonymous” consumer if authentication fails. If empty (default null), the request fails with an authentication failure `4xx`."
         },
-        "header_type": {
-          "type": "string",
-          "description": "An optional string to use as part of the Authorization header",
-          "default": "ldap"
+        "ldap_port": {
+          "type": "integer",
+          "maximum": 65535,
+          "minimum": 0,
+          "description": "An integer representing a port number between 0 and 65535, inclusive.",
+          "default": 389
         },
-        "realm": {
+        "attribute": {
           "type": "string",
-          "description": "When authentication fails the policy sends `WWW-Authenticate` header with `realm` attribute value."
-        },
-        "ldap_host": {
-          "type": "string",
-          "description": "A string representing a host name, such as example.com."
+          "description": "Attribute to be used to search the user; e.g. cn"
         }
       },
       "required": [
@@ -86,39 +109,6 @@
         "base_dn",
         "ldap_host"
       ]
-    },
-    "protocols": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "grpc",
-          "grpcs",
-          "http",
-          "https",
-          "ws",
-          "wss"
-        ]
-      },
-      "description": "A list of the request protocols that will trigger this policy. The default value, as well as the possible values allowed on this field, may change depending on the policy type. For example, policies that only work in stream mode will only support tcp and tls.",
-      "default": [
-        "grpc",
-        "grpcs",
-        "http",
-        "https",
-        "ws",
-        "wss"
-      ]
-    },
-    "route": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false,
-      "description": "If set, the policy will only activate when receiving requests via the specified route. Leave unset for the policy to activate regardless of the route being used."
     },
     "service": {
       "type": "object",
@@ -129,6 +119,16 @@
       },
       "additionalProperties": false,
       "description": "If set, the policy will only activate when receiving requests via one of the routes belonging to the specified Service. Leave unset for the policy to activate regardless of the Service being matched."
+    },
+    "route": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "If set, the policy will only activate when receiving requests via the specified route. Leave unset for the policy to activate regardless of the route being used."
     }
   },
   "required": [

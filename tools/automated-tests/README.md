@@ -168,6 +168,14 @@ By default, it will run all the instruction files, but it also supports running 
 
 Operator how-tos are testable on-prem and on Konnect: the generator extracts operator pages into `on-prem/operator.yaml` and `konnect/operator.yaml` instruction files. The `on-prem.operator` runtime installs the operator from the documented commands into a fresh k3d cluster and writes the license from `KONG_LICENSE_DATA` to `license.json` for the documented `KongLicense` apply.
 
+The on-prem operator runtime also writes `event-gateway-license.jws` from `KONG_EVENT_GATEWAY_LICENSE` for the Event Gateway pages whose `kubectl create secret generic gw-admin-license` step reads it with `--from-file`. Export the license token as it comes, with no encoding step:
+
+```bash
+export KONG_EVENT_GATEWAY_LICENSE="$(cat event-gateway-license.jws)"
+```
+
+The write is best effort: with the variable unset or empty, no file is written and setup still succeeds, so the rest of the on-prem operator suite runs without the license.
+
 Each operator instruction file executes its page's documented steps against the runtime-provided cluster. Operator is extracted in `default` mode, so each element's own `data-test-step` decides how it runs: a `block` fence is copied as a bash command, and a `{% validation %}` block is extracted as a JSON assertion (a `request-check` assertion carries its `status_code`). Document an expected non-2xx response (for example a 404 isolation check) as a `custom-command` rather than a `request-check`: the `request-check` snippet renders a copyable curl with `--fail-with-body`, which exits non-zero as soon as the response is not 2xx.
 
 #### Run konnect operator tests
@@ -207,3 +215,4 @@ Requirements and behavior:
 | `KONNECT_EVENT_GATEWAY_MIN_VERSION` | Sets the minimum Konnect Event Gateway version that the `get.konghq.com/event-gateway` quickstart script deploys. Passed through to the test container only when set. At generation time, its numeric value (with `KONG_IMAGE_TAG`'s) is the Event Gateway version under test that gates event-gateway how-tos whose `min_version` is newer; unset or non-numeric values never gate. | false | null |
 | `KONG_IMAGE_TAG` | Sets the data plane image tag (e.g. `kong-event-gateway:<tag>`, or a `kong-gateway-dev` nightly for unreleased gateway runs) via the matching `runtimes.yaml` entry. At generation time, its numeric value is part of both products' versions under test: the minimum of it and `KONNECT_EVENT_GATEWAY_MIN_VERSION` gates event-gateway how-tos, and the minimum of it and `KONNECT_AI_GATEWAY_MIN_VERSION` gates ai-gateway how-tos. Unset or non-numeric values never gate. | false | null |
 | `KONNECT_AI_GATEWAY_MIN_VERSION` | Sets the minimum Konnect AI Gateway version that the `get.konghq.com/ai` quickstart script deploys. Passed through to the test container only when set. At generation time, its numeric value (with `KONG_IMAGE_TAG`'s) is the AI Gateway version under test that gates ai-gateway how-tos whose `min_version` is newer; unset or non-numeric values never gate. | false | null |
+| `KONG_EVENT_GATEWAY_LICENSE` | The Event Gateway license token as it comes, with no encoding step. Passed to the on-prem operator test container only when set, where the runtime writes it to `event-gateway-license.jws` for the documented `--from-file` steps. Never written to the persisted environment file. | false | null |

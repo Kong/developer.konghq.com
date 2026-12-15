@@ -150,6 +150,9 @@ rows:
                     - [{{site.ai_gateway}} manager](https://cloud.konghq.com/ai-manager): Manage all your {{site.ai_gateway}} resources from {{site.konnect_short_name}}.
                     - [AI Gateway API](/api/konnect/ai-gateway/): Manage resources in {{site.konnect_short_name}} {{site.ai_gateway}}s via the API.
                     - [kongctl](/kongctl/): Manage resources and configuration from the command line.
+                - type: text
+                  text: |
+                    To manage an on-prem {{site.ai_gateway}} deployment, use [Kong AI Manager](/ai-gateway/ai-manager/), a local UI for building and editing configuration files, or [decK](/deck/ai/).
   - header:
       type: h2
       text: "{{site.ai_gateway}} providers"
@@ -540,6 +543,15 @@ rows:
               cta:
                 text: View data plane version compatibility
                 url: /ai-gateway/data-plane-version-compatibility/
+                align: end
+      - blocks:
+          - type: card
+            config:
+              title: "{{site.ai_gateway}} breaking changes and deprecations"
+              description: Review breaking changes and deprecations before upgrading {{site.ai_gateway}}.
+              cta:
+                text: View breaking changes
+                url: /ai-gateway/breaking-changes/
                 align: end
   - header:
       type: h2

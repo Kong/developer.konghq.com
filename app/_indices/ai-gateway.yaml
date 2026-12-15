@@ -69,6 +69,7 @@ sections:
       - path: /ai-gateway/changelog/
       - path: /ai-gateway/version-support-policy/
       - path: /ai-gateway/data-plane-version-compatibility/
+      - path: /ai-gateway/breaking-changes/
 
   - title: "{{site.ai_gateway}} entities"
     items:

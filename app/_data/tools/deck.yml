@@ -2,9 +2,9 @@ name: deck
 
 releases:
   - release: "1.70"
-    version: "1.70.2"
+    version: "1.70.3"
     latest: true
-    released: 2026-12-04
+    released: 2026-12-14
   - release: "1.69"
     version: "1.69.0"
     released: 2026-10-21

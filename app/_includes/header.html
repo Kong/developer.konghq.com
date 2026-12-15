@@ -110,6 +110,7 @@
                             <a class="flex gap-3 w-full text-primary text-base lg:text-sm items-center" href="{{tool.url}}">
                               <span class="h-5 w-5">{% include_svg tool.icon height="100%" width="100%" %}</span>
                               <span >{{ tool.text }}</span>
+                              {% if tool.badge %}{% include badge.html text=tool.badge %}{% endif %}
                             </a>
                           </li>
                           {% endfor %}
@@ -174,6 +175,7 @@
                       <a class="flex gap-2 items-center w-full py-1 lg:py-0" href="{{link.url}}">
                         <span class="navbar-item__icon">{% include_svg link.icon width="20" height="20" %}</span>
                         <span class="text-base lg:text-sm text-primary">{{link.text}}</span>
+                        {% if link.badge %}{% include badge.html text=link.badge %}{% endif %}
                       </a>
                       {% endfor %}
                     </div>
