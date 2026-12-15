@@ -210,9 +210,8 @@ A [Modify Headers](/event-gateway/policies/modify-headers/) policy that only run
 ```yaml
 condition: context.auth.principal.metadata.team == "operators"
 ```
-{% comment %}
+
 For a complete walkthrough, see [Enrich Kafka SASL PLAIN connections with Kong Identity principal metadata](/event-gateway/kong-identity-metadata-integration/).
-{% endcomment %}
 
 ## Configure a principal
 

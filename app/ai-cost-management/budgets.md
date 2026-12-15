@@ -397,7 +397,7 @@ body:
 
 ### See who's blocked
 
-To see the users and tags that budgets currently block:
+To see the users and tags that budgets block:
 1. In the {{site.konnect_short_name}} sidebar, click **Policies**.
 1. In the Policies sidebar, click **Cost**.
 
