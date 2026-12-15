@@ -933,6 +933,26 @@ The following example shows a delivered alert to the affected user and a failed 
 The `no_team_manager` error means that {{site.ai_cost_management}} found no active manager to alert.
 For example, the person isn't a direct member of any team that has a manager, or every manager up the [org chart](/ai-cost-management/org-chart/) is inactive.
 
+## See your budgets in {{ site.claude_code }}
+
+When {{site.kong_harnesses}} sets up {{ site.claude_code }} 2.1.341 or later, it adds the Kong mod, a [{{ site.claude_code }} mod](https://code.claude.com/docs/en/plugins/mods/overview) that shows [budgets](/kong-harnesses/budget/) your gateway serves in each session:
+
+* Click the Kong chip in the footer to open the Kong pane, which lists your budgets.
+  To close the pane, click the chip again or press Escape at an empty prompt.
+* Run `/budget` to print the same list in the conversation.
+
+The mod refreshes the budget numbers at the following times:
+
+* When a session starts
+* After each turn
+* When you run `/budget`
+* When you open the Kong pane
+
+If the gateway refused the budget read or the gateway is unreachable, run [`kong-harnesses doctor`](/kong-harnesses/doctor/) to find the cause.
+
+The mod doesn't load when Anthropic turns installed mods off remotely, or when your organization allows only its own mods.
+To see your budgets then, add the [`statusline`](/kong-harnesses/statusline/) command to your status bar.
+
 ## Set up a budget
 
 Which budgets you can see and manage depends on your role.
