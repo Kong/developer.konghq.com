@@ -788,11 +788,12 @@ Build the image:
 packer build -var "region=$AWS_REGION" -var "kong_version=2.3.3" packer/
 ```
 
-Packer writes the image ID to `manifest.json`.
-Export the image ID:
+Packer writes the image ID for each region to `manifest.json`.
+Export the image ID for your region:
 
 ```sh
-export AMI_ID=$(jq -r '.builds[-1].artifact_id' manifest.json | cut -d: -f2)
+export AMI_ID=$(jq -r '.builds[-1].artifact_id' manifest.json | tr ',' '\n' \
+  | awk -F: -v r="$AWS_REGION" '$1 == r {print $2}')
 ```
 
 ## Register a data plane certificate
@@ -828,13 +829,13 @@ curl -s --fail-with-body -X POST "https://$KONNECT_REGION.api.konghq.com/v1/ai-g
 ## Store the certificate and key in AWS Secrets Manager
 
 Each instance reads the certificate and key from AWS Secrets Manager when {{site.ai_gateway}} starts.
-Store each one as a plain-text secret that holds only the PEM text, then remove the local key:
+Store each one as a plain-text secret that holds only the PEM text, then remove the local key once both secrets exist:
 
 ```sh
-export CERT_SECRET_ARN=$(aws secretsmanager create-secret --name ai-gateway-dp-cluster-crt \
-  --secret-string file://cluster.crt --query ARN --output text)
-export KEY_SECRET_ARN=$(aws secretsmanager create-secret --name ai-gateway-dp-cluster-key \
-  --secret-string file://cluster.key --query ARN --output text)
+CERT_SECRET_ARN=$(aws secretsmanager create-secret --name ai-gateway-dp-cluster-crt \
+  --secret-string file://cluster.crt --query ARN --output text) &&
+KEY_SECRET_ARN=$(aws secretsmanager create-secret --name ai-gateway-dp-cluster-key \
+  --secret-string file://cluster.key --query ARN --output text) &&
 rm cluster.key
 ```
 
@@ -910,11 +911,19 @@ cluster_cert_key = {vault://aws/ai-gateway-dp-cluster-key}
 `KONG_STATUS_LISTEN` enables the [status API](/ai-gateway/configuration/#status-listen) on port `8100` for load balancer health checks.
 Set any other [configuration parameter](/ai-gateway/configuration/) the same way: capitalized, prefixed with `KONG_`, in the drop-in file.
 
+Export the subnet and security group for your data planes:
+
+```sh
+export SUBNET_ID='YOUR_SUBNET_ID'
+export SECURITY_GROUP_ID='YOUR_SECURITY_GROUP_ID'
+```
+
 Launch an instance from the image with the instance profile:
 
 ```sh
 export INSTANCE_ID=$(aws ec2 run-instances --image-id "$AMI_ID" --instance-type t3.small \
   --iam-instance-profile Name=ai-gateway-dp \
+  --subnet-id "$SUBNET_ID" --security-group-ids "$SECURITY_GROUP_ID" \
   --user-data file://user-data.sh --query 'Instances[0].InstanceId' --output text)
 ```
 
@@ -923,7 +932,7 @@ export INSTANCE_ID=$(aws ec2 run-instances --image-id "$AMI_ID" --instance-type 
 > If `run-instances` reports `Invalid IAM Instance Profile name`, run it again after a few seconds.
 
 The instance needs outbound HTTPS access to the {{site.ai_gateway}}'s endpoints, to AWS Secrets Manager, and to the model providers and MCP servers that your {{site.ai_gateway}} uses.
-Allow inbound traffic to the proxy ports and the status port from your load balancer only.
+In the security group, allow inbound traffic to the proxy ports and the status port from your load balancer only.
 We recommend that clients reach the data planes over HTTPS only: either the load balancer forwards to port `8443`, or it terminates TLS and forwards to port `8000` inside the VPC.
 Keep port `22` closed; instances launched without a key pair don't need SSH.
 
@@ -937,12 +946,14 @@ curl -s --fail-with-body "https://$KONNECT_REGION.api.konghq.com/v1/ai-gateways/
   --header "Authorization: Bearer $KONNECT_TOKEN" | jq '.data[] | {id, hostname, version}'
 ```
 
-On the instance, check that the service is running and ready:
+The status API listens on port `8100` on all interfaces, so the load balancer health check and hosts in the VPC that the security group allows can check that the instance is ready:
 
 ```sh
-sudo systemctl status kong-ai-gateway --no-pager
-curl -i http://localhost:8100/status/ready
+PRIVATE_IP=$(aws ec2 describe-instances --instance-ids "$INSTANCE_ID" \
+  --query 'Reservations[0].Instances[0].PrivateIpAddress' --output text)
+curl -i "http://$PRIVATE_IP:8100/status/ready"
 ```
 
-If {{site.ai_gateway}} can't read a secret, the service doesn't start, and `journalctl -u kong-ai-gateway` shows `failed loading key from {vault://aws/NAME}` without the AWS error.
+If the node doesn't appear, read the service log with `journalctl -u kong-ai-gateway`, using your organization's way to access instances.
+If {{site.ai_gateway}} can't read a secret, the service doesn't start, and the log shows `failed loading key from {vault://aws/NAME}` without the AWS error.
 Check the secret name, the region, and the role's policy.
