@@ -67,8 +67,10 @@ Callers are [users](#users) or [agents](#agents). A [group](#groups) or project 
 
 ## What access management controls
 
-The users, agents, and groups that you create in access management are stored in {{site.identity}}, not in your {{site.ai_gateway}} control planes. {{site.identity}} calls users and agents [principals](/identity/principals/).
-When a caller sends a request to an {{site.ai_gateway}} resource, the resource's [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) looks up the caller in {{site.identity}}. {{site.ai_gateway}} can then apply the caller's access rules and attribute the request to them.
+The users, agents, and groups that you create in access management are stored in {{site.identity}}, not in your {{site.ai_gateway}} control planes.
+{{site.identity}} calls users and agents [principals](/identity/principals/).
+When a caller sends a request to an {{site.ai_gateway}} resource, the resource's [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) looks up the caller in {{site.identity}}.
+{{site.ai_gateway}} can then apply the caller's access rules and attribute the request to them.
 
 The following table shows which section of **Access Management** to use, depending on what you want to control:
 
@@ -101,11 +103,11 @@ rows:
     applies: "AI Models, AI MCP Servers, and AI Agents that use a Key Auth AI Auth Strategy with {{site.identity}}."
 {% endtable %}
 
-## What access management doesn't control
+## Where {{site.ai_gateway}} controls access
 
 Access management defines your callers and their rules, but some access decisions happen in {{site.ai_gateway}} instead:
 
-* **Enforcing access rules:** {{site.ai_gateway}} enforces access rules only on resources that identify callers through {{site.identity}}, and only with the [AI Access Policy Engine Policy](/ai-gateway/policies/access-policy-engine/).
+* **Enforcing access rules:** {{site.ai_gateway}} enforces access rules only on resources that identify callers through {{site.identity}}, and only with the [AI Access Policy Engine](/ai-gateway/policies/access-policy-engine/).
 * **Who can call an AI Agent:** Access rules cover AI Models and AI MCP Servers. To control access to an [AI Agent](/ai-gateway/entities/ai-agent/), use an ACL on the AI Agent or the [ACL Policy](/ai-gateway/policies/acl/).
 * **AI Consumers and AI Consumer Groups:** You manage [AI Consumers](/ai-gateway/entities/ai-consumer/) and [AI Consumer Groups](/ai-gateway/entities/ai-consumer-group/) in each {{site.ai_gateway}} control plane, separately from access management users, agents, and groups. To apply AI Consumer settings to a user or an agent, see [Principal mapping](/ai-gateway/entities/ai-auth-strategy/#principal-mapping).
 
@@ -135,7 +137,7 @@ rows:
     requirements: "An [identity provider](#identity-providers) with **Automatic user provisioning** enabled."
 {% endtable %}
 
-When you create a new user, you can invite them to see their usage and request Models: in the **New User** creation form, toggle the **Invite this user to view their usage on {{site.konnect_short_name}}** option. 
+To invite a new user to view their usage and request models, turn on **Invite this user to view their usage on {{site.konnect_short_name}}** in the **New User** form.
 
 To stop a user from signing in while keeping their history, deactivate the user instead of deleting them.
 
@@ -155,9 +157,12 @@ To migrate AI Consumers to users and agents without changing their API keys, see
 
 ### Teams
 
-A team is a type of [group](#groups) that reflects your org structure, such as a department. Teams are created automatically when you import an org chart that groups users into teams. They can't be created manually, and you can't manually assign a user to an existing team.
+A team is a type of [group](#groups) that reflects your org structure, such as a department.
+Teams are created automatically when you import an org chart that groups users into teams.
+They can't be created manually, and you can't manually assign a user to an existing team.
 
-Teams can be nested under a parent team. Teams can't hold [virtual keys](#virtual-keys).
+Teams can be nested under a parent team.
+Teams can't hold [virtual keys](#virtual-keys).
 
 ### Import an org structure
 
@@ -171,7 +176,8 @@ See [Org chart in {{site.ai_cost_management}}](/ai-cost-management/org-chart/) f
 
 {{site.konnect_short_name}} allows you to create custom identities for agents. An agent identity lets an agent call your {{site.ai_gateway}} models and MCP servers with its own credentials, access rules, and spend limit, separate from the users who manage it.
 
-See [Agent identities](/ai-access-management/agents/) to learn how to give your agents access to {{site.ai_gateway}}. If you want to expose an agent through {{site.ai_gateway}} so that users and other agents can call it, see [AI Agent](/ai-gateway/entities/ai-agent/) instead.
+See [Agent identities](/ai-access-management/agents/) to learn how to give your agents access to {{site.ai_gateway}}.
+If you want to expose an agent through {{site.ai_gateway}} so that users and other agents can call it, see [AI Agent](/ai-gateway/entities/ai-agent/) instead.
 
 The following table compares agent identities and AI Agents:
 
@@ -257,7 +263,11 @@ features:
 
 ## Groups
 
- A group is a named list of users and agents. Instead of setting an access rule on each member, you set it once on the group, and it applies to every member. A spend limit set on a group is shared: it caps what all members spend together. A group can also hold a virtual key. Requests made with that key authenticate as the group.
+A group is a named list of users and agents.
+Instead of setting an access rule on each member, you set it once on the group, and it applies to every member.
+A spend limit set on a group is shared: it caps what all members spend together.
+A group can also hold a virtual key.
+Requests made with that key authenticate as the group.
 
 There are three types of groups:
 
@@ -276,7 +286,9 @@ You can create access rules in **Access Management**, so all of the caller's rul
 * **On {{site.ai_gateway}}:** In **Policies** > **Access**, opt your gateway in to the [Access Policy Engine](/ai-gateway/policies/access-policy-engine/). Without it, {{site.ai_gateway}} doesn't enforce access rules, and any caller that passes the auth strategy of a model or MCP server can call that model or MCP server. The AI Access Policy Engine checks calls to both models and MCP servers.
 * **On Models or MCP servers:** An [auth strategy](/ai-access-management/agents/#authorize-an-agent-to-call-ai-gateway-resources) that identifies the caller in {{site.identity}} (**{{site.identity}}** mode, or **External auth server** mode with **Use principal lookup** enabled). Without one, {{site.ai_gateway}} can't identify the caller, so it doesn't check the caller's rules.
 
-You can apply rules to a single user or agent, or to a group. Rules can also apply to all users, all agents, or the whole organization. If there are no rules or one rule allows a call while another denies it, {{site.ai_gateway}} denies the call.
+You can apply rules to a single user or agent, or to a group.
+Rules can also apply to all users, all agents, or the whole organization.
+If there are no rules or one rule allows a call while another denies it, {{site.ai_gateway}} denies the call.
 
 {:.warning}
 > Access rules match a model by its [alias](/ai-gateway/entities/ai-model/#request-routing-rules), or by its name if it has no alias. If you change a model's alias, add or remove one, or rename a model that has no alias, update the access rules that reference the model in **Access Management**. Otherwise, the rules no longer match the model: allow rules stop granting access to it, and deny rules stop blocking it.
@@ -289,7 +301,7 @@ When you create or change an access rule, {{site.ai_gateway}} applies it as foll
 To control access per resource instead, set an ACL on the resource itself. You don't need the AI Access Policy Engine for this, but you still need an auth strategy on the resource, because {{site.ai_gateway}} evaluates ACLs after it identifies the caller:
 
 * **Models and MCP servers:** See [Restrict a model to an agent](/ai-access-management/agents/#restrict-a-model-to-an-agent) for an example.
-* **[AI Agents](/ai-gateway/entities/ai-agent/):** Access rules don't cover AI Agents. Use an ACL on the AI Agent, or the [ACL AI Policy](/ai-gateway/policies/acl/). See [AI Agent access control](/ai-gateway/entities/ai-agent/#access-control).
+* **[AI Agents](/ai-gateway/entities/ai-agent/):** Access rules don't cover AI Agents. Use an ACL on the AI Agent, or the [ACL Policy](/ai-gateway/policies/acl/). See [AI Agent access control](/ai-gateway/entities/ai-agent/#access-control).
 
 ## Identity providers
 
@@ -328,7 +340,7 @@ For example, an organization with one Anthropic API key can generate a virtual k
 
 Use virtual keys to:
 
-* **Reinforce API key security:** Virtual keys can be generated and deleted, and the provider API key never reaches the caller.
+* **Reinforce API key security:** Virtual keys can be generated and deleted, and the caller never receives the provider API key.
 * **Attribute and control costs:** Requests made with a virtual key are attributed to its holder: a [user](#users), an [agent](#agents), or a [group](#groups).
 
 See [Virtual keys](/ai-access-management/virtual-keys/) to set up, create, and manage virtual keys.
