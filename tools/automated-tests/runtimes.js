@@ -168,6 +168,14 @@ export function licenseRequired(deploymentModel, product) {
   return !(product && LICENSE_EXEMPT_PRODUCTS.has(product));
 }
 
+export function runRequiresLicense(deploymentModels, products) {
+  return deploymentModels.some((deploymentModel) =>
+    products.length === 0
+      ? licenseRequired(deploymentModel)
+      : products.some((product) => licenseRequired(deploymentModel, product)),
+  );
+}
+
 export async function setupRuntime(runtimeConfig, docker) {
   const { deploymentModel, product } = runtimeConfig;
   await fetchImage(docker, runtimeConfig.imageName, log);
