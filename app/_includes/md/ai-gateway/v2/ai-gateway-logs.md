@@ -1,8 +1,4 @@
-{%- assign new_in_38 = "" -%}
-{%- if page.products contains 'gateway' -%}
-{%- capture new_in_38 %}{% new_in 3.8 %} {% endcapture -%}
-{%- endif %}
-{{site.base_gateway}} collects logs for [{{site.ai_gateway}} Policies](/ai-gateway/policies/) and [{{site.ai_gateway}} plugins](/plugins/?category=ai). This allows you to aggregate AI usage analytics across various providers.
+{{site.ai_gateway}} collects logs for [AI Policies](/ai-gateway/policies/). This allows you to aggregate AI usage analytics across various providers.
 
 Each log entry includes the following details:
 
@@ -28,7 +24,7 @@ rows:
     description: The total cost of the request (input and output cost).
   - property: "`ai.$PLUGIN_NAME.usage.time_per_token`"
     description: |
-      {{ new_in_38 }}The average time to generate an output token, in milliseconds.
+      The average time to generate an output token, in milliseconds.
   - property: "`ai.$PLUGIN_NAME.meta.request_model`"
     description:  The model used for the AI request.
   - property: "`ai.$PLUGIN_NAME.meta.provider_name`"
@@ -39,20 +35,20 @@ rows:
     description:  The unique identifier of the plugin.
   - property: "`ai.$PLUGIN_NAME.meta.llm_latency`"
     description: |
-      {{ new_in_38 }}The time, in milliseconds, it took the LLM provider to generate the full response.
+      The time, in milliseconds, it took the LLM provider to generate the full response.
   - property: "`ai.$PLUGIN_NAME.cache.cache_status`"
     description: |
-      {{ new_in_38 }}The cache status. This can be `Hit`, `Miss`, `Bypass` or `Refresh`.
+      The cache status. This can be `Hit`, `Miss`, `Bypass` or `Refresh`.
   - property: "`ai.$PLUGIN_NAME.cache.fetch_latency`"
     description: |
-      {{ new_in_38 }}The time, in milliseconds, it took to return a cache response.
+      The time, in milliseconds, it took to return a cache response.
   - property: "`ai.$PLUGIN_NAME.cache.embeddings_provider`"
     description: |
-      {{ new_in_38 }}For semantic caching, the provider used to generate the embeddings.
+      For semantic caching, the provider used to generate the embeddings.
   - property: "`ai.$PLUGIN_NAME.cache.embeddings_model`"
     description: |
-      {{ new_in_38 }}For semantic caching, the model used to generate the embeddings.
+      For semantic caching, the model used to generate the embeddings.
   - property: "`ai.$PLUGIN_NAME.cache.embeddings_latency`"
     description: |
-      {{ new_in_38 }}For semantic caching, the time taken to generate the embeddings.{% endtable %}
+      For semantic caching, the time taken to generate the embeddings.{% endtable %}
 <!--vale on-->

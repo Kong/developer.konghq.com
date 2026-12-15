@@ -345,7 +345,7 @@ Runtime logs from self-managed data planes do not appear on this page.
 
 ### {{site.ai_gateway}} logs
 
-{% include md/ai-gateway/ai-gateway-logs.md %}
+{% include md/ai-gateway/v2/ai-gateway-logs.md %}
 
 ## Explorer and {{site.ai_cost_management}}
 
