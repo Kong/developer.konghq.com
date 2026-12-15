@@ -600,6 +600,24 @@ To enable DPoP for OpenID Connect:
 
 See the [DPoP configuration example](/plugins/openid-connect/examples/dpop/) for more detail.
 
+#### DPoP nonces
+
+Set [`config.dpop_use_nonce`](/plugins/openid-connect/reference/#schema--config-dpop-use-nonce) to `true` to require a server-provided nonce in each DPoP proof, as described in [RFC 9449, section 9](https://www.rfc-editor.org/rfc/rfc9449#section-9).
+If a proof has no valid nonce, {{site.base_gateway}} rejects the request with a `401` response, an `error="use_dpop_nonce"` challenge, and a new nonce in the `DPoP-Nonce` response header.
+The client must send the request again with this nonce in a new proof.
+A nonce is valid for [`config.dpop_proof_lifetime`](/plugins/openid-connect/reference/#schema--config-dpop-proof-lifetime) seconds.
+
+{{site.base_gateway}} doesn't store nonces. It signs each nonce with the private key in [`config.client_jwk`](/plugins/openid-connect/reference/#schema--config-client-jwk), and accepts a nonce only if the same key verifies it.
+If `config.client_jwk` isn't set, {{site.base_gateway}} uses a default key:
+* In traditional mode with a database, all nodes share the default key that is stored in the database.
+* In DB-less and hybrid mode, each node generates its own default key in memory when it starts. A nonce from one node fails on all other nodes with `error="use_dpop_nonce"`, and all nonces of a node become invalid when the node restarts.
+
+{:.warning}
+> If you run more than one DB-less or hybrid mode data plane node, for example behind a load balancer or in {{site.konnect_short_name}}, and you enable `config.dpop_use_nonce`, set `config.client_jwk` to the same private JWK on every node.
+> If you set more than one [`config.client_id`](/plugins/openid-connect/reference/#schema--config-client-id), set the same key at each position in `config.client_jwk`, because {{site.base_gateway}} uses the key at the position of the selected client.
+>
+> {{site.base_gateway}} also uses this key for `private_key_jwt` client authentication. If the plugin authenticates to the IdP with `private_key_jwt`, the IdP must know the public part of the key. Otherwise, you can use a new key that only signs nonces, for example an `ES256` key.
+
 ## Multi-IdP support
 
 If your APIs serve clients that authenticate with different identity providers, the OIDC plugin can validate tokens from multiple issuers at the gateway layer, so backends don't need per-IdP logic.
