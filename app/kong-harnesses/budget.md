@@ -20,8 +20,7 @@ The `budget` command refreshes the budget numbers. It asks the gateway for your 
 
 When {{site.kong_harnesses}} sets up {{ site.claude_code }} 2.1.341 or later, it adds the Kong mod, a [{{ site.claude_code }} mod](https://code.claude.com/docs/en/plugins/mods/overview) that shows your budgets in each session:
 
-* The Kong chip in the footer shows the budget with the highest share spent.
-* Click the chip to open the Kong pane, which lists every budget with the share spent, the amount left, and when it resets.
+* Click the Kong chip in the footer to open the Kong pane, which lists your budgets.
   To close the pane, click the chip again or press Escape at an empty prompt.
 * Run `/budget` to print the same list in the conversation.
 
@@ -37,9 +36,13 @@ Budget numbers more than two minutes old, for example in an idle session, show t
 
 If the gateway doesn't serve budgets, the mod shows none.
 If a refresh fails, the mod keeps the last budget numbers and shows their age.
-With none saved, the pane says why:
+When the mod saves nothing, the pane says why:
 
-* The gateway refused the budget read. If your model requests fail too, the gateway refused your key or sign-in; run [`kong-harnesses doctor`](/kong-harnesses/doctor/) to find the cause. If they work, ask your administrator to fix the gateway's budget route; `kong-harnesses doctor` names what to check.
+* The gateway refused the budget read.
+  If your model requests fail too, the gateway refused your key or sign-in.
+  Run [`kong-harnesses doctor`](/kong-harnesses/doctor/) to find the cause.
+  If they work, ask your administrator to fix the gateway's budget route.
+  `kong-harnesses doctor` names what to check.
 * The gateway is unreachable. Run `kong-harnesses doctor` to find the cause.
 
 The mod doesn't load when Anthropic turns installed mods off remotely, or when your organization allows only its own mods.
