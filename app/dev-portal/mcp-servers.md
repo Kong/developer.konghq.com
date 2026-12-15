@@ -47,6 +47,7 @@ faqs:
 {{site.dev_portal}} can expose the APIs, pages, and documentation published to it as an MCP server, so AI agents can browse and use them on behalf of a developer. 
 The {{site.dev_portal}} MCP server respects the same authentication and access control that applies to the developer using it.
 This MCP server is separate from [{{site.ai_gateway}}'s MCP capabilities](/mcp/), which convert a Gateway API into an MCP server directly. 
+{{site.dev_portal}} also offers a [Dev Portal Agent](/dev-portal/portal-agent/), which is a conversational interface built on this same MCP server that lets a developer chat from {{site.dev_portal}} directly, instead of connecting their own external agent.
 
 As you publish new APIs, pages, and documentation to your {{site.dev_portal}}, the {{site.dev_portal}} MCP server will always be automatically up-to-date with your latest changes.
 
