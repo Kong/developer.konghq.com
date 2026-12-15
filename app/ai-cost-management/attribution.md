@@ -473,8 +473,12 @@ To [map headers to tags](#map-headers-to-tags):
 
 Saving replaces the header mappings and prefixes on every {{site.ai_gateway}} that has the attribution plugin.
 If an {{site.ai_gateway}} doesn't have the attribution plugin, saving skips it.
-To install the plugin with these mappings, go to the **Gateways** tab, click the action menu icon next to the gateway, and click **Install**.
-Add the same header mappings and prefixes, then click **Install plugin**.
+To install the plugin with these mappings:
+1. Click the **Gateways** tab.
+1. Click the action menu icon next to the gateway.
+1. Click **Install**.
+1. Add the same header mappings and prefixes.
+1. Click **Install plugin**.
 
 The **Attribution** page has two more tabs:
 * **Cost tags** maps your own request headers and header prefixes to tags on every {{site.ai_gateway}} that has the attribution plugin, and lists the standard tags in the **Tag catalog**.
