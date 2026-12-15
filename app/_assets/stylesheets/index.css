@@ -1223,6 +1223,7 @@ dialog.expandable-image-dialog.is-open::backdrop {
    The strip ends on a copy of "build?" so the loop restarts without a jump. */
 .hero-word-swap {
   display: inline-block;
+  height: 84px;
   height: 1lh;
   vertical-align: top;
   text-align: left;
