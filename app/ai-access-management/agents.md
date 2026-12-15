@@ -353,11 +353,7 @@ You can also add an access rule from the model's page, instead of from the agent
 A call that doesn't match any rule is denied, so if the only rule on a model allows one agent, only that agent can call the model.
 Another rule that allows other users or agents, like a rule for a group, still lets them call the model, unless a deny rule matches them.
 
-<<<<<<< HEAD
-Access rules need an [auth strategy](#authorize-an-agent-to-call-ai-gateway-resources) on the model that uses **Kong Identity**, so that the gateway looks up the agent identity.
-=======
 Principal ACL rules need an [auth strategy](#authorize-an-agent-to-call-ai-gateway-resources) on the model that looks up the agent identity in {{site.identity}}: either **{{site.identity}}**, or **External auth server** with **Use principal lookup** enabled. Find the agent's ID on its details page in **Access Management** > **Agents**.
->>>>>>> e33038788 (move access ruel to the concepts page)
 
 {% navtabs "restrict-model-to-agent" %}
 {% navtab "UI" %}
