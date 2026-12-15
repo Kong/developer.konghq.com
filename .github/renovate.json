@@ -3,6 +3,7 @@
         "config:recommended"
     ],
     "schedule": "every weekend",
+    "minimumReleaseAge": "7 days",
     "bundler": {
         "enabled": true
     },
