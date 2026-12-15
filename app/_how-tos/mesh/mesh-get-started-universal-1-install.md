@@ -54,6 +54,7 @@ export KONG_MESH_DEMO_DIR="$PWD/kong-mesh-demo"
 mkdir -p "$KONG_MESH_DEMO_DIR"
 chmod 755 "$KONG_MESH_DEMO_DIR"
 ```
+{: data-test-step="block" }
 
 `chmod` lets the unprivileged user that runs `kuma-dp` inside each container read the files.
 
@@ -67,6 +68,7 @@ docker network create \
   --gateway 172.18.78.254 \
   kong-mesh-demo
 ```
+{: data-test-step="block" }
 
 `--gateway` moves the network's gateway to `172.18.78.254`. Without it, Docker takes
 `172.18.78.1`, the address the control plane runs on.
@@ -89,6 +91,7 @@ mv kong-mesh-*/bin/* /usr/local/bin/
 useradd --uid 5678 --user-group kuma-dp
 EOF
 ```
+{: data-test-step="block" }
 
 The script performs the following actions:
 * Installs `curl` and `iptables`
@@ -116,6 +119,7 @@ networking:
       protocol: http
 EOF
 ```
+{: data-test-step="block" }
 {% endraw %}
 
 `kuma-dp` substitutes each placeholder from a matching `--dataplane-var` flag, so one file can
@@ -139,5 +143,6 @@ redirect:
     enabled: true
 EOF
 ```
+{: data-test-step="block" }
 `kumaDPUser` names the user whose traffic isn't redirected, and
 `redirect.dns.enabled` sends DNS lookups to the sidecar's DNS proxy so mesh hostnames resolve.

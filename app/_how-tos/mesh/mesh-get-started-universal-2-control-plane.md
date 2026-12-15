@@ -45,6 +45,7 @@ docker run \
   --volume "$KONG_MESH_DEMO_DIR:/demo" \
   kong/kuma-cp:{{page.latest_release.version}} run
 ```
+{: data-test-step="block" }
 
 The control plane defaults to `mode: zone` with an in-memory store, which is what a single-node
 demo wants. In a real deployment, use PostgreSQL. For more information, see
@@ -74,6 +75,7 @@ export KONG_MESH_ADMIN_TOKEN="$(
     | base64 -d
 )"
 ```
+{: data-test-step="block" data-test-retry-count="6" }
 
 `sed` extracts the secret's base64-encoded `data` field, which `base64` decodes into the token.
 If `KONG_MESH_ADMIN_TOKEN` is empty, the control plane is still starting: wait a few seconds and
@@ -89,6 +91,7 @@ with `--control-plane-token`.
    ```sh
    export KONG_MESH_CP=http://127.0.0.1:25681
    ```
+   {: data-test-step="block" }
 
 1. Pass both flags to list the control plane's resource types:
 
@@ -97,6 +100,7 @@ with `--control-plane-token`.
      --control-plane-url "$KONG_MESH_CP" \
      --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
    The command lists every resource type this control plane serves.
 
@@ -109,3 +113,4 @@ kongctl get mesh meshes \
   --control-plane-url "$KONG_MESH_CP" \
   --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
 ```
+{: data-test-step="block" }

@@ -9,6 +9,7 @@ description: Use Terraform to create a {{site.mesh_product_name}} 3.x global con
   a Kubernetes zone, create a mesh, and verify identity-based traffic permissions.
 products:
 - mesh
+automated_tests: false
 works_on:
 - konnect
 tools:

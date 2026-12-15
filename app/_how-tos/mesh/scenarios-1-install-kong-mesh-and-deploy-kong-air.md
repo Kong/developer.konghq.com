@@ -11,6 +11,7 @@ tools:
   - kongctl
 products:
   - mesh
+automated_tests: false
 works_on:
   - konnect
 tags:

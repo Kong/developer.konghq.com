@@ -20,6 +20,7 @@ min_version:
 
 products:
   - mesh
+automated_tests: false
 
 works_on:
   - konnect

@@ -77,6 +77,7 @@ Follow the same steps as for the `kv` service to configure the container for the
      --workload demo-app \
      --valid-for 24h > "$KONG_MESH_DEMO_DIR/token-demo-app"
    ```
+   {: data-test-step="block" }
 
 1. Start the container and include the `kv` URL:
    ```sh
@@ -92,12 +93,14 @@ Follow the same steps as for the `kv` service to configure the container for the
      --env APP_VERSION=v1 \
      ghcr.io/kumahq/kuma-counter-demo:debian-slim
    ```
+   {: data-test-step="block" }
 
 1. Install the sidecar binaries:
 
    ```sh
    docker exec kong-mesh-demo-app sh /demo/setup-sidecar.sh
    ```
+   {: data-test-step="block" }
 
 1. Install the transparent proxy:
 
@@ -106,6 +109,7 @@ Follow the same steps as for the `kv` service to configure the container for the
      kumactl install transparent-proxy \
        --config /demo/transparent-proxy.yaml
    ```
+   {: data-test-step="block" }
 
 ## Write the demo app's Dataplane
 
@@ -133,6 +137,7 @@ networking:
             kuma.io/display-name: kv
 EOF
 ```
+{: data-test-step="block" }
 
 ## Start the sidecar
 
@@ -148,14 +153,18 @@ docker exec --detach kong-mesh-demo-app sh -c '
     --transparent-proxy-config /demo/transparent-proxy.yaml \
     > /demo/logs-demo-app.log 2>&1'
 ```
+{: data-test-step="block" }
 
 ## Validate
 
 1. Increment the counter through the published port:
 
-   ```sh
-   curl -XPOST http://127.0.0.1:25050/api/counter
-   ```
+   {% validation request-check %}
+   url: /api/counter
+   on_prem_url: 'http://127.0.0.1:25050'
+   method: POST
+   status_code: 200
+   {% endvalidation %}
 
    The response looks like this:
 
@@ -168,8 +177,12 @@ docker exec --detach kong-mesh-demo-app sh -c '
 
 1. Check that both workloads are now in the mesh:
 
-   ```sh
-   kongctl inspect mesh dataplanes \
-     --control-plane-url "$KONG_MESH_CP" \
-     --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
-   ```
+   {% validation custom-command %}
+   command: |
+     kongctl inspect mesh dataplanes \
+       --control-plane-url "$KONG_MESH_CP" \
+       --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
+   expected:
+     return_code: 0
+   render_output: false
+   {% endvalidation %}

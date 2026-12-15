@@ -39,18 +39,21 @@ cleanup:
         ```sh
         docker rm --force kong-mesh-demo-app kong-mesh-demo-kv kong-mesh-demo-control-plane
         ```
+        {: data-test-cleanup="block" }
 
         Remove the Docker network:
 
         ```sh
         docker network rm kong-mesh-demo
         ```
+        {: data-test-cleanup="block" }
 
         Remove the working directory:
 
         ```sh
         rm -rf "$KONG_MESH_DEMO_DIR"
         ```
+        {: data-test-cleanup="block" }
 min_version:
   mesh: '3.0'
 ---
@@ -84,6 +87,7 @@ applies to them.
          meshTrustCreation: Enabled
    EOF
    ```
+   {: data-test-step="block" }
 
    In this example:
    * `selector.dataplane: {}` matches every proxy in the mesh. 
@@ -97,6 +101,7 @@ applies to them.
      --control-plane-url "$KONG_MESH_CP" \
      --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
    ```
+   {: data-test-step="block" }
 
    `status.conditions` should report `Provider`, `MeshTrustCreated` and `Ready` as true, and
    `status.trustDomain` shows the domain issuance is pinned to.
@@ -108,6 +113,7 @@ applies to them.
      --control-plane-url "$KONG_MESH_CP" \
      --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
    ```
+   {: data-test-step="block" }
 
 ## Confirm that traffic is denied
 
@@ -117,6 +123,7 @@ applies to them.
    ```sh
    docker exec kong-mesh-demo-app curl -s -XPOST http://127.0.0.1:5050/api/counter
    ```
+   {: data-test-step="block" }
 
    The request fails. Proxies now have identities, so `MeshTrafficPermission` applies, and no
    permission exists yet, so the `kv` proxy rejects the call from `demo-app`.
@@ -126,6 +133,7 @@ applies to them.
    ```sh
    curl -XPOST http://127.0.0.1:25050/api/counter
    ```
+   {: data-test-step="block" }
 
    This request also fails. Inbounds are `Strict` unless a [MeshTLS](/mesh/policies/meshtls/)
    policy says otherwise, so the `demo-app` proxy rejects plaintext from outside the mesh.
@@ -154,6 +162,7 @@ spec:
               value: spiffe://default.mesh.local/workload/demo-app
 EOF
 ```
+{: data-test-step="block" }
 
 ## Inspect the applied policy
 
@@ -164,6 +173,7 @@ EOF
      --control-plane-url "$KONG_MESH_CP" \
      --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
    ```
+   {: data-test-step="block" }
 
 1. Check which proxies the policy matches:
 
@@ -172,6 +182,7 @@ EOF
      --control-plane-url "$KONG_MESH_CP" \
      --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
    ```
+   {: data-test-step="block" }
 
 To let traffic from outside the mesh reach the demo application, see
 [Application ingress](/mesh/application-ingress/).
@@ -183,6 +194,7 @@ To let traffic from outside the mesh reach the demo application, see
    ```sh
    docker exec kong-mesh-demo-app curl -s -XPOST http://127.0.0.1:5050/api/counter
    ```
+   {: data-test-step="block" }
 
    The response returns the incremented counter and the `local-demo-zone` zone name. The
    application reached `kv` over mTLS, and the `kv` proxy admitted it because `demo-app`'s SPIFFE
@@ -196,6 +208,7 @@ To let traffic from outside the mesh reach the demo application, see
    ```sh
    curl -XPOST http://127.0.0.1:25050/api/counter
    ```
+   {: data-test-step="block" }
 
    It still fails: `curl` presents no mesh identity, and the inbound is `Strict`. Traffic between
    the two workloads is encrypted and authorized, and traffic from outside the mesh isn't admitted.
