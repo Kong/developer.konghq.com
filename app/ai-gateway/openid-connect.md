@@ -975,7 +975,7 @@ A nonce is valid for [`config.dpop_proof_lifetime`](/plugins/openid-connect/refe
 
 {{site.ai_gateway}} doesn't store nonces. It signs each nonce with the private key in [`config.client_jwk`](/plugins/openid-connect/reference/#schema--config-client-jwk), and accepts a nonce only if the same key verifies it.
 If `config.client_jwk` isn't set, each data plane node generates its own default key in memory when it starts.
-A nonce from one node then fails on all other nodes with `error="use_dpop_nonce"`, and all nonces of a node become invalid when the node restarts.
+A nonce from one node then fails on all other nodes with `error="invalid_dpop_proof"` and a new nonce, and all nonces of a node become invalid when the node restarts.
 
 {:.warning}
 > If you enable `config.dpop_use_nonce`, set `config.client_jwk` in the auth strategy. With more than one data plane node, for example behind a load balancer, this is the only way for all nodes to accept the same nonces.
