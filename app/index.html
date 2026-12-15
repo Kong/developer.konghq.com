@@ -211,7 +211,7 @@ edit_and_issue_links: false
         </div>
 
         <!-- CLI terminal cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             {%- for cli in agents.cli_cards -%}
             {%- assign cli_id = "hp-cli-" | append: forloop.index -%}
             <div class="card flex-col gap-0 overflow-hidden">
@@ -236,9 +236,9 @@ edit_and_issue_links: false
                 </div>
                 <pre class="bg-code-block m-0 px-4 py-4 whitespace-pre-wrap break-word border-0 rounded-none flex-1"><code class="bg-transparent border-0 p-0 text-xs"><span class="text-terciary"># {{ cli.description }}</span>
 
-<span class="text-links font-bold" aria-hidden="true">$</span> {{ cli.install }}
-<span class="text-links font-bold" aria-hidden="true">$</span> {{ cli.command }}<span id="{{ cli_id }}" class="sr-only" aria-hidden="true">{{ cli.install }}
-{{ cli.command }}</span></code></pre>
+{% for line in cli.install %}<span class="text-links font-bold" aria-hidden="true">$</span> {{ line }}
+{% endfor %}<span class="text-links font-bold" aria-hidden="true">$</span> {{ cli.command }}<span id="{{ cli_id }}" class="sr-only" aria-hidden="true">{% for line in cli.install %}{{ line }}
+{% endfor %}{{ cli.command }}</span></code></pre>
                 <div class="flex flex-col w-full text-sm border-t border-primary">
                     <a href="{{ cli.docs_url }}" class="flex justify-between px-5 py-3 text-primary hover:bg-hover-component/30 hover:no-underline no-icon">View docs<span class="card__arrow">&rarr;</span></a>
                 </div>
