@@ -161,6 +161,10 @@ formats:
 
 {% include_cached md/ai-gateway/v2/guardrail-continue-on-detection.md name=page.name logs_detection=true %}
 
+## Batch files and batch jobs
+
+{% include_cached md/ai-gateway/v2/guardrail-batch-files.md name=page.name guarding_mode=true external=true %}
+
 ## Best practices
 
 The following configuration guidance helps ensure effective content safety enforcement:

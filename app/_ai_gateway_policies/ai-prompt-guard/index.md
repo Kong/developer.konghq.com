@@ -102,6 +102,10 @@ formats:
   - kongctl
 {% endentity_example %}
 
+## Batch files and batch jobs
+
+{% include_cached md/ai-gateway/v2/guardrail-batch-files.md name=page.name %}
+
 ## Best practices
 
 Configure the AI Prompt Guard Policy to detect hidden unicode characters that attackers commonly use to embed malicious instructions in user input:

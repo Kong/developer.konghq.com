@@ -235,6 +235,10 @@ Two other fields change how the Policy blocks violations:
 {:.warning}
 > Setting `stop_on_error: false` means an outage in the NeMo Guardrails service silently disables your safety rails. Only disable it when availability matters more than enforcement.
 
+## Batch files and batch jobs
+
+{% include_cached md/ai-gateway/v2/guardrail-batch-files.md name=page.name guarding_mode=true external=true no_modes=true %}
+
 ## Logging
 
 The AI NVIDIA NeMo Guardrail Policy emits structured log data for every check it runs, under `ai.proxy.nvidia-nemo-guardrail` in the request log. For the full list of log fields, see the [{{site.ai_gateway}} audit log reference](/ai-gateway/ai-audit-log-reference/#ai-nvidia-nemo-guardrail-logs).

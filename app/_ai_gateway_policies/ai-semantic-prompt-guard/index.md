@@ -125,6 +125,10 @@ formats:
 
 {% include_cached md/ai-gateway/v2/guardrail-continue-on-detection.md name=page.name logs_detection=true %}
 
+## Batch files and batch jobs
+
+{% include_cached md/ai-gateway/v2/guardrail-batch-files.md name=page.name %}
+
 ## Policy scope
 
 Don't apply the {{page.name}} Policy to the AI Model that serves its own embedding requests.

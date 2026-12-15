@@ -99,6 +99,10 @@ formats:
 
 {% include_cached md/ai-gateway/v2/guardrail-continue-on-detection.md name=page.name logs_detection=true %}
 
+## Batch files and batch jobs
+
+{% include_cached md/ai-gateway/v2/guardrail-batch-files.md name=page.name guarding_mode=true external=true %}
+
 ## TLS verification
 
 [`config.ssl_verify`](/ai-gateway/policies/ai-azure-content-safety/reference/#schema--config-ssl-verify) is enabled by default. The AI Azure Content Safety Policy verifies the TLS certificate when connecting to the Azure Content Safety service. To disable this, set `ssl_verify: false`.
