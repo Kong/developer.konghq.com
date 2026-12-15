@@ -195,7 +195,7 @@ When you create or change an access rule, {{site.ai_gateway}} applies it as foll
 
 To control access per resource instead, set an ACL on the resource itself. You don't need the AI Access Policy Engine for this, but you still need an auth strategy on the resource, because {{site.ai_gateway}} evaluates ACLs after it identifies the caller:
 
-* **Models and MCP servers:** Set `access.acls` with the API. See [CEL-based ACLs](/ai-gateway/entities/ai-model/#cel-based-acls). The {{site.konnect_short_name}} UI lists existing ACLs as rules marked **CEL**, but it adds new rules as access rules.
+* **Models and MCP servers:** See [Restrict a model to an agent](#restrict-a-model-to-an-agent) for an example, or set `access.acls` with the API. See [CEL-based ACLs](/ai-gateway/entities/ai-model/#cel-based-acls).
 * **[AI Agents](/ai-gateway/entities/ai-agent/):** Access rules don't cover AI Agents. Use an ACL on the AI Agent, or the [ACL AI Policy](/ai-gateway/policies/acl/). See [AI Agent access control](/ai-gateway/entities/ai-agent/#access-control).
 
 ## Spend limit
@@ -431,7 +431,7 @@ Access rules need an [auth strategy](#authorize-an-agent-to-call-ai-gateway-reso
 1. In the {{site.konnect_short_name}} sidebar, click **Models**.
 1. Click the model.
 1. From the **Actions** dropdown menu, select "Edit".
-1. In the **Policies** section, click **Add access rule**. If the model already has access rules, click **Add**.
+1. In the **Policies** section, click **Add access rule** (or **Add**, if the model already has access rules). 
 1. From the **Applies to** dropdown menu, select "Agent".
 1. From the **Agent** dropdown menu, select the agent identity.
 1. In the **Effect** section, select **Allow**.
