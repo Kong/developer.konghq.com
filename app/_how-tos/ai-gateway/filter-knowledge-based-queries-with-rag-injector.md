@@ -46,9 +46,9 @@ tools:
 
 prereqs:
   inline:
-    - title: OpenAI API key
-      include_content: md/ai-gateway/v2/prereqs/openai-kongctl
-      icon_url: /assets/icons/openai.svg
+    - title: Mistral API key
+      include_content: md/ai-gateway/v2/prereqs/mistral-kongctl
+      icon_url: /assets/icons/mistral.svg
     - title: Redis Stack
       include_content: md/ai-gateway/v2/prereqs/redis-stack
       icon_url: /assets/icons/redis.svg
@@ -79,20 +79,22 @@ search_aliases:
 
 ## Create the AI Model Provider, AI RAG Injector Policy, and AI Model
 
-Create an [AI Model Provider](/ai-gateway/entities/ai-model-provider/) that stores your OpenAI credentials, an [AI Model](/ai-gateway/entities/ai-model/) that clients send requests to, and an [AI RAG Injector Policy](/ai-gateway/policies/ai-rag-injector/) that adds the retrieved content to each prompt.
+Create an [AI Model Provider](/ai-gateway/entities/ai-model-provider/) that stores your Mistral credentials, an [AI Model](/ai-gateway/entities/ai-model/) that clients send requests to, and an [AI RAG Injector Policy](/ai-gateway/policies/ai-rag-injector/) that adds the retrieved content to each prompt.
+
+The Policy's `inject_template` is the prompt that the model receives. {{site.ai_gateway}} replaces `<CONTEXT>` with the retrieved chunks and `<PROMPT>` with the user's question.
 
 {% entity_examples %}
 ai_gateway_model_providers:
-  - ref: generic-openai
-    name: generic-openai
+  - ref: generic-mistral
+    name: generic-mistral
     ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
-    type: openai
+    type: mistral
     config:
       auth:
         type: basic
         headers:
           - name: Authorization
-            value: !secret {source: !env OPENAI_AUTH_HEADER}
+            value: !secret {source: !env MISTRAL_AUTH_HEADER}
 ai_gateway_policies:
   - ref: finance-rag
     name: finance-rag
@@ -104,7 +106,7 @@ ai_gateway_policies:
     config:
       vectordb_namespace: finance_reports
       inject_template: |
-        Use the following context to answer the question. If the context doesn't contain relevant information, say so.
+        Use the following context to answer the question. Include all relevant figures from the context and report them as written. Don't draw conclusions that the context doesn't state. If the context doesn't contain relevant information, say so.
         Context:
         <CONTEXT>
         Question: <PROMPT>
@@ -112,21 +114,21 @@ ai_gateway_policies:
       embeddings:
         auth:
           header_name: Authorization
-          header_value: !env OPENAI_AUTH_HEADER
+          header_value: !env MISTRAL_AUTH_HEADER
         model:
-          provider: openai
-          name: text-embedding-3-large
+          provider: mistral
+          name: mistral-embed
       vectordb:
         strategy: redis
         redis:
           host: !env REDIS_HOST
           port: 6379
         distance_metric: cosine
-        dimensions: 3072
+        dimensions: 1024
 ai_gateway_models:
-  - ref: finance-gpt-4o
-    display_name: finance-gpt-4o
-    name: finance-gpt-4o
+  - ref: finance-mistral-small
+    display_name: finance-mistral-small
+    name: finance-mistral-small
     ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
     type: model
     enabled: true
@@ -138,14 +140,15 @@ ai_gateway_models:
         model:
           body_param: model
           values:
-            - finance-gpt-4o
+            - finance-mistral-small
     capabilities: [generate]
     policies: [ !ref finance-rag#name ]
     targets:
-      - name: gpt-4o
-        provider: generic-openai
+      - name: mistral-small-latest
+        provider: generic-mistral
         config:
-          type: openai
+          type: mistral
+          format: openai
 {% endentity_examples %}
 
 The Policy reads chunks from the Redis keys that start with `finance_reports:`, which come from the `vectordb_namespace` setting.
@@ -197,7 +200,7 @@ command: |
   import requests
 
   NAMESPACE = "finance_reports"
-  EMBEDDING_MODEL = "text-embedding-3-large"
+  EMBEDDING_MODEL = "mistral-embed"
 
   CHUNKS = [
       {
@@ -246,8 +249,8 @@ command: |
 
   # Generate one embedding for each chunk
   response = requests.post(
-      "https://api.openai.com/v1/embeddings",
-      headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]},
+      "https://api.mistral.ai/v1/embeddings",
+      headers={"Authorization": "Bearer " + os.environ["MISTRAL_API_KEY"]},
       json={"model": EMBEDDING_MODEL, "input": [c["text"] for c in CHUNKS]},
   )
   response.raise_for_status()
@@ -342,7 +345,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  model: finance-gpt-4o
+  model: finance-mistral-small
   messages:
     - role: user
       content: What were our financial results?
@@ -359,13 +362,23 @@ status_code: 200
 The response looks like the following:
 
 ```text
-The financial results mentioned in the context include:
+Our financial results included the following:
 
-- Q3 2024: Revenue of $2.0 billion with 12% year-over-year growth, and an operating margin of 21%.
-- Q4 2024: Revenue of $2.3 billion, reflecting a 15% year-over-year increase, and an improved operating margin of 24%.
-- Full-year 2024: Revenue of $8.7 billion, representing 20% growth.
+**Q3 2024:**
+- Revenue: $2.0B (12% year-over-year growth)
+- Operating margin: 21%
+- International markets contributed 35% of total revenue
 
-Additionally, the company expanded into five new markets, launched seven major product updates, and approved a $600 million share buyback program.
+**Q4 2024:**
+- Revenue: $2.3B (15% year-over-year growth)
+- Operating margin: 24% (up from 21% in Q3)
+- Key drivers: Strong enterprise sales and improved operational efficiency
+
+**2024 Annual Report:**
+- Full-year revenue: $8.7B (20% growth)
+- Expansion into five new markets
+- Seven major product updates
+- Board approved a $600M share buyback program
 ```
 {:.no-copy-code}
 
@@ -381,7 +394,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  model: finance-gpt-4o
+  model: finance-mistral-small
   messages:
     - role: user
       content: Summarize our financial performance
@@ -398,7 +411,22 @@ status_code: 200
 The response looks like the following:
 
 ```text
-The financial performance for the full year of 2024 showed strong growth, with revenue totaling $8.7 billion, representing a 20% increase. During Q4 2024, revenue increased by 15% year-over-year to $2.3 billion, and the operating margin improved to 24%, up from 21% in Q3. Key factors contributing to these results were strong enterprise sales and improved operational efficiency. Throughout the year, the company expanded into five new markets and introduced seven major product updates. Additionally, the board approved a $600 million share buyback program.
+Here is the summary of the financial performance based on the provided context:
+
+**Q3 2024 Financial Results:**
+- Revenue: $2.0B (12% year-over-year growth)
+- Operating margin: 21%
+- International markets contributed 35% of total revenue.
+
+**Q4 2024 Financial Results:**
+- Revenue: $2.3B (15% year-over-year growth)
+- Operating margin: 24% (up from 21% in Q3)
+- Key drivers: Strong enterprise sales and improved operational efficiency.
+
+**2024 Annual Report:**
+- Full-year revenue: $8.7B (20% growth)
+- Expansion: Entered five new markets and launched seven major product updates.
+- Share buyback program: Approved $600M.
 ```
 {:.no-copy-code}
 
@@ -415,7 +443,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  model: finance-gpt-4o
+  model: finance-mistral-small
   messages:
     - role: user
       content: Show quarterly performance trends
@@ -471,7 +499,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  model: finance-gpt-4o
+  model: finance-mistral-small
   messages:
     - role: user
       content: Compare our quarterly results for 2024
@@ -495,27 +523,26 @@ status_code: 200
 The response looks like the following:
 
 ```text
-The context does not provide detailed information on all quarterly results for 2024, so a full comparison across all quarters cannot be made. However, based on the available information for Q3 and Q4 2024:
+Here are the quarterly results for 2024 as provided in the context:
 
-- **Revenue**: 
-  - Q3 2024: Revenue was $2.0 billion, showing a 12% year-over-year growth.
-  - Q4 2024: Revenue increased to $2.3 billion, with a 15% year-over-year growth.
+**Q4 2024:**
+- Revenue: $2.3B (15% year-over-year increase)
+- Operating margin: 24% (up from 21% in Q3)
+- Key drivers: Strong enterprise sales and improved operational efficiency
 
-- **Operating Margin**:
-  - Q3 2024: The operating margin was 21%.
-  - Q4 2024: The operating margin improved to 24%.
-
-Thus, from Q3 to Q4 2024, there was an increase in both revenue and operating margin, indicating improved financial performance in Q4.
+**Q3 2024:**
+- Revenue: $2.0B (12% year-over-year growth)
+- Operating margin: 21% (held steady)
+- International markets contributed 35% of total revenue
 ```
 {:.no-copy-code}
 
 ## Control how the Policy handles invalid filters
 
-The `filter_mode` and `stop_on_filter_error` settings control what happens when a filter can't be parsed, for example because it uses an unknown field or has no `andAll` wrapper.
+The `filter_mode` and `stop_on_filter_error` settings control what happens when a filter can't be parsed, for example because it uses an unknown field or is missing the `andAll` wrapper.
 Set them in the Policy configuration, or override them for a single request in the `ai-rag-injector` object.
 
-* `compatible`: The Policy ignores the invalid filter and retrieves chunks without filtering.
-  This is the default.
+* `compatible`: The default. The Policy ignores the invalid filter and retrieves chunks without filtering.
 * `strict`: The Policy rejects the request.
 
 This request sets `filter_mode` to `strict` and sends a filter without the `andAll` wrapper:
@@ -527,7 +554,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  model: finance-gpt-4o
+  model: finance-mistral-small
   messages:
     - role: user
       content: Show me reports

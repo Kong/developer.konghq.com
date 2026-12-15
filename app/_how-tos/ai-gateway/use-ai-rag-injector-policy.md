@@ -44,9 +44,9 @@ tools:
 
 prereqs:
   inline:
-    - title: OpenAI API key
-      include_content: md/ai-gateway/v2/prereqs/openai-kongctl
-      icon_url: /assets/icons/openai.svg
+    - title: Mistral API key
+      include_content: md/ai-gateway/v2/prereqs/mistral-kongctl
+      icon_url: /assets/icons/mistral.svg
     - title: Redis Stack
       include_content: md/ai-gateway/v2/prereqs/redis-stack
       icon_url: /assets/icons/redis.svg
@@ -70,20 +70,23 @@ cleanup:
 
 ## Create the AI Model Provider, AI RAG Injector Policy, and AI Model
 
-Create an [AI Model Provider](/ai-gateway/entities/ai-model-provider/) that stores your OpenAI credentials, an [AI Model](/ai-gateway/entities/ai-model/) that clients send requests to, and an [AI RAG Injector Policy](/ai-gateway/policies/ai-rag-injector/) that adds the retrieved content to each prompt.
+Create an [AI Model Provider](/ai-gateway/entities/ai-model-provider/) that stores your Mistral credentials, an [AI Model](/ai-gateway/entities/ai-model/) that clients send requests to, and an [AI RAG Injector Policy](/ai-gateway/policies/ai-rag-injector/) that adds the retrieved content to each prompt.
+
+The Policy's `inject_template` is the prompt that the model receives. {{site.ai_gateway}} replaces `<CONTEXT>` with the retrieved chunks and `<PROMPT>` with the user's question.
+The `vectordb.dimensions` value must match the embedding model, and `mistral-embed` produces 1024 dimensions.
 
 {% entity_examples %}
 ai_gateway_model_providers:
-  - ref: generic-openai
-    name: generic-openai
+  - ref: generic-mistral
+    name: generic-mistral
     ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
-    type: openai
+    type: mistral
     config:
       auth:
         type: basic
         headers:
           - name: Authorization
-            value: !secret {source: !env OPENAI_AUTH_HEADER}
+            value: !secret {source: !env MISTRAL_AUTH_HEADER}
 ai_gateway_policies:
   - ref: compliance-rag
     name: compliance-rag
@@ -104,21 +107,21 @@ ai_gateway_policies:
       embeddings:
         auth:
           header_name: Authorization
-          header_value: !env OPENAI_AUTH_HEADER
+          header_value: !env MISTRAL_AUTH_HEADER
         model:
-          provider: openai
-          name: text-embedding-3-large
+          provider: mistral
+          name: mistral-embed
       vectordb:
         strategy: redis
         redis:
           host: !env REDIS_HOST
           port: 6379
         distance_metric: cosine
-        dimensions: 3072
+        dimensions: 1024
 ai_gateway_models:
-  - ref: rag-gpt-4o
-    display_name: rag-gpt-4o
-    name: rag-gpt-4o
+  - ref: rag-mistral-small
+    display_name: rag-mistral-small
+    name: rag-mistral-small
     ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
     type: model
     enabled: true
@@ -130,65 +133,30 @@ ai_gateway_models:
         model:
           body_param: model
           values:
-            - rag-gpt-4o
+            - rag-mistral-small
     capabilities: [generate]
     policies: [ !ref compliance-rag#name ]
     targets:
-      - name: gpt-4o
-        provider: generic-openai
+      - name: mistral-small-latest
+        provider: generic-mistral
         config:
-          type: openai
+          type: mistral
+          format: openai
 {% endentity_examples %}
 
-In this example, the Policy uses the following settings:
+## Ingest content into Redis
 
-* `vectordb_namespace`: The name of the knowledge base in Redis.
-  The Policy searches the Redis index `idx:vss_compliance_policies` and the keys that start with `compliance_policies:`.
-* `inject_template`: The prompt that {{site.ai_gateway}} sends to OpenAI.
-  {{site.ai_gateway}} replaces `<CONTEXT>` with the retrieved chunks and `<PROMPT>` with the user's question.
-* `vectordb.dimensions`: The size of the vectors.
-  The value must match the embedding model, and `text-embedding-3-large` produces 3072 dimensions by default.
+The Policy only reads from Redis, and {{site.ai_gateway}} doesn't expose an endpoint for ingesting content, so you write chunks to Redis with a script.
+The Policy retrieves a chunk only if the script uses the same `vectordb_namespace`, embedding model, vector size, and distance metric as the Policy.
+If an existing index doesn't match the Policy configuration, the Policy drops and recreates it.
 
-## Understand how content gets into Redis
-
-The AI RAG Injector Policy reads from the vector database at request time, and it doesn't write to it.
-{{site.ai_gateway}} doesn't expose an endpoint for ingesting content, so you write chunks to Redis yourself.
-
-The Policy retrieves your chunks only when the following values on the ingestion side match the Policy configuration:
-
-<!-- vale off -->
-{% table %}
-columns:
-  - title: Ingestion script
-    key: script
-  - title: Policy setting
-    key: policy
-rows:
-  - script: The Redis host and port
-    policy: "`vectordb.redis.host` and `vectordb.redis.port`"
-  - script: "The index name `idx:vss_<NAMESPACE>` and the key prefix `<NAMESPACE>:`"
-    policy: "`vectordb_namespace`"
-  - script: The embedding model
-    policy: "`embeddings.model`"
-  - script: The vector size and distance metric
-    policy: "`vectordb.dimensions` and `vectordb.distance_metric`"
-{% endtable %}
-<!-- vale on -->
-
-The Policy creates the Redis index the first time it searches, and it indexes any chunks that are already in Redis under the namespace prefix.
-If an existing index doesn't match the Policy configuration, for example because the dimensions differ, the Policy drops and recreates it.
-The following ingestion script also creates the index, so the index is in place before the first request.
-
-The script stores each chunk as a JSON document with the following fields:
+The following script splits the document into chunks with `langchain_text_splitters`, generates an embedding for each chunk with Mistral, and writes each chunk to Redis as a JSON document with these fields:
 
 * `payload.text`: The chunk text that the Policy injects into the prompt.
 * `vector`: The embedding of the chunk.
 * `metadata.collection`: The [collection](/ai-gateway/policies/ai-rag-injector/#collections) the chunk belongs to.
   The default collection is named `default`.
 
-## Ingest content into Redis
-
-Create a script that splits the document into chunks with `langchain_text_splitters`, generates an embedding for each chunk with OpenAI, and writes the chunks to Redis.
 If your documents are structured data other than plain text, see the [LangChain text splitters documentation](https://python.langchain.com/docs/concepts/text_splitters/).
 
 <!-- vale off -->
@@ -203,8 +171,8 @@ command: |
   from langchain_text_splitters import RecursiveCharacterTextSplitter
 
   NAMESPACE = "compliance_policies"
-  DIMENSIONS = 3072
-  EMBEDDING_MODEL = "text-embedding-3-large"
+  DIMENSIONS = 1024
+  EMBEDDING_MODEL = "mistral-embed"
 
   TEXT = """
   Acme Corp. Travel Policy
@@ -238,8 +206,8 @@ command: |
 
   # Generate one embedding for each chunk
   response = requests.post(
-      "https://api.openai.com/v1/embeddings",
-      headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]},
+      "https://api.mistral.ai/v1/embeddings",
+      headers={"Authorization": "Bearer " + os.environ["MISTRAL_API_KEY"]},
       json={"model": EMBEDDING_MODEL, "input": chunks},
   )
   response.raise_for_status()
@@ -300,7 +268,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  model: rag-gpt-4o
+  model: rag-mistral-small
   messages:
     - role: user
       content: Are alcoholic beverages reimbursable?
@@ -320,7 +288,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
-  model: rag-gpt-4o
+  model: rag-mistral-small
   messages:
     - role: user
       content: Who is the CEO of OpenAI?
