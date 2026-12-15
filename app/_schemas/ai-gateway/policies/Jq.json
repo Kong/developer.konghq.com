@@ -1,53 +1,8 @@
 {
   "properties": {
-    "protocols": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "grpc",
-          "grpcs",
-          "http",
-          "https"
-        ]
-      },
-      "description": "A set of strings representing HTTP protocols.",
-      "default": [
-        "grpc",
-        "grpcs",
-        "http",
-        "https"
-      ]
-    },
     "config": {
       "type": "object",
       "properties": {
-        "request_jq_program_options": {
-          "type": "object",
-          "properties": {
-            "join_output": {
-              "type": "boolean",
-              "default": false
-            },
-            "ascii_output": {
-              "type": "boolean",
-              "default": false
-            },
-            "sort_keys": {
-              "type": "boolean",
-              "default": false
-            },
-            "compact_output": {
-              "type": "boolean",
-              "default": true
-            },
-            "raw_output": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          "default": {}
-        },
         "request_if_media_type": {
           "type": "array",
           "items": {
@@ -63,14 +18,6 @@
         "response_jq_program_options": {
           "type": "object",
           "properties": {
-            "sort_keys": {
-              "type": "boolean",
-              "default": false
-            },
-            "compact_output": {
-              "type": "boolean",
-              "default": true
-            },
             "raw_output": {
               "type": "boolean",
               "default": false
@@ -82,6 +29,14 @@
             "ascii_output": {
               "type": "boolean",
               "default": false
+            },
+            "sort_keys": {
+              "type": "boolean",
+              "default": false
+            },
+            "compact_output": {
+              "type": "boolean",
+              "default": true
             }
           },
           "default": {}
@@ -108,8 +63,53 @@
         },
         "request_jq_program": {
           "type": "string"
+        },
+        "request_jq_program_options": {
+          "type": "object",
+          "properties": {
+            "compact_output": {
+              "type": "boolean",
+              "default": true
+            },
+            "raw_output": {
+              "type": "boolean",
+              "default": false
+            },
+            "join_output": {
+              "type": "boolean",
+              "default": false
+            },
+            "ascii_output": {
+              "type": "boolean",
+              "default": false
+            },
+            "sort_keys": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "default": {}
         }
       }
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https"
+        ]
+      },
+      "description": "A set of strings representing HTTP protocols.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
+      ]
     },
     "consumer": {
       "type": "object",

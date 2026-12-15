@@ -1,24 +1,5 @@
 {
   "properties": {
-    "protocols": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "grpc",
-          "grpcs",
-          "http",
-          "https"
-        ]
-      },
-      "description": "A set of strings representing HTTP protocols.",
-      "default": [
-        "grpc",
-        "grpcs",
-        "http",
-        "https"
-      ]
-    },
     "model": {
       "type": "object",
       "properties": {
@@ -32,29 +13,6 @@
     "config": {
       "type": "object",
       "properties": {
-        "uri_param_names": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "A list of querystring parameters that Kong will inspect to retrieve JWTs.",
-          "default": [
-            "jwt"
-          ]
-        },
-        "cookie_names": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "A list of cookie names that Kong will inspect to retrieve JWTs.",
-          "default": []
-        },
-        "key_claim_name": {
-          "type": "string",
-          "description": "The name of the claim in which the key identifying the secret must be passed. The policy will attempt to read this claim from the JWT payload and the header, in that order.",
-          "default": "iss"
-        },
         "claims_to_verify": {
           "type": "array",
           "items": {
@@ -73,10 +31,23 @@
           "description": "A value between 0 and 31536000 (365 days) limiting the lifetime of the JWT to maximum_expiration seconds in the future.",
           "default": 0
         },
-        "secret_is_base64": {
-          "type": "boolean",
-          "description": "If true, the policy assumes the credential’s secret to be base64 encoded. You will need to create a base64-encoded secret for your Consumer, and sign your JWT with the original secret.",
-          "default": false
+        "uri_param_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of querystring parameters that Kong will inspect to retrieve JWTs.",
+          "default": [
+            "jwt"
+          ]
+        },
+        "cookie_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of cookie names that Kong will inspect to retrieve JWTs.",
+          "default": []
         },
         "anonymous": {
           "type": "string",
@@ -100,8 +71,37 @@
         "realm": {
           "type": "string",
           "description": "When authentication fails the policy sends `WWW-Authenticate` header with `realm` attribute value."
+        },
+        "key_claim_name": {
+          "type": "string",
+          "description": "The name of the claim in which the key identifying the secret must be passed. The policy will attempt to read this claim from the JWT payload and the header, in that order.",
+          "default": "iss"
+        },
+        "secret_is_base64": {
+          "type": "boolean",
+          "description": "If true, the policy assumes the credential’s secret to be base64 encoded. You will need to create a base64-encoded secret for your Consumer, and sign your JWT with the original secret.",
+          "default": false
         }
       }
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https"
+        ]
+      },
+      "description": "A set of strings representing HTTP protocols.",
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
+      ]
     },
     "route": {
       "type": "object",

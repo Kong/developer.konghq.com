@@ -22,15 +22,67 @@
     "config": {
       "type": "object",
       "properties": {
-        "stop_on_error": {
-          "type": "boolean",
-          "description": "Stop processing if an error occurs",
-          "default": true
+        "message_type": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "assistant",
+              "system",
+              "user"
+            ]
+          },
+          "default": [
+            "user"
+          ]
         },
-        "log_text_data": {
-          "type": "boolean",
-          "description": "Log the text data",
-          "default": false
+        "proxy_config": {
+          "type": "object",
+          "properties": {
+            "https_proxy_port": {
+              "type": "integer",
+              "maximum": 65535,
+              "minimum": 0,
+              "description": "An integer representing a port number between 0 and 65535, inclusive."
+            },
+            "proxy_scheme": {
+              "type": "string",
+              "enum": [
+                "http"
+              ],
+              "description": "The proxy scheme to use when connecting. Only `http` is supported.",
+              "default": "http"
+            },
+            "auth_username": {
+              "type": "string",
+              "description": "The username to authenticate with, if the forward proxy is protected by basic authentication.",
+              "x-referenceable": true
+            },
+            "auth_password": {
+              "type": "string",
+              "description": "The password to authenticate with, if the forward proxy is protected by basic authentication.",
+              "x-encrypted": true,
+              "x-referenceable": true
+            },
+            "no_proxy": {
+              "type": "string",
+              "description": "Comma-separated list of hosts that should not be proxied."
+            },
+            "http_proxy_host": {
+              "type": "string",
+              "description": "A string representing a host name, such as example.com."
+            },
+            "http_proxy_port": {
+              "type": "integer",
+              "maximum": 65535,
+              "minimum": 0,
+              "description": "An integer representing a port number between 0 and 65535, inclusive."
+            },
+            "https_proxy_host": {
+              "type": "string",
+              "description": "A string representing a host name, such as example.com."
+            }
+          }
         },
         "compression_ranges": {
           "type": "array",
@@ -65,19 +117,10 @@
           "description": "Connection timeout with the compressor",
           "default": 10000
         },
-        "message_type": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "assistant",
-              "system",
-              "user"
-            ]
-          },
-          "default": [
-            "user"
-          ]
+        "keepalive_timeout": {
+          "type": "number",
+          "description": "The keepalive timeout for the established http connnection",
+          "default": 60000
         },
         "compressor_type": {
           "type": "string",
@@ -87,54 +130,6 @@
           ],
           "description": "What compression type to use to compress with",
           "default": "rate"
-        },
-        "proxy_config": {
-          "type": "object",
-          "properties": {
-            "auth_password": {
-              "type": "string",
-              "description": "The password to authenticate with, if the forward proxy is protected by basic authentication.",
-              "x-referenceable": true,
-              "x-encrypted": true
-            },
-            "no_proxy": {
-              "type": "string",
-              "description": "Comma-separated list of hosts that should not be proxied."
-            },
-            "http_proxy_host": {
-              "type": "string",
-              "description": "A string representing a host name, such as example.com."
-            },
-            "http_proxy_port": {
-              "type": "integer",
-              "maximum": 65535,
-              "minimum": 0,
-              "description": "An integer representing a port number between 0 and 65535, inclusive."
-            },
-            "https_proxy_host": {
-              "type": "string",
-              "description": "A string representing a host name, such as example.com."
-            },
-            "https_proxy_port": {
-              "type": "integer",
-              "maximum": 65535,
-              "minimum": 0,
-              "description": "An integer representing a port number between 0 and 65535, inclusive."
-            },
-            "proxy_scheme": {
-              "type": "string",
-              "enum": [
-                "http"
-              ],
-              "description": "The proxy scheme to use when connecting. Only `http` is supported.",
-              "default": "http"
-            },
-            "auth_username": {
-              "type": "string",
-              "description": "The username to authenticate with, if the forward proxy is protected by basic authentication.",
-              "x-referenceable": true
-            }
-          }
         },
         "provider": {
           "type": "string",
@@ -152,8 +147,8 @@
             "proxy_token": {
               "type": "string",
               "description": "HEADROOM_PROXY_TOKEN, sent both as `X-Headroom-Proxy-Token` and as `Authorization: Bearer`. Required unless `compressor_url` is a loopback address (localhost, 127.0.0.0/8, ::1). A wrong token surfaces as 401.",
-              "x-encrypted": true,
-              "x-referenceable": true
+              "x-referenceable": true,
+              "x-encrypted": true
             },
             "ssl_verify": {
               "type": "boolean",
@@ -180,10 +175,15 @@
           "default": {},
           "x-min-runtime-version": "2.2"
         },
-        "keepalive_timeout": {
-          "type": "number",
-          "description": "The keepalive timeout for the established http connnection",
-          "default": 60000
+        "stop_on_error": {
+          "type": "boolean",
+          "description": "Stop processing if an error occurs",
+          "default": true
+        },
+        "log_text_data": {
+          "type": "boolean",
+          "description": "Log the text data",
+          "default": false
         }
       }
     },
