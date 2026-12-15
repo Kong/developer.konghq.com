@@ -65,7 +65,7 @@ The following table lists all Gateway versions that have been tested using Kong'
 
 {:.info}
 > **Note:** This table is not a guarantee of current support.
-> To see which {{site.base_gateway}} versions are currently supported by Kong, see the [{{site.base_gateway}} version support policy](/gateway/version-support-policy/).
+> To see which {{site.base_gateway}} versions Kong supports, see the [{{site.base_gateway}} version support policy](/gateway/version-support-policy/).
 
 {% navtabs "gateway-version" %}
 
