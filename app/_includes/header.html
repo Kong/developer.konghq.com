@@ -110,6 +110,7 @@
                             <a class="flex gap-3 w-full text-primary text-base lg:text-sm items-center" href="{{tool.url}}">
                               <span class="h-5 w-5">{% include_svg tool.icon height="100%" width="100%" %}</span>
                               <span >{{ tool.text }}</span>
+                              {% if tool.badge %}{% include badge.html text=tool.badge %}{% endif %}
                             </a>
                           </li>
                           {% endfor %}
