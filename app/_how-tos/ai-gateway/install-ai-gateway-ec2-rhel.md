@@ -39,7 +39,7 @@ prereqs:
   inline:
     - title: "{{site.konnect_short_name}} {{site.ai_gateway}}"
       content: |
-        This guide requires an {{site.ai_gateway}} in {{site.konnect_short_name}} with the `hybrid` deployment type, and a minimum data plane version of 2.3 or lower.
+        This guide requires an {{site.ai_gateway}} in {{site.konnect_short_name}} with the `hybrid` deployment type. Keep **Minimum supported data plane version** at 2.3 or lower, so these 2.3.3 data planes can run any configuration that the control plane accepts.
 
         1. Create a [personal access token](/konnect-api/#personal-access-tokens) and export it:
            ```sh
@@ -634,7 +634,7 @@ FILE
 
 Create the log rotation configuration for the new prefix directory.
 The logs rotate daily, and 14 days are kept.
-With SELinux enforcing, `logrotate` can rename files only if they carry the log label, so the install script sets that label for the log directory and the service applies it at each start.
+When SELinux is enforcing, `logrotate` can rename files only if they carry the log label, so the install script sets that label for the log directory and the service applies it at each start.
 
 <!--vale off-->
 ```sh
@@ -875,7 +875,7 @@ export TELEMETRY_HOST=$(jq -r '.telemetry' <<<"$ENDPOINTS" | sed 's#https://##')
 
 EC2 user data runs once, when an instance first starts.
 The following user data sets extra configuration as `KONG_` environment variables in a systemd drop-in file, and runs `kong-ai-gateway-configure` with the endpoints and the secret names.
-It contains no certificate or key:
+It doesn't contain a certificate or a key:
 
 ```sh
 cat <<EOF > user-data.sh
