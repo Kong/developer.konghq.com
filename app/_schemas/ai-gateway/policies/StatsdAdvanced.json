@@ -3,12 +3,17 @@
     "config": {
       "type": "object",
       "properties": {
-        "udp_packet_size": {
-          "type": "number",
-          "maximum": 65507,
+        "port": {
+          "type": "integer",
+          "maximum": 65535,
           "minimum": 0,
-          "description": "Combine UDP packet up to the size configured. If zero (0), don't combine the UDP packet. Must be a number between 0 and 65507 (inclusive).",
-          "default": 0
+          "description": "An integer representing a port number between 0 and 65535, inclusive.",
+          "default": 8125
+        },
+        "use_tcp": {
+          "type": "boolean",
+          "description": "Use TCP instead of UDP.",
+          "default": false
         },
         "consumer_identifier_default": {
           "type": "string",
@@ -19,30 +24,6 @@
           ],
           "description": "The default consumer identifier for metrics. This will take effect when a metric's consumer identifier is omitted. Allowed values are `custom_id`, `consumer_id`, `username`.",
           "default": "custom_id"
-        },
-        "workspace_identifier_default": {
-          "type": "string",
-          "enum": [
-            "workspace_id",
-            "workspace_name"
-          ],
-          "description": "The default workspace identifier for metrics. This will take effect when a metric's workspace identifier is omitted. Allowed values are `workspace_id`, `workspace_name`.   ",
-          "default": "workspace_id"
-        },
-        "host": {
-          "type": "string",
-          "description": "A string representing a host name, such as example.com.",
-          "default": "localhost"
-        },
-        "use_tcp": {
-          "type": "boolean",
-          "description": "Use TCP instead of UDP.",
-          "default": false
-        },
-        "hostname_in_prefix": {
-          "type": "boolean",
-          "description": "Include the `hostname` in the `prefix` for each metric name.",
-          "default": false
         },
         "service_identifier_default": {
           "type": "string",
@@ -55,28 +36,113 @@
           "description": "The default service identifier for metrics. This will take effect when a metric's service identifier is omitted. Allowed values are `service_name_or_host`, `service_id`, `service_name`, `service_host`.",
           "default": "service_name_or_host"
         },
+        "workspace_identifier_default": {
+          "type": "string",
+          "enum": [
+            "workspace_id",
+            "workspace_name"
+          ],
+          "description": "The default workspace identifier for metrics. This will take effect when a metric's workspace identifier is omitted. Allowed values are `workspace_id`, `workspace_name`.   ",
+          "default": "workspace_id"
+        },
+        "prefix": {
+          "type": "string",
+          "description": "String to prefix to each metric's name.",
+          "default": "kong"
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sample_rate": {
+                "type": "number"
+              },
+              "consumer_identifier": {
+                "type": "string",
+                "enum": [
+                  "consumer_id",
+                  "custom_id",
+                  "username"
+                ]
+              },
+              "service_identifier": {
+                "type": "string",
+                "enum": [
+                  "service_host",
+                  "service_id",
+                  "service_name",
+                  "service_name_or_host"
+                ]
+              },
+              "workspace_identifier": {
+                "type": "string",
+                "enum": [
+                  "workspace_id",
+                  "workspace_name"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "enum": [
+                  "cache_datastore_hits_total",
+                  "cache_datastore_misses_total",
+                  "kong_latency",
+                  "latency",
+                  "request_count",
+                  "request_per_user",
+                  "request_size",
+                  "response_size",
+                  "shdict_usage",
+                  "status_count",
+                  "status_count_per_user",
+                  "status_count_per_user_per_route",
+                  "status_count_per_workspace",
+                  "unique_users",
+                  "upstream_latency"
+                ]
+              },
+              "stat_type": {
+                "type": "string",
+                "enum": [
+                  "counter",
+                  "gauge",
+                  "histogram",
+                  "meter",
+                  "set",
+                  "timer"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "stat_type"
+            ]
+          },
+          "description": "List of Metrics to be logged."
+        },
+        "allow_status_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of status code ranges that are allowed to be logged in metrics."
+        },
+        "udp_packet_size": {
+          "type": "number",
+          "maximum": 65507,
+          "minimum": 0,
+          "description": "Combine UDP packet up to the size configured. If zero (0), don't combine the UDP packet. Must be a number between 0 and 65507 (inclusive).",
+          "default": 0
+        },
+        "hostname_in_prefix": {
+          "type": "boolean",
+          "description": "Include the `hostname` in the `prefix` for each metric name.",
+          "default": false
+        },
         "queue": {
           "type": "object",
           "properties": {
-            "max_retry_time": {
-              "type": "number",
-              "description": "Time in seconds before the queue gives up calling a failed handler for a batch.",
-              "default": 60
-            },
-            "initial_retry_delay": {
-              "type": "number",
-              "maximum": 1000000,
-              "minimum": 0.001,
-              "description": "Time in seconds before the initial retry is made for a failing batch.",
-              "default": 0.01
-            },
-            "max_retry_delay": {
-              "type": "number",
-              "maximum": 1000000,
-              "minimum": 0.001,
-              "description": "Maximum time in seconds between retries, caps exponential backoff.",
-              "default": 60
-            },
             "concurrency_limit": {
               "type": "integer",
               "enum": [
@@ -110,98 +176,32 @@
             "max_bytes": {
               "type": "integer",
               "description": "Maximum number of bytes that can be waiting on a queue, requires string content."
+            },
+            "max_retry_time": {
+              "type": "number",
+              "description": "Time in seconds before the queue gives up calling a failed handler for a batch.",
+              "default": 60
+            },
+            "initial_retry_delay": {
+              "type": "number",
+              "maximum": 1000000,
+              "minimum": 0.001,
+              "description": "Time in seconds before the initial retry is made for a failing batch.",
+              "default": 0.01
+            },
+            "max_retry_delay": {
+              "type": "number",
+              "maximum": 1000000,
+              "minimum": 0.001,
+              "description": "Maximum time in seconds between retries, caps exponential backoff.",
+              "default": 60
             }
           }
         },
-        "port": {
-          "type": "integer",
-          "maximum": 65535,
-          "minimum": 0,
-          "description": "An integer representing a port number between 0 and 65535, inclusive.",
-          "default": 8125
-        },
-        "prefix": {
+        "host": {
           "type": "string",
-          "description": "String to prefix to each metric's name.",
-          "default": "kong"
-        },
-        "metrics": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string",
-                "enum": [
-                  "cache_datastore_hits_total",
-                  "cache_datastore_misses_total",
-                  "kong_latency",
-                  "latency",
-                  "request_count",
-                  "request_per_user",
-                  "request_size",
-                  "response_size",
-                  "shdict_usage",
-                  "status_count",
-                  "status_count_per_user",
-                  "status_count_per_user_per_route",
-                  "status_count_per_workspace",
-                  "unique_users",
-                  "upstream_latency"
-                ]
-              },
-              "stat_type": {
-                "type": "string",
-                "enum": [
-                  "counter",
-                  "gauge",
-                  "histogram",
-                  "meter",
-                  "set",
-                  "timer"
-                ]
-              },
-              "sample_rate": {
-                "type": "number"
-              },
-              "consumer_identifier": {
-                "type": "string",
-                "enum": [
-                  "consumer_id",
-                  "custom_id",
-                  "username"
-                ]
-              },
-              "service_identifier": {
-                "type": "string",
-                "enum": [
-                  "service_host",
-                  "service_id",
-                  "service_name",
-                  "service_name_or_host"
-                ]
-              },
-              "workspace_identifier": {
-                "type": "string",
-                "enum": [
-                  "workspace_id",
-                  "workspace_name"
-                ]
-              }
-            },
-            "required": [
-              "name",
-              "stat_type"
-            ]
-          },
-          "description": "List of Metrics to be logged."
-        },
-        "allow_status_codes": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "List of status code ranges that are allowed to be logged in metrics."
+          "description": "A string representing a host name, such as example.com.",
+          "default": "localhost"
         }
       }
     },

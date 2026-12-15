@@ -1,14 +1,5 @@
 {
   "properties": {
-    "config": {
-      "type": "object",
-      "properties": {
-        "proto": {
-          "type": "string",
-          "description": "Describes the gRPC types and methods."
-        }
-      }
-    },
     "protocols": {
       "type": "array",
       "items": {
@@ -34,6 +25,15 @@
         "http",
         "https"
       ]
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "proto": {
+          "type": "string",
+          "description": "Describes the gRPC types and methods."
+        }
+      }
     },
     "route": {
       "type": "object",

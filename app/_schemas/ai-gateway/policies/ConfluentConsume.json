@@ -26,6 +26,12 @@
     "config": {
       "type": "object",
       "properties": {
+        "confluent_cloud_api_secret": {
+          "type": "string",
+          "description": "The corresponding secret for the Confluent Cloud API key.",
+          "x-referenceable": true,
+          "x-encrypted": true
+        },
         "security": {
           "type": "object",
           "properties": {
@@ -36,12 +42,26 @@
             }
           }
         },
-        "message_by_lua_functions": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The Lua functions that manipulates the message being sent to the client."
+        "dlq_topic": {
+          "type": "string",
+          "description": "The topic to use for the Dead Letter Queue."
+        },
+        "cluster_api_key": {
+          "type": "string",
+          "description": "Username/Apikey for SASL authentication.",
+          "x-referenceable": true,
+          "x-encrypted": true
+        },
+        "keepalive": {
+          "type": "integer",
+          "description": "Keepalive timeout in milliseconds.",
+          "default": 60000
+        },
+        "cluster_api_secret": {
+          "type": "string",
+          "description": "Password/ApiSecret for SASL authentication.",
+          "x-referenceable": true,
+          "x-encrypted": true
         },
         "bootstrap_servers": {
           "type": "array",
@@ -66,16 +86,29 @@
           },
           "description": "Set of bootstrap brokers in a `{host: host, port: port}` list format."
         },
-        "timeout": {
-          "type": "integer",
-          "description": "Socket timeout in milliseconds.",
-          "default": 10000
-        },
-        "confluent_cloud_api_key": {
+        "mode": {
           "type": "string",
-          "description": "Apikey for authentication with Confluent Cloud. This allows for management tasks such as creating topics, ACLs, etc.",
-          "x-referenceable": true,
-          "x-encrypted": true
+          "enum": [
+            "http-get",
+            "server-sent-events",
+            "websocket"
+          ],
+          "description": "The mode of operation for the policy.",
+          "default": "http-get"
+        },
+        "message_deserializer": {
+          "type": "string",
+          "enum": [
+            "json",
+            "noop"
+          ],
+          "description": "The deserializer to use for the consumed messages.",
+          "default": "noop"
+        },
+        "enforce_latest_offset_reset": {
+          "type": "boolean",
+          "description": "When true, 'latest' offset reset behaves correctly (starts from end). When false (default), maintains backwards compatibility where 'latest' acts like 'earliest'.",
+          "default": false
         },
         "cluster_name": {
           "type": "string",
@@ -94,30 +127,44 @@
           "description": "The strategy to use for committing offsets.",
           "default": "auto"
         },
-        "cluster_api_secret": {
+        "confluent_cloud_api_key": {
           "type": "string",
-          "description": "Password/ApiSecret for SASL authentication.",
-          "x-referenceable": true,
-          "x-encrypted": true
+          "description": "Apikey for authentication with Confluent Cloud. This allows for management tasks such as creating topics, ACLs, etc.",
+          "x-encrypted": true,
+          "x-referenceable": true
         },
-        "dlq_topic": {
-          "type": "string",
-          "description": "The topic to use for the Dead Letter Queue."
+        "message_by_lua_functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The Lua functions that manipulates the message being sent to the client."
+        },
+        "keepalive_enabled": {
+          "type": "boolean",
+          "default": false
         },
         "topics": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "name": {
-                "type": "string"
-              },
               "schema_registry": {
                 "type": "object",
                 "properties": {
                   "confluent": {
                     "type": "object",
                     "properties": {
+                      "url": {
+                        "type": "string",
+                        "description": "The URL of the schema registry."
+                      },
+                      "ttl": {
+                        "type": "number",
+                        "maximum": 3600,
+                        "minimum": 0,
+                        "description": "The TTL in seconds for the schema registry cache."
+                      },
                       "ssl_verify": {
                         "type": "boolean",
                         "description": "Set to false to disable SSL certificate verification when connecting to the schema registry.",
@@ -126,73 +173,6 @@
                       "authentication": {
                         "type": "object",
                         "properties": {
-                          "oauth2_client": {
-                            "type": "object",
-                            "properties": {
-                              "auth_method": {
-                                "type": "string",
-                                "enum": [
-                                  "client_secret_basic",
-                                  "client_secret_jwt",
-                                  "client_secret_post",
-                                  "none"
-                                ],
-                                "description": "The authentication method used in client requests to the IdP. Supported values are: `client_secret_basic` to send `client_id` and `client_secret` in the `Authorization: Basic` header, `client_secret_post` to send `client_id` and `client_secret` as part of the request body, or `client_secret_jwt` to send a JWT signed with the `client_secret` using the client assertion as part of the body.",
-                                "default": "client_secret_post"
-                              },
-                              "client_secret_jwt_alg": {
-                                "type": "string",
-                                "enum": [
-                                  "HS256",
-                                  "HS512"
-                                ],
-                                "description": "The algorithm to use with JWT when using `client_secret_jwt` authentication.",
-                                "default": "HS512"
-                              },
-                              "http_version": {
-                                "type": "number",
-                                "description": "The HTTP version used for requests made by this policy. Supported values: `1.1` for HTTP 1.1 and `1.0` for HTTP 1.0.",
-                                "default": 1.1
-                              },
-                              "http_proxy": {
-                                "type": "string",
-                                "description": "The proxy to use when making HTTP requests to the IdP."
-                              },
-                              "http_proxy_authorization": {
-                                "type": "string",
-                                "description": "The `Proxy-Authorization` header value to be used with `http_proxy`."
-                              },
-                              "https_proxy": {
-                                "type": "string",
-                                "description": "The proxy to use when making HTTPS requests to the IdP."
-                              },
-                              "https_proxy_authorization": {
-                                "type": "string",
-                                "description": "The `Proxy-Authorization` header value to be used with `https_proxy`."
-                              },
-                              "no_proxy": {
-                                "type": "string",
-                                "description": "A comma-separated list of hosts that should not be proxied."
-                              },
-                              "timeout": {
-                                "type": "integer",
-                                "maximum": 2147483646,
-                                "minimum": 0,
-                                "description": "Network I/O timeout for requests to the IdP in milliseconds.",
-                                "default": 10000
-                              },
-                              "keep_alive": {
-                                "type": "boolean",
-                                "description": "Whether to use keepalive connections to the IdP.",
-                                "default": true
-                              },
-                              "ssl_verify": {
-                                "type": "boolean",
-                                "description": "Whether to verify the certificate presented by the IdP when using HTTPS.",
-                                "default": true
-                              }
-                            }
-                          },
                           "mode": {
                             "type": "string",
                             "enum": [
@@ -225,20 +205,11 @@
                           "oauth2": {
                             "type": "object",
                             "properties": {
-                              "token_post_args": {
-                                "type": "object",
-                                "additionalProperties": {
-                                  "type": "string",
-                                  "x-referenceable": true
-                                },
-                                "description": "Extra post arguments to be passed in the token endpoint request.",
-                                "x-encrypted": true
-                              },
-                              "client_id": {
+                              "username": {
                                 "type": "string",
-                                "description": "The client ID for the application registration in the IdP.",
-                                "x-encrypted": true,
-                                "x-referenceable": true
+                                "description": "The username to use if `config.oauth.grant_type` is set to `password`.",
+                                "x-referenceable": true,
+                                "x-encrypted": true
                               },
                               "scopes": {
                                 "type": "array",
@@ -250,6 +221,30 @@
                                   "openid"
                                 ]
                               },
+                              "audience": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "List of audiences passed to the IdP when obtaining a new token.",
+                                "default": []
+                              },
+                              "token_endpoint": {
+                                "type": "string",
+                                "description": "The token endpoint URI."
+                              },
+                              "client_id": {
+                                "type": "string",
+                                "description": "The client ID for the application registration in the IdP.",
+                                "x-referenceable": true,
+                                "x-encrypted": true
+                              },
+                              "password": {
+                                "type": "string",
+                                "description": "The password to use if `config.oauth.grant_type` is set to `password`.",
+                                "x-referenceable": true,
+                                "x-encrypted": true
+                              },
                               "token_headers": {
                                 "type": "object",
                                 "additionalProperties": {
@@ -257,6 +252,15 @@
                                   "x-referenceable": true
                                 },
                                 "description": "Extra headers to be passed in the token endpoint request.",
+                                "x-encrypted": true
+                              },
+                              "token_post_args": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "string",
+                                  "x-referenceable": true
+                                },
+                                "description": "Extra post arguments to be passed in the token endpoint request.",
                                 "x-encrypted": true
                               },
                               "grant_type": {
@@ -273,52 +277,88 @@
                                 "description": "The client secret for the application registration in the IdP.",
                                 "x-referenceable": true,
                                 "x-encrypted": true
-                              },
-                              "username": {
-                                "type": "string",
-                                "description": "The username to use if `config.oauth.grant_type` is set to `password`.",
-                                "x-referenceable": true,
-                                "x-encrypted": true
-                              },
-                              "password": {
-                                "type": "string",
-                                "description": "The password to use if `config.oauth.grant_type` is set to `password`.",
-                                "x-encrypted": true,
-                                "x-referenceable": true
-                              },
-                              "audience": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                },
-                                "description": "List of audiences passed to the IdP when obtaining a new token.",
-                                "default": []
-                              },
-                              "token_endpoint": {
-                                "type": "string",
-                                "description": "The token endpoint URI."
                               }
                             },
                             "required": [
                               "token_endpoint"
                             ]
+                          },
+                          "oauth2_client": {
+                            "type": "object",
+                            "properties": {
+                              "ssl_verify": {
+                                "type": "boolean",
+                                "description": "Whether to verify the certificate presented by the IdP when using HTTPS.",
+                                "default": true
+                              },
+                              "auth_method": {
+                                "type": "string",
+                                "enum": [
+                                  "client_secret_basic",
+                                  "client_secret_jwt",
+                                  "client_secret_post",
+                                  "none"
+                                ],
+                                "description": "The authentication method used in client requests to the IdP. Supported values are: `client_secret_basic` to send `client_id` and `client_secret` in the `Authorization: Basic` header, `client_secret_post` to send `client_id` and `client_secret` as part of the request body, or `client_secret_jwt` to send a JWT signed with the `client_secret` using the client assertion as part of the body.",
+                                "default": "client_secret_post"
+                              },
+                              "http_version": {
+                                "type": "number",
+                                "description": "The HTTP version used for requests made by this policy. Supported values: `1.1` for HTTP 1.1 and `1.0` for HTTP 1.0.",
+                                "default": 1.1
+                              },
+                              "https_proxy": {
+                                "type": "string",
+                                "description": "The proxy to use when making HTTPS requests to the IdP."
+                              },
+                              "timeout": {
+                                "type": "integer",
+                                "maximum": 2147483646,
+                                "minimum": 0,
+                                "description": "Network I/O timeout for requests to the IdP in milliseconds.",
+                                "default": 10000
+                              },
+                              "keep_alive": {
+                                "type": "boolean",
+                                "description": "Whether to use keepalive connections to the IdP.",
+                                "default": true
+                              },
+                              "client_secret_jwt_alg": {
+                                "type": "string",
+                                "enum": [
+                                  "HS256",
+                                  "HS512"
+                                ],
+                                "description": "The algorithm to use with JWT when using `client_secret_jwt` authentication.",
+                                "default": "HS512"
+                              },
+                              "http_proxy": {
+                                "type": "string",
+                                "description": "The proxy to use when making HTTP requests to the IdP."
+                              },
+                              "http_proxy_authorization": {
+                                "type": "string",
+                                "description": "The `Proxy-Authorization` header value to be used with `http_proxy`."
+                              },
+                              "https_proxy_authorization": {
+                                "type": "string",
+                                "description": "The `Proxy-Authorization` header value to be used with `https_proxy`."
+                              },
+                              "no_proxy": {
+                                "type": "string",
+                                "description": "A comma-separated list of hosts that should not be proxied."
+                              }
+                            }
                           }
                         }
-                      },
-                      "url": {
-                        "type": "string",
-                        "description": "The URL of the schema registry."
-                      },
-                      "ttl": {
-                        "type": "number",
-                        "maximum": 3600,
-                        "minimum": 0,
-                        "description": "The TTL in seconds for the schema registry cache."
                       }
                     }
                   }
                 },
                 "description": "The plugin-global schema registry configuration."
+              },
+              "name": {
+                "type": "string"
               }
             },
             "required": [
@@ -328,37 +368,12 @@
           "minItems": 1,
           "description": "The Kafka topics and their configuration you want to consume from."
         },
-        "message_deserializer": {
-          "type": "string",
-          "enum": [
-            "json",
-            "noop"
-          ],
-          "description": "The deserializer to use for the consumed messages.",
-          "default": "noop"
-        },
-        "cluster_api_key": {
-          "type": "string",
-          "description": "Username/Apikey for SASL authentication.",
-          "x-referenceable": true,
-          "x-encrypted": true
-        },
-        "confluent_cloud_api_secret": {
-          "type": "string",
-          "description": "The corresponding secret for the Confluent Cloud API key.",
-          "x-referenceable": true,
-          "x-encrypted": true
-        },
         "schema_registry": {
           "type": "object",
           "properties": {
             "confluent": {
               "type": "object",
               "properties": {
-                "url": {
-                  "type": "string",
-                  "description": "The URL of the schema registry."
-                },
                 "ttl": {
                   "type": "number",
                   "maximum": 3600,
@@ -405,6 +420,26 @@
                     "oauth2": {
                       "type": "object",
                       "properties": {
+                        "password": {
+                          "type": "string",
+                          "description": "The password to use if `config.oauth.grant_type` is set to `password`.",
+                          "x-referenceable": true,
+                          "x-encrypted": true
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "List of scopes to request from the IdP when obtaining a new token.",
+                          "default": [
+                            "openid"
+                          ]
+                        },
+                        "token_endpoint": {
+                          "type": "string",
+                          "description": "The token endpoint URI."
+                        },
                         "token_post_args": {
                           "type": "object",
                           "additionalProperties": {
@@ -423,27 +458,9 @@
                           "description": "The OAuth grant type to be used.",
                           "default": "client_credentials"
                         },
-                        "client_id": {
-                          "type": "string",
-                          "description": "The client ID for the application registration in the IdP.",
-                          "x-referenceable": true,
-                          "x-encrypted": true
-                        },
-                        "client_secret": {
-                          "type": "string",
-                          "description": "The client secret for the application registration in the IdP.",
-                          "x-referenceable": true,
-                          "x-encrypted": true
-                        },
                         "username": {
                           "type": "string",
                           "description": "The username to use if `config.oauth.grant_type` is set to `password`.",
-                          "x-referenceable": true,
-                          "x-encrypted": true
-                        },
-                        "password": {
-                          "type": "string",
-                          "description": "The password to use if `config.oauth.grant_type` is set to `password`.",
                           "x-referenceable": true,
                           "x-encrypted": true
                         },
@@ -455,10 +472,6 @@
                           "description": "List of audiences passed to the IdP when obtaining a new token.",
                           "default": []
                         },
-                        "token_endpoint": {
-                          "type": "string",
-                          "description": "The token endpoint URI."
-                        },
                         "token_headers": {
                           "type": "object",
                           "additionalProperties": {
@@ -468,15 +481,17 @@
                           "description": "Extra headers to be passed in the token endpoint request.",
                           "x-encrypted": true
                         },
-                        "scopes": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          },
-                          "description": "List of scopes to request from the IdP when obtaining a new token.",
-                          "default": [
-                            "openid"
-                          ]
+                        "client_id": {
+                          "type": "string",
+                          "description": "The client ID for the application registration in the IdP.",
+                          "x-referenceable": true,
+                          "x-encrypted": true
+                        },
+                        "client_secret": {
+                          "type": "string",
+                          "description": "The client secret for the application registration in the IdP.",
+                          "x-referenceable": true,
+                          "x-encrypted": true
                         }
                       },
                       "required": [
@@ -486,36 +501,6 @@
                     "oauth2_client": {
                       "type": "object",
                       "properties": {
-                        "client_secret_jwt_alg": {
-                          "type": "string",
-                          "enum": [
-                            "HS256",
-                            "HS512"
-                          ],
-                          "description": "The algorithm to use with JWT when using `client_secret_jwt` authentication.",
-                          "default": "HS512"
-                        },
-                        "http_version": {
-                          "type": "number",
-                          "description": "The HTTP version used for requests made by this policy. Supported values: `1.1` for HTTP 1.1 and `1.0` for HTTP 1.0.",
-                          "default": 1.1
-                        },
-                        "http_proxy": {
-                          "type": "string",
-                          "description": "The proxy to use when making HTTP requests to the IdP."
-                        },
-                        "http_proxy_authorization": {
-                          "type": "string",
-                          "description": "The `Proxy-Authorization` header value to be used with `http_proxy`."
-                        },
-                        "https_proxy": {
-                          "type": "string",
-                          "description": "The proxy to use when making HTTPS requests to the IdP."
-                        },
-                        "https_proxy_authorization": {
-                          "type": "string",
-                          "description": "The `Proxy-Authorization` header value to be used with `https_proxy`."
-                        },
                         "ssl_verify": {
                           "type": "boolean",
                           "description": "Whether to verify the certificate presented by the IdP when using HTTPS.",
@@ -532,9 +517,18 @@
                           "description": "The authentication method used in client requests to the IdP. Supported values are: `client_secret_basic` to send `client_id` and `client_secret` in the `Authorization: Basic` header, `client_secret_post` to send `client_id` and `client_secret` as part of the request body, or `client_secret_jwt` to send a JWT signed with the `client_secret` using the client assertion as part of the body.",
                           "default": "client_secret_post"
                         },
-                        "no_proxy": {
+                        "client_secret_jwt_alg": {
                           "type": "string",
-                          "description": "A comma-separated list of hosts that should not be proxied."
+                          "enum": [
+                            "HS256",
+                            "HS512"
+                          ],
+                          "description": "The algorithm to use with JWT when using `client_secret_jwt` authentication.",
+                          "default": "HS512"
+                        },
+                        "http_proxy": {
+                          "type": "string",
+                          "description": "The proxy to use when making HTTP requests to the IdP."
                         },
                         "timeout": {
                           "type": "integer",
@@ -547,25 +541,40 @@
                           "type": "boolean",
                           "description": "Whether to use keepalive connections to the IdP.",
                           "default": true
+                        },
+                        "http_version": {
+                          "type": "number",
+                          "description": "The HTTP version used for requests made by this policy. Supported values: `1.1` for HTTP 1.1 and `1.0` for HTTP 1.0.",
+                          "default": 1.1
+                        },
+                        "http_proxy_authorization": {
+                          "type": "string",
+                          "description": "The `Proxy-Authorization` header value to be used with `http_proxy`."
+                        },
+                        "https_proxy": {
+                          "type": "string",
+                          "description": "The proxy to use when making HTTPS requests to the IdP."
+                        },
+                        "https_proxy_authorization": {
+                          "type": "string",
+                          "description": "The `Proxy-Authorization` header value to be used with `https_proxy`."
+                        },
+                        "no_proxy": {
+                          "type": "string",
+                          "description": "A comma-separated list of hosts that should not be proxied."
                         }
                       }
                     }
                   }
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The URL of the schema registry."
                 }
               }
             }
           },
           "description": "The plugin-global schema registry configuration."
-        },
-        "mode": {
-          "type": "string",
-          "enum": [
-            "http-get",
-            "server-sent-events",
-            "websocket"
-          ],
-          "description": "The mode of operation for the policy.",
-          "default": "http-get"
         },
         "auto_offset_reset": {
           "type": "string",
@@ -576,19 +585,10 @@
           "description": "The offset to start from when there is no initial offset in the consumer group.",
           "default": "earliest"
         },
-        "enforce_latest_offset_reset": {
-          "type": "boolean",
-          "description": "When true, 'latest' offset reset behaves correctly (starts from end). When false (default), maintains backwards compatibility where 'latest' acts like 'earliest'.",
-          "default": false
-        },
-        "keepalive": {
+        "timeout": {
           "type": "integer",
-          "description": "Keepalive timeout in milliseconds.",
-          "default": 60000
-        },
-        "keepalive_enabled": {
-          "type": "boolean",
-          "default": false
+          "description": "Socket timeout in milliseconds.",
+          "default": 10000
         }
       },
       "required": [
