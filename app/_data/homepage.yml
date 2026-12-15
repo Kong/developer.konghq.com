@@ -19,6 +19,7 @@ agents_section:
       docs_url: /kongctl/
     - tool: kong-harnesses
       icon: /assets/icons/terminal.svg
+      badge: "New"
       description: "Set up and manage coding harnesses to work with Kong AI Gateway."
       install:
         - "brew trust --tap kong/kong-harnesses"

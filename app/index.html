@@ -222,6 +222,9 @@ edit_and_issue_links: false
                         <span class="w-2.5 h-2.5 rounded-full bg-semantic-green-primary opacity-70"></span>
                     </div>
                     <span class="ml-1 text-xs text-terciary font-mono">~/{{ cli.tool }}</span>
+                    {%- if cli.badge -%}
+                    <span class="ml-2 text-xs font-semibold bg-brand/20 text-button dark:text-brand px-1.5 py-0.5 rounded shrink-0">{{ cli.badge }}</span>
+                    {%- endif -%}
                     <div class="ml-auto flex items-center gap-1 relative">
                         <div class="absolute right-8 flex text-xs text-button bg-brand p-1 rounded invisible opacity-0">Copied!</div>
                         <clipboard-copy for="{{ cli_id }}" aria-label="Copy" data-copy-feedback="Copied!" class="copy-action group">
