@@ -31,12 +31,6 @@ agents_section:
       install: "brew install kong/deck/deck"
       command: "deck gateway diff kong.yaml"
       docs_url: /deck/
-    - tool: inso
-      icon: /assets/icons/terminal.svg
-      description: "Run API tests, lint OpenAPI specs, and generate config, all straight from CI."
-      install: "npm install -g insomnia-inso"
-      command: "inso lint spec petstore.yaml"
-      docs_url: /inso-cli/
   featured_cards:
     - id: mcp
       title: "Konnect MCP server"

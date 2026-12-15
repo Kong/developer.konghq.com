@@ -211,7 +211,7 @@ edit_and_issue_links: false
         </div>
 
         <!-- CLI terminal cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             {%- for cli in agents.cli_cards -%}
             {%- assign cli_id = "hp-cli-" | append: forloop.index -%}
             <div class="card flex-col gap-0 overflow-hidden">
