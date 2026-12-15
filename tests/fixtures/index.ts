@@ -17,7 +17,11 @@ export { expect };
 export { authStorage, seedAuthStorage, signedInDefaults } from "./signed-in.js";
 export type { ControlPlane, SignedInOptions } from "./signed-in.js";
 
+const thirdPartyOverlays =
+  /api\.consentjs\.datagrail\.io|assets\.adobedtm\.com|adobedc\.demdex\.net|data\.adobedc\.net/;
+
 export type Fixtures = {
+  blockThirdPartyOverlays: void;
   signedIn: SignedInOptions;
   signedInPage: Page;
   ard: ArdPage;
@@ -38,6 +42,14 @@ export type WorkerFixtures = {
 };
 
 export const test = base.extend<Fixtures, WorkerFixtures>({
+  blockThirdPartyOverlays: [
+    async ({ page }, use) => {
+      await page.route(thirdPartyOverlays, (route) => route.abort());
+      await use();
+    },
+    { auto: true },
+  ],
+
   signedIn: [signedInDefaults, { option: true }],
 
   signedInPage: async ({ page, signedIn }, use) => {
