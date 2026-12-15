@@ -29,34 +29,31 @@
     "config": {
       "type": "object",
       "properties": {
-        "appname": {
-          "type": "string",
-          "description": "The Azure app name."
-        },
-        "routeprefix": {
-          "type": "string",
-          "description": "Route prefix to use.",
-          "default": "api"
-        },
-        "functionname": {
-          "type": "string",
-          "description": "Name of the Azure function to invoke."
+        "keepalive": {
+          "type": "number",
+          "description": "Time in milliseconds during which an idle connection to the Azure Functions server lives before being closed.",
+          "default": 60000
         },
         "https": {
           "type": "boolean",
           "description": "Use of HTTPS to connect with the Azure Functions server.",
           "default": true
         },
-        "https_verify": {
-          "type": "boolean",
-          "description": "Set to `true` to authenticate the Azure Functions server.",
-          "default": true
+        "apikey": {
+          "type": "string",
+          "description": "The apikey to access the Azure resources. If provided, it is injected as the `x-functions-key` header.",
+          "x-referenceable": true,
+          "x-encrypted": true
         },
         "clientid": {
           "type": "string",
           "description": "The `clientid` to access the Azure resources. If provided, it is injected as the `x-functions-clientid` header.",
           "x-referenceable": true,
           "x-encrypted": true
+        },
+        "appname": {
+          "type": "string",
+          "description": "The Azure app name."
         },
         "hostdomain": {
           "type": "string",
@@ -68,32 +65,25 @@
           "description": "Timeout in milliseconds before closing a connection to the Azure Functions server.",
           "default": 600000
         },
-        "keepalive": {
-          "type": "number",
-          "description": "Time in milliseconds during which an idle connection to the Azure Functions server lives before being closed.",
-          "default": 60000
+        "https_verify": {
+          "type": "boolean",
+          "description": "Set to `true` to authenticate the Azure Functions server.",
+          "default": true
         },
-        "apikey": {
+        "routeprefix": {
           "type": "string",
-          "description": "The apikey to access the Azure resources. If provided, it is injected as the `x-functions-key` header.",
-          "x-referenceable": true,
-          "x-encrypted": true
+          "description": "Route prefix to use.",
+          "default": "api"
+        },
+        "functionname": {
+          "type": "string",
+          "description": "Name of the Azure function to invoke."
         }
       },
       "required": [
         "appname",
         "functionname"
       ]
-    },
-    "service": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false,
-      "description": "If set, the policy will only activate when receiving requests via one of the routes belonging to the specified Service. Leave unset for the policy to activate regardless of the Service being matched."
     },
     "consumer": {
       "type": "object",
@@ -114,6 +104,16 @@
       },
       "additionalProperties": false,
       "description": "If set, the policy will only activate when receiving requests via the specified route. Leave unset for the policy to activate regardless of the route being used."
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "If set, the policy will only activate when receiving requests via one of the routes belonging to the specified Service. Leave unset for the policy to activate regardless of the Service being matched."
     }
   },
   "required": [

@@ -29,13 +29,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "branch"
-                    ],
-                    "x-terraform-transform-const": true
-                  },
                   "else": {
                     "type": "array",
                     "items": {
@@ -96,6 +89,13 @@
                     "minLength": 1,
                     "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
                     "x-lua-required": true
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "branch"
+                    ],
+                    "x-terraform-transform-const": true
                   }
                 },
                 "title": "branch",
@@ -197,19 +197,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "output": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "call node output"
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "call"
-                    ],
-                    "x-terraform-transform-const": true
-                  },
                   "method": {
                     "type": "string",
                     "maxLength": 32,
@@ -226,11 +213,9 @@
                     "description": "Whether to verify the TLS certificate when making HTTPS requests.",
                     "default": true
                   },
-                  "timeout": {
-                    "type": "integer",
-                    "maximum": 2147483646,
-                    "minimum": 0,
-                    "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2."
+                  "url": {
+                    "type": "string",
+                    "description": "A string representing a URL, such as https://example.com/path/to/resource?q=search."
                   },
                   "input": {
                     "type": "string",
@@ -238,33 +223,58 @@
                     "minLength": 1,
                     "description": "call node input"
                   },
+                  "output": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "call node output"
+                  },
+                  "outputs": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "description": "HTTP response status code"
+                      },
+                      "body": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "description": "HTTP response body"
+                      },
+                      "headers": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "description": "HTTP response headers"
+                      },
+                      "raw_body": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "description": "The raw, non-decoded HTTP response body"
+                      }
+                    },
+                    "description": "call node outputs"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
+                    "x-lua-required": true
+                  },
+                  "timeout": {
+                    "type": "integer",
+                    "maximum": 2147483646,
+                    "minimum": 0,
+                    "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2."
+                  },
                   "inputs": {
                     "type": "object",
                     "properties": {
-                      "https_proxy": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "description": "The HTTPS proxy URL. This proxy server will be used for HTTPS requests."
-                      },
-                      "proxy_auth_password": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "description": "The password to authenticate with, if the forward proxy is protected by basic authentication."
-                      },
-                      "proxy_auth_username": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "description": "The username to authenticate with, if the forward proxy is protected by basic authentication."
-                      },
-                      "query": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "description": "HTTP request query"
-                      },
                       "url": {
                         "type": "string",
                         "maxLength": 255,
@@ -288,50 +298,40 @@
                         "maxLength": 255,
                         "minLength": 1,
                         "description": "The HTTP proxy URL. This proxy server will be used for HTTP requests."
+                      },
+                      "https_proxy": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "description": "The HTTPS proxy URL. This proxy server will be used for HTTPS requests."
+                      },
+                      "proxy_auth_password": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "description": "The password to authenticate with, if the forward proxy is protected by basic authentication."
+                      },
+                      "proxy_auth_username": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "description": "The username to authenticate with, if the forward proxy is protected by basic authentication."
+                      },
+                      "query": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "description": "HTTP request query"
                       }
                     },
                     "description": "call node inputs"
                   },
-                  "outputs": {
-                    "type": "object",
-                    "properties": {
-                      "body": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "description": "HTTP response body"
-                      },
-                      "headers": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "description": "HTTP response headers"
-                      },
-                      "raw_body": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "description": "The raw, non-decoded HTTP response body"
-                      },
-                      "status": {
-                        "type": "string",
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "description": "HTTP response status code"
-                      }
-                    },
-                    "description": "call node outputs"
-                  },
-                  "name": {
+                  "type": {
                     "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
-                    "x-lua-required": true
-                  },
-                  "url": {
-                    "type": "string",
-                    "description": "A string representing a URL, such as https://example.com/path/to/resource?q=search."
+                    "enum": [
+                      "call"
+                    ],
+                    "x-terraform-transform-const": true
                   }
                 },
                 "title": "call",
@@ -340,6 +340,13 @@
               {
                 "type": "object",
                 "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "exit"
+                    ],
+                    "x-terraform-transform-const": true
+                  },
                   "status": {
                     "type": "integer",
                     "maximum": 599,
@@ -380,13 +387,6 @@
                     "minLength": 1,
                     "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
                     "x-lua-required": true
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "exit"
-                    ],
-                    "x-terraform-transform-const": true
                   }
                 },
                 "title": "exit",
@@ -395,18 +395,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "jq": {
-                    "type": "string",
-                    "maxLength": 10240,
-                    "minLength": 1,
-                    "description": "The jq filter text. Refer to https://jqlang.org/manual/ for full documentation."
-                  },
-                  "input": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "filter input(s)"
-                  },
                   "inputs": {
                     "type": "object",
                     "additionalProperties": {
@@ -435,6 +423,18 @@
                       "jq"
                     ],
                     "x-terraform-transform-const": true
+                  },
+                  "jq": {
+                    "type": "string",
+                    "maxLength": 10240,
+                    "minLength": 1,
+                    "description": "The jq filter text. Refer to https://jqlang.org/manual/ for full documentation."
+                  },
+                  "input": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "filter input(s)"
                   }
                 },
                 "title": "jq",
@@ -456,10 +456,26 @@
                     "maxLength": 64,
                     "minLength": 1
                   },
+                  "text_block_name": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "minLength": 1,
+                    "description": "The name of the block to treat as XML text content.",
+                    "default": "#text"
+                  },
                   "input": {
                     "type": "string",
                     "maxLength": 255,
                     "minLength": 1,
+                    "description": "JSON string or table"
+                  },
+                  "inputs": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "minLength": 1
+                    },
                     "description": "JSON string or table"
                   },
                   "output": {
@@ -475,33 +491,17 @@
                     "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
                     "x-lua-required": true
                   },
-                  "attributes_block_name": {
-                    "type": "string",
-                    "maxLength": 32,
-                    "minLength": 1
-                  },
-                  "text_block_name": {
-                    "type": "string",
-                    "maxLength": 32,
-                    "minLength": 1,
-                    "description": "The name of the block to treat as XML text content.",
-                    "default": "#text"
-                  },
-                  "inputs": {
-                    "type": "object",
-                    "additionalProperties": {
-                      "type": "string",
-                      "maxLength": 255,
-                      "minLength": 1
-                    },
-                    "description": "JSON string or table"
-                  },
                   "type": {
                     "type": "string",
                     "enum": [
                       "json_to_xml"
                     ],
                     "x-terraform-transform-const": true
+                  },
+                  "attributes_block_name": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "minLength": 1
                   }
                 },
                 "title": "json_to_xml",
@@ -510,18 +510,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "input": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "JWT token (with or without Bearer prefix)"
-                  },
-                  "output": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "jwt_decode node output"
-                  },
                   "outputs": {
                     "type": "object",
                     "properties": {
@@ -559,6 +547,18 @@
                       "jwt_decode"
                     ],
                     "x-terraform-transform-const": true
+                  },
+                  "input": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "JWT token (with or without Bearer prefix)"
+                  },
+                  "output": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "jwt_decode node output"
                   }
                 },
                 "title": "jwt_decode",
@@ -567,13 +567,28 @@
               {
                 "type": "object",
                 "properties": {
-                  "static_claims": {
-                    "type": "object",
-                    "additionalProperties": {
-                      "type": "string"
-                    },
-                    "description": "Static claims always included",
-                    "default": {}
+                  "output": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "jwt_sign node output"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "jwt_sign"
+                    ],
+                    "x-terraform-transform-const": true
+                  },
+                  "expires_in": {
+                    "type": "integer",
+                    "description": "Seconds until token expires (for exp claim)",
+                    "default": 300
+                  },
+                  "typ": {
+                    "type": "string",
+                    "description": "Token type for header",
+                    "default": "JWT"
                   },
                   "inputs": {
                     "type": "object",
@@ -624,34 +639,6 @@
                     "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
                     "x-lua-required": true
                   },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "jwt_sign"
-                    ],
-                    "x-terraform-transform-const": true
-                  },
-                  "kid": {
-                    "type": "string",
-                    "description": "Key ID for header"
-                  },
-                  "typ": {
-                    "type": "string",
-                    "description": "Token type for header",
-                    "default": "JWT"
-                  },
-                  "input": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "jwt_sign node input"
-                  },
-                  "output": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "jwt_sign node output"
-                  },
                   "algorithm": {
                     "type": "string",
                     "enum": [
@@ -671,15 +658,28 @@
                     ],
                     "description": "Signing algorithm"
                   },
-                  "expires_in": {
-                    "type": "integer",
-                    "description": "Seconds until token expires (for exp claim)",
-                    "default": 300
+                  "kid": {
+                    "type": "string",
+                    "description": "Key ID for header"
                   },
                   "not_before": {
                     "type": "integer",
                     "description": "Seconds until token becomes valid (for nbf claim)",
                     "default": 0
+                  },
+                  "static_claims": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Static claims always included",
+                    "default": {}
+                  },
+                  "input": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "jwt_sign node input"
                   }
                 },
                 "title": "jwt_sign",
@@ -691,29 +691,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "allowed_algorithms": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "ES256",
-                        "ES384",
-                        "ES512",
-                        "EdDSA",
-                        "HS256",
-                        "HS384",
-                        "HS512",
-                        "PS256",
-                        "PS384",
-                        "PS512",
-                        "RS256",
-                        "RS384",
-                        "RS512"
-                      ]
-                    },
-                    "description": "Allowed signing algorithms (empty = any supported)",
-                    "default": []
-                  },
                   "audiences": {
                     "type": "array",
                     "items": {
@@ -730,14 +707,6 @@
                     "description": "Allowed issuers (empty = any)",
                     "default": []
                   },
-                  "required_claims": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "description": "Claims that must be present",
-                    "default": []
-                  },
                   "validate_exp": {
                     "type": "boolean",
                     "description": "Validate expiration claim",
@@ -747,12 +716,6 @@
                     "type": "boolean",
                     "description": "Validate not-before claim",
                     "default": true
-                  },
-                  "input": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "jwt_verify node input"
                   },
                   "inputs": {
                     "type": "object",
@@ -771,11 +734,6 @@
                       }
                     },
                     "description": "jwt_verify node inputs"
-                  },
-                  "leeway": {
-                    "type": "integer",
-                    "description": "Allowed clock skew in seconds for exp/nbf validation",
-                    "default": 0
                   },
                   "output": {
                     "type": "string",
@@ -801,6 +759,48 @@
                     },
                     "description": "jwt_verify node outputs"
                   },
+                  "allowed_algorithms": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "ES256",
+                        "ES384",
+                        "ES512",
+                        "EdDSA",
+                        "HS256",
+                        "HS384",
+                        "HS512",
+                        "PS256",
+                        "PS384",
+                        "PS512",
+                        "RS256",
+                        "RS384",
+                        "RS512"
+                      ]
+                    },
+                    "description": "Allowed signing algorithms (empty = any supported)",
+                    "default": []
+                  },
+                  "leeway": {
+                    "type": "integer",
+                    "description": "Allowed clock skew in seconds for exp/nbf validation",
+                    "default": 0
+                  },
+                  "required_claims": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Claims that must be present",
+                    "default": []
+                  },
+                  "input": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "jwt_verify node input"
+                  },
                   "name": {
                     "type": "string",
                     "maxLength": 255,
@@ -822,13 +822,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "property"
-                    ],
-                    "x-terraform-transform-const": true
-                  },
                   "content_type": {
                     "type": "string",
                     "enum": [
@@ -862,6 +855,13 @@
                     "minLength": 1,
                     "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
                     "x-lua-required": true
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "property"
+                    ],
+                    "x-terraform-transform-const": true
                   }
                 },
                 "title": "property",
@@ -873,20 +873,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "name": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
-                    "x-lua-required": true
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "static"
-                    ],
-                    "x-terraform-transform-const": true
-                  },
                   "values": {
                     "type": "object",
                     "additionalProperties": true,
@@ -907,6 +893,20 @@
                       "minLength": 1
                     },
                     "description": "Individual items from `.values`, referenced by key"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
+                    "x-lua-required": true
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "static"
+                    ],
+                    "x-terraform-transform-const": true
                   }
                 },
                 "title": "static",
@@ -918,10 +918,27 @@
               {
                 "type": "object",
                 "properties": {
+                  "output": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "a map object converted from XML document. If connected to `request.body` or `response.body`, the output will be a JSON object."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "xml_to_json"
+                    ],
+                    "x-terraform-transform-const": true
+                  },
                   "attributes_block_name": {
                     "type": "string",
                     "maxLength": 32,
                     "minLength": 1
+                  },
+                  "text_as_property": {
+                    "type": "boolean",
+                    "default": false
                   },
                   "text_block_name": {
                     "type": "string",
@@ -934,19 +951,18 @@
                     "maxLength": 256,
                     "minLength": 1
                   },
+                  "input": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "description": "XML document string"
+                  },
                   "name": {
                     "type": "string",
                     "maxLength": 255,
                     "minLength": 1,
                     "description": "A label that uniquely identifies the node within the policy configuration so that it can be used for input/output connections. Must be valid `snake_case` or `kebab-case`.",
                     "x-lua-required": true
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "xml_to_json"
-                    ],
-                    "x-terraform-transform-const": true
                   },
                   "attributes_name_prefix": {
                     "type": "string",
@@ -956,22 +972,6 @@
                   "recognize_type": {
                     "type": "boolean",
                     "default": true
-                  },
-                  "text_as_property": {
-                    "type": "boolean",
-                    "default": false
-                  },
-                  "input": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "XML document string"
-                  },
-                  "output": {
-                    "type": "string",
-                    "maxLength": 255,
-                    "minLength": 1,
-                    "description": "a map object converted from XML document. If connected to `request.body` or `response.body`, the output will be a JSON object."
                   }
                 },
                 "title": "xml_to_json",
@@ -1009,25 +1009,16 @@
                 "redis": {
                   "type": "object",
                   "properties": {
-                    "ssl_verify": {
-                      "type": "boolean",
-                      "description": "If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_trusted_certificate` in `kong.conf` to specify the CA (or server) certificate used by your Redis server. You may also need to configure `lua_ssl_verify_depth` accordingly.",
-                      "default": true
-                    },
                     "connection_is_proxied": {
                       "type": "boolean",
                       "description": "If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.",
                       "default": false
                     },
-                    "port": {
-                      "type": "integer",
-                      "maximum": 65535,
-                      "minimum": 0,
-                      "description": "An integer representing a port number between 0 and 65535, inclusive.",
-                      "default": 6379,
-                      "x-referenceable": true
+                    "sentinel_master": {
+                      "type": "string",
+                      "description": "Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel."
                     },
-                    "send_timeout": {
+                    "read_timeout": {
                       "type": "integer",
                       "maximum": 2147483646,
                       "minimum": 0,
@@ -1040,9 +1031,49 @@
                       "x-referenceable": true,
                       "x-encrypted": true
                     },
+                    "sentinel_username": {
+                      "type": "string",
+                      "description": "Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won't be performed. This requires Redis v6.2.0+.",
+                      "x-referenceable": true
+                    },
+                    "sentinel_password": {
+                      "type": "string",
+                      "description": "Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.",
+                      "x-referenceable": true,
+                      "x-encrypted": true
+                    },
                     "cloud_authentication": {
                       "type": "object",
                       "properties": {
+                        "azure_tenant_id": {
+                          "type": "string",
+                          "description": "Azure Tenant ID to be used for authentication when `auth_provider` is set to `azure`.",
+                          "x-referenceable": true,
+                          "x-encrypted": true
+                        },
+                        "aws_cache_name": {
+                          "type": "string",
+                          "description": "The name of the AWS Elasticache cluster when `auth_provider` is set to `aws`.",
+                          "x-referenceable": true
+                        },
+                        "aws_access_key_id": {
+                          "type": "string",
+                          "description": "AWS Access Key ID to be used for authentication when `auth_provider` is set to `aws`.",
+                          "x-referenceable": true,
+                          "x-encrypted": true
+                        },
+                        "aws_role_session_name": {
+                          "type": "string",
+                          "description": "The session name for the temporary credentials when assuming the IAM role.",
+                          "x-referenceable": true,
+                          "x-encrypted": true
+                        },
+                        "gcp_service_account_json": {
+                          "type": "string",
+                          "description": "GCP Service Account JSON to be used for authentication when `auth_provider` is set to `gcp`.",
+                          "x-referenceable": true,
+                          "x-encrypted": true
+                        },
                         "azure_client_secret": {
                           "type": "string",
                           "description": "Azure Client Secret to be used for authentication when `auth_provider` is set to `azure`.",
@@ -1059,41 +1090,6 @@
                           "description": "Auth providers to be used to authenticate to a Cloud Provider's Redis instance.",
                           "x-referenceable": true
                         },
-                        "aws_access_key_id": {
-                          "type": "string",
-                          "description": "AWS Access Key ID to be used for authentication when `auth_provider` is set to `aws`.",
-                          "x-referenceable": true,
-                          "x-encrypted": true
-                        },
-                        "aws_secret_access_key": {
-                          "type": "string",
-                          "description": "AWS Secret Access Key to be used for authentication when `auth_provider` is set to `aws`.",
-                          "x-referenceable": true,
-                          "x-encrypted": true
-                        },
-                        "aws_assume_role_arn": {
-                          "type": "string",
-                          "description": "The ARN of the IAM role to assume for generating ElastiCache IAM authentication tokens.",
-                          "x-encrypted": true,
-                          "x-referenceable": true
-                        },
-                        "aws_role_session_name": {
-                          "type": "string",
-                          "description": "The session name for the temporary credentials when assuming the IAM role.",
-                          "x-referenceable": true,
-                          "x-encrypted": true
-                        },
-                        "azure_tenant_id": {
-                          "type": "string",
-                          "description": "Azure Tenant ID to be used for authentication when `auth_provider` is set to `azure`.",
-                          "x-referenceable": true,
-                          "x-encrypted": true
-                        },
-                        "aws_cache_name": {
-                          "type": "string",
-                          "description": "The name of the AWS Elasticache cluster when `auth_provider` is set to `aws`.",
-                          "x-referenceable": true
-                        },
                         "aws_region": {
                           "type": "string",
                           "description": "The region of the AWS ElastiCache cluster when `auth_provider` is set to `aws`.",
@@ -1104,9 +1100,15 @@
                           "description": "This flag specifies whether the cluster is serverless when auth_provider is set to `aws`.",
                           "default": true
                         },
-                        "gcp_service_account_json": {
+                        "aws_secret_access_key": {
                           "type": "string",
-                          "description": "GCP Service Account JSON to be used for authentication when `auth_provider` is set to `gcp`.",
+                          "description": "AWS Secret Access Key to be used for authentication when `auth_provider` is set to `aws`.",
+                          "x-referenceable": true,
+                          "x-encrypted": true
+                        },
+                        "aws_assume_role_arn": {
+                          "type": "string",
+                          "description": "The ARN of the IAM role to assume for generating ElastiCache IAM authentication tokens.",
                           "x-referenceable": true,
                           "x-encrypted": true
                         },
@@ -1119,70 +1121,10 @@
                       },
                       "description": "Cloud auth related configs for connecting to a Cloud Provider's Redis instance."
                     },
-                    "read_timeout": {
-                      "type": "integer",
-                      "maximum": 2147483646,
-                      "minimum": 0,
-                      "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.",
-                      "default": 2000
-                    },
-                    "keepalive_backlog": {
-                      "type": "integer",
-                      "maximum": 2147483646,
-                      "minimum": 0,
-                      "description": "Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `keepalive_pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `keepalive_pool_size`."
-                    },
-                    "sentinel_nodes": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "host": {
-                            "type": "string",
-                            "description": "A string representing a host name, such as example.com.",
-                            "default": "127.0.0.1"
-                          },
-                          "port": {
-                            "type": "integer",
-                            "maximum": 65535,
-                            "minimum": 0,
-                            "description": "An integer representing a port number between 0 and 65535, inclusive.",
-                            "default": 6379
-                          }
-                        }
-                      },
-                      "minItems": 1,
-                      "description": "Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element."
-                    },
-                    "server_name": {
-                      "type": "string",
-                      "description": "A string representing an SNI (server name indication) value for TLS.",
-                      "x-referenceable": true
-                    },
-                    "cluster_max_redirections": {
-                      "type": "integer",
-                      "description": "Maximum retry attempts for redirection.",
-                      "default": 5
-                    },
-                    "host": {
-                      "type": "string",
-                      "description": "A string representing a host name, such as example.com.",
-                      "default": "127.0.0.1",
-                      "x-referenceable": true
-                    },
                     "database": {
                       "type": "integer",
                       "description": "Database to use for the Redis connection when using the `redis` strategy",
                       "default": 0
-                    },
-                    "sentinel_role": {
-                      "type": "string",
-                      "enum": [
-                        "any",
-                        "master",
-                        "slave"
-                      ],
-                      "description": "Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel."
                     },
                     "cluster_nodes": {
                       "type": "array",
@@ -1206,6 +1148,72 @@
                       "minItems": 1,
                       "description": "Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element."
                     },
+                    "host": {
+                      "type": "string",
+                      "description": "A string representing a host name, such as example.com.",
+                      "default": "127.0.0.1",
+                      "x-referenceable": true
+                    },
+                    "keepalive_pool_size": {
+                      "type": "integer",
+                      "maximum": 2147483646,
+                      "minimum": 1,
+                      "description": "The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `keepalive_pool_size` nor `keepalive_backlog` is specified, no pool is created. If `keepalive_pool_size` isn't specified but `keepalive_backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.",
+                      "default": 256
+                    },
+                    "keepalive_backlog": {
+                      "type": "integer",
+                      "maximum": 2147483646,
+                      "minimum": 0,
+                      "description": "Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `keepalive_pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `keepalive_pool_size`."
+                    },
+                    "ssl_verify": {
+                      "type": "boolean",
+                      "description": "If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_trusted_certificate` in `kong.conf` to specify the CA (or server) certificate used by your Redis server. You may also need to configure `lua_ssl_verify_depth` accordingly.",
+                      "default": true
+                    },
+                    "server_name": {
+                      "type": "string",
+                      "description": "A string representing an SNI (server name indication) value for TLS.",
+                      "x-referenceable": true
+                    },
+                    "port": {
+                      "type": "integer",
+                      "maximum": 65535,
+                      "minimum": 0,
+                      "description": "An integer representing a port number between 0 and 65535, inclusive.",
+                      "default": 6379,
+                      "x-referenceable": true
+                    },
+                    "send_timeout": {
+                      "type": "integer",
+                      "maximum": 2147483646,
+                      "minimum": 0,
+                      "description": "An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.",
+                      "default": 2000
+                    },
+                    "sentinel_nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "host": {
+                            "type": "string",
+                            "description": "A string representing a host name, such as example.com.",
+                            "default": "127.0.0.1"
+                          },
+                          "port": {
+                            "type": "integer",
+                            "maximum": 65535,
+                            "minimum": 0,
+                            "description": "An integer representing a port number between 0 and 65535, inclusive.",
+                            "default": 6379
+                          }
+                        }
+                      },
+                      "minItems": 1,
+                      "description": "Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element."
+                    },
                     "ssl": {
                       "type": "boolean",
                       "description": "If set to true, uses SSL to connect to Redis.",
@@ -1223,27 +1231,19 @@
                       "description": "Username to use for Redis connections. If undefined, ACL authentication won't be performed. This requires Redis v6.0.0+. To be compatible with Redis v5.x.y, you can set it to `default`.",
                       "x-referenceable": true
                     },
-                    "sentinel_username": {
+                    "sentinel_role": {
                       "type": "string",
-                      "description": "Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won't be performed. This requires Redis v6.2.0+.",
-                      "x-referenceable": true
+                      "enum": [
+                        "any",
+                        "master",
+                        "slave"
+                      ],
+                      "description": "Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel."
                     },
-                    "sentinel_password": {
-                      "type": "string",
-                      "description": "Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.",
-                      "x-encrypted": true,
-                      "x-referenceable": true
-                    },
-                    "keepalive_pool_size": {
+                    "cluster_max_redirections": {
                       "type": "integer",
-                      "maximum": 2147483646,
-                      "minimum": 1,
-                      "description": "The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `keepalive_pool_size` nor `keepalive_backlog` is specified, no pool is created. If `keepalive_pool_size` isn't specified but `keepalive_backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.",
-                      "default": 256
-                    },
-                    "sentinel_master": {
-                      "type": "string",
-                      "description": "Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel."
+                      "description": "Maximum retry attempts for redirection.",
+                      "default": 5
                     }
                   }
                 }
@@ -1257,8 +1257,8 @@
                 "type": "string",
                 "maxLength": 4095,
                 "minLength": 1,
-                "x-referenceable": true,
-                "x-lua-required": true
+                "x-lua-required": true,
+                "x-referenceable": true
               }
             }
           }

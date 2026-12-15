@@ -1,15 +1,5 @@
 {
   "properties": {
-    "config": {
-      "type": "object",
-      "properties": {
-        "graphql_server_path": {
-          "type": "string",
-          "description": "The GraphQL endpoint serve path",
-          "default": "/graphql"
-        }
-      }
-    },
     "protocols": {
       "type": "array",
       "items": {
@@ -28,6 +18,16 @@
         "http",
         "https"
       ]
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "graphql_server_path": {
+          "type": "string",
+          "description": "The GraphQL endpoint serve path",
+          "default": "/graphql"
+        }
+      }
     },
     "route": {
       "type": "object",

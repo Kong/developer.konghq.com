@@ -29,13 +29,6 @@
     "config": {
       "type": "object",
       "properties": {
-        "ws_client_frame": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "default": []
-        },
         "certificate": {
           "type": "array",
           "items": {
@@ -43,14 +36,14 @@
           },
           "default": []
         },
-        "rewrite": {
+        "log": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "default": []
         },
-        "ws_handshake": {
+        "ws_client_frame": {
           "type": "array",
           "items": {
             "type": "string"
@@ -64,7 +57,7 @@
           },
           "default": []
         },
-        "ws_close": {
+        "rewrite": {
           "type": "array",
           "items": {
             "type": "string"
@@ -92,7 +85,14 @@
           },
           "default": []
         },
-        "log": {
+        "ws_handshake": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "ws_close": {
           "type": "array",
           "items": {
             "type": "string"
