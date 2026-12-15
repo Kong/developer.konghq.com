@@ -63,6 +63,8 @@ To verify client certificates, you can use the [Mutual TLS Authentication plugin
 {% new_in 3.17 %} A CA Certificate can hold an ML-DSA trust anchor, so {{site.base_gateway}} can verify a server that presents an ML-DSA certificate.
 See [post-quantum certificates](/gateway/post-quantum-tls/#post-quantum-certificates).
 
+`ssl_cipher_suite = cnsa2` doesn't check the key of a CA Certificate. With `fips` on, the Admin API rejects an ML-DSA CA Certificate with HTTP 400.
+
 ## Set up a CA Certificate
 
 {% entity_example %}

@@ -63,6 +63,10 @@ A Certificate entity represents a public certificate, which is used to validate 
 {% new_in 3.17 %} A Certificate can hold an ML-DSA key pair, which {{site.base_gateway}} can serve together with a classical certificate on the same port.
 See [post-quantum certificates](/gateway/post-quantum-tls/#post-quantum-certificates).
 
+When `ssl_cipher_suite` is `cnsa2`, a Certificate must hold ML-DSA-87 keys in `cert` and `cert_alt`, and the Admin API rejects another key with HTTP 400.
+See [certificate checks under CNSA 2.0 strict mode](/gateway/post-quantum-tls/#certificate-checks-under-cnsa-2-0-strict-mode).
+When `fips` is on, the Admin API rejects an ML-DSA certificate with HTTP 400.
+
 ## SNI association
 
 Certificates can be associated with an SNI to handle SSL/TLS termination for one or more hostnames. Then, an SNI can be used when configuring a [Service](/gateway/entities/service/) or a [Route](/gateway/entities/route/) to assign Certificates to a Route.

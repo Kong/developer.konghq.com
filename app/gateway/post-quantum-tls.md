@@ -19,6 +19,7 @@ search_aliases:
   - pqc
   - post-quantum cryptography
   - hybrid key exchange
+  - CNSA 2.0
 
 related_resources:
   - text: Enable post-quantum TLS
@@ -45,15 +46,14 @@ faqs:
   - q: "Why does the post-quantum status report `available: false` in {{site.base_gateway}}?"
     a: |
       The `reason` field in the `/pqc-status` response names the cause.
-      A reason that names FIPS mode means `fips` is on.
-      Post-quantum TLS needs `fips = off` on a non-FIPS build, because a FIPS build can't do post-quantum TLS even when `fips` is off.
-      A reason that names `OpenSSL 3.5.0 or newer` means the node runs a build with an older OpenSSL, so upgrade the build.
-      A reason that names `cannot perform ML-KEM` means the loaded OpenSSL providers don't offer ML-KEM, so check whether something overrides the `OPENSSL_CONF` environment variable.
+      * A reason that names FIPS mode means `fips` is on. FIPS mode doesn't support post-quantum TLS. A FIPS build with `fips = off` does.
+      * A reason that names `OpenSSL 3.5.0 or newer` means the node runs a build with an older OpenSSL. Upgrade the build.
+      * A reason that names `cannot perform ML-KEM` means the loaded OpenSSL providers don't offer ML-KEM. Check whether something overrides the `OPENSSL_CONF` environment variable.
   - q: Why does {{site.base_gateway}} refuse to start when I set both `ssl_curves` and `ssl_cipher_suite`?
     a: |
-      {{site.base_gateway}} refuses to start when `ssl_cipher_suite` is `pqc` and `ssl_curves` names a different group list, because the two settings disagree about which groups {{site.base_gateway}} passes to OpenSSL.
-      Keep one of the two settings.
-      To write your own group list, set `ssl_cipher_suite = custom` and set `ssl_curves`.
+      With `ssl_cipher_suite = cnsa2`, the only allowed group is `MLKEM1024`, so {{site.base_gateway}} refuses an `ssl_curves` or `proxy_ssl_curves` value that names other groups.
+      With `cnsa2-transitional`, `ssl_curves` and `proxy_ssl_curves` replace the group list of the preset, and the other settings of the preset stay.
+      With any other suite, `ssl_curves` sets the groups as usual.
   - q: Why do all of my clients negotiate a classical group when {{site.base_gateway}} offers a post-quantum group?
     a: |
       A client negotiates a post-quantum group only if the client offers one.
@@ -61,14 +61,14 @@ faqs:
       The `curve` log field shows the group that each session negotiated.
   - q: Why does the upstream TLS curve in {{site.base_gateway}} logs show a classical group when `proxy_ssl_curves` lists a post-quantum group?
     a: |
-      The upstream doesn't support a post-quantum group, so the handshake fell back to a classical group.
-      {{site.base_gateway}} completes the request and doesn't report an error for a fallback.
-      To change the result, upgrade the upstream service.
-  - q: Why can some clients no longer connect after I enabled `ssl_require_pqc` in {{site.base_gateway}}?
+      The upstream doesn't support a post-quantum group of the list, so the handshake used a classical group of the list.
+      {{site.base_gateway}} completes the request and doesn't report an error for this.
+      To change the result, upgrade the upstream service, or remove the classical groups from `proxy_ssl_curves` to refuse such an upstream.
+  - q: Why can some clients no longer connect after I removed the classical groups from `ssl_curves`?
     a: |
-      When `ssl_require_pqc` is enabled, {{site.base_gateway}} rejects any client that doesn't offer a post-quantum group over TLS 1.3.
+      A group list without a classical group accepts only clients that offer TLS 1.3 and a post-quantum group of the list.
       The rejection is expected for clients without post-quantum support.
-      Read the `error.log` file for `notice` entries that name the client address, because a rejected handshake doesn't appear in the access log.
+      Read the `error.log` file for `notice` entries that start with `rejecting TLS handshake`, because a rejected handshake doesn't appear in the access log.
   - q: Why does a client report `unable to get local issuer certificate` against a post-quantum certificate?
     a: |
       A client reports `unable to get local issuer certificate` most often because it doesn't trust the CA that signed the post-quantum certificate.
@@ -89,9 +89,37 @@ Post-quantum TLS adds post-quantum algorithms in the following places, which you
 Key exchange applies to client connections and upstream connections.
 Certificate signatures apply to the certificate that {{site.base_gateway}} serves to clients and the certificates that it verifies on upstream connections.
 
+You control post-quantum TLS with the following settings:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Setting
+    key: setting
+  - title: What it does
+    key: does
+rows:
+  - setting: "`ssl_curves` and `proxy_ssl_curves`"
+    does: |
+      The key exchange groups for client connections and for upstream connections.
+      A list without a classical group refuses every peer without post-quantum support in that direction.
+  - setting: "`ssl_cipher_suite = cnsa2-transitional`"
+    does: |
+      CNSA 2.0 transition mode, in both directions.
+      {{site.base_gateway}} uses a CNSA 2.0 algorithm when the peer supports it, and the settings of `intermediate` otherwise.
+  - setting: "`ssl_cipher_suite = cnsa2`"
+    does: |
+      CNSA 2.0 strict mode, in both directions.
+      {{site.base_gateway}} uses TLS 1.3, ML-KEM-1024, AES-256, and ML-DSA-87 only. Every peer that doesn't meet CNSA 2.0 fails the handshake.
+{% endtable %}
+<!--vale on-->
+
+These settings apply to the proxy listeners and to upstream connections only.
+The Admin API, Kong Manager, Dev Portal, Status API, Debug API, and cluster listeners keep their own TLS settings.
+
 When enabling post-quantum cryptography (PQC), start with hybrid key exchange for client connections.
 Most clients already support it, and a client without support will still connect.
-Add stricter enforcement only after your logs show that every client negotiates a post-quantum group.
+Remove the classical groups only after your logs show that every client negotiates a post-quantum group.
 
 {:.success}
 > **Want to get started?** See [Enable post-quantum TLS](/how-to/enable-post-quantum-tls/) to turn on hybrid key exchange, verify it, and require it.
@@ -101,7 +129,8 @@ Add stricter enforcement only after your logs show that every client negotiates 
 To use post-quantum TLS in {{site.base_gateway}}, your Gateway node must meet the following requirements:
 * {{site.base_gateway}} 3.17 or later.
 * OpenSSL 3.5.0 or later. The {{site.base_gateway}} builds include a version that meets this requirement.
-* A non-FIPS build of {{site.base_gateway}} with FIPS mode off ([`fips = off`](/gateway/configuration/#fips)). See [FIPS mode](#fips-mode).
+* FIPS mode off ([`fips = off`](/gateway/configuration/#fips)). Both a non-FIPS build and a FIPS build with `fips = off` support post-quantum TLS. See [FIPS mode](#fips-mode).
+* TLS 1.3 on both sides of the connection. Post-quantum groups exist only in TLS 1.3, so a TLS 1.2 session always uses a classical key exchange.
 
 {:.info}
 > **Note**: If you configure a post-quantum setting and the OpenSSL that {{site.base_gateway}} uses can't generate an ML-KEM key, {{site.base_gateway}} will refuse to start.
@@ -128,20 +157,26 @@ columns:
   - title: Resists quantum attack
     key: resists
 rows:
-  - group: "`X25519`"
-    algorithm: Classical ECDH on Curve25519.
+  - group: "`X25519`, `X448`"
+    algorithm: Classical ECDH on Curve25519 or Curve448.
     resists: "No"
-  - group: "`P-256`, `P-384`"
+  - group: "`P-256`, `P-384`, `P-521`"
     algorithm: Classical ECDH on NIST curves.
     resists: "No"
-  - group: "`MLKEM768`"
-    algorithm: Post-quantum key encapsulation (ML-KEM-768, FIPS 203).
-    resists: "Yes"
+  - group: "`ffdhe2048`, `ffdhe3072`, and other `ffdhe*` groups"
+    algorithm: Classical finite-field Diffie-Hellman.
+    resists: "No"
   - group: "`X25519MLKEM768`"
-    algorithm: "Hybrid of X25519 and ML-KEM-768."
+    algorithm: "Hybrid of X25519 and ML-KEM-768. Current browsers send this group."
     resists: "Yes"
   - group: "`SecP256r1MLKEM768`"
     algorithm: "Hybrid of P-256 and ML-KEM-768."
+    resists: "Yes"
+  - group: "`SecP384r1MLKEM1024`"
+    algorithm: "Hybrid of P-384 and ML-KEM-1024."
+    resists: "Yes"
+  - group: "`MLKEM512`, `MLKEM768`, `MLKEM1024`"
+    algorithm: "Post-quantum key encapsulation (ML-KEM, FIPS 203) alone. `MLKEM1024` is the only CNSA 2.0 group."
     resists: "Yes"
 {% endtable %}
 <!--vale on-->
@@ -153,6 +188,42 @@ The connection stays secure as long as either algorithm holds:
   ML-KEM has a shorter record of attack analysis than the classical algorithms.
 
 We recommend hybrid groups over a pure ML-KEM group, because a pure group depends on ML-KEM alone.
+Use a pure ML-KEM group only when a policy such as CNSA 2.0 requires it.
+
+### Group list syntax
+
+`ssl_curves`, `proxy_ssl_curves`, and the raw Nginx group settings accept the OpenSSL 3.5 group list syntax:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Syntax
+    key: syntax
+  - title: Meaning
+    key: meaning
+  - title: Example
+    key: example
+rows:
+  - syntax: "`:`"
+    meaning: Separates groups.
+    example: "`X25519MLKEM768:X25519`"
+  - syntax: "`/`"
+    meaning: Separates tuples. OpenSSL takes a group from the first tuple that has a group the client supports, also when the client sent a key share for a later group only. Don't put a space next to `/`.
+    example: "`MLKEM1024/X25519MLKEM768:X25519`"
+  - syntax: "`*` prefix"
+    meaning: Send a key share for this group. This applies to upstream connections, where {{site.base_gateway}} is the client.
+    example: "`*MLKEM1024:X25519`"
+  - syntax: "`?` prefix"
+    meaning: Ignore the group if OpenSSL doesn't know it.
+    example: "`?MLKEM1024`"
+  - syntax: "`-` prefix"
+    meaning: Remove the group.
+    example: "`-X25519`"
+{% endtable %}
+<!--vale on-->
+
+{{site.base_gateway}} checks each group name at start and refuses to start on a name that OpenSSL doesn't know.
+Write group names as `openssl list -tls-groups` prints them.
 
 ### Choose the key exchange groups for client connections
 
@@ -166,14 +237,12 @@ config:
   - name: ssl_cipher_suite
   - name: ssl_curves
   - name: proxy_ssl_curves
-  - name: ssl_require_pqc
 {% endkong_config_table %}
 <!--vale on-->
 
 {:.info}
-> **Note**:
-> * The `ssl_curves` parameter applies to every TLS listener on the node, not only the proxy listener. This includes the Admin API, Status API, Debug API, cluster, Kong Manager, and Dev Portal listeners.
-> * The `pqc` value of `ssl_cipher_suite` limits the Admin API, Status API, Debug API, and cluster listeners to TLS 1.3.
+> **Note**: `ssl_curves` and the CNSA 2.0 presets apply to the proxy listeners only: the HTTP proxy listener and the stream TLS listener.
+> The other listeners use the OpenSSL default groups, or `nginx_http_ssl_ecdh_curve` and per-listener settings such as `nginx_admin_ssl_ecdh_curve`.
 
 Choose how {{site.base_gateway}} sets the key exchange groups for client connections:
 
@@ -184,29 +253,31 @@ columns:
     key: approach
   - title: Settings
     key: settings
-  - title: TLS versions
+  - title: TLS versions on the proxy listeners
     key: versions
   - title: Use when
     key: use
 rows:
-  - approach: Post-quantum suite
+  - approach: Hybrid groups with a classical fallback
     settings: |
-      * `ssl_cipher_suite = pqc`
-    versions: TLS 1.3 only.
-    use: You start a rollout and want to use the recommended hybrid groups without choosing them yourself.
-  - approach: Custom suite
-    settings: |
-      * `ssl_cipher_suite = custom`
-      * `ssl_protocols = TLSv1.3`
-      * `ssl_curves = X25519MLKEM768:X25519`
-    versions: You set them with `ssl_protocols`.
-    use: You need to control the group order or the protocol versions.
-  - approach: Standard suite with a group list
-    settings: |
-      * `ssl_cipher_suite = intermediate`
-      * `ssl_curves = X25519MLKEM768:X25519`
+      * `ssl_curves = X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256`
     versions: From the suite. TLS 1.2 clients can still connect.
-    use: You want your own group list and need to keep TLS 1.2 clients.
+    use: You start a rollout. This is the recommended start for most deployments.
+  - approach: Post-quantum only
+    settings: |
+      * `ssl_curves = X25519MLKEM768:SecP256r1MLKEM768:MLKEM1024`
+    versions: TLS 1.3 only.
+    use: Every client supports a post-quantum group, and you want to refuse the others.
+  - approach: CNSA 2.0 transition mode
+    settings: |
+      * `ssl_cipher_suite = cnsa2-transitional`
+    versions: TLS 1.2 and TLS 1.3.
+    use: You prepare for CNSA 2.0 and must still serve peers without it.
+  - approach: CNSA 2.0 strict mode
+    settings: |
+      * `ssl_cipher_suite = cnsa2`
+    versions: TLS 1.3 only.
+    use: Every client and upstream service meets CNSA 2.0.
   - approach: Standard suite without a group list
     settings: |
       * `ssl_cipher_suite = intermediate`
@@ -215,53 +286,73 @@ rows:
 {% endtable %}
 <!--vale on-->
 
-The `pqc` suite sets the following values:
-* TLS 1.3 as the only protocol, because ML-KEM exists only in the TLS 1.3 key agreement.
-* The group list `X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256:P-384`, which {{site.base_gateway}} writes to [`ssl_curves`](/gateway/configuration/#ssl-curves).
+OpenSSL selects the first group in the list that the client also supports, so the order of the list matters.
+Put every post-quantum group that your clients send first.
+A client whose first key share isn't in the list costs one more round trip (HelloRetryRequest).
 
-The list keeps the classical groups, so a client without post-quantum support still connects and negotiates a classical group.
-The `pqc` suite therefore prefers post-quantum key exchange without requiring it, which suits a gradual rollout.
-To reject clients without post-quantum support, see [Require post-quantum for client connections](#require-post-quantum-for-client-connections).
+When you leave `ssl_curves` unset, the proxy listeners use `nginx_http_ssl_ecdh_curve`, or the OpenSSL default list.
+OpenSSL 3.5 puts `X25519MLKEM768` first in its default list.
+An OpenSSL configuration file can change that default.
+Set `ssl_curves` when you need to be certain of the list.
 
-OpenSSL selects the first group in the list that the client also supports, so the order of a custom list matters.
-Keep the classical groups in a custom list unless every client supports a post-quantum group.
-For example, the following custom list puts a hybrid group first and keeps two classical groups as a fallback:
+### Post-quantum mode
 
-```
-ssl_cipher_suite = custom
-ssl_protocols = TLSv1.3
-ssl_curves = X25519MLKEM768:X25519:P-256
-```
+For each direction, the group list that reaches OpenSSL decides who can connect.
+{{site.base_gateway}} reports the result as the post-quantum mode of the direction:
 
-When you leave `ssl_curves` unset, OpenSSL uses its default group list, which {{site.base_gateway}} can't report.
-Set `ssl_curves` or use the `pqc` suite when you need to be certain of the list.
+<!--vale off-->
+{% table %}
+columns:
+  - title: The group list holds
+    key: list
+  - title: Who can connect
+    key: who
+  - title: Mode
+    key: mode
+rows:
+  - list: A classical group (the `ffdhe*` groups included), or nothing sets a list.
+    who: Every peer. A peer without post-quantum support uses a classical group.
+    mode: "`classical_allowed`"
+  - list: "Post-quantum groups only, at least one of them hybrid. For example, `X25519MLKEM768` alone, or hybrid and pure ML-KEM groups."
+    who: A peer that supports a post-quantum group of the list.
+    mode: "`pq_only`"
+  - list: Pure ML-KEM groups only.
+    who: A peer that supports a pure ML-KEM group of the list.
+    mode: "`pure_mlkem_only`"
+{% endtable %}
+<!--vale on-->
+
+The mode is a reported value, not a setting. `/pqc-status` shows it as `client_pqc_mode` and `upstream_pqc_mode`.
+
+If OpenSSL supports a group that {{site.base_gateway}} doesn't recognize, {{site.base_gateway}} counts it as classical and logs a `warn` entry at start that names the group.
+A group whose name contains `MLKEM` counts as post-quantum.
 
 ### Require post-quantum for client connections
 
 By default, a client without post-quantum support falls back to a classical group.
-The [`ssl_require_pqc`](/gateway/configuration/#ssl-require-pqc) parameter changes this: when you set `ssl_require_pqc = on`, {{site.base_gateway}} rejects the TLS handshake of a client that doesn't offer both of the following:
-* A post-quantum group
-* TLS 1.3
+To reject such a client, remove the classical groups from `ssl_curves`:
 
-{{site.base_gateway}} checks both conditions because a client that offers a post-quantum group but caps its version below TLS 1.3 can't use that group.
+```
+ssl_curves = X25519MLKEM768:SecP256r1MLKEM768:MLKEM1024
+```
+
+For a client connection in the `pq_only` or `pure_mlkem_only` mode, {{site.base_gateway}} does the following:
+* It allows only TLS 1.3 on the proxy listeners. The other listeners keep `ssl_protocols`.
+* It rejects the TLS handshake of a client that doesn't offer TLS 1.3 and a post-quantum group of the list. In the `pure_mlkem_only` mode, the client must offer a pure ML-KEM group of the list.
+* It refuses to start when `nginx_proxy_ssl_protocols` or `nginx_sproxy_ssl_protocols` allows another TLS version.
 
 {:.warning}
 > **Rejecting clients stops their traffic.**
-> Enable `ssl_require_pqc` only after you confirm that all of your clients support post-quantum TLS.
-> Collect the [`curve` log field](#log-fields) over a representative period, and enable the parameter only when every session negotiates a post-quantum group.
-
-The `ssl_require_pqc` parameter applies to client connections on proxy listeners.
-It doesn't apply to connections to upstreams.
-
-{{site.base_gateway}} refuses to start when `ssl_require_pqc` is on and the configuration can't satisfy it.
-For example, `ssl_curves` lists only classical groups, or TLS 1.3 isn't allowed.
+> Remove the classical groups only after you confirm that all of your clients support post-quantum TLS.
+> Collect the [`curve` log field](#log-fields) over a representative period, and change the list only when every session negotiates a post-quantum group.
 
 A rejected client sees a TLS-level error.
 For example, `openssl s_client` reports `tlsv1 alert internal error`.
-The reason appears only in the gateway log, as a `notice` entry that names the cause and the client address:
+The reason appears only in the gateway log, as a `notice` entry that names the cause, the group list, and the client address.
+For example:
 
 ```
-[notice] pqc.lua:577: enforce(): rejecting TLS handshake: the client offers no post-quantum group, and ssl_require_pqc is enabled, context: ssl_client_hello_by_lua*, client: 192.168.171.1, server: 0.0.0.0:8443
+rejecting TLS handshake: the client offers no post-quantum group, and the proxy group list (X25519MLKEM768:SecP256r1MLKEM768:MLKEM1024) allows post-quantum groups only
 ```
 {:.no-copy-code}
 
@@ -273,32 +364,208 @@ To investigate a client that can't connect, read the `error.log` file.
 The [`proxy_ssl_curves`](/gateway/configuration/#proxy-ssl-curves) parameter sets the groups that {{site.base_gateway}} offers to upstream services:
 
 ```
-proxy_ssl_curves = X25519MLKEM768:X25519:P-256
+proxy_ssl_curves = X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256
 ```
 
-The parameter applies to connections from {{site.base_gateway}} to upstream services over HTTP, HTTPS, gRPC, and stream.
-It doesn't apply to other outbound connections, such as database or Redis connections.
+The parameter applies to connections from {{site.base_gateway}} to upstream services over HTTPS, gRPCS, and stream TLS.
+It doesn't apply to plaintext upstreams, to stream `tls_passthrough` routes, or to other outbound connections, such as database, Redis, vault, or plugin connections.
 
 The `ssl_curves` parameter doesn't affect upstream connections, and `proxy_ssl_curves` doesn't affect client connections.
 
-If an upstream doesn't support a post-quantum group, the handshake falls back to a classical group and the request completes.
+If an upstream doesn't support a post-quantum group of the list, the handshake uses a classical group of the list and the request completes.
+A `proxy_ssl_curves` list without a classical group allows only TLS 1.3 to upstream services, and an upstream without a group of the list fails the handshake.
+The client then gets HTTP 502, or {{site.base_gateway}} closes a stream connection.
+
 Clients adopt post-quantum TLS faster than backend services do, so most operators enable client connections first.
 Enable upstream connections when your backends support it.
 
 ### Conflicting settings
 
 Use only one setting to decide the key exchange groups for a connection on a proxy listener.
-{{site.base_gateway}} refuses to start or reload when two settings set different groups for the same connection.
-It also refuses when a raw Nginx directive overrides the Kong setting.
+{{site.base_gateway}} refuses to start or reload when two settings set different groups for the same connection, instead of choosing one in silence.
 
 {{site.base_gateway}} rejects the following combinations:
-* `ssl_cipher_suite = pqc` and an `ssl_curves` value that differs from the suite's group list.
-* `ssl_curves` or `proxy_ssl_curves` and a raw Nginx directive that sets a different list for the same connection.
-* A raw group directive set to `auto`, which ignores the Kong setting.
-* `proxy_ssl_curves` and another raw conf command on a nested Nginx block, which drops the group list.
-* An `ssl_curves` value with a post-quantum group and an `ssl_protocols` value without `TLSv1.3`, even when `ssl_require_pqc` is off.
+* `ssl_curves` or `proxy_ssl_curves` and a raw Nginx setting that sets a different list for the same connection, such as `nginx_proxy_ssl_ecdh_curve` or a `Groups` command in `nginx_http_proxy_ssl_conf_command`.
+* `ssl_curves` and a `Groups` or `Curves` command in `nginx_http_ssl_conf_command` or `nginx_stream_ssl_conf_command` that sets a different list.
+* Without `ssl_curves`, an `ssl_ecdh_curve` setting and a `Groups` or `Curves` conf command that both set the groups of the proxy listeners with different lists.
+  For example, `nginx_proxy_ssl_ecdh_curve = X25519MLKEM768` and `nginx_http_ssl_conf_command = Groups X25519`.
+  The conf command always takes precedence over `ssl_ecdh_curve`, so the other list would never apply.
+  The error names both settings.
+* A raw group setting with the value `auto` that overrides `ssl_curves` or `proxy_ssl_curves`.
+* `proxy_ssl_curves` and an upstream conf command on a nested Nginx block, such as `nginx_location_proxy_ssl_conf_command`, which would drop the group list.
+* A group list without a classical group and a raw protocol setting of the proxy listeners or the upstream that allows TLS 1.2.
+* A post-quantum group in the client group list and protocols of the proxy listeners without `TLSv1.3`.
+* `ssl_cipher_suite = cnsa2` and any setting that changes the preset. See [CNSA 2.0 strict mode](#cnsa-2-0-strict-mode).
 
-{{site.base_gateway}} accepts a raw directive that repeats the same value as the Kong setting.
+{{site.base_gateway}} accepts a raw setting that repeats the same value as the Kong setting.
+`nginx_http_ssl_ecdh_curve` doesn't conflict with `ssl_curves`, because it applies to the other listeners only.
+
+The `modern`, `intermediate`, `old`, and `fips` suites set the TLS protocols of every listener.
+They override a raw `nginx_http_ssl_protocols` or `nginx_stream_ssl_protocols` setting, and {{site.base_gateway}} logs a warning.
+To use the raw setting, set `ssl_cipher_suite = custom`.
+
+## CNSA 2.0 presets
+
+CNSA 2.0 is the NSA's Commercial National Security Algorithm Suite 2.0.
+{{site.base_gateway}} provides two presets that follow the CNSA 2.0 TLS profile.
+Both apply to client connections on the proxy listeners and to upstream connections.
+
+### CNSA 2.0 transition mode
+
+`ssl_cipher_suite = cnsa2-transitional` prefers the CNSA 2.0 algorithms.
+A peer without them gets the settings of `intermediate`, so common clients and backends still connect.
+Such a connection isn't CNSA 2.0 compliant.
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Setting
+    key: setting
+  - title: Client connections
+    key: client
+  - title: Upstream connections
+    key: upstream
+rows:
+  - setting: TLS versions
+    client: TLS 1.2 and TLS 1.3 on the proxy listeners.
+    upstream: No change.
+  - setting: Groups
+    client: "`MLKEM1024` and `SecP384r1MLKEM1024` first, then the OpenSSL default groups."
+    upstream: "The same groups. {{site.base_gateway}} sends key shares for `MLKEM1024`, `X25519MLKEM768`, and `X25519`."
+  - setting: Cipher suites
+    client: "The cipher suites of `intermediate`, with AES-256 first. {{site.base_gateway}} prefers its own order."
+    upstream: The same list.
+  - setting: Signature algorithms
+    client: "The OpenSSL default list with `mldsa87` first, without the SHA-1 schemes."
+    upstream: The same list.
+  - setting: DH parameters
+    client: "`ffdhe2048`, as with `intermediate`. This also applies to the other listeners."
+    upstream: "-"
+  - setting: Certificates
+    client: Any key. The preset doesn't check the certificate key.
+    upstream: Any key.
+{% endtable %}
+<!--vale on-->
+
+With this preset:
+* A client that supports `MLKEM1024` or `SecP384r1MLKEM1024` gets it. If the client didn't send a key share for it, {{site.base_gateway}} asks for one with a HelloRetryRequest.
+* A current browser gets `X25519MLKEM768` without a HelloRetryRequest.
+* A client that offers AES-256 gets AES-256.
+* A client that supports ML-DSA-87 gets the ML-DSA-87 certificate, if you configure one.
+* A TLS 1.2 client connects with a classical key exchange.
+
+Both directions report the `classical_allowed` mode.
+
+`ssl_curves` and `proxy_ssl_curves` replace the group list of the preset only. The other settings of the preset stay.
+For example, to refuse every client without ML-KEM-1024:
+
+```
+ssl_cipher_suite = cnsa2-transitional
+ssl_curves = MLKEM1024/SecP384r1MLKEM1024
+```
+
+A client group list without a classical group limits the proxy listeners to TLS 1.3, also under this preset.
+
+Serve a classical certificate next to the ML-DSA-87 certificate for TLS 1.2 clients and for clients that can't verify ML-DSA-87.
+See [Certificates for client connections](#certificates-for-client-connections).
+
+### CNSA 2.0 strict mode
+
+`ssl_cipher_suite = cnsa2` follows the strict mode of the CNSA 2.0 TLS profile.
+Any part of the handshake that doesn't meet CNSA 2.0 makes the session fail, in both directions:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Setting
+    key: setting
+  - title: Value
+    key: value
+rows:
+  - setting: TLS versions
+    value: TLS 1.3 only, on the proxy listeners and to upstream services.
+  - setting: Groups
+    value: "`MLKEM1024` only. Both directions report the `pure_mlkem_only` mode."
+  - setting: Cipher suites
+    value: "`TLS_AES_256_GCM_SHA384` only."
+  - setting: Signature algorithms
+    value: "`mldsa87` only, for the server certificate and for client certificates."
+  - setting: Certificate chains
+    value: OpenSSL security level 5, which rejects a chain with a key or signature below 256-bit strength, such as an ECDSA P-384 intermediate.
+  - setting: Certificates
+    value: ML-DSA-87 only. See [Certificate checks under CNSA 2.0 strict mode](#certificate-checks-under-cnsa-2-0-strict-mode).
+  - setting: DH parameters
+    value: "`ffdhe3072`. The proxy listeners allow only TLS 1.3, so this applies to the other listeners."
+{% endtable %}
+<!--vale on-->
+
+When `ssl_cipher_suite` is `cnsa2`, {{site.base_gateway}} refuses to start in the following cases:
+* `ssl_curves` or `proxy_ssl_curves` names other groups than `MLKEM1024`. A spelling with an OpenSSL prefix, such as `*MLKEM1024`, is accepted.
+* A raw `nginx_proxy_*` or `nginx_sproxy_*` setting for `ssl_protocols`, `ssl_prefer_server_ciphers`, or `ssl_ecdh_curve` disagrees with the preset.
+* A raw conf command of the proxy listeners or of the upstream sets `Ciphersuites`, `SignatureAlgorithms`, `ClientSignatureAlgorithms`, or `CipherString` to another value.
+* An upstream conf command is set on a nested Nginx block, such as `nginx_location_proxy_ssl_conf_command`.
+* `nginx_http_ssl_conf_command` or `nginx_stream_ssl_conf_command` is set. To set a conf command for another listener, use a per-listener setting such as `nginx_admin_ssl_conf_command`.
+* `ssl_verify_client` of the proxy listeners is `optional` or `optional_no_ca`. See [Mutual TLS](#mutual-tls).
+* `ssl_cert` isn't set while a TLS proxy or stream listener exists, or `ssl_cert` or `client_ssl_cert` isn't an ML-DSA-87 certificate.
+* `fips` is on.
+
+`ssl_protocols` doesn't conflict with `cnsa2`, because it applies to the other listeners only.
+
+For a CNSA 2.0 deployment, your PKI must issue ML-DSA-87 certificates only, for the root, the intermediates, and the leaves.
+Security level 5 also accepts ECDSA P-521 and RSA-15360 intermediates, because both reach 256-bit strength.
+{{site.base_gateway}} doesn't detect an ML-DSA-87 root that signs a P-521 intermediate, so your CA must not issue such a chain.
+
+To also reject an upstream certificate from an untrusted root, set `tls_verify = true` and `ca_certificates` on the Gateway Service.
+
+## Mutual TLS
+
+To authenticate clients on the proxy listeners with a client certificate, set the following settings:
+
+```
+nginx_proxy_ssl_verify_client = on
+nginx_proxy_ssl_client_certificate = /etc/kong/certs/ca.crt
+```
+
+For the stream listener, use `nginx_sproxy_ssl_verify_client` and `nginx_sproxy_ssl_client_certificate`.
+
+Under `cnsa2`, a client certificate that fails the check aborts the handshake with a TLS alert, as the CNSA 2.0 profile requires:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: "`ssl_verify_client`"
+    key: value
+  - title: No certificate
+    key: none
+  - title: Failed check
+    key: failed
+  - title: Valid ML-DSA-87 certificate
+    key: valid
+rows:
+  - value: "`on`"
+    none: TLS alert
+    failed: TLS alert
+    valid: Connects
+  - value: "`optional`, `optional_no_ca`"
+    none: "{{site.base_gateway}} refuses to start."
+    failed: "-"
+    valid: "-"
+{% endtable %}
+<!--vale on-->
+
+* Use `on` to require a client certificate, or `off` for no client authentication.
+* The certificate request lists `mldsa87` only. A client certificate with another key, such as ECDSA P-521, gets a TLS alert, even if an ML-DSA-87 root signed it.
+* The client sees a TLS alert, not an HTTP error. The reason appears in `error.log` only.
+
+Without `cnsa2`, mutual TLS works as before: a client certificate that fails the check gets HTTP 400 after the handshake.
+This includes `cnsa2-transitional`.
+
+For every suite, {{site.base_gateway}} logs a refused client certificate at `notice` level, for example with `peer did not return a certificate` or `certificate verify failed`.
+
+The [Mutual TLS Authentication plugin](/plugins/mtls-auth/) checks the client certificate after the handshake, so it doesn't meet CNSA 2.0 strictly.
+A failed check gives HTTP 401, and the plugin's chain check doesn't apply security level 5.
+Under `cnsa2`, use `nginx_proxy_ssl_verify_client` instead.
+Don't use the plugin on an SNI that also uses `ssl_verify_client` under `cnsa2`.
 
 ## Post-quantum certificates
 
@@ -319,7 +586,7 @@ columns:
 rows:
   - client: Announces ML-DSA support.
     cert: The ML-DSA certificate.
-  - client: Supports classical signature algorithms only.
+  - client: Supports classical signature algorithms only, or uses TLS 1.2.
     cert: The classical certificate.
 {% endtable %}
 <!--vale on-->
@@ -337,62 +604,136 @@ The [Certificate](/gateway/entities/certificate/) entity also accepts an ML-DSA 
 Set the ML-DSA certificate in `cert` and `key` and the classical one in `cert_alt` and `key_alt`, or the other way around.
 The two certificates must use different key types.
 
+An ML-DSA certificate needs TLS 1.3, and a client that can't verify ML-DSA can't use an ML-DSA-only certificate.
+When this happens, {{site.base_gateway}} logs a `notice` entry with the host name, the certificate, the cause, and the fix.
+To serve every client, add a classical certificate next to the ML-DSA certificate.
+
 An ML-DSA certificate and key are much larger than classical ones, so the handshake sends more data.
 
 ### Certificates for upstream connections
 
 The [CA Certificate](/gateway/entities/ca-certificate/) entity accepts an ML-DSA trust anchor, so {{site.base_gateway}} can verify an upstream service that presents an ML-DSA certificate.
+Refer to it in the `ca_certificates` of the Gateway Service, and set `tls_verify = true`.
+
+`client_ssl_cert` and the `client_certificate` of a Gateway Service can hold an ML-DSA certificate, so {{site.base_gateway}} can authenticate to an upstream service with ML-DSA.
+
+### Certificate checks under CNSA 2.0 strict mode
+
+When `ssl_cipher_suite` is `cnsa2`, {{site.base_gateway}} allows ML-DSA-87 certificates only.
+It rejects any other certificate wherever it can tell that the preset applies, and the error names the key, such as `id-ecPublicKey (prime256v1)`:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Where
+    key: where
+  - title: What {{site.base_gateway}} does
+    key: does
+rows:
+  - where: "`ssl_cert` and `client_ssl_cert` at start"
+    does: Refuses to start. With a TLS proxy or stream listener, `ssl_cert` is required, because the default certificates that {{site.base_gateway}} generates aren't ML-DSA-87.
+  - where: DB-less mode, declarative configuration at start or `POST /config`
+    does: Rejects the configuration and names the entity. `POST /config` returns HTTP 400.
+  - where: Traditional mode, Admin API write of a Certificate (`cert` or `cert_alt`)
+    does: Returns HTTP 400.
+  - where: Traditional mode, a Gateway Service write that sets `client_certificate`
+    does: Returns HTTP 400 if the referred Certificate isn't allowed.
+  - where: Hybrid mode, control plane write
+    does: Accepts the write, because one configuration can reach data planes with different settings.
+  - where: Hybrid mode, data plane sync
+    does: |
+      Skips the certificate, logs it at `error` level, and applies the rest of the configuration.
+      The data plane reports the number of skipped certificates in `skipped_certificates`.
+      If only `cert_alt` isn't allowed, the entity stays and serves with its `cert`.
+{% endtable %}
+<!--vale on-->
+
+A skipped certificate is never served.
+A client for that SNI gets the default certificate and fails the name check.
+A Gateway Service that refers to a skipped certificate as `client_certificate` connects without a client certificate.
+
+The following aren't checked:
+* CA Certificate entities. The PKI is responsible for trust anchors, and security level 5 applies to the chain at the handshake.
+* A certificate behind a vault reference. It fails at the handshake if it isn't allowed. Store only ML-DSA-87 certificates behind a vault reference.
+* The Certificate rows that a database already holds when a node changes to `cnsa2`. They're checked when they're written.
+
+`cnsa2-transitional` doesn't check the certificate key.
+
+When the certificate rules of a data plane change, the data plane drops its cached configuration at the next start and gets the full configuration from the control plane.
 
 ## Observe post-quantum TLS
 
-{{site.base_gateway}} reports post-quantum TLS through status endpoints that show what a node offers, and log fields that show what each session negotiated.
+{{site.base_gateway}} reports post-quantum TLS through a status endpoint that shows what a node offers, and log fields that show what each session negotiated.
 
 {:.info}
 > **Note**: The `/pqc-status` endpoint shows what a node offers, and the log fields show what each session negotiated. The two sources can differ.
 > For example, `/pqc-status` can report `upstream.key_exchange: post-quantum` while `upstream_tls.curve` is `X25519`, because the upstream doesn't support a post-quantum group.
 > Base any compliance statements on the log records.
 
+At start, {{site.base_gateway}} also logs the group list and the post-quantum mode of each direction at `notice` level.
+
 ### Check the state of a node
 
-The `/pqc-status` endpoint reports the post-quantum state of a node.
-Both the [Admin API](/api/gateway/admin-ee/) and the [Status API](/api/gateway/status/) serve it with the same content.
-The Status API is there because a data plane in hybrid mode doesn't run an Admin API.
+The `/pqc-status` endpoint of the [Admin API](/api/gateway/admin-ee/) reports the post-quantum state of a node.
+A data plane in hybrid mode doesn't run an Admin API. To check data planes, see [Check all data planes in hybrid mode](#check-all-data-planes-in-hybrid-mode).
+When RBAC is on, the caller needs a role with read access to `/pqc-status`.
 
 ```sh
 curl -s http://localhost:8001/pqc-status | jq
 ```
 
-The following response is from a node with `ssl_cipher_suite = pqc`, trimmed to the HTTP subsystem:
+The following response is from a node with `ssl_curves = X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256` and no `proxy_ssl_curves`:
 
 ```json
 {
   "available": true,
   "reason": null,
   "openssl_version": "OpenSSL 3.5.9 29 Sep 2026",
-  "require_pqc": false,
-  "ssl_cipher_suite": "pqc",
-  "ssl_ciphers": null,
+  "client_pqc_mode": "classical_allowed",
+  "client_pqc_mode_source": "ssl_curves",
+  "upstream_pqc_mode": "classical_allowed",
+  "upstream_pqc_mode_source": "openssl-default",
+  "ssl_cipher_suite": "intermediate",
+  "ssl_ciphers": "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305",
+  "skipped_certificates": null,
   "http": {
-    "protocols": "TLSv1.3",
-    "protocols_source": "ssl_cipher_suite",
+    "protocols": "TLSv1.2 TLSv1.3",
+    "protocols_source": "ssl_protocols",
     "client": {
-      "curves": "X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256:P-384",
+      "curves": "X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256",
       "source": "ssl_curves",
-      "key_exchange": "post-quantum"
+      "key_exchange": "post-quantum",
+      "mode": "classical_allowed"
     },
     "upstream": {
       "curves": null,
       "source": "openssl-default",
-      "key_exchange": "openssl-default"
+      "key_exchange": "openssl-default",
+      "mode": "classical_allowed"
     }
   },
-  "stream": { "...": "Same structure as http" }
+  "stream": {
+    "protocols": "TLSv1.2 TLSv1.3",
+    "protocols_source": "ssl_protocols",
+    "client": {
+      "curves": "X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256",
+      "source": "ssl_curves",
+      "key_exchange": "post-quantum",
+      "mode": "classical_allowed"
+    },
+    "upstream": {
+      "curves": null,
+      "source": "openssl-default",
+      "key_exchange": "openssl-default",
+      "mode": "classical_allowed"
+    }
+  }
 }
 ```
 {:.no-copy-code}
 
 The endpoint reports the HTTP and stream subsystems separately.
-Each subsystem reports the protocols that it serves and, for the `client` and `upstream` connections, the group list that {{site.base_gateway}} passes to OpenSSL.
+A field without a value is `null`.
 
 <!--vale off-->
 {% table %}
@@ -404,32 +745,48 @@ columns:
 rows:
   - field: "`available`, `reason`"
     meaning: Whether the node can do post-quantum TLS, and the cause when it can't.
+  - field: "`client_pqc_mode`, `upstream_pqc_mode`"
+    meaning: The [post-quantum mode](#post-quantum-mode) of client connections and upstream connections in the HTTP subsystem. The `stream` object has its own `mode` fields.
+  - field: "`client_pqc_mode_source`, `upstream_pqc_mode_source`"
+    meaning: The setting that gives the group list, such as `ssl_curves`, `proxy_ssl_curves`, `ssl_cipher_suite cnsa2`, the name of a raw Nginx setting, or `openssl-default`.
+  - field: "`ssl_cipher_suite`, `ssl_ciphers`"
+    meaning: The suite, and the TLS 1.2 cipher list in effect. Under `cnsa2` and `cnsa2-transitional`, `ssl_ciphers` is `null`.
+  - field: "`skipped_certificates`"
+    meaning: "Data plane only. The number of certificates that the last sync skipped, see [Certificate checks under CNSA 2.0 strict mode](#certificate-checks-under-cnsa-2-0-strict-mode). `null` when no certificate check applies, and on a traditional or DB-less node."
+  - field: "`protocols`, `protocols_source`"
+    meaning: The TLS versions of the proxy listeners, and the setting that they come from.
   - field: "`curves`"
-    meaning: The group list that {{site.base_gateway}} passes to OpenSSL. A value of `null` means no setting applies, and OpenSSL uses its default.
+    meaning: The group list that reaches OpenSSL. Without a {{site.base_gateway}} setting, it's the default group list of the OpenSSL configuration file. It's `null` when that file doesn't set a list.
   - field: "`source`"
-    meaning: The setting that the list comes from. The value is `ssl_curves`, `proxy_ssl_curves`, the name of a raw Nginx setting that took precedence, or `openssl-default`.
+    meaning: The setting that the list comes from.
   - field: "`key_exchange`"
     meaning: |
-      Whether the list resists a quantum attack:
-      * `post-quantum`: The list contains a post-quantum group.
-      * `classical`: The list contains no post-quantum group.
-      * `openssl-default`: No {{site.base_gateway}} setting defines a list.
+      Whether the direction can use a post-quantum group:
+      * `post-quantum`: The list contains a post-quantum group, and the direction allows TLS 1.3.
+      * `classical`: The list doesn't contain a post-quantum group, or the direction doesn't allow TLS 1.3.
+      * `openssl-default`: No setting and no OpenSSL configuration file defines a list.
       * `unavailable`: The node can't do post-quantum TLS.
-  - field: "`protocols`, `protocols_source`"
-    meaning: The TLS protocol versions that the subsystem serves, and the setting that they come from.
+  - field: "`mode`"
+    meaning: The post-quantum mode of the direction.
 {% endtable %}
 <!--vale on-->
 
 ### Check all data planes in hybrid mode
 
+Set the post-quantum settings on each data plane, in `kong.conf` or as environment variables.
 To check every data plane, query the `/clustering/data-planes` endpoint on the control plane:
 
 ```sh
 curl -s http://localhost:8001/clustering/data-planes | jq '.data[] | {hostname, version, pqc_status}'
 ```
 
-The `pqc_status` of each data plane has the same content as the `/pqc-status` response of that node.
+The `pqc_status` of each data plane is a reduced copy of its report:
+* It keeps `available`, `reason`, `openssl_version`, the two modes and their sources, `ssl_cipher_suite`, `ssl_ciphers`, `skipped_certificates`, and for each subsystem `protocols`, `protocols_source`, and the `curves`, `source`, and `key_exchange` of each direction.
+* It doesn't keep the `mode` of each direction.
+* It cuts each text value at 2048 bytes.
+
 The data plane sends its report when it connects, so `pqc_status` is a snapshot from its last connection.
+The report of the first connection comes before the first sync, so `skipped_certificates` shows the count after the next connection.
 
 ### Log fields
 
@@ -487,18 +844,35 @@ Keep the following points in mind when you filter logs:
 
 ## FIPS mode
 
-FIPS mode and post-quantum TLS are mutually exclusive, because FIPS 140-3 validated OpenSSL providers don't include ML-KEM or ML-DSA.
+The FIPS provider that {{site.base_gateway}} 3.17 ships doesn't include ML-KEM or ML-DSA, so FIPS mode doesn't support post-quantum TLS:
 
-When [`fips`](/gateway/configuration/#fips) is on, {{site.base_gateway}} refuses to start if the configuration enables post-quantum cryptography.
-For example, `ssl_cipher_suite = pqc`, `ssl_require_pqc = on`, or a post-quantum certificate stops the node from starting.
-It also rejects a post-quantum certificate in a Certificate or CA Certificate entity, a declarative configuration file, or a `POST /config` request.
+<!--vale off-->
+{% table %}
+columns:
+  - title: Build and setting
+    key: build
+  - title: Post-quantum TLS
+    key: pqc
+rows:
+  - build: Non-FIPS build
+    pqc: Supported.
+  - build: FIPS build with `fips = off`
+    pqc: Supported. {{site.base_gateway}} doesn't load the FIPS provider, also for `kong reload`.
+  - build: FIPS build with `fips = on`
+    pqc: Not supported. `/pqc-status` reports `available` as `false`.
+{% endtable %}
+<!--vale on-->
 
-A data plane in FIPS mode applies a configuration synced from a control plane even when it contains a post-quantum certificate, and logs a warning.
+When [`fips`](/gateway/configuration/#fips) is on, {{site.base_gateway}} refuses to start if the configuration asks for post-quantum cryptography:
+* `ssl_cipher_suite` is `cnsa2-transitional` or `cnsa2`.
+* `ssl_curves`, `proxy_ssl_curves`, or a raw group setting holds a post-quantum group.
+* `ssl_cert`, `client_ssl_cert`, or another configured certificate is an ML-DSA or SLH-DSA certificate.
 
-A FIPS build of {{site.base_gateway}} can't serve post-quantum TLS, even when `fips` is off.
-The build loads the FIPS provider from its OpenSSL configuration whatever `fips` says, and that provider can't generate an ML-KEM key.
-If post-quantum TLS is configured, {{site.base_gateway}} refuses to start.
-Use a non-FIPS build for post-quantum TLS.
+When `fips` is on, {{site.base_gateway}} also rejects an ML-DSA certificate in a Certificate or CA Certificate entity, a declarative configuration file, or a `POST /config` request.
+
+A data plane in FIPS mode skips the post-quantum certificates of a configuration that it gets from a control plane, applies the rest, and logs a warning.
+
+On a FIPS build with `fips = off`, the listeners that don't use the post-quantum settings use the groups `prime256v1:secp384r1`.
 
 ## Roll out post-quantum TLS
 
@@ -506,19 +880,19 @@ The following order lets you adopt post-quantum TLS without stopping the traffic
 
 1. Observe first.
    Learn which clients connect to your gateway, and don't change the configuration.
-1. Enable post-quantum key exchange for client connections with `ssl_cipher_suite = pqc`.
+1. Enable hybrid key exchange for client connections with `ssl_curves = X25519MLKEM768:SecP256r1MLKEM768:X25519:P-256`.
    Clients without support negotiate a classical group, so nothing breaks.
 1. Measure.
    Count the share of post-quantum groups in `request.tls.curve` over time.
 1. Add an ML-DSA certificate alongside the classical one.
    Each client selects the certificate that it can verify.
-1. Enable post-quantum key exchange for upstream connections with `proxy_ssl_curves`.
-   An upstream without support falls back, so nothing breaks.
-1. Consider `ssl_require_pqc = on` last, only when the `curve` log field shows that post-quantum groups account for all sessions.
+1. Enable hybrid key exchange for upstream connections with `proxy_ssl_curves`.
+   An upstream without support uses a classical group, so nothing breaks.
+1. Consider removing the classical groups from `ssl_curves` last, only when the `curve` log field shows that post-quantum groups account for all sessions.
    Prepare a rollback plan.
 
-You can revert every step except `ssl_require_pqc` at any time.
-Only `ssl_require_pqc` stops the traffic of a client that doesn't support post-quantum TLS.
+You can revert every step at any time.
+Only the last step stops the traffic of a client that doesn't support post-quantum TLS.
 
 ### Client support
 
@@ -558,10 +932,45 @@ A session that fell back to a classical group reports the group on a `Peer Temp 
 gRPC and the stream subsystem use the same settings.
 Whether a gRPC client negotiates a post-quantum group depends on its TLS library.
 
+## Upgrade notes
+
+A configuration that doesn't set a post-quantum group list behaves as before.
+The following cases change from {{site.base_gateway}} 3.16:
+
+* **`ssl_curves` applies to the proxy listeners only.**
+  Before, it applied to every HTTP listener, including the Admin API.
+  To set the groups of the other listeners, use `nginx_http_ssl_ecdh_curve` or a per-listener setting such as `nginx_admin_ssl_ecdh_curve`.
+* **A raw group setting without a classical group is stricter.**
+  For example, `nginx_proxy_ssl_ecdh_curve = X25519MLKEM768` or `nginx_http_proxy_ssl_conf_command = Groups X25519MLKEM768`.
+  {{site.base_gateway}} now allows only TLS 1.3 for that direction and rejects a client without a post-quantum group.
+  A TLS 1.2 peer that connected before now fails: a TLS 1.2 client is refused, and a TLS 1.2 backend gives HTTP 502.
+  When a raw protocol setting of the proxy listeners or the upstream also allows TLS 1.2, {{site.base_gateway}} refuses to start.
+  To keep TLS 1.2 peers, add classical groups to the same list. To keep post-quantum only, remove the raw protocol setting.
+* **A post-quantum group without TLS 1.3 stops the start.**
+  A raw group setting that holds a post-quantum group, on a proxy listener whose protocols don't allow TLS 1.3, makes {{site.base_gateway}} refuse to start.
+* **An `ssl_ecdh_curve` setting that a conf command hides stops the start.**
+  Without `ssl_curves`, an `ssl_ecdh_curve` setting and a `Groups` or `Curves` conf command that set the groups of the proxy listeners with different lists make {{site.base_gateway}} refuse to start.
+  The conf command took precedence before too, so the `ssl_ecdh_curve` list never applied. Keep only one of the two settings.
+* **Client certificate errors are logged at `notice`.**
+  A refused client certificate (no certificate, or a failed check) is logged at `notice` instead of `crit`, for every configuration.
+  An alert on `[crit]` entries no longer fires for these errors.
+
+If you used a {{site.base_gateway}} 3.17 preview build, note the following changes:
+* `ssl_cipher_suite = pqc` was renamed to `cnsa2-transitional`.
+  {{site.base_gateway}} refuses to start with `ssl_cipher_suite pqc is now called cnsa2-transitional`.
+  `cnsa2-transitional` also allows TLS 1.2 on the proxy listeners, and its group list doesn't include `SecP256r1MLKEM768`. Set `ssl_curves` if you need that group.
+* `ssl_require_pqc` and `proxy_ssl_require_pqc` were removed, and {{site.base_gateway}} refuses to start when they're set.
+  To refuse peers without post-quantum support, set a group list without a classical group in `ssl_curves` or `proxy_ssl_curves`.
+
 ## Limitations
 
 Post-quantum TLS in {{site.base_gateway}} has the following limitations:
-* FIPS mode and post-quantum TLS are mutually exclusive, because FIPS providers don't include ML-KEM or ML-DSA.
-* SLH-DSA certificates aren't supported. Certificates support ML-DSA only.
-* `ssl_require_pqc` constrains client connections to the proxy listeners only. No equivalent option exists for upstream connections or for the other listeners.
+* FIPS mode (`fips = on`) doesn't support post-quantum TLS.
+* The post-quantum settings don't apply to the Admin API, Kong Manager, Dev Portal, Status API, Debug API, and cluster listeners. Set these listeners with per-listener settings if necessary.
+* Connections from {{site.base_gateway}} to the database, Redis, vaults, and plugin endpoints, and the connection between data planes and the control plane, use the OpenSSL default groups.
+* Plaintext upstreams and stream `tls_passthrough` routes don't use TLS from {{site.base_gateway}}, so they don't use post-quantum key exchange.
+* The `ai-mcp-proxy` plugin connects to an internal TLS listener that follows the proxy settings. With pure ML-KEM groups only, including `cnsa2`, it can't connect over TLS.
+* SLH-DSA certificates aren't supported for serving. Certificates support ML-DSA only.
+* `upstream_tls.curve` is available for HTTP only.
+* Under `cnsa2`, {{site.base_gateway}} compares a conf command only with the commands that the preset sets (`Ciphersuites`, `SignatureAlgorithms`, `ClientSignatureAlgorithms`, and `CipherString`). Another command, such as `VerifyMode` or `Options`, can change the TLS settings of the profile, and `/pqc-status` doesn't show it.
 * A handshake that fails inside OpenSSL, such as when no common group exists, doesn't produce a structured {{site.base_gateway}} log field. The Nginx `error.log` file is the source for those failures.
