@@ -466,15 +466,15 @@ Configure tag capture via headers in the {{site.konnect_short_name}} UI:
 To [map headers to tags](#map-headers-to-tags):
 1. Click the **Cost tags** tab.
 1. In **From the request header**, click **Add header**.
-1. In the **Tag key** field, enter `acme-pricing-tier`.
+1. In the **Tag key** field, enter `acme-pricing-tier`, then select **Use "acme-pricing-tier"**.
 1. In the **Header name** field, enter `x-acme-tier`.
 1. *Optional*: In **Prefixes**, click **Add prefix** and enter a prefix, for example `my-co`.
 1. Click **Save cost tags**.
 
 Saving replaces the header mappings and prefixes on every {{site.ai_gateway}} that has the attribution plugin.
-If an {{site.ai_gateway}} doesn't have the attribution plugin, install it first:
-On the **Gateways** tab, click the action menu icon next to the gateway, then click **Install**.
-Then return to the **Cost tags** tab and click **Save cost tags** again.
+If an {{site.ai_gateway}} doesn't have the attribution plugin, saving skips it.
+To install the plugin with these mappings, go to the **Gateways** tab, click the action menu icon next to the gateway, and click **Install**.
+Add the same header mappings and prefixes, then click **Install plugin**.
 
 The **Attribution** page has two more tabs:
 * **Cost tags** maps your own request headers and header prefixes to tags on every {{site.ai_gateway}} that has the attribution plugin, and lists the standard tags in the **Tag catalog**.
