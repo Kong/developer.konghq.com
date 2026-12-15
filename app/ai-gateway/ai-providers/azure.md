@@ -45,23 +45,36 @@ faqs:
 
 ---
 
-{% include md/ai-gateway/v2/providers.md providers=site.data.ai-gateway.v2.providers provider_name="Azure OpenAI" %}
+## Overview
 
-## Configure the Azure provider
+You can proxy requests to AI models hosted on Azure through {{site.ai_gateway}} by creating [AI Model Provider](/ai-gateway/entities/ai-model-provider/) and [AI Model](/ai-gateway/entities/ai-model/) entities. An AI Model Provider with `type: azure` supports two Azure services. Set `config.service` on the AI Model Provider to choose one:
 
-To use Azure with {{site.ai_gateway}}, configure a new [AI Model Provider](/ai-gateway/entities/ai-model-provider/) with `type: azure`. You can then access supported [AI Models](/ai-gateway/entities/ai-model/) through it.
+* `azure-foundry`: [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/) hosted models, including OpenAI models and Anthropic Claude models. See [Microsoft Foundry](#microsoft-foundry).
+* `azure-openai`: Azure OpenAI deployments. This is the default when `config.service` isn't set. See [Azure OpenAI](#azure-openai).
 
-The Azure provider supports two Azure services. Set `config.service` on the AI Model Provider to choose one:
+The service you choose determines the base URL, the supported capabilities, and which fields are required on the AI Model Provider and on the `azure` target `config` of each AI Model.
 
-* `azure-foundry`: [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/) hosted models, including OpenAI-compatible and Anthropic models.
-* `azure-openai`: Azure OpenAI deployments. This is the default when `config.service` isn't set.
+{:.info}
+> By default, {{site.ai_gateway}} uses the path templates shown in the capability tables, such as `/chat/completions`. To customize these paths, configure the `config.paths` field in your [AI Model](/ai-gateway/entities/ai-model/). Custom paths take the form `{configured_path}/{template_path}`. For example, with a custom path of `/v2`, requests to `/images/generations` are routed to `/v2/images/generations`.
 
-The service you choose changes which fields are required on the AI Model Provider and on the `azure` target `config` of each AI Model.
+## Microsoft Foundry
 
-{% navtabs "azure-service" %}
-{% navtab "Microsoft Foundry" %}
+### Base URL
 
-### AI Model Provider fields
+{{site.ai_gateway}} sends Microsoft Foundry requests to `https://{foundry_resource}.{foundry_domain}{foundry_path_prefix}/{capability_path}`, where:
+
+* `{foundry_resource}` is `config.foundry.resource` on the AI Model Provider.
+* `{foundry_domain}` is `config.foundry.domain` on the AI Model Provider, `services.ai.azure.com` by default.
+* `{foundry_path_prefix}` is `foundry_path_prefix` on the AI Model target: `/openai/v1` (the default) for the OpenAI-compatible API, or `/anthropic/v1` for the Anthropic API.
+* `{capability_path}` is determined by the AI capability.
+
+### Upstream paths and supported capabilities
+
+The following table shows the capabilities that Microsoft Foundry supports and the upstream path {{site.ai_gateway}} uses for each.
+
+{% include md/ai-gateway/v2/provider-capabilities-table.md providers=site.data.ai-gateway.v2.providers provider_name="Microsoft Foundry" %}
+
+### Provider fields
 
 {% table %}
 columns:
@@ -94,31 +107,7 @@ rows:
 
 Don't set `config.instance` when `config.service` is `azure-foundry`.
 
-The following AI Model Provider connects to a Microsoft Foundry resource with an API key:
-
-{% entity_example %}
-type: model-provider
-data:
-  display_name: Microsoft Foundry Production
-  name: my-foundry-account
-  type: azure
-  config:
-    service: azure-foundry
-    foundry:
-      resource: kong-foundry-east
-    auth:
-      type: basic
-      headers:
-        - name: Authorization
-          value: ${key}
-variables:
-  key:
-    value: $AZURE_FOUNDRY_API_KEY
-    secret: true
-    description: "The API key used to connect to Microsoft Foundry. Include the `Bearer` prefix, for example `Bearer <your-api-key>`."
-{% endentity_example %}
-
-### AI Model target fields
+### Target fields
 
 {% table %}
 columns:
@@ -153,6 +142,32 @@ Microsoft Foundry doesn't use a deployment ID or a dated API version, so don't s
 {:.warning}
 > Microsoft Foundry doesn't support embeddings through {{site.ai_gateway}}. To use Azure embeddings models, use Azure OpenAI.
 
+### Configuration example
+
+The following AI Model Provider connects to a Microsoft Foundry resource with an API key:
+
+{% entity_example %}
+type: model-provider
+data:
+  display_name: Microsoft Foundry Production
+  name: my-foundry-account
+  type: azure
+  config:
+    service: azure-foundry
+    foundry:
+      resource: kong-foundry-east
+    auth:
+      type: basic
+      headers:
+        - name: Authorization
+          value: ${key}
+variables:
+  key:
+    value: $AZURE_FOUNDRY_API_KEY
+    secret: true
+    description: "The API key used to connect to Microsoft Foundry. Include the `Bearer` prefix, for example `Bearer <your-api-key>`."
+{% endentity_example %}
+
 The following AI Model sends OpenAI Chat Completions requests to a model deployment in Microsoft Foundry:
 
 {% entity_example %}
@@ -183,10 +198,25 @@ variables:
 
 To send Anthropic requests to a Claude model in Microsoft Foundry, set `formats` to `anthropic` and `foundry_path_prefix` to `/anthropic/v1`.
 
-{% endnavtab %}
-{% navtab "Azure OpenAI" %}
+## Azure OpenAI
 
-### AI Model Provider fields
+### Base URL
+
+{{site.ai_gateway}} sends Azure OpenAI requests to `https://{azure_instance}.openai.azure.com/openai/deployments/{deployment_id}/{capability_path}`, where:
+
+* `{azure_instance}` is `config.instance` on the AI Model Provider.
+* `{deployment_id}` is `deployment_id` on the AI Model target.
+* `{capability_path}` is determined by the AI capability.
+
+The Responses, Files, Batches, Assistants, and video APIs don't use a deployment path. The following table lists their upstream paths.
+
+### Upstream paths and supported capabilities
+
+The following table shows the capabilities that Azure OpenAI supports and the upstream path {{site.ai_gateway}} uses for each.
+
+{% include md/ai-gateway/v2/provider-capabilities-table.md providers=site.data.ai-gateway.v2.providers provider_name="Azure OpenAI" %}
+
+### Provider fields
 
 {% table %}
 columns:
@@ -215,30 +245,7 @@ rows:
 
 Don't set `config.foundry` when `config.service` is `azure-openai`.
 
-The following AI Model Provider connects to an Azure OpenAI resource with an API key:
-
-{% entity_example %}
-type: model-provider
-data:
-  display_name: Azure Production
-  name: my-azure-account
-  type: azure
-  config:
-    service: azure-openai
-    instance: kong-az-east
-    auth:
-      type: basic
-      headers:
-        - name: Authorization
-          value: ${key}
-variables:
-  key:
-    value: $AZURE_OPENAI_API_KEY
-    secret: true
-    description: "The API key used to connect to Azure OpenAI. Include the `Bearer` prefix, for example `Bearer <your-api-key>`."
-{% endentity_example %}
-
-### AI Model target fields
+### Target fields
 
 {% table %}
 columns:
@@ -264,6 +271,31 @@ rows:
     default: "`2023-05-15`"
     description: "The Azure OpenAI `api-version` to send. {{site.ai_gateway}} doesn't send it for the Responses API or the generally available Realtime API, which don't accept dated versions."
 {% endtable %}
+
+### Configuration example
+
+The following AI Model Provider connects to an Azure OpenAI resource with an API key:
+
+{% entity_example %}
+type: model-provider
+data:
+  display_name: Azure Production
+  name: my-azure-account
+  type: azure
+  config:
+    service: azure-openai
+    instance: kong-az-east
+    auth:
+      type: basic
+      headers:
+        - name: Authorization
+          value: ${key}
+variables:
+  key:
+    value: $AZURE_OPENAI_API_KEY
+    secret: true
+    description: "The API key used to connect to Azure OpenAI. Include the `Bearer` prefix, for example `Bearer <your-api-key>`."
+{% endentity_example %}
 
 The following AI Model sends OpenAI Chat Completions requests to an Azure OpenAI deployment:
 
@@ -294,9 +326,6 @@ variables:
     description: The name of a model deployment in your Azure OpenAI resource.
 {% endentity_example %}
 
-{% endnavtab %}
-{% endnavtabs %}
-
 ## Authentication with Azure IAM
 
 You can also use Azure OpenAI or Microsoft Foundry with Azure credentials by setting `auth` to `azure` and specifying:
@@ -309,3 +338,4 @@ You can also use Azure OpenAI or Microsoft Foundry with Azure credentials by set
 Azure IAM authentication works with both services. For Microsoft Foundry, {{site.ai_gateway}} requests tokens for the `https://ai.azure.com/.default` scope automatically.
 
 Regardless of the `auth` type you use, `config.instance` is required for Azure OpenAI and `config.foundry.resource` is required for Microsoft Foundry.
+
