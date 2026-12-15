@@ -139,32 +139,50 @@ cat > denied.jsonl <<'EOF'
 {"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"Summarize this document marked internal use only."}]}}
 EOF
 ```
+{: data-test-step="block"}
 
 ## Upload the batch file
 
 Upload the file with the denied phrase first.
 The Policy refuses it, so there is no file to create a job from:
 
-```bash
-curl -s -X POST http://localhost:8000/guarded/files \
-  -F purpose=batch \
-  -F file=@denied.jsonl
-```
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  curl -s -X POST http://localhost:8000/guarded/files \
+    -F purpose=batch \
+    -F file=@denied.jsonl
+expected:
+  return_code: 0
+render_output: false
+message: |
+  {"error":{"message":"prompt pattern is blocked."}}
+{% endvalidation %}
+<!--vale on-->
 
 The response is the Policy's rejection message:
 
 ```json
 {"error":{"message":"prompt pattern is blocked."}}
 ```
+{:.no-copy-code}
 
 Upload the clean file and save its ID:
 
-```bash
-export BATCH_FILE_ID=$(curl -s -X POST http://localhost:8000/guarded/files \
-  -F purpose=batch \
-  -F file=@clean.jsonl | jq -r '.id')
-echo $BATCH_FILE_ID
-```
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  export BATCH_FILE_ID=$(curl -s -X POST http://localhost:8000/guarded/files \
+    -F purpose=batch \
+    -F file=@clean.jsonl | jq -r '.id')
+  echo $BATCH_FILE_ID
+expected:
+  return_code: 0
+render_output: false
+message: |
+  file-abc123
+{% endvalidation %}
+<!--vale on-->
 
 The output is the ID of the stored file:
 
@@ -177,16 +195,24 @@ file-abc123
 
 Create the batch job from the uploaded file:
 
-```bash
-export BATCH_ID=$(curl -s -X POST http://localhost:8000/batches \
-  -H 'Content-Type: application/json' \
-  -d "{
-    \"input_file_id\": \"$BATCH_FILE_ID\",
-    \"endpoint\": \"/v1/chat/completions\",
-    \"completion_window\": \"24h\"
-  }" | jq -r '.id')
-echo $BATCH_ID
-```
+<!--vale off-->
+{% validation custom-command %}
+command: |
+  export BATCH_ID=$(curl -s -X POST http://localhost:8000/batches \
+    -H 'Content-Type: application/json' \
+    -d "{
+      \"input_file_id\": \"$BATCH_FILE_ID\",
+      \"endpoint\": \"/v1/chat/completions\",
+      \"completion_window\": \"24h\"
+    }" | jq -r '.id')
+  echo $BATCH_ID
+expected:
+  return_code: 0
+render_output: false
+message: |
+  batch_abc123
+{% endvalidation %}
+<!--vale on-->
 
 The output is the ID of the batch job:
 

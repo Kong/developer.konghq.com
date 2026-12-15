@@ -120,6 +120,7 @@ cat > denied.jsonl <<'EOF'
 {"custom_id":"request-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-6-luna","messages":[{"role":"user","content":"Summarize this document marked internal use only."}]}}
 EOF
 ```
+{: data-test-step="block"}
 
 ## Validate configuration
 
