@@ -148,6 +148,21 @@ on-prem:
         - k3d cluster create --k3s-arg "--disable=traefik@server:*" kic-test --wait
         - kubectl config use-context k3d-kic-test
 
+  # The pilot series owns every resource it creates: three containers, one
+  # Docker network and one working directory. Nothing is installed here,
+  # because each page starts its own control plane, so there is no setup step
+  # and no license to fetch.
+  mesh:
+    setup:
+      commands: []
+    cleanup:
+      commands: &mesh-teardown
+        - docker rm --force kong-mesh-demo-app kong-mesh-demo-kv kong-mesh-demo-control-plane >/dev/null 2>&1 || true
+        - docker network rm kong-mesh-demo >/dev/null 2>&1 || true
+        - rm -rf kong-mesh-demo
+    reset:
+      commands: *mesh-teardown
+
 konnect:
   gateway:
     setup:

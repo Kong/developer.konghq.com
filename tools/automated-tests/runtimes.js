@@ -156,8 +156,16 @@ export async function runtimeEnvironment(runtimeConfig) {
   return environment;
 }
 
-export function licenseRequired(deploymentModel) {
-  return deploymentModel === "on-prem";
+// A self-managed Mesh control plane does not consume a Kong Gateway license,
+// so an on-prem Mesh run must start without KONG_LICENSE_DATA. Every other
+// on-prem product still fails fast when the license is absent.
+const LICENSE_EXEMPT_PRODUCTS = new Set(["mesh"]);
+
+export function licenseRequired(deploymentModel, product) {
+  if (deploymentModel !== "on-prem") {
+    return false;
+  }
+  return !(product && LICENSE_EXEMPT_PRODUCTS.has(product));
 }
 
 export async function setupRuntime(runtimeConfig, docker) {
@@ -166,8 +174,9 @@ export async function setupRuntime(runtimeConfig, docker) {
 
   const environment = await runtimeEnvironment(runtimeConfig);
   // On-prem gateways run under a Kong license; Konnect-managed data planes
-  // get their entitlement from Konnect.
-  if (licenseRequired(runtimeConfig.deploymentModel)) {
+  // get their entitlement from Konnect, and a self-managed Mesh control plane
+  // consumes none.
+  if (licenseRequired(runtimeConfig.deploymentModel, runtimeConfig.product)) {
     if (!process.env.KONG_LICENSE_DATA) {
       throw new Error("Missing env variable KONG_LICENSE_DATA");
     }
