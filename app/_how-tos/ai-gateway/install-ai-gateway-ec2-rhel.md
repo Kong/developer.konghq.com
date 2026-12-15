@@ -650,9 +650,8 @@ cat <<'FILE' > files/kong-ai-gateway.logrotate
   notifempty
   sharedscripts
   postrotate
-    if [ -f /var/lib/kong-ai-gateway/pids/nginx.pid ]; then
-      kill -USR1 "$(cat /var/lib/kong-ai-gateway/pids/nginx.pid)"
-    fi
+    # Signal the main process that systemd tracks, not a PID from a file the kong user can write
+    /usr/bin/systemctl kill -s USR1 --kill-who=main kong-ai-gateway.service || true
   endscript
 }
 FILE
