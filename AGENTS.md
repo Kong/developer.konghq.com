@@ -73,7 +73,7 @@ A block tag inside a numbered or bulleted step renders its closing `</div>` at c
 
 Set `indent:` to the column where the step text starts. A step whose text starts at column 3 uses `indent: 3`.
 
-This applies to every block tag in a list step: `{% validation %}`, `{% konnect_api_request %}`, `{% konnect_crd %}`, `{% on_prem_crd %}`, `{% entity_example %}`, `{% env_variables %}`.
+This applies to every block tag in a list step: `{% validation %}`, `{% konnect_api_request %}`, `{% konnect_crd %}`, `{% on_prem_crd %}`, `{% entity_example %}`.
 
 Not needed inside `{% capture %}`, which pairs with the `indent` filter.
 
