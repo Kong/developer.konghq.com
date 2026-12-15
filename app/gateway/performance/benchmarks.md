@@ -69,6 +69,64 @@ The following table lists all Gateway versions that have been tested using Kong'
 
 {% navtabs "gateway-version" %}
 
+{% navtab "3.17" %}
+
+{% table %}
+columns:
+  - title: Test case
+    key: test
+  - title: Number of Routes and Consumers
+    key: entities
+  - title: Requests per second (RPS)
+    key: rps
+  - title: P99 (ms)
+    key: p99
+  - title: P95 (ms)
+    key: p95
+rows:
+  - test: Kong proxy with no plugins
+    entities: 1 Route, 0 Consumers
+    rps: 143547.7
+    p99: 4.13
+    p95: 2.70
+  - test: Kong proxy with no plugins
+    entities: 100 Routes, 0 Consumers
+    rps: 141606.0
+    p99: 4.55
+    p95: 2.83
+  - test: Rate limit and no auth
+    entities: 1 Route, 0 Consumers
+    rps: 124139.6
+    p99: 6.42
+    p95: 3.62
+  - test: Rate limit and no auth
+    entities: 100 Routes, 0 Consumers
+    rps: 120504.3
+    p99: 6.99
+    p95: 3.76
+  - test: Rate limit and key auth
+    entities: 1 Route, 1 Consumer
+    rps: 104229.3
+    p99: 8.50
+    p95: 4.60
+  - test: Rate limit and key auth
+    entities: 100 Routes, 100 Consumers
+    rps: 99776.3
+    p99: 8.44
+    p95: 4.77
+  - test: Rate limit and basic auth
+    entities: 1 Route, 1 Consumer
+    rps: 98681.1
+    p99: 8.42
+    p95: 4.72
+  - test: Rate limit and basic auth
+    entities: 100 Routes, 100 Consumers
+    rps: 94089.1
+    p99: 8.91
+    p95: 5.01
+{% endtable %}
+{% endnavtab %}
+
 {% navtab "3.16" %}
 
 {% table %}
