@@ -2,6 +2,9 @@
 
 Each log entry includes the following details:
 
+{:.info}
+> Starting in {{site.base_gateway}} 3.9, the AI Proxy, AI Proxy Advanced, and AI Semantic Cache plugins write these fields under `ai.proxy` instead of `ai.$PLUGIN_NAME`.
+
 <!--vale off-->
 {% table %}
 columns:
@@ -14,9 +17,9 @@ rows:
     description: The request payload.
   - property: "`ai.$PLUGIN_NAME.payload.response`"
     description: The response payload.
-  - property: "`ai.$PLUGIN_NAME.usage.prompt_token`"
+  - property: "`ai.$PLUGIN_NAME.usage.prompt_tokens`"
     description: The number of tokens used for prompting.
-  - property: "`ai.$PLUGIN_NAME.usage.completion_token`"
+  - property: "`ai.$PLUGIN_NAME.usage.completion_tokens`"
     description: The number of tokens used for completion.
   - property: "`ai.$PLUGIN_NAME.usage.total_tokens`"
     description: The total number of tokens used.
@@ -38,7 +41,7 @@ rows:
       {% new_in 3.8 %} The time, in milliseconds, it took the LLM provider to generate the full response.
   - property: "`ai.$PLUGIN_NAME.cache.cache_status`"
     description: |
-      {% new_in 3.8 %} The cache status. This can be `Hit`, `Miss`, `Bypass` or `Refresh`.
+      {% new_in 3.8 %} The cache status. This can be `hit`, `miss`, `bypass`, `refresh`, or `failed`. In {{site.base_gateway}} 3.8, the values are capitalized.
   - property: "`ai.$PLUGIN_NAME.cache.fetch_latency`"
     description: |
       {% new_in 3.8 %} The time, in milliseconds, it took to return a cache response.
