@@ -41,7 +41,7 @@ prereqs:
     - title: CNSA 2.0 transition mode
       position: before
       content: |
-        Set the `cnsa2-transitional` value of the [`ssl_cipher_suite`](/gateway/configuration/#ssl-cipher-suite) parameter before you start the data plane:
+        Set the `cnsa2-transitional` value of the [`ssl_cipher_suite`](/gateway/configuration/#ssl-cipher-suite) parameter before you start {{site.base_gateway}}:
 
         ```sh
         export KONG_SSL_CIPHER_SUITE=cnsa2-transitional
@@ -51,7 +51,7 @@ prereqs:
         A client uses the first of these groups that it supports.
 
         The list keeps classical groups, so a client without post-quantum support can still connect.
-        The suite doesn't check the key type of the certificate, so the default certificate of the node works.
+        The suite doesn't check the key type of the certificate, so the node's default certificate works.
       icon_url: /assets/icons/gateway.svg
     - title: OpenSSL 3.5 or later
       content: |
@@ -272,13 +272,14 @@ indent: 3
 
 By default, a client without post-quantum support falls back to a classical group.
 To reject that client instead, set an [`ssl_curves`](/gateway/configuration/#ssl-curves) list without classical groups.
-The list replaces only the group list of the `cnsa2-transitional` suite, and the other settings of the suite stay.
+The list replaces only the `cnsa2-transitional` suite's group list.
+The suite keeps its other settings.
 {{site.base_gateway}} then allows only TLS 1.3 on the proxy listeners, and rejects a client that doesn't offer a post-quantum group of the list.
 
 {:.warning}
 > **Rejecting clients stops their traffic.**
 > In production, remove the classical groups only after the `curve` log field shows that every client negotiates a post-quantum group.
-> The [`cnsa2` suite](/gateway/post-quantum-tls/#cnsa-2-0-strict-mode) is stricter still: it rejects every client and upstream service that doesn't meet CNSA 2.0, and it accepts ML-DSA-87 certificates only.
+> The [`cnsa2` suite](/gateway/post-quantum-tls/#cnsa-2-0-strict-mode) is even stricter: it rejects every client and upstream service that doesn't meet CNSA 2.0, and it accepts ML-DSA-87 certificates only.
 > Confirm that all of your clients and upstream services support CNSA 2.0 before you use it.
 
 1. Reload {{site.base_gateway}} with a group list that holds post-quantum groups only:
@@ -353,7 +354,7 @@ status_code: 200
    {:.no-copy-code}
 
    * `client_pqc_mode` is `pq_only`, because the list holds post-quantum groups only.
-   * `http.client.source` is `ssl_curves`, because the `ssl_curves` list replaced the group list of the suite.
+   * `http.client.source` is `ssl_curves`, because the `ssl_curves` list replaced the suite's group list.
    * `http.protocols` is `TLSv1.3`, and `protocols_source` names the group list that set it.
    * The upstream list doesn't change.
 
