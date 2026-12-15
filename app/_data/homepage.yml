@@ -11,18 +11,26 @@ hero:
 
 agents_section:
   cli_cards:
-    - tool: deck
-      icon: /assets/icons/terminal.svg
-      description: "Manage Kong Gateway configuration as code. Diff, sync, validate, and more."
-      install: "brew install kong/deck/deck"
-      command: "deck gateway diff kong.yaml"
-      docs_url: /deck/
     - tool: kongctl
       icon: /assets/icons/terminal.svg
       description: "Control Konnect resources from the terminal, declaratively or imperatively."
       install: "brew install --formula kong/kongctl/kongctl"
       command: "kongctl get control-planes"
       docs_url: /kongctl/
+    - tool: kong-harnesses
+      icon: /assets/icons/terminal.svg
+      description: "Set up and manage coding harnesses to work with Kong AI Gateway."
+      install:
+        - "brew trust --tap kong/kong-harnesses"
+        - "brew install kong/kong-harnesses/kong-harnesses"
+      command: "kong-harnesses setup PROFILE_URL"
+      docs_url: /kong-harnesses/
+    - tool: deck
+      icon: /assets/icons/terminal.svg
+      description: "Manage Kong Gateway configuration as code. Diff, sync, validate, and more."
+      install: "brew install kong/deck/deck"
+      command: "deck gateway diff kong.yaml"
+      docs_url: /deck/
     - tool: inso
       icon: /assets/icons/terminal.svg
       description: "Run API tests, lint OpenAPI specs, and generate config, all straight from CI."
