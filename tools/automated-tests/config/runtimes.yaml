@@ -291,3 +291,21 @@ konnect:
         - k3d cluster delete operator-konnect-test
         - k3d cluster create --k3s-arg "--disable=traefik@server:*" operator-konnect-test --wait
         - kubectl config use-context k3d-operator-konnect-test
+
+  mesh:
+    env:
+      TF_CLI_ARGS_apply: -auto-approve
+      TF_CLI_ARGS_destroy: -auto-approve
+      TF_IN_AUTOMATION: "1"
+    setup:
+      commands: []
+    cleanup:
+      commands: &konnect-mesh-teardown
+        - kill "$(cat kong-mesh-zone/kuma-cp.pid)" >/dev/null 2>&1 || true
+        - rm -rf kong-mesh-zone mesh-terraform
+        - k3d cluster delete mesh-konnect-test
+    reset:
+      commands:
+        - *konnect-mesh-teardown
+        - k3d cluster create --k3s-arg "--disable=traefik@server:*" mesh-konnect-test --wait
+        - kubectl config use-context k3d-mesh-konnect-test

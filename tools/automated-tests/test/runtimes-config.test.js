@@ -48,3 +48,56 @@ test("the on-prem mesh runtime starts no quickstart", async () => {
 
   assert.equal(commands.includes("get.konghq.com"), false);
 });
+
+test("a konnect mesh runtime block exists", async () => {
+  const config = await runtimesConfig();
+
+  assert.ok(config.konnect.mesh, "expected a konnect.mesh runtime block");
+});
+
+test("the konnect mesh runtime runs no setup command", async () => {
+  const config = await runtimesConfig();
+
+  assert.deepEqual(config.konnect.mesh.setup?.commands ?? [], []);
+});
+
+test("the konnect mesh runtime carries the three Terraform environment variables", async () => {
+  const config = await runtimesConfig();
+
+  assert.deepEqual(config.konnect.mesh.env, {
+    TF_CLI_ARGS_apply: "-auto-approve",
+    TF_CLI_ARGS_destroy: "-auto-approve",
+    TF_IN_AUTOMATION: "1",
+  });
+});
+
+test("the konnect mesh reset lists the teardown and cluster commands in order", async () => {
+  const config = await runtimesConfig();
+  const commands = config.konnect.mesh.reset.commands;
+  const joined = commands.join("\n");
+
+  const positions = [
+    joined.indexOf("kong-mesh-zone/kuma-cp.pid"),
+    joined.indexOf("rm -rf kong-mesh-zone mesh-terraform"),
+    joined.indexOf("k3d cluster delete mesh-konnect-test"),
+    joined.indexOf("k3d cluster create --k3s-arg \"--disable=traefik@server:*\" mesh-konnect-test --wait"),
+    joined.indexOf("kubectl config use-context k3d-mesh-konnect-test"),
+  ];
+
+  assert.ok(positions.every((position) => position > -1), "expected every reset command");
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions);
+});
+
+test("the konnect mesh reset and cleanup call no Konnect API", async () => {
+  const config = await runtimesConfig();
+  const { mesh } = config.konnect;
+  const commands = [
+    ...(mesh.setup?.commands ?? []),
+    ...mesh.reset.commands,
+    ...mesh.cleanup.commands,
+  ].join("\n");
+
+  assert.equal(commands.includes("api.konghq.com"), false);
+  assert.equal(commands.includes("KONNECT_TOKEN"), false);
+  assert.equal(commands.includes("curl"), false);
+});
