@@ -484,13 +484,12 @@ A blocked user can then send requests again, unless another budget blocks them.
 {% navtabs "add-override" %}
 {% navtab "Konnect UI" %}
 
-To give a user $100 more for the rest of the budget window:
+To give everyone in a budget $100 more for the rest of the budget window:
 1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
 1. In the Cost Management sidebar, click **Budgets**.
 1. Click `per-user-monthly-budget`.
 1. In the **Overrides** section, click **Add override**.
-1. From the **Scope** dropdown menu, select "Specific users".
-1. From the **Users** dropdown menu, select the user.
+1. From the **Scope** dropdown menu, select "Everyone in this budget".
 1. From the **Temporary spend limit** dropdown menu, select "Add to the limit".
 1. In the **Amount to add** field, enter `100`.
 1. From the **Override start** dropdown menu, select "Now".
@@ -506,8 +505,8 @@ The **Unblock with an override** form opens with the user already selected.
 {% endnavtab %}
 {% navtab "Konnect API" %}
 
-To give a user $100 more for the rest of the budget window, send a `POST` request to the `/v1/ai-cost-management/budgets/{budgetId}/overrides` endpoint.
-Replace `BUDGET_ID` with the `id` of the budget and `PRINCIPAL_ID` with the ID of the user's principal:
+To give everyone in a budget $100 more for the rest of the budget window, send a `POST` request to the `/v1/ai-cost-management/budgets/{budgetId}/overrides` endpoint with an empty `scope.filters` list.
+Replace `BUDGET_ID` with the `id` of the budget:
 
 <!--vale off-->
 {% konnect_api_request %}
@@ -519,10 +518,7 @@ headers:
   - 'Accept: application/json, application/problem+json'
 body:
   scope:
-    filters:
-      - field: subject
-        op: eq
-        value: principal/$PRINCIPAL_ID
+    filters: []
   effect: add
   amount:
     value: "100"
