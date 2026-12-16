@@ -286,13 +286,6 @@ In addition to the above, when **tracing** is enabled, request-scoped logs inclu
 - `SpanID`: Request span ID.
 - `TraceFlags`: W3C trace flag.
 
-{% comment %}
-### Logging for custom Policies
-
-The custom [plugin PDK](/gateway/pdk/reference/kong.plugin/) `kong.telemetry.log` module lets you configure OTLP logging for a custom Policy.
-The module records a structured log entry, which is reported via the OpenTelemetry Policy.
-{% endcomment %}
-
 ## Queuing
 
 {% include_cached /md/ai-gateway/v2/policies/queues.md name=page.name slug=page.slug %}
