@@ -92,7 +92,7 @@ rows:
         - type: card
           config:
             title: API specs in {{site.insomnia}}
-            description: Learn how {{site.insomnia}} parses, lints, and previews your OpenAPI specs.
+            description: Use {{site.insomnia}} to parse, lint, and preview your OpenAPI specs.
             icon: /assets/icons/design.svg
             cta:
               text: Design your spec
@@ -102,7 +102,7 @@ rows:
         - type: card
           config:
             title: Custom linting rules
-            description: Write a Spectral ruleset that encodes your API design guidelines, and lint specs against it in {{site.insomnia}} and Inso CLI.
+            description: Write a Spectral ruleset to encode your API design guidelines, and lint specs against it.
             icon: /assets/icons/check.svg
             cta:
               text: Add custom linting rules
@@ -112,7 +112,7 @@ rows:
         - type: card
           config:
             title: Git Sync
-            description: Store your {{site.insomnia}} project in a Git repository so that your CI/CD pipeline can read the spec.
+            description: Store your project in a Git repository to set up a CI/CD pipeline for the spec.
             icon: /assets/icons/git.svg
             cta:
               text: Synchronize with Git
@@ -123,7 +123,7 @@ rows:
       type: h2
       text: "2. CI/CD"
       description: |
-        On each pull request, lint and test the spec with Inso CLI, then convert it to decK configuration and lint and validate that configuration.
+        On each pull request, lint and test the spec with Inso CLI. Then generate the {{site.base_gateway}} configuration from the spec with decK, and lint and validate that configuration.
         Inso CLI and `deck file lint` return a failure exit code when a check fails, so you can make them required status checks that block the merge.
     column_count: 3
     columns:
@@ -143,6 +143,8 @@ rows:
                 url: /how-to/write-http-status-tests/
               - text: Write scripts with an agent
                 url: /insomnia/scripts/#write-scripts-with-an-ai-coding-agent
+              - text: Mock servers
+                url: /insomnia/mock-servers/
       - blocks:
         - type: card
           config:
@@ -159,8 +161,7 @@ rows:
           config:
             title: Check {{site.base_gateway}} configuration
             description: |
-              Lint the generated configuration against a ruleset, for example to require HTTPS on every Gateway Service.
-              Then validate it offline, without connecting to {{site.base_gateway}}.
+              Lint the generated configuration against a ruleset and validate it. You don't need a live {{site.base_gateway}} instance for this.
             icon: /assets/icons/check.svg
             ctas:
               - text: Lint decK files
@@ -223,7 +224,7 @@ rows:
         - type: card
           config:
             title: API catalog
-            description: Learn how APIs, API versions, and specs work in {{site.dev_portal}}, and what it takes to publish an API.
+            description: How to publish an API in {{site.dev_portal}}.
             icon: /assets/icons/dev-portal.svg
             cta:
               text: Publish your API
@@ -280,17 +281,36 @@ rows:
 
   - header:
       type: h2
-      text: "Related resources"
+      text: "Examples"
+    column_count: 3
     columns:
       - blocks:
-        - type: related_resources
+        - type: card
           config:
-            - text: APIOps with decK
-              url: /deck/apiops/
-            - text: Federated configuration with decK
-              url: /deck/apiops/federated-configuration/
-            - text: Inso CLI reference
-              url: /inso-cli/reference/
-            - text: KongAir demo app
-              type: github
+            title: KongAir demo app
+            description: A fictional airline in a monorepo where API teams and a central platform team run APIOps pipelines in GitHub Actions.
+            icon: /assets/icons/github.svg
+            cta:
+              text: View on GitHub
               url: https://github.com/Kong/KongAir
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: APIOps with decK
+            description: Follow a complete decK pipeline, from converting the OpenAPI spec to syncing the configuration to {{site.base_gateway}}.
+            icon: /assets/icons/deployment.svg
+            cta:
+              text: See the pipeline
+              url: /deck/apiops/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Federated configuration with decK
+            description: Let each API team manage its own Gateway Services and Routes while a platform team manages shared plugins.
+            icon: /assets/icons/team.svg
+            cta:
+              text: Federate your configuration
+              url: /deck/apiops/federated-configuration/
+              align: end
