@@ -138,7 +138,6 @@ If the {{site.base_gateway}} node was launched with `KONG_SSL_CIPHER_SUITE=cnsa2
   "upstream_pqc_mode_source": "ssl_cipher_suite cnsa2-transitional",
   "ssl_cipher_suite": "cnsa2-transitional",
   "ssl_ciphers": null,
-  "skipped_certificates": null,
   "http": {
     "protocols": "TLSv1.2 TLSv1.3",
     "protocols_source": "ssl_cipher_suite",
@@ -316,7 +315,6 @@ status_code: 200
      "upstream_pqc_mode_source": "ssl_cipher_suite cnsa2-transitional",
      "ssl_cipher_suite": "cnsa2-transitional",
      "ssl_ciphers": null,
-     "skipped_certificates": null,
      "http": {
        "protocols": "TLSv1.3",
        "protocols_source": "post-quantum group list",

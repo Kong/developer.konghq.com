@@ -652,15 +652,10 @@ rows:
     does: Accepts the write, because one configuration can reach data planes with different settings.
   - where: Hybrid mode, data plane sync
     does: |
-      Skips the certificate, logs it at `error` level, and applies the rest of the configuration.
-      The data plane reports the number of skipped certificates in `skipped_certificates`.
-      If only `cert_alt` isn't allowed, the entity stays and serves with its `cert`.
+      Rejects the whole configuration, logs the certificate at `error` level, and keeps the current configuration.
+      After you remove or replace the certificate on the control plane, the data plane applies the next configuration.
 {% endtable %}
 <!--vale on-->
-
-A skipped certificate is never served.
-A client for that SNI gets the default certificate and fails the name check.
-A Gateway Service that refers to a skipped certificate as `client_certificate` connects without a client certificate.
 
 The following aren't checked:
 * CA Certificate entities. The PKI is responsible for trust anchors, and security level 5 applies to the chain at the handshake.
@@ -670,6 +665,7 @@ The following aren't checked:
 `cnsa2-transitional` doesn't check the certificate key.
 
 When the certificate rules of a data plane change, the data plane drops its cached configuration at the next start and gets the full configuration from the control plane.
+A DB-less node without a control plane drops a cached configuration that holds a certificate that the rules don't allow, and starts with an empty configuration.
 
 ## Observe post-quantum TLS
 
@@ -705,7 +701,6 @@ The following response is from a node with `ssl_curves = X25519MLKEM768:SecP256r
   "upstream_pqc_mode_source": "openssl-default",
   "ssl_cipher_suite": "intermediate",
   "ssl_ciphers": "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305",
-  "skipped_certificates": null,
   "http": {
     "protocols": "TLSv1.2 TLSv1.3",
     "protocols_source": "ssl_protocols",
@@ -761,8 +756,6 @@ rows:
     meaning: The setting that gives the group list, such as `ssl_curves`, `proxy_ssl_curves`, `ssl_cipher_suite cnsa2`, the name of a raw Nginx setting, or `openssl-default`.
   - field: "`ssl_cipher_suite`, `ssl_ciphers`"
     meaning: The suite, and the TLS 1.2 cipher list in effect. Under `cnsa2` and `cnsa2-transitional`, `ssl_ciphers` is `null`.
-  - field: "`skipped_certificates`"
-    meaning: "Data plane only. The number of certificates that the last sync skipped, see [Certificate checks under CNSA 2.0 strict mode](#certificate-checks-under-cnsa-2-0-strict-mode). `null` when no certificate check applies, and on a traditional or DB-less node."
   - field: "`protocols`, `protocols_source`"
     meaning: The TLS versions of the proxy listeners, and the setting that they come from.
   - field: "`curves`"
@@ -791,12 +784,11 @@ curl -s http://localhost:8001/clustering/data-planes | jq '.data[] | {hostname, 
 ```
 
 The `pqc_status` of each data plane is a reduced copy of its report:
-* It keeps `available`, `reason`, `openssl_version`, the two modes and their sources, `ssl_cipher_suite`, `ssl_ciphers`, `skipped_certificates`, and for each subsystem `protocols`, `protocols_source`, and the `curves`, `source`, and `key_exchange` of each direction.
+* It keeps `available`, `reason`, `openssl_version`, the two modes and their sources, `ssl_cipher_suite`, `ssl_ciphers`, and for each subsystem `protocols`, `protocols_source`, and the `curves`, `source`, and `key_exchange` of each direction.
 * It doesn't keep the `mode` of each direction.
 * It cuts each text value at 2048 bytes.
 
 The data plane sends its report when it connects, so `pqc_status` is a snapshot from its last connection.
-The report of the first connection comes before the first sync, so `skipped_certificates` shows the count after the next connection.
 
 ### Log fields
 
@@ -880,7 +872,7 @@ When [`fips`](/gateway/configuration/#fips) is on, {{site.base_gateway}} refuses
 
 When `fips` is on, {{site.base_gateway}} also rejects an ML-DSA certificate in a Certificate or CA Certificate entity, a declarative configuration file, or a `POST /config` request.
 
-A data plane in FIPS mode skips the post-quantum certificates of a configuration that it gets from a control plane, applies the rest, and logs a warning.
+A data plane in FIPS mode rejects a configuration from a control plane that holds a post-quantum certificate, logs an error, and keeps its current configuration.
 
 On a FIPS build with `fips = off`, the listeners that don't use the post-quantum settings use the groups `prime256v1:secp384r1`.
 
