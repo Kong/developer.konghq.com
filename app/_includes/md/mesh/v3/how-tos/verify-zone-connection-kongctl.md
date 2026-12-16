@@ -5,11 +5,16 @@ Confirm the zones are connected to your global control plane:
 Confirm the zone is connected to your global control plane:
 {%- endif %}
 
-```sh
-kongctl inspect mesh zones \
-  --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
-  --pat "$KONNECT_TOKEN"
-```
+{% validation custom-command %}
+command: |
+  kongctl inspect mesh zones \
+    --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
+    --pat "$KONNECT_TOKEN"
+expected:
+  return_code: 0
+  message: Online
+render_output: false
+{% endvalidation %}
 
 {% if vzc_zones.size > 1 %}Each zone should{% else %}The zone should{% endif %} report an `Online` status:
 
