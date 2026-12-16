@@ -150,3 +150,16 @@ RUN ARCH=$(dpkg --print-architecture) && \
     tar -xzf grpcurl.tar.gz grpcurl && \
     install -o root -g root -m 0755 grpcurl /usr/local/bin/grpcurl && \
     rm -rf grpcurl grpcurl.tar.gz
+
+# Install Terraform v1.17.3 (pinned + checksum verified)
+RUN ARCH=$(dpkg --print-architecture) && \
+    case "$ARCH" in \
+      amd64) CHECKSUM="c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510" ;; \
+      arm64) CHECKSUM="f776c79bfd8ab9c2ddef36a2a2c27b8b44f9cd0ab56f7e6ce1e39e5884a985db" ;; \
+      *) echo "Unsupported architecture: $ARCH" && exit 1 ;; \
+    esac && \
+    curl -fsSL -o terraform.zip "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_${ARCH}.zip" && \
+    echo "$CHECKSUM  terraform.zip" | sha256sum -c - && \
+    unzip terraform.zip && \
+    install -o root -g root -m 0755 terraform /usr/local/bin/terraform && \
+    rm -rf terraform terraform.zip
