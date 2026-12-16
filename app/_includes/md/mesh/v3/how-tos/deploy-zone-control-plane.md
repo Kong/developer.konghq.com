@@ -8,8 +8,8 @@
    export CONTROL_PLANE_URL="grpcs://$KONNECT_REGION.mesh.sync.konghq.com:443"
    export MESH_INSTALL_DIR="$PWD/kong-mesh-zone"
    mkdir -p "$MESH_INSTALL_DIR"
-   cd "$MESH_INSTALL_DIR"
    ```
+   {: data-test-step="block" }
 
 1. Add the {{site.mesh_product_name}} Helm repository:
 
@@ -17,6 +17,7 @@
    helm repo add kong-mesh https://kong.github.io/kong-mesh-charts
    helm repo update
    ```
+   {: data-test-step="block" }
 {% endunless %}
 
 1. Create the zone namespace:
@@ -24,6 +25,7 @@
    ```sh
    kubectl{{ kubectl_context }} create namespace kong-mesh-system
    ```
+   {: data-test-step="block" }
 
 1. Store the zone token in a Secret:
 
@@ -31,11 +33,12 @@
    kubectl{{ kubectl_context }} -n kong-mesh-system create secret generic cp-token \
      --from-literal=token="${{ include.var_prefix }}CONTROL_PLANE_TOKEN"
    ```
+   {: data-test-step="block" }
 
 1. Create `{{ include.values_file | default: 'values.yaml' }}`:
 
    ```sh
-   cat <<EOF > {{ include.values_file | default: 'values.yaml' }}
+   cat <<EOF > "$MESH_INSTALL_DIR/{{ include.values_file | default: 'values.yaml' }}"
    kuma:
      controlPlane:
        mode: zone
@@ -48,14 +51,16 @@
          key: token
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Install the zone control plane:
 
    ```sh
    helm upgrade --install kong-mesh kong-mesh/kong-mesh{{ helm_context }} \
      --namespace kong-mesh-system --version "{{page.latest_release.version}}" \
-     --values {{ include.values_file | default: 'values.yaml' }} --wait --timeout 5m
+     --values "$MESH_INSTALL_DIR/{{ include.values_file | default: 'values.yaml' }}" --wait --timeout 5m
    ```
+   {: data-test-step="block" }
 
    {% unless include.zone_proxies %} This single-zone test doesn't need zone proxies; add [mesh-scoped zone proxies](/mesh/mesh-scoped-zone-proxies/) when connecting
    zones or using `MeshExternalService`.{% endunless %}
