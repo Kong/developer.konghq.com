@@ -25,7 +25,7 @@ tags:
   - governance
   - cost-management
 
-description: "Reference for budgets in {{site.ai_cost_management}}. Covers the usage a budget tracks, how its limit and budget window work, how a budget can block requests at its limit, how overrides raise the limit for some users for a while, and how notification rules and channels alert you as spend grows."
+description: "Reference for budgets in {{site.ai_cost_management}}. Covers the usage a budget tracks, how its limit and budget window work, how a budget can block requests at its limit, how overrides raise the limit for some users, and how notification rules and channels alert you as spend grows."
 
 schema:
   api: konnect/ai-cost-management
@@ -101,7 +101,7 @@ rows:
   - use_case: Stop spend at the limit
     description: |
       Set a budget to block requests, so {{site.ai_gateway}} refuses the requests it covers once spend reaches the limit.
-  - use_case: Give someone more room for a while
+  - use_case: Increase the limit for a period of time
     description: |
       Add an [override](#budget-overrides) so a user, group, or team that reached the limit can keep working until the end of the period or a date you choose.
 {% endtable %}
@@ -364,9 +364,9 @@ Keep the following rules in mind when you scope a blocking budget:
 When several blocking budgets cover a request, the request must pass each of them.
 A budget that reaches its limit blocks the requests it covers, regardless of what the other budgets allow.
 
-To give some users more room than a budget allows, add an [override](#budget-overrides) to that budget.
+To temporarily increase the budget limit of some users, add an [override](#budget-overrides) to that budget.
 To keep some usage out of a budget, exclude it in the budget's [scope](#budget-scope), for example with the `nin` operator.
-The budget's balance and alerts then leave that usage out.
+The budget's balance and alerts then omit that usage.
 
 ### See who's blocked
 
@@ -446,7 +446,6 @@ rows:
 {% endtable %}
 <!--vale on-->
 
-### Combining overrides
 
 When several overrides cover a request, an **Unlimited** override removes the limit.
 Otherwise, the limit is the highest of the budget's limit and any **Raise the limit to** values, plus all **Add to the limit** amounts.
@@ -488,7 +487,7 @@ A blocked user can then send requests again, unless another budget blocks them.
 To give everyone in a budget $100 more for the rest of the budget window:
 1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
 1. In the Cost Management sidebar, click **Budgets**.
-1. Click `per-user-monthly-budget`.
+1. Click the budget you want to add an override to.
 1. In the **Overrides** section, click **Add override**.
 1. From the **Scope** dropdown menu, select "Everyone in this budget".
 1. From the **Temporary spend limit** dropdown menu, select "Add to the limit".
