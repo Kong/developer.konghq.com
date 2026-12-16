@@ -44,7 +44,6 @@ function runBash(script, env) {
 export async function createFakeContainer({ env = {} } = {}) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "fake-container-"));
   const envFile = path.join(dir, "env-vars.sh");
-  await fs.writeFile(envFile, "");
 
   const container = {
     env: { PATH: process.env.PATH, ...env },

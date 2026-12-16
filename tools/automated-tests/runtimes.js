@@ -246,6 +246,7 @@ export async function setupRuntime(runtimeConfig, docker) {
   });
 
   await container.start();
+  await truncateEnvVariables(container);
 
   const containerOnly = containerOnlyVariables(runtimeConfig);
   containerOnly.add("REALM_PATH");
