@@ -18,6 +18,21 @@ The `budget` command refreshes the budget numbers. It asks the gateway for your 
 
 For more information about budgets, see [Budgets in {{site.ai_cost_management}}](/ai-cost-management/budgets/).
 
+{% table %}
+columns:
+  - title: Command
+    key: command
+  - title: Description
+    key: description
+rows:
+  - command: |
+      [kong-harnesses budget refresh](/kong-harnesses/budget/refresh/)
+    description: "Refresh the budget numbers of one profile."
+  - command: |
+      [kong-harnesses budget show](/kong-harnesses/budget/show/)
+    description: "Show what you spent, what is left, and when each budget resets."
+{% endtable %}
+
 ## Command usage
 
 {% include_cached kong-harnesses/help/budget/index.md %}
