@@ -1,7 +1,7 @@
 import debug from "debug";
 import fs from "fs/promises";
 import { load } from "js-yaml";
-import { executeCommand, fetchImage, setEnvVariable } from "./docker-helper.js";
+import { executeCommand, fetchImage, setEnvVariable, truncateEnvVariables } from "./docker-helper.js";
 import path from "path";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
@@ -279,6 +279,7 @@ export async function cleanupRuntime(runtimeConfig, container) {
 
 export async function resetRuntime(runtimeConfig, container) {
   log("Resetting...");
+  await truncateEnvVariables(container);
   if (runtimeConfig.reset.commands) {
     for (const command of runtimeConfig.reset.commands) {
       await executeCommand(container, command);
