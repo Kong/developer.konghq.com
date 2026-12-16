@@ -16,7 +16,7 @@
 
 const ASSIGNMENT_FROM_SUBSTITUTION =
   /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*["']?\$\(/;
-const LITERAL_EXPORT = /^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/;
+const LITERAL_EXPORT = /^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)\s*=/;
 
 export const SUBSTITUTION = "substitution";
 export const LITERAL = "literal";
@@ -36,18 +36,110 @@ function substitutionAssignments(cmd) {
   return assignments;
 }
 
-// A literal assignment is read from the first line only, and only behind the
-// `export` keyword. That is what keeps a heredoc body from being mistaken for
-// an assignment the command never made: a `cat <<'EOF'` block whose body holds
-// `export FOO=bar` is a plain command, because its first line is not one.
-// The value is never inspected beyond its shape, so `$PWD`, a tilde or nested
-// quoting all resolve in the shell that just set the variable.
-function literalAssignment(cmd) {
-  const match = cmd.split("\n")[0].match(LITERAL_EXPORT);
-  if (match && match[2].trimStart().startsWith("$(")) {
-    return null;
+function scanLine(line, openQuote) {
+  let quote = openQuote;
+  let escaped = false;
+  const heredocs = [];
+  let i = 0;
+  while (i < line.length) {
+    const ch = line[i];
+    if (escaped) {
+      escaped = false;
+      i++;
+      continue;
+    }
+    if (quote === "'") {
+      if (ch === "'") quote = null;
+      i++;
+      continue;
+    }
+    if (quote === '"') {
+      if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        quote = null;
+      }
+      i++;
+      continue;
+    }
+    if (ch === "\\") {
+      escaped = true;
+      i++;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+      i++;
+      continue;
+    }
+    if (ch === "<" && line[i + 1] === "<") {
+      let j = i + 2;
+      if (line[j] === "-") j++;
+      while (line[j] === " " || line[j] === "\t") j++;
+      let delimiterQuote = null;
+      if (line[j] === "'" || line[j] === '"') {
+        delimiterQuote = line[j];
+        j++;
+      }
+      const start = j;
+      if (delimiterQuote) {
+        while (j < line.length && line[j] !== delimiterQuote) j++;
+        if (j < line.length) {
+          heredocs.push({
+            delimiter: line.slice(start, j),
+            stripTabs: line[i + 2] === "-",
+          });
+          j++;
+        }
+      } else {
+        while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
+        if (j > start) {
+          heredocs.push({
+            delimiter: line.slice(start, j),
+            stripTabs: line[i + 2] === "-",
+          });
+        }
+      }
+      i = j;
+      continue;
+    }
+    i++;
   }
-  return match ? { name: match[1], shape: LITERAL } : null;
+  return { quote, continued: escaped, heredocs };
+}
+
+// A literal assignment is read from every statement line behind the `export`
+// keyword. A heredoc body, a quoted multi-line payload, or a continuation line
+// is not a statement, so the scanner tracks them and skips their lines. The
+// value is never inspected beyond its shape, so `$PWD`, a tilde or nested
+// quoting all resolve in the shell that just set the variable.
+function literalAssignments(cmd) {
+  const assignments = [];
+  let quote = null;
+  let continued = false;
+  const heredocs = [];
+  for (const line of cmd.split("\n")) {
+    if (heredocs.length > 0) {
+      const { delimiter, stripTabs } = heredocs[0];
+      const candidate = stripTabs ? line.replace(/^\t+/, "") : line;
+      if (candidate === delimiter) {
+        heredocs.shift();
+      }
+      continue;
+    }
+    const inContinuation = continued || quote !== null;
+    const scanned = scanLine(line, quote);
+    quote = scanned.quote;
+    continued = scanned.continued;
+    heredocs.push(...scanned.heredocs);
+    if (inContinuation) continue;
+    if (ASSIGNMENT_FROM_SUBSTITUTION.test(line)) continue;
+    const match = line.match(LITERAL_EXPORT);
+    if (match && !assignments.some((a) => a.name === match[1])) {
+      assignments.push({ name: match[1], shape: LITERAL });
+    }
+  }
+  return assignments;
 }
 
 export function parseAssignments(cmd) {
@@ -55,9 +147,10 @@ export function parseAssignments(cmd) {
     return [];
   }
   const assignments = substitutionAssignments(cmd);
-  const literal = literalAssignment(cmd);
-  if (literal && !assignments.some((a) => a.name === literal.name)) {
-    assignments.push(literal);
+  for (const literal of literalAssignments(cmd)) {
+    if (!assignments.some((a) => a.name === literal.name)) {
+      assignments.push(literal);
+    }
   }
   return assignments;
 }

@@ -86,6 +86,35 @@ test("a continuation line is not read as a literal assignment", () => {
   assert.deepEqual(parseAssignments(cmd), []);
 });
 
+test("every literal export line in a multi-assignment block is detected", () => {
+  const cmd = `export CONTROL_PLANE_URL="grpcs://$KONNECT_REGION.mesh.sync.konghq.com:443"
+export MESH_INSTALL_DIR="$PWD/kong-mesh-zone"
+mkdir -p "$MESH_INSTALL_DIR"`;
+  assert.deepEqual(parseAssignments(cmd), [
+    { name: "CONTROL_PLANE_URL", shape: LITERAL },
+    { name: "MESH_INSTALL_DIR", shape: LITERAL },
+  ]);
+});
+
+test("a substitution export is not also classified as literal", () => {
+  const cmd = `export KONNECT_REGION='us'
+export TOKEN="$(curl -s http://x)"`;
+  assert.deepEqual(parseAssignments(cmd), [
+    { name: "TOKEN", shape: SUBSTITUTION },
+    { name: "KONNECT_REGION", shape: LITERAL },
+  ]);
+});
+
+test("a literal export after a heredoc body is detected", () => {
+  const cmd = `cat <<'EOF' > config.yaml
+kind: Config
+EOF
+export MESH_INSTALL_DIR="$PWD/kong-mesh-zone"`;
+  assert.deepEqual(parseAssignments(cmd), [
+    { name: "MESH_INSTALL_DIR", shape: LITERAL },
+  ]);
+});
+
 test("a quoted multi-line payload assigns only its own variable", () => {
   const cmd = `export LICENSE="line one
 export FOO=bar
