@@ -136,6 +136,18 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `kong migrations finish` could fail when a plugin configuration has no `redis` object in the database.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.8.1.1": [
     {
       "message": "Fixed an issue where the `kong.plugins.proxy-cache-advanced.migrations` module was not being loaded when upgrading to `3.8.x.y`.\nThis issue was introduced in `3.8.0.0` and Kong refuses to start if `redis.timeout` and `redis.connect_timeout` are set to different values.\n",

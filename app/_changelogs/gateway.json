@@ -31889,5 +31889,278 @@
         "scope": "Default"
       }
     ]
+  },
+  "3.10.0.23": {
+    "kong-aigw": [
+      {
+        "message": "**AI Plugins**: Fixed an issue where AI plugins using AWS authentication with temporary credentials from environment variables didn't pick up the session token.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-prompt-guard**: Fixed an issue where the plugin did not inspect the prompt in some request\nbodies, so `allow_patterns` and `deny_patterns` rules did not apply to the prompt\nthat the upstream service received.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**, **ai-request-transformer**: Improved validation of model names and batch IDs used in upstream request paths.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**, **ai-semantic-cache**: Fixed excessive memory use when decoding large AWS Bedrock response streams.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-ee": [
+      {
+        "message": "Bumped lua-resty-simdjson from 1.2.0 to 1.3.1 (updates simdjson to 4.6.11).",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Added a FIPS-compliant variant of the distroless image.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "**acl**: Fixed an issue where an anonymous consumer without groups got a `403` response instead of a `401` response when `include_consumer_groups` was enabled. Users who rely on the previous `403` status code in tests or client code should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**degraphql**: Fixed an issue where DeGraphQL route changes applied to only one worker process, and a failed route load left the router with a partial set of routes.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Fixed an issue where a DB-less node looked for CA certificate references only\nin the default workspace. The node kept a stale CA store for plugins and\nservices in other workspaces.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a DB-less node did not find the plugins that\nreference a changed CA certificate. The node kept a stale CA store\nuntil the next full reconfigure.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a migration failed with the error `column healthchecks# does not exist` on EDB Postgres Advanced Server in Oracle-compatible mode. The migration wrote the JSONB `#>` and `#>>` operators without a leading space, so the server read `healthchecks#` as a column name. The migration now separates the column from the operator with a space.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a Postgres connection whose setup statements timed out was returned to the pool, causing subsequent queries on that connection to fail with an internal server error.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where an update to a Route could be ignored, so requests were matched with stale criteria. A failed incremental rebuild now falls back to a full rebuild.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where data planes in hybrid mode stopped configuration retries after a certificate verification failure during control plane certificate rotation. Retries now use cycling backoff. Konnect data planes still stop retrying in this case.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where failed `kong.balancer` tracing spans did not include the failure reason.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where logging plugins failed to log an HTTP/2 request that NGINX rejected while reading the headers, for example a request without the `:scheme` header.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where plugin server processes were left running after the\nworker managing them was killed, allowing unused processes to accumulate and\nincrease memory usage.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where slow response handling in the data plane could prevent the data plane from reconnecting to the control plane.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where stacked auth plugins could resolve to different Consumers. Added the opt-in `authenticated_consumer_consistency` option to detect this mismatch. The option is off by default to preserve existing behavior.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "Fixed an issue where the Admin API endpoint `POST /event-hooks/:event_hooks/test` always returned HTTP `500` and did not run the event hook.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Fixed an issue where the balancer's health checker was not properly cleaned up when the configuration changed in hybrid mode.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the control plane returned HTTP `500` when users created or updated an entity that contained `$$` in a value while `incremental_sync` was enabled.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the control plane could fail to update a data plane's status if that data plane reconnected or disconnected while the update was in progress.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the expressions router could return inconsistent results for routes matching `net.dst.port` when requests used different `Host` header ports.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where the sizes of tiny clustering payloads were logged for every message. Kong Gateway now logs the size only when it exceeds `30%` of the configured `cluster_max_payload` limit.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the `/status/ready` API responded with HTTP `500` or `200` instead of `503` when some workers failed to initialize. Users whose health checks, such as Kubernetes readiness probes, rely on the previous status codes should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where the `sticky-sessions` balancing algorithm wrote the `SameSite` attribute of the `Set-Cookie` header as `Same-Site`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where response-phase plugins and the PDK could not read the upstream response proxied by the plugin. Set the new `allow_response_buffering` option to `true` to enable the fix. The option only takes effect when the route needs the response body.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where the plugin returned an upgraded connection (101 Switching Protocols) to the keepalive pool. The connection is now closed after a 101.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-rate-limiting-advanced**: Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**json-threat-protection**: Fixed an issue where the plugin returned the generic `\"Bad request\"` message instead of `\"Invalid JSON\"` for a request body that is not valid JSON. Users who rely on the previous `\"Bad request\"` message in tests or client code should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**kafka-consume**, **confluent-consume**: Fixed an issue where an unrecognized Kafka error code during group coordinator lookup caused a runtime error instead of being logged.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**kafka-log**, **kafka-upstream**, **kafka-consume**, **confluent**, **confluent-consume**: Fixed an issue where the `ApiVersions` request was sent without the configured credentials. A broker that requires authentication on every connection closed the connection, and the plugin failed after a data plane cold start.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**mtls-auth**: Fixed an issue where a missing CA certificate aborted the TLS handshake. The handshake now completes without a client certificate request until the CA exists.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**oauth2-introspection**: Fixed an issue where the credential ID could expose sensitive information.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opa**: Fixed an issue where Kong Gateway did not send an SNI to the OPA server. Kong Gateway now sends the `opa_host` value as the SNI when it is a hostname. When `ssl_verify` is `true`, the OPA server's certificate must include `opa_host`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where a callback with an invalid JARM response returned a `500` error. The plugin now rejects such callbacks with a `401` authentication failure. Users who rely on the previous `500` status code in tests or client code should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where an invalid JSON response from the JWKS discovery endpoint caused an unhandled error instead of a proper error message. Users who rely on the previous error in tests or client code should update them accordingly before upgrading to this version.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where user info requests always failed when the issuer was `https://www.paypal.com`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where a key from the previous JWKS could replace the current key with the same `x5t` during key rotation.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where DPoP proof validation accepted a private key in the `jwk` header and failed on an unsupported key type.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed `proof_of_possession_mtls: optional` so that it verifies only tokens with the certificate hash claim. Certificate-bound tokens now require a valid certificate, and other tokens skip mTLS verification.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where the trace header pointed to a span that was never exported when a plugin such as AWS Lambda ended the request before the balancer ran.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache-advanced**: Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache**: Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**, **ai-rate-limiting-advanced**, **graphql-rate-limiting-advanced**, **proxy-cache-advanced**: Fixed an issue where `kong migrations finish` could fail when a plugin configuration has no `redis` object in the database.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**: Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**, **service-protection**, **ai-rate-limiting-advanced**, **graphql-rate-limiting-advanced**, **ace**: Fixed an issue where rate limiting failed after a Redis password rotation until Kong Gateway restarted.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**RBAC**: Fixed an issue where a temporary database outage during an RBAC\nuser's group lookup cached a wrong value, breaking every later Admin API\nrequest from that user.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**service-protection**: Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**tls-handshake-modifier**: Fixed an issue where an SNI list build failure aborted the TLS handshake. The handshake now completes without a client certificate request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**Vaults**: Fixed an issue where a secret that Kong Gateway resolved during startup expired from the secrets cache before its TTL.\nThe secret could then drop out of rotation and keep its old value.",
+        "type": "bugfix",
+        "scope": "Core"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Fixed an issue where roles selected while inviting or editing an admin were not assigned when `admin_gui_auth` was disabled, so the admin was created without the expected permissions.",
+        "type": "bugfix",
+        "scope": "Default"
+      }
+    ]
   }
 }

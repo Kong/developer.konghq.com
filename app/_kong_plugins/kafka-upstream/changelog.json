@@ -212,6 +212,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where the `ApiVersions` request was sent without the configured credentials. A broker that requires authentication on every connection closed the connection, and the plugin failed after a data plane cold start.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.4.3.23": [
     {
       "message": "Fixed issue where Kafka producer cached TLS certificates, causing failures when certificates were updated. Now, the plugin properly reloads updated certificates.\n",

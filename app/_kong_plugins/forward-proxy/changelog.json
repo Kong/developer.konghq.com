@@ -122,6 +122,18 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where response-phase plugins and the PDK could not read the upstream response proxied by the plugin. Set the new `allow_response_buffering` option to `true` to enable the fix. The option only takes effect when the route needs the response body.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin returned an upgraded connection (101 Switching Protocols) to the keepalive pool. The connection is now closed after a 101.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.6.0.0": [
     {
       "message": "**forward-proxy** fallback to the non-streaming proxy when the request body has already been read",
