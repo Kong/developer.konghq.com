@@ -29,6 +29,7 @@ The Kong Mesh how-tos run only in product mode, from a local or CI shell, and ar
 ```bash
 cd tools/automated-tests
 MESH_VERSION=3.0.0 PRODUCTS=mesh DEPLOYMENT_MODEL=on-prem npm run run-tests
+MESH_VERSION=3.0.0 PRODUCTS=mesh DEPLOYMENT_MODEL=konnect npm run run-tests
 ```
 
-`MESH_VERSION` must be set on the build step, because the harness scrapes the rendered site: `MESH_VERSION=3.0.0 CONTENT_TYPE=how_to make run` (or the same variable passed to `exe/build`) makes every Mesh page render that version. An on-prem Mesh run needs no Gateway license. See the [harness README](../tools/automated-tests/README.md) for the pilot's scope.
+`MESH_VERSION` must be set on the build step, because the harness scrapes the rendered site: `MESH_VERSION=3.0.0 CONTENT_TYPE=how_to make run` (or the same variable passed to `exe/build`) makes every Mesh page render that version. An on-prem Mesh run needs no Gateway license. The Konnect Mesh run covers `connect-universal-zone-to-konnect-api`, `connect-kubernetes-zone-to-konnect-api`, and `deploy-mesh-using-terraform-and-konnect`; it needs `TESTS_KONNECT_TOKEN`, creates and deletes real Konnect resources through each page's cleanup section, and resets only local state (a fresh k3d cluster, the working directories, and any `kuma-cp` process). See the [harness README](../tools/automated-tests/README.md) for the pilot's scope.
