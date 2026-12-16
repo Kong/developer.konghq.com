@@ -1917,6 +1917,18 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Improved validation of model names and batch IDs used in upstream request paths.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed excessive memory use when decoding large AWS Bedrock response streams.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.9.1.2": [
     {
       "message": "Fixed an issue where AI Proxy and AI Proxy Advanced would use corrupted plugin config.\n",

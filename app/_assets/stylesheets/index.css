@@ -1218,3 +1218,35 @@ dialog.expandable-image-dialog.is-open::backdrop {
     transition: none;
   }
 }
+
+/* Homepage hero: "build?" and "connect?" roll upward through a one-line window.
+   The strip ends on a copy of "build?" so the loop restarts without a jump. */
+.hero-word-swap {
+  display: inline-block;
+  height: 84px;
+  height: 1lh;
+  vertical-align: top;
+  text-align: left;
+  clip-path: inset(0 -0.25em);
+}
+
+.hero-word-swap-strip {
+  display: block;
+  animation: hero-word-roll 6s infinite;
+}
+
+.hero-word-swap-strip > span {
+  display: block;
+}
+
+@keyframes hero-word-roll {
+  0%, 42% { transform: translateY(0); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  50%, 92% { transform: translateY(-1lh); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  100% { transform: translateY(-2lh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-word-swap-strip {
+    animation: none;
+  }
+}

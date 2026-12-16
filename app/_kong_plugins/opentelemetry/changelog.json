@@ -500,6 +500,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where the trace header pointed to a span that was never exported when a plugin such as AWS Lambda ended the request before the balancer ran.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.8.0.0": [
     {
       "message": "Fixed an issue where migration fails when upgrading from below version 3.3 to 3.7.",

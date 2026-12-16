@@ -61,6 +61,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where the plugin returned the generic `\"Bad request\"` message instead of `\"Invalid JSON\"` for a request body that is not valid JSON. Users who rely on the previous `\"Bad request\"` message in tests or client code should update them accordingly before upgrading to this version.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.9.0.0": [
     {
       "message": "Fixed an issue where the length counting of escape sequences, non-ASCII characters, and object entry names in JSON Strings was incorrect; now using UTF-8 character count instead of bytes.\n",

@@ -119,6 +119,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where the plugin never cached responses to requests that included an `Authorization` or `Proxy-Authorization` header. With `cache_control` enabled, the plugin now caches `public` responses.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.8.0.0": [
     {
       "message": "Fixed an issue where the Age header was not being updated correctly when serving cached responses.\n",

@@ -827,6 +827,38 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where a callback with an invalid JARM response returned a `500` error. The plugin now rejects such callbacks with a `401` authentication failure. Users who rely on the previous `500` status code in tests or client code should update them accordingly before upgrading to this version.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where an invalid JSON response from the JWKS discovery endpoint caused an unhandled error instead of a proper error message. Users who rely on the previous error in tests or client code should update them accordingly before upgrading to this version.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where user info requests always failed when the issuer was `https://www.paypal.com`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a key from the previous JWKS could replace the current key with the same `x5t` during key rotation.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where DPoP proof validation accepted a private key in the `jwk` header and failed on an unsupported key type.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed `proof_of_possession_mtls: optional` so that it verifies only tokens with the certificate hash claim. Certificate-bound tokens now require a valid certificate, and other tokens skip mTLS verification.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.9.1.2": [
     {
       "message": "Fixed an issue where caused IdP to report invalid redirect_uri errors when `config.redirect_uri` was not configured and the uri path contained spaces.",

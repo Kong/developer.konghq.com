@@ -800,7 +800,7 @@ releases:
               - 3.2
               - Confluent Cloud
   - release: "3.10"
-    ee-version: "3.10.0.22"
+    ee-version: "3.10.0.23"
     lts: true
     eol: 2028-03-31
     distributions:
@@ -2282,6 +2282,7 @@ marketplaces:
   - Google Cloud Marketplace
 
 release_dates:
+  '3.10.0.23': 2026/12/16
   '3.16.0.5': 2026/12/10
   '3.15.0.11': 2026/12/14
   '3.13.0.15': 2026/12/08
