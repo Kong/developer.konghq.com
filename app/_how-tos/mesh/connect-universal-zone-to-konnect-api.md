@@ -9,7 +9,6 @@ description: Create a {{site.mesh_product_name}} 3.x global control plane in {{s
   zone.
 products:
 - mesh
-automated_tests: false
 works_on:
 - konnect
 tools:
