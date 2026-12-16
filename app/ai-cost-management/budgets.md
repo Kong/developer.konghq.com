@@ -300,6 +300,7 @@ To check whether a blocking budget can block requests, [get the budget](/api/kon
 * `not_enforced`: The budget can't block any request, and `enforcement.reason` says why:
   * `no_gateway`: No gateway has blocking enabled.
   * `scope_not_evaluable`: Gateways can't read the scope fields in `enforcement.unread_fields` on any request, or the window is longer than 12 months.
+  * `outranked`: A higher-priority budget, named in `enforcement.outranked_by`, covers every caller instead.
   * `rule_limit`: The budget has reached its limit, but the gateway's blocking rules have no room left for it.
 * `off`: The budget is set to observe only.
 
@@ -1032,11 +1033,11 @@ body:
 <!--vale on-->
 
 To change a budget, send a `PUT` request to the [`/v1/ai-cost-management/budgets/{budgetId}` endpoint](/api/konnect/ai-cost-management/v1/#/operations/upsert-cost-budget).
-The request replaces a budget's `name`, `labels`, `scope`, `limit`, `window`, and `posture`.
+The request replaces a budget's `name`, `labels`, `priority`, `scope`, `limit`, `window`, and `posture`.
 A changed `scope`, `limit`, or `window` applies to the whole current budget window.
 
 The request carries the full budget.
-If you omit `labels` or `posture`, the field resets to its default, so a blocking budget goes back to observe only.
+If you omit `labels`, `priority`, or `posture`, the field resets to its default, so a blocking budget goes back to observe only.
 
 {% endnavtab %}
 {% endnavtabs %}
