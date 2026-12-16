@@ -4,3 +4,4 @@ Leave the zone working directory and delete it:
 cd "$(dirname "$MESH_INSTALL_DIR")"
 rm -rf "$MESH_INSTALL_DIR"
 ```
+{: data-test-cleanup="block" }
