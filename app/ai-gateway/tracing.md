@@ -79,6 +79,16 @@ config:
 {% endkong_config_table %}
 <!--vale on-->
 
+Set these parameters on each data plane node, in its `kong.conf` file or with the equivalent environment variable:
+
+```sh
+KONG_TRACING_INSTRUMENTATIONS=request
+KONG_TRACING_SAMPLING_RATE=0.1
+```
+
+Each value applies to one node, so set the same values on every data plane node, then restart the node.
+For all data plane parameters, see the [{{site.ai_gateway}} configuration reference](/ai-gateway/configuration/).
+
 Use `request` to create one top-level span per request.
 Use `all` to also create spans for the router, DNS lookups, the balancer, and each Policy phase that runs for the request.
 
@@ -132,6 +142,28 @@ The `headers` and `headers_upstream` data plane settings control which headers {
 {% kong_config_table %}
 config:
   - name: headers
+    description: |
+      Comma-separated list of headers {{site.ai_gateway}} injects in client responses.
+
+      Accepted values are:
+      - `Server`: Injects `Server: kong/x.y.z` on Kong-produced responses, for example rejected requests from an auth policy.
+      - `Via`: Injects `Via: kong/x.y.z` for successfully proxied requests.
+      - `X-Kong-Proxy-Latency`: Time taken (in milliseconds) to process a request and run all policies before proxying the request upstream.
+      - `X-Kong-Response-Latency`: Time taken (in milliseconds) to produce a response when, for example, a policy short-circuits the request or an error occurs.
+      - `X-Kong-Upstream-Latency`: Time taken (in milliseconds) by the upstream service to send response headers.
+      - `X-Kong-Admin-Latency`: Time taken (in milliseconds) to process an Admin API request.
+      - `X-Kong-Upstream-Status`: The HTTP status code returned by the upstream service. Useful for clients to distinguish upstream statuses if a policy rewrites the response.
+      - `X-Kong-Request-Id`: Unique identifier of the request.
+      - `X-Kong-Total-Latency`: Time elapsed (in milliseconds) between the first bytes being read from the client and the log write after the last bytes were sent to the client.
+      - `X-Kong-Third-Party-Latency`: Cumulative sum of all third-party latencies, including DNS resolution, HTTP client calls, socket operations, and Redis operations.
+      - `X-Kong-Client-Latency`: Time spent waiting to receive headers and body from the client, and for the client to receive the response.
+      - `server_tokens`: Same as specifying both `Server` and `Via`.
+      - `latency_tokens`: Same as specifying `X-Kong-Proxy-Latency`, `X-Kong-Response-Latency`, `X-Kong-Admin-Latency`, and `X-Kong-Upstream-Latency`.
+      - `advanced_latency_tokens`: Same as specifying `latency_tokens` plus `X-Kong-Total-Latency`, `X-Kong-Third-Party-Latency`, and `X-Kong-Client-Latency`.
+
+      Set the value to `off` to stop {{site.ai_gateway}} from injecting any of these headers. This doesn't stop policies from injecting headers of their own.
+
+      Example: `headers = via, latency_tokens`
   - name: headers_upstream
 {% endkong_config_table %}
 <!--vale on-->
