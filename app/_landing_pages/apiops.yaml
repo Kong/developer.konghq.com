@@ -128,63 +128,43 @@ rows:
       - blocks:
         - type: card
           config:
-            title: Continuous integration with Inso CLI
-            description: Run spec linting and tests in GitHub Actions with the Setup Inso action.
+            title: Test the spec with Inso CLI
+            description: |
+              Lint the spec and run your request tests on each pull request.
+              Write after-response scripts that check status codes, headers, and response bodies, or ask an AI coding agent to write them.
+              Then run them with `inso run collection` against a staging gateway or a mock server.
             icon: /assets/icons/github-actions.svg
-            cta:
-              text: Run Inso CLI in CI
-              url: /inso-cli/continuous-integration/
-              align: end
+            ctas:
+              - text: Run Inso CLI in CI
+                url: /inso-cli/continuous-integration/
+              - text: Write HTTP status tests
+                url: /how-to/write-http-status-tests/
+              - text: Write scripts with an agent
+                url: /insomnia/scripts/#write-scripts-with-an-ai-coding-agent
       - blocks:
         - type: card
           config:
-            title: Response tests
-            description: Write after-response scripts that check status codes, headers, and response bodies, then run them with `inso run collection` against a staging gateway or a mock server.
-            icon: /assets/icons/code.svg
-            cta:
-              text: Write HTTP status tests
-              url: /how-to/write-http-status-tests/
-              align: end
-      - blocks:
-        - type: card
-          config:
-            title: Continuous integration with decK
-            description: Install decK in GitHub Actions with the Setup decK action.
-            icon: /assets/icons/github-actions.svg
-            cta:
-              text: Run decK in CI
-              url: /deck/apiops/continuous-integration/
-              align: end
-      - blocks:
-        - type: card
-          config:
-            title: deck file openapi2kong
-            description: Generate {{site.base_gateway}} configuration from your OpenAPI spec.
+            title: Generate {{site.base_gateway}} configuration
+            description: Install decK in your pipeline, then convert your OpenAPI spec to {{site.base_gateway}} configuration with `deck file openapi2kong`.
             icon: /assets/icons/terminal.svg
-            cta:
-              text: Convert your spec
-              url: /deck/file/openapi2kong/
-              align: end
+            ctas:
+              - text: Run decK in CI
+                url: /deck/apiops/continuous-integration/
+              - text: Convert your spec
+                url: /deck/file/openapi2kong/
       - blocks:
         - type: card
           config:
-            title: deck file lint
-            description: Lint decK configuration against a ruleset, for example to require HTTPS on every Gateway Service.
-            icon: /assets/icons/terminal.svg
-            cta:
-              text: Lint decK files
-              url: /deck/file/lint/
-              align: end
-      - blocks:
-        - type: card
-          config:
-            title: deck file validate
-            description: Validate decK configuration offline, without connecting to {{site.base_gateway}}.
-            icon: /assets/icons/terminal.svg
-            cta:
-              text: Validate decK files
-              url: /deck/file/validate/
-              align: end
+            title: Check {{site.base_gateway}} configuration
+            description: |
+              Lint the generated configuration against a ruleset, for example to require HTTPS on every Gateway Service.
+              Then validate it offline, without connecting to {{site.base_gateway}}.
+            icon: /assets/icons/check.svg
+            ctas:
+              - text: Lint decK files
+                url: /deck/file/lint/
+              - text: Validate decK files
+                url: /deck/file/validate/
 
   - header:
       type: h2
