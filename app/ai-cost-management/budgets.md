@@ -25,7 +25,7 @@ tags:
   - governance
   - cost-management
 
-description: "Reference for budgets in {{site.ai_cost_management}}. Covers the usage a budget tracks, how its limit and budget window work, and how notification rules and channels alert you as spend grows."
+description: "Reference for budgets in {{site.ai_cost_management}}. Covers the usage a budget tracks, how its limit and budget window work, how overrides change a limit for a while, and how notification rules and channels alert you as spend grows."
 
 schema:
   api: konnect/ai-cost-management
@@ -87,6 +87,9 @@ rows:
   - use_case: Get an early warning
     description: |
       Add notification thresholds below the limit, like 50 and 80 percent, to alert people while there's time to react. A threshold above 100 percent alerts on spend beyond the limit. 
+  - use_case: Give someone more room for a while
+    description: |
+      Add an [override](#budget-overrides) that raises or lifts a budget's limit for some users, groups, or teams until a set time, without editing the budget.
 {% endtable %}
 <!--vale on-->
 
@@ -243,6 +246,11 @@ rows:
       For a budget with `each`, this total includes usage that has no value for the `each` field.
   - field: "`remaining`"
     description: The limit minus `consumed`. The value is negative once spend exceeds the limit.
+  - field: "`effective`"
+    description: |
+      The limit that applies once the [overrides](#budget-overrides) that cover all of the budget's spend are combined, and the spend left under it.
+      `limit` and `remaining` keep the configured limit.
+      The value is `null` when the overrides that apply depend on who made each request, for example an override for one group on a pooled budget.
   - field: "`projected`"
     description: |
       The spend expected by the end of the budget window at the current pace, rounded to the cent. The pace extrapolates `consumed` over the whole window from the share that has elapsed.
@@ -257,6 +265,82 @@ rows:
     description: "`true` when more derived budgets exist than `derived` lists."
 {% endtable %}
 <!--vale on-->
+
+## Budget overrides
+
+An override changes a limit budget's limit for the users, groups, or teams it covers, from a start time until an end time.
+Use an override to give someone more room for a while, for example during a launch or an incident, without editing the budget.
+The budget keeps its configured limit, and the override stops applying at its end.
+
+An override never lowers a budget's limit. It changes the limit in one of the following ways:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Temporary spend limit
+    key: effect
+  - title: Effect
+    key: description
+rows:
+  - effect: "**Add to the limit**"
+    description: Adds an amount to the limit in every budget window the override spans. An unused amount doesn't carry over to the next window.
+  - effect: "**Raise the limit to**"
+    description: Sets a higher limit. It changes nothing while the budget's own limit is at or above it.
+  - effect: "**Unlimited**"
+    description: Lifts the limit for the requests the override covers.
+{% endtable %}
+<!--vale on-->
+
+An override changes the limit, not the spend counted against it.
+
+When several overrides cover the same requests, {{site.ai_cost_management}} combines them as follows:
+1. If any matching override is **Unlimited**, the limit is lifted.
+1. Otherwise, the limit is the highest of the budget's limit and every matching **Raise the limit to** value.
+1. Every matching **Add to the limit** amount is then added once.
+
+For example, a budget with a $400 limit and two matching overrides, one that raises the limit to $1,000 and one that adds $100, has a limit of $1,100 for the requests both cover.
+
+On a pooled budget, an override for one user compares that user's limit with the same pooled spend.
+For example, with $490 spent against a $400 pool, an override that adds $100 for one user leaves that user $10.
+On a budget split by user, the same override changes that user's limit alone.
+
+When an override changes the limit, {{site.ai_cost_management}} evaluates the budget's [notification rule](#notification-rules) against the new limit right away.
+
+### Add an override
+
+You can add an override to any limit budget you can edit.
+For what each role can do, see [Roles and permissions](/ai-management/roles-and-permissions/#cost-management).
+
+To add an override in the {{site.konnect_short_name}} UI:
+1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
+1. In the Cost Management sidebar, click **Budgets**.
+1. Click the name of a limit budget.
+1. In the **Overrides** section, click **Add override**.
+1. From the **Scope** dropdown menu, select "Specific users".
+1. From the **Users** dropdown menu, select the users the override covers.
+1. From the **Temporary spend limit** dropdown menu, select "Add to the limit".
+1. In the **Amount to add** field, enter an amount in USD, for example `100`.
+1. From the **Override start** dropdown menu, select "Now".
+1. From the **Override end** dropdown menu, select "End of the period".
+1. In the **Reason** field, enter why you're adding the override, for example `Launch week`.
+1. Click **Add override**.
+
+The **Overrides** section lists the budget's active and scheduled overrides.
+From an override's menu, you can edit it, end it now, or delete it.
+To see ended and cancelled overrides, click **Show past overrides**.
+In the budget list, a budget with an active or scheduled override has an **Override** badge.
+
+### Action Log
+
+The Action Log records who changed budget limits, when, and why, together with threshold notifications.
+It lists the following events:
+* Override changes, including when a scheduled override starts and when an override expires
+* Budget edits that change a limit budget's limit, scope, or budget window
+* Threshold crossings, with the recipients and channels each notification went to
+
+To see the Action Log in the {{site.konnect_short_name}} UI, go to **Cost Management** > **Budgets** and click the **Action Log** tab.
+To see the values before and after a change, click its entry.
+{{site.ai_cost_management}} keeps each entry for one year.
 
 ## Notification rules
 
@@ -369,7 +453,7 @@ The group oidc/finance has used $4,125.50 (82.51%) of its $5,000.00 limit, and i
 
 A notification event records each time spend reaches a threshold for a budget.
 
-To see alert history in the {{site.konnect_short_name}} UI, go to **Cost Management** > **Budgets** and click the **Notification events** tab.
+To see alert history in the {{site.konnect_short_name}} UI, go to **Cost Management** > **Budgets** and click the **Action Log** tab.
 To list events or get one by ID with the API, use the [`/v1/ai-cost-management/notification-events` endpoints](/api/konnect/ai-cost-management/v1/#/operations/list-cost-notification-events).
 
 {{site.ai_cost_management}} records an event only after it has stored and evaluated the usage that reached the threshold, so an event can show up some time after the request that caused it.
