@@ -152,7 +152,7 @@ sections:
       - path: /mesh/v2/performance-tuning/
       - title: "{{site.mesh_product_name}} vulnerability patching process"
         description: How Kong patches vulnerabilities in {{site.mesh_product_name}} binaries, dependencies, and Docker images.
-        url: /mesh/vulnerability-patching-process/
+        url: /support/security/vulnerability-patching/
       - title: "{{site.mesh_product_name}} version support policy"
         description: Lifecycle and version support guidelines for {{site.mesh_product_name}}.
         url: /mesh/support-policy/

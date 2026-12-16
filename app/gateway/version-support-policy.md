@@ -21,7 +21,7 @@ related_resources:
   - text: "Secure {{site.base_gateway}}"
     url: /gateway/security/
   - text: Kong vulnerability patching process
-    url: /gateway/vulnerabilities/
+    url: /support/security/vulnerability-patching/
   - text: "{{site.base_gateway}} breaking changes"
     url: /gateway/breaking-changes/
   - text: "Supported third-party dependencies for {{site.base_gateway}}"
