@@ -331,8 +331,7 @@ rows:
 You can't set the mode directly. {{site.base_gateway}} reports it.
 `/pqc-status` shows it as `client_pqc_mode` and `upstream_pqc_mode`.
 
-If OpenSSL supports a group that {{site.base_gateway}} doesn't recognize, {{site.base_gateway}} counts it as classical and logs a `warn` entry at start that names the group.
-A group whose name contains `MLKEM` counts as post-quantum.
+If the effective group list holds a group that {{site.base_gateway}} doesn't recognize, {{site.base_gateway}} counts it as classical and logs a `warn` entry at start that names the group.
 
 ### Require post-quantum for client connections
 
@@ -394,20 +393,23 @@ Use only one setting to decide the key exchange groups for a connection on a pro
 {{site.base_gateway}} rejects the following combinations:
 * `ssl_curves` or `proxy_ssl_curves` and a raw Nginx setting that sets a different list for the same connection, such as `nginx_proxy_ssl_ecdh_curve` or a `Groups` command in `nginx_http_proxy_ssl_conf_command`.
 * `ssl_curves` and a `Groups` or `Curves` command in `nginx_http_ssl_conf_command` or `nginx_stream_ssl_conf_command` that sets a different list.
+  Under `cnsa2-transitional`, {{site.base_gateway}} doesn't refuse such a command. The command doesn't apply to the proxy listeners, and {{site.base_gateway}} logs a warning.
 * Without `ssl_curves`, an `ssl_ecdh_curve` setting and a `Groups` or `Curves` conf command that both set the groups of the proxy listeners with different lists.
   For example, `nginx_proxy_ssl_ecdh_curve = X25519MLKEM768` and `nginx_http_ssl_conf_command = Groups X25519`.
   The conf command always takes precedence over `ssl_ecdh_curve`, so the other list would never apply.
   The error names both settings.
-* A raw group setting with the value `auto` that overrides `ssl_curves` or `proxy_ssl_curves`.
+* A raw group setting with the value `auto` that overrides `ssl_curves`.
 * `proxy_ssl_curves` and an upstream conf command on a nested Nginx block, such as `nginx_location_proxy_ssl_conf_command`, which would drop the group list.
+* `ssl_cipher_suite = cnsa2-transitional` and any upstream conf command on a nested Nginx block, which would drop the upstream settings of the preset.
 * A group list without a classical group and a raw protocol setting of the proxy listeners or the upstream that allows TLS 1.2.
 * A post-quantum group in the client group list and protocols of the proxy listeners without `TLSv1.3`.
 * `ssl_cipher_suite = cnsa2` and any setting that changes the preset. See [CNSA 2.0 strict mode](#cnsa-2-0-strict-mode).
 
-{{site.base_gateway}} accepts a raw setting that repeats the same value as the Kong setting.
-`nginx_http_ssl_ecdh_curve` doesn't conflict with `ssl_curves`, because it applies to the other listeners only.
+{{site.base_gateway}} accepts a raw setting that repeats the same value, written the same way, as the Kong setting.
+Two spellings of the same groups, such as `MLKEM1024` and `*MLKEM1024`, conflict.
+`nginx_http_ssl_ecdh_curve` doesn't conflict with `ssl_curves`, because `ssl_curves` overrides it on the proxy listeners.
 
-The `modern`, `intermediate`, `old`, and `fips` suites set the TLS protocols of every listener.
+The `modern`, `intermediate`, `old`, and `fips` suites set the TLS protocols of every listener except Kong Manager and Dev Portal, which have their own `*_ssl_protocols` settings.
 They override a raw `nginx_http_ssl_protocols` or `nginx_stream_ssl_protocols` setting, and {{site.base_gateway}} logs a warning.
 To use the raw setting, set `ssl_cipher_suite = custom`.
 
@@ -437,7 +439,7 @@ rows:
     client: TLS 1.2 and TLS 1.3 on the proxy listeners.
     upstream: No change.
   - setting: Groups
-    client: "`MLKEM1024` and `SecP384r1MLKEM1024` first, then the OpenSSL default groups."
+    client: "`MLKEM1024` and `SecP384r1MLKEM1024` first, then a fixed list equal to the OpenSSL 3.5 default groups. An OpenSSL configuration file doesn't change this list."
     upstream: "The same groups. {{site.base_gateway}} sends key shares for `MLKEM1024`, `X25519MLKEM768`, and `X25519`."
   - setting: Cipher suites
     client: "The cipher suites of `intermediate`, with AES-256 first. {{site.base_gateway}} prefers its own order."
@@ -568,7 +570,7 @@ rows:
 When `ssl_cipher_suite` isn't `cnsa2`, a client certificate that fails the check gets HTTP 400 after the handshake.
 This includes `cnsa2-transitional`.
 
-For every suite, {{site.base_gateway}} logs a refused client certificate at `notice` level, for example with `peer did not return a certificate` or `certificate verify failed`.
+When a client certificate failure aborts the handshake, such as under `cnsa2`, {{site.base_gateway}} logs it at `notice` level with a reason such as `peer did not return a certificate` or `certificate verify failed`.
 
 The [Mutual TLS Authentication plugin](/plugins/mtls-auth/) checks the client certificate after the handshake, so it doesn't meet CNSA 2.0 strictly.
 A failed check gives HTTP 401, and the plugin's chain check doesn't apply security level 5.
@@ -642,8 +644,10 @@ rows:
     does: |
       Refuses to start.
       When a TLS proxy or stream listener exists, `ssl_cert` is required, because the default certificates that {{site.base_gateway}} generates aren't ML-DSA-87.
-  - where: DB-less mode, declarative configuration at start or `POST /config`
-    does: Rejects the configuration and names the entity. `POST /config` returns HTTP 400.
+  - where: DB-less mode, declarative configuration file at start
+    does: Refuses to start and names the entity.
+  - where: DB-less mode, `POST /config`
+    does: Rejects the configuration, names the entity, and returns HTTP 400.
   - where: Traditional mode, Admin API write of a Certificate (`cert` or `cert_alt`)
     does: Returns HTTP 400.
   - where: Traditional mode, a Gateway Service write that sets `client_certificate`
@@ -665,6 +669,7 @@ The following aren't checked:
 `cnsa2-transitional` doesn't check the certificate key.
 
 When the certificate rules of a data plane change, the data plane drops its cached configuration at the next start and gets the full configuration from the control plane.
+The data plane has no configuration until it connects to the control plane.
 A DB-less node without a control plane drops a cached configuration that holds a certificate that the rules don't allow, and starts with an empty configuration.
 
 ## Observe post-quantum TLS
@@ -786,7 +791,6 @@ curl -s http://localhost:8001/clustering/data-planes | jq '.data[] | {hostname, 
 The `pqc_status` of each data plane is a reduced copy of its report:
 * It keeps `available`, `reason`, `openssl_version`, the two modes and their sources, `ssl_cipher_suite`, `ssl_ciphers`, and for each subsystem `protocols`, `protocols_source`, and the `curves`, `source`, and `key_exchange` of each direction.
 * It doesn't keep the `mode` of each direction.
-* It cuts each text value at 2048 bytes.
 
 The data plane sends its report when it connects, so `pqc_status` is a snapshot from its last connection.
 
@@ -809,13 +813,13 @@ rows:
     meaning: The group that the client handshake negotiated.
   - field: "`request.tls.signature_algorithm`"
     subsystem: HTTP
-    meaning: The key type of the certificate that {{site.base_gateway}} served, such as `id-ml-dsa-65`.
+    meaning: The type of the handshake signature of the client connection, such as `id-ml-dsa-65`. For an RSA certificate under TLS 1.3, it's `RSASSA-PSS`.
   - field: "`session.tls.curve`"
     subsystem: Stream
     meaning: The group that the client handshake negotiated.
   - field: "`session.tls.signature_algorithm`"
     subsystem: Stream
-    meaning: The key type of the certificate that {{site.base_gateway}} served.
+    meaning: The type of the handshake signature of the client connection.
   - field: "`upstream_tls.curve`"
     subsystem: HTTP
     meaning: The group that the upstream handshake negotiated.
@@ -841,7 +845,7 @@ The following log record is from a client that negotiated a post-quantum group a
 
 Keep the following points in mind when you filter logs:
 * A field without a value is absent from the record. For example, `curve` is absent when the handshake didn't negotiate a group, such as a TLS 1.2 RSA key exchange.
-* The `signature_algorithm` field holds the OID short name of the certificate key type, such as `id-ml-dsa-65` or `id-ecPublicKey`, without a digest algorithm.
+* The `signature_algorithm` field holds the OID short name of the handshake signature type, such as `id-ml-dsa-65`, `id-ecPublicKey`, or `RSASSA-PSS`, without a digest algorithm.
   A filter for a TLS signature scheme name such as `mldsa65` matches nothing.
 
 ## FIPS mode
@@ -953,8 +957,8 @@ The following cases change from {{site.base_gateway}} 3.16:
 * **An `ssl_ecdh_curve` setting that a conf command hides prevents startup.**
   Without `ssl_curves`, an `ssl_ecdh_curve` setting and a `Groups` or `Curves` conf command that set the groups of the proxy listeners with different lists make {{site.base_gateway}} refuse to start.
   The conf command took precedence before too, so the `ssl_ecdh_curve` list never applied. Keep only one of the two settings.
-* **Client certificate errors are logged at `notice`.**
-  A refused client certificate (no certificate, or a failed check) is logged at `notice` instead of `crit`, for every configuration.
+* **Client certificate errors that abort the handshake are logged at `notice`.**
+  When a client certificate failure (no certificate, or a failed check) aborts the handshake, such as under `cnsa2`, it's logged at `notice` instead of `crit`.
   An alert on `[crit]` entries no longer fires for these errors.
 
 If you used a {{site.base_gateway}} 3.17 preview build, note the following changes:
@@ -971,7 +975,7 @@ Post-quantum TLS in {{site.base_gateway}} has the following limitations:
 * The post-quantum settings don't apply to the Admin API, Kong Manager, Dev Portal, Status API, Debug API, and cluster listeners. Set these listeners with per-listener settings if necessary.
 * Connections from {{site.base_gateway}} to the database, Redis, vaults, and plugin endpoints, and the connection between data planes and the control plane, use the OpenSSL default groups.
 * Plaintext upstreams and stream `tls_passthrough` routes don't use TLS from {{site.base_gateway}}, so they don't use post-quantum key exchange.
-* The `ai-mcp-proxy` plugin connects to an internal TLS listener that follows the proxy settings. With pure ML-KEM groups only, including `cnsa2`, it can't connect over TLS.
+* The `ai-mcp-proxy` plugin connects to an internal TLS listener that follows the proxy settings. With pure ML-KEM groups only, including `cnsa2`, it can't connect over TLS. On a FIPS build with `fips = off`, it can't connect to any list without a classical group.
 * SLH-DSA certificates aren't supported for serving. Certificates support ML-DSA only.
 * `upstream_tls.curve` is available for HTTP only.
 * Under `cnsa2`, {{site.base_gateway}} compares a conf command only with the commands that the preset sets (`Ciphersuites`, `SignatureAlgorithms`, `ClientSignatureAlgorithms`, and `CipherString`). Another command, such as `VerifyMode` or `Options`, can change the TLS settings of the profile, and `/pqc-status` doesn't show it.
