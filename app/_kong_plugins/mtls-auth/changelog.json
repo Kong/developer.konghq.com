@@ -107,6 +107,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where a missing CA certificate aborted the TLS handshake. The handshake now completes without a client certificate request until the CA exists.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.7.0.0": [
     {
       "message": "Add `default_consumer` option that allows a default consumer to be used when the client certificate is valid but does not match any existing consumers.",
