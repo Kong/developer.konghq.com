@@ -66,25 +66,27 @@
    export CONTROL_PLANE_URL="grpcs://$KONNECT_REGION.mesh.sync.konghq.com:443"
    export MESH_INSTALL_DIR="$PWD/kong-mesh-zone"
    mkdir -p "$MESH_INSTALL_DIR"
-   cd "$MESH_INSTALL_DIR"
    ```
+   {: data-test-step="block" }
 
 1. Download and run the installer:
 
    ```sh
-   curl --fail -L https://developer.konghq.com/mesh/installer.sh | VERSION="{{page.latest_release.version}}" sh
+   (cd "$MESH_INSTALL_DIR" && curl --fail -L https://developer.konghq.com/mesh/installer.sh | VERSION="{{page.latest_release.version}}" sh)
    ```
+   {: data-test-step="block" }
 
 1. Write the zone token to a file:
 
    ```sh
-   printf '%s' "${{ include.var_prefix }}CONTROL_PLANE_TOKEN" > cp-token
+   printf '%s' "${{ include.var_prefix }}CONTROL_PLANE_TOKEN" > "$MESH_INSTALL_DIR/cp-token"
    ```
+   {: data-test-step="block" }
 
 1. Create `config.yaml`:
 
    ```sh
-   cat <<EOF > config.yaml
+   cat <<EOF > "$MESH_INSTALL_DIR/config.yaml"
    environment: universal
    mode: zone
    store:
@@ -100,6 +102,7 @@
            cpId: $CONTROL_PLANE_ID
    EOF
    ```
+   {: data-test-step="block" }
 
    Use `store.type: memory` for testing purposes only. In a production environment, use PostgreSQL and plan
    persistence and availability. For more information, see the [Universal control plane reference](/mesh/universal-control-plane/).
@@ -108,16 +111,18 @@
 
    ```sh
    KUMA_MULTIZONE_ZONE_KDS_AUTH_TOKEN_PATH="$MESH_INSTALL_DIR/cp-token" \
-     nohup "$MESH_INSTALL_DIR/kong-mesh-{{page.latest_release.version}}/bin/kuma-cp" run --config-file config.yaml \
-     > kuma-cp.log 2>&1 &
-   echo $! > kuma-cp.pid
+     nohup "$MESH_INSTALL_DIR/kong-mesh-{{page.latest_release.version}}/bin/kuma-cp" run --config-file "$MESH_INSTALL_DIR/config.yaml" \
+     > "$MESH_INSTALL_DIR/kuma-cp.log" 2>&1 &
+   echo $! > "$MESH_INSTALL_DIR/kuma-cp.pid"
    ```
+   {: data-test-step="block" }
 
 1. Wait for the control plane to report that it's ready:
 
    ```sh
    curl --fail --silent --retry 30 --retry-delay 2 --retry-connrefused http://localhost:5680/ready
    ```
+   {: data-test-step="block" }
 
-   If the command fails, check `kuma-cp.log` for the startup error.
+   If the command fails, check `$MESH_INSTALL_DIR/kuma-cp.log` for the startup error.
 {% endif %}
