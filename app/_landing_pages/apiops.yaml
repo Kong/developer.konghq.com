@@ -128,44 +128,65 @@ rows:
     column_count: 3
     columns:
       - blocks:
-        - type: card
+        - type: terminal_card
           config:
-            title: Test the spec with Inso CLI
-            description: |
-              Lint the spec and run your request tests on each pull request.
-              Write after-response scripts that check status codes, headers, and response bodies, or ask an AI coding agent to write them.
-              Then run them with `inso run collection` against a staging gateway or a mock server.
-            icon: /assets/icons/github-actions.svg
+            title: Write tests with an agent
+            description: Install the plugin, then ask Claude Code to write after-response tests in your Git Sync project.
+            label: Run in Claude Code
+            label_icon: /assets/icons/third-party/claude.svg
+            label_link:
+              text: View other providers
+              url: /insomnia/scripts/#write-scripts-with-an-ai-coding-agent
+            commands:
+              - claude plugin marketplace add Kong/insomnia
+              - claude plugin install insomnia-scripts@insomnia-ai-plugins
+            ctas:
+              - text: Write scripts with an agent
+                url: /insomnia/scripts/#write-scripts-with-an-ai-coding-agent
+              - text: Write HTTP status tests
+                url: /how-to/write-http-status-tests/
+      - blocks:
+        - type: terminal_card
+          config:
+            title: Lint and test the spec
+            description: Lint the spec, then run the collection's tests against a staging gateway or a mock server.
+            label: macOS
+            label_link:
+              text: View other OS
+              url: /inso-cli/#install-inso-cli
+            commands:
+              - brew install inso
+              - inso lint spec openapi.yaml --ci
+              - inso run collection collection.yaml --env staging --ci
             ctas:
               - text: Run Inso CLI in CI
                 url: /inso-cli/continuous-integration/
-              - text: Write HTTP status tests
-                url: /how-to/write-http-status-tests/
-              - text: Write scripts with an agent
-                url: /insomnia/scripts/#write-scripts-with-an-ai-coding-agent
+              - text: inso run collection
+                url: /inso-cli/reference/run_collection/
+              - text: Mock servers
+                url: /insomnia/mock-servers/
       - blocks:
-        - type: card
+        - type: terminal_card
           config:
-            title: Generate {{site.base_gateway}} configuration
-            description: Install decK in your pipeline, then convert your OpenAPI spec to {{site.base_gateway}} configuration with `deck file openapi2kong`.
-            icon: /assets/icons/terminal.svg
+            title: Generate and check the configuration
+            description: Convert the spec to {{site.base_gateway}} configuration, lint it against your ruleset, and validate it offline.
+            label: macOS
+            label_link:
+              text: View other OS
+              url: /deck/#install-deck
+            commands:
+              - brew install kong/deck/deck
+              - deck file openapi2kong -s openapi.yaml -o kong.yaml
+              - deck file lint -s kong.yaml ruleset.yaml
+              - deck file validate kong.yaml
             ctas:
               - text: Run decK in CI
                 url: /deck/apiops/continuous-integration/
-              - text: Convert your spec
+              - text: deck file openapi2kong
                 url: /deck/file/openapi2kong/
-      - blocks:
-        - type: card
-          config:
-            title: Check {{site.base_gateway}} configuration
-            description: |
-              Lint the generated configuration against a ruleset, for example to require HTTPS on every Gateway Service.
-              Then validate it offline, without connecting to {{site.base_gateway}}.
-            icon: /assets/icons/check.svg
-            ctas:
-              - text: Lint decK files
+              - text: deck file lint
                 url: /deck/file/lint/
-              - text: Validate decK files
+              - text: deck file validate
                 url: /deck/file/validate/
 
   - header:
