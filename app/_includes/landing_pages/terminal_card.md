@@ -4,7 +4,9 @@
 
 {{ include.config.description | liquify }}
 
-```bash
+{% if include.config.label %}{{ include.config.label }}{% if include.config.label_link %} ([{{ include.config.label_link.text }}]({{ include.config.label_link.url }})){% endif %}:
+
+{% endif %}```bash
 {% for command in include.config.commands %}{{ command }}
 {% endfor %}```
 {% for cta in include.config.ctas %}
@@ -31,6 +33,15 @@
             </clipboard-copy>
         </div>
     </div>
+    {% if include.config.label %}
+    <div class="flex items-center gap-2 px-4 py-2 bg-code-block border-b border-primary">
+        {% if include.config.label_icon %}{% include_svg include.config.label_icon class="w-4 h-4 shrink-0" aria-hidden="true" %}{% endif %}
+        <span class="text-xs font-mono font-bold text-primary dark:text-brand uppercase tracking-widest">{{ include.config.label }}</span>
+        {% if include.config.label_link %}
+        <a href="{{ include.config.label_link.url }}" class="text-xs italic text-terciary ml-auto no-icon hover:text-secondary">{{ include.config.label_link.text }} &rarr;</a>
+        {% endif %}
+    </div>
+    {% endif %}
     <pre class="bg-code-block m-0 px-4 py-4 whitespace-pre-wrap break-word border-0 rounded-none flex-1"><code class="bg-transparent border-0 p-0 text-xs"><span class="text-terciary"># {{ include.config.description | liquify }}</span>
 {% for command in include.config.commands %}
 <span class="text-links font-bold" aria-hidden="true">$</span> {{ command | xml_escape }}{% endfor %}<span id="{{ terminal_id }}" class="sr-only" aria-hidden="true">{{ include.config.commands | join: "
