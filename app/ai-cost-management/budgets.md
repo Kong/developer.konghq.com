@@ -411,7 +411,7 @@ When a user reaches their limit and asks for more, an Org Admin or Team Manager 
 
 An override changes only the budget it belongs to.
 The budget keeps counting the same spend, and every other budget that covers the request keeps its own limit.
-Overrides work on budgets that observe only and on budgets that block requests.
+Overrides work on both kinds of budget: a budget that only tracks spend and sends alerts (`posture: advisory`), and a budget that [blocks requests](#block-requests-at-the-limit) at its limit (`posture: enforce`).
 
 ### Override types
 
