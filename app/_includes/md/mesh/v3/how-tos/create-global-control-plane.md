@@ -3,6 +3,7 @@
    ```sh
    export KONNECT_REGION='us'
    ```
+   {: data-test-step="block" }
 
 1. Create a {{site.mesh_product_name}} v3 control plane in {{site.konnect_short_name}} and save its ID to your environment:
 
