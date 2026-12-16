@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: Konnect AI Gateway
-  version: 2.4.21
+  version: 2.4.29
   description: The API for configuring AI Gateways in Konnect.
   x-extensions-note: |
     Entities and properties may be annotated with `x-min-runtime-version`, the
@@ -18,8 +18,8 @@ info:
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@9518a3e62670c1a46d5e4c27a9fc16656cd62d0f
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/9518a3e62670c1a46d5e4c27a9fc16656cd62d0f'
+  x-oas-source: kong/platform-api@36d67fcd4195658a310d0514cdbad1ec04181f39
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/36d67fcd4195658a310d0514cdbad1ec04181f39'
 servers:
   - url: 'https://us.api.konghq.com/v1'
     description: United-States Production region
@@ -12098,7 +12098,7 @@ components:
         acls:
           description: |
             Server-level access control rules for allowing or denying callers, evaluated against the
-            value of the configured `access_token_claim_field`. This is the top-level gate: a caller
+            authenticated groups provided by the configured AI Auth Strategy. This is the top-level gate: a caller
             must pass this check before any MCP protocol operation (`initialize`, `tools/list`,
             `tools/call`) is allowed, and before any tool-level `default_tool_acls` or per-tool
             `access.acls` check is evaluated.
