@@ -46,7 +46,7 @@ prereqs:
       include_content: md/ai-gateway/v2/prereqs/mistral-kongctl
       icon_url: /assets/icons/mistral.svg
     - title: Squid forward proxy
-      include_content: md/ai-gateway/v2/prereqs/squid-forward-proxy
+      include_content: prereqs/third-party/squid
       icon_url: /assets/icons/third-party/docker.svg
 
 cleanup:

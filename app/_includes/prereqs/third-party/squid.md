@@ -29,6 +29,7 @@ Docker Desktop and OrbStack resolve this hostname to the host machine from insid
     cache_log /var/log/squid/cache.log
     ' > squid.conf
     ```
+    {: data-test-prereq="block" }
 1. Create a Docker Compose file:
 
     ```sh
@@ -43,8 +44,10 @@ Docker Desktop and OrbStack resolve this hostname to the host machine from insid
           - ./squid.conf:/etc/squid/squid.conf:ro
     ' > docker-compose.yml
     ```
+    {: data-test-prereq="block" }
 1. Start Squid:
 
     ```sh
     docker compose up -d
-    
+    ```
+    {: data-test-prereq="block" }

@@ -40,7 +40,7 @@ tools:
 prereqs:
   inline:
     - title: Squid forward proxy
-      include_content: md/ai-gateway/v2/prereqs/squid-forward-proxy
+      include_content: prereqs/third-party/squid
       icon_url: /assets/icons/third-party/docker.svg
 
 cleanup:
