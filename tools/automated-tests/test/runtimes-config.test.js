@@ -93,6 +93,30 @@ test("the konnect mesh reset lists the teardown and cluster commands in order", 
   assert.deepEqual([...positions].sort((a, b) => a - b), positions);
 });
 
+test("the konnect event-gateway provision appends the export after setup", async () => {
+  const config = await runtimesConfig();
+  const eventGateway = config.konnect["event-gateway"];
+  const append = (eventGateway.reset?.provision?.commands ?? []).find(
+    (command) => command.includes(">> /env-vars.sh"),
+  );
+
+  assert.ok(
+    append,
+    "expected the provision block to append the captured export to /env-vars.sh",
+  );
+  const setupCommands = (eventGateway.setup?.commands ?? []).join("\n");
+  assert.equal(
+    setupCommands.includes(">> /env-vars.sh"),
+    false,
+    "setup runs before the first reset, so the append must not live there",
+  );
+  assert.equal(
+    (eventGateway.reset?.commands ?? []).join("\n").includes(">> /env-vars.sh"),
+    false,
+    "the append must stay in provision, which runs after reset",
+  );
+});
+
 test("the konnect mesh reset and cleanup call no Konnect API", async () => {
   const config = await runtimesConfig();
   const { mesh } = config.konnect;
