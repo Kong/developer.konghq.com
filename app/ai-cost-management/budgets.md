@@ -25,7 +25,7 @@ tags:
   - governance
   - cost-management
 
-description: "Reference for budgets in {{site.ai_cost_management}}. Covers the usage a budget tracks, how its limit and budget window work, how a budget can block requests at its limit, and how notification rules and channels alert you as spend grows."
+description: "Reference for budgets in {{site.ai_cost_management}}. Covers the usage a budget tracks, how its limit and budget window work, how a budget can block requests at its limit, how overrides raise the limit for some users for a while, and how notification rules and channels alert you as spend grows."
 
 schema:
   api: konnect/ai-cost-management
@@ -101,6 +101,9 @@ rows:
   - use_case: Stop spend at the limit
     description: |
       Set a budget to block requests, so {{site.ai_gateway}} refuses the requests it covers once spend reaches the limit.
+  - use_case: Give someone more room for a while
+    description: |
+      Add an [override](#budget-overrides) so a user, group, or team that reached the limit can keep working until the end of the period or a date you choose.
 {% endtable %}
 <!--vale on-->
 
@@ -297,7 +300,6 @@ To check whether a blocking budget can block requests, [get the budget](/api/kon
 * `not_enforced`: The budget can't block any request, and `enforcement.reason` says why:
   * `no_gateway`: No gateway has blocking enabled.
   * `scope_not_evaluable`: Gateways can't read the scope fields in `enforcement.unread_fields` on any request, or the window is longer than 12 months.
-  * `outranked`: A higher-priority budget, named in `enforcement.outranked_by`, covers every caller instead.
   * `rule_limit`: The budget has reached its limit, but the gateway's blocking rules have no room left for it.
 * `off`: The budget is set to observe only.
 
@@ -356,44 +358,14 @@ Keep the following rules in mind when you scope a blocking budget:
 * If the scope uses a field that {{site.ai_gateway}} can't read on every request, the budget blocks only part of the usage it counts. The budget lists that field in [`enforcement.unread_fields`](/api/konnect/ai-cost-management/v1/#/operations/get-cost-budget).
 * An organization-wide blocking budget that reaches its limit blocks every caller, including unauthenticated callers.
 
-### Priority and exemptions
+### Multiple blocking budgets
 
-When several budgets cover a request, priority sets which budgets can block it.
-Priority 1 is the highest, and 100 is the default and the lowest.
-Blocking applies priority with the following rules:
-* Only the matching budgets with the highest priority apply, and a request must pass each of them.
-* A higher-priority limit replaces lower-priority limits for the usage in its scope. To apply two limits together, give them the same priority.
-* An exemption excludes the usage in its scope from lower-priority limits until its end time. An exemption doesn't set a limit.
-* An exemption can't exclude a priority 1 limit. Use priority 1 for limits that must always apply.
-* Balances and notification rules ignore priority. A budget that a higher-priority budget excludes still counts spend and sends alerts.
+When several blocking budgets cover a request, the request must pass each of them.
+A budget that reaches its limit blocks the requests it covers, regardless of what the other budgets allow.
 
-When the gateway can't tell whether a higher-priority budget covers a request, the lower-priority budget doesn't block the request.
-
-An exemption is a budget with `effect` set to `exempt` and an end time in `validity.ends_at`.
-For example, the following exemption lets one person keep working through an incident, past any lower-priority cap, until January 1, 2027.
-Replace `PRINCIPAL_ID` with the ID of the person's principal:
-
-<!--vale off-->
-{% konnect_api_request %}
-url: /v1/ai-cost-management/budgets
-status_code: 201
-method: POST
-headers:
-  - 'Content-Type: application/json'
-  - 'Accept: application/json, application/problem+json'
-body:
-  name: incident-override
-  effect: exempt
-  priority: 50
-  scope:
-    filters:
-      - field: subject
-        op: eq
-        value: principal/$PRINCIPAL_ID
-  validity:
-    ends_at: "2027-01-01T00:00:00Z"
-{% endkonnect_api_request %}
-<!--vale on-->
+To give some users more room than a budget allows, add an [override](#budget-overrides) to that budget.
+To keep some usage out of a budget, exclude it in the budget's [scope](#budget-scope), for example with the `nin` operator.
+The budget's balance and alerts then leave that usage out.
 
 ### See who's blocked
 
@@ -416,7 +388,7 @@ To lift a block earlier, do one of the following:
 * Raise the budget's limit.
 * Set the budget back to observe only, with `posture` set to `advisory`.
 * Delete the budget.
-* Add a higher-priority [exemption](#priority-and-exemptions) that covers the blocked requests.
+* Add an [override](#budget-overrides) that raises or removes the limit for the blocked requests.
 * Disable blocking for the gateway.
 
 Disabling blocking lifts every block on that gateway at once.
@@ -427,9 +399,187 @@ The other changes take effect after the next recomputation and configuration del
 A failure lets requests through, or keeps the blocking rules that a gateway already has:
 * A gateway that can't run the blocking rules, like a gateway earlier than version 2.4, lets every request through.
 * If someone removes or disables the attribution plugin's policy, budgets scoped by a tag or an OIDC group stop blocking on that gateway until the plugin is back.
-* If {{site.ai_cost_management}} stops recomputing blocks, existing blocks stay until each budget window ends. Raising a limit or adding an exemption doesn't lift them until then, but disabling blocking does.
+* If {{site.ai_cost_management}} stops recomputing blocks, existing blocks stay until each budget window ends. Raising a limit or adding an override doesn't lift them until then, but disabling blocking does.
 
 If blocking fails on a gateway, the **Gateways** tab shows **Failing** in the gateway's row, with the reason and how to fix it.
+
+## Budget overrides
+
+A budget override raises a budget's limit for some or all of its usage, for a period you choose.
+When a user reaches their limit and asks for more, an Org Admin or Team Manager can add an override for that user instead of changing the limit for everyone.
+
+An override changes only the budget it belongs to.
+The budget keeps counting the same spend, and every other budget that covers the request keeps its own limit.
+Overrides work on budgets that observe only and on budgets that block requests.
+
+### Override types
+
+Each override changes the limit in one of the following ways:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Type
+    key: type
+  - title: Description
+    key: description
+  - title: Use case
+    key: use_case
+rows:
+  - type: "**Add to the limit** (`add`)"
+    description: |
+      Adds an amount to the budget's limit.
+      The amount applies in each budget window that the override covers, and any unused amount doesn't carry over to the next window.
+      If you change the budget's limit later, the amount is added to the new limit.
+    use_case: Give someone a one-time increase, like an extra $100 for the rest of the month.
+  - type: "**Raise the limit to** (`set`)"
+    description: |
+      Sets a fixed limit.
+      The fixed limit applies only while it's higher than the budget's limit.
+    use_case: Give a user or group a higher tier that they keep, like $1,000 a month for a support team.
+  - type: "**Unlimited** (`unlimited`)"
+    description: |
+      Removes the limit for the requests that the override covers.
+      Their spend still counts toward the budget.
+    use_case: Keep someone working through an incident.
+{% endtable %}
+<!--vale on-->
+
+### Combining overrides
+
+When several overrides cover a request, an **Unlimited** override removes the limit.
+Otherwise, the limit is the highest of the budget's limit and any **Raise the limit to** values, plus all **Add to the limit** amounts.
+
+An override never lowers a limit.
+To give a user a lower limit, create a separate blocking budget scoped to that user.
+
+### Override scope
+
+An override covers one of the following:
+* Everyone in the budget
+* Specific users
+* Specific groups
+* Specific teams
+
+The override covers only requests that the budget already counts.
+
+On a budget with an individual limit, an override for a user changes the limit of that user only.
+On a budget with a pooled limit, an override for one user compares that user's higher limit with the spend of the whole pool.
+For example, if a pool with a $400 limit has spent $490, a $100 addition for one user gives that user a $500 limit, so that user can spend $10 more.
+The user's spend also counts toward the pool.
+
+Alerts use the raised limit when the override covers everyone in the budget, or the user, group, or team that the budget splits its limit by.
+For example, on a budget with a limit for each user, an override for a group raises the limit of each member for blocking, but alerts for those members still use the budget's limit.
+
+### Override period
+
+An override starts now or at a date and time that you choose.
+It ends at the end of the current budget window, at a date and time that you choose, or when you end it.
+
+On a blocking budget, a change to an override reaches the gateways after the next recomputation, usually within a minute or two.
+A blocked user can then send requests again, unless another budget blocks them.
+
+### Add an override
+
+{% navtabs "add-override" %}
+{% navtab "Konnect UI" %}
+
+To give a user $100 more for the rest of the budget window:
+1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
+1. In the Cost Management sidebar, click **Budgets**.
+1. Click `per-user-monthly-budget`.
+1. In the **Overrides** section, click **Add override**.
+1. From the **Scope** dropdown menu, select "Specific users".
+1. From the **Users** dropdown menu, select the user.
+1. From the **Temporary spend limit** dropdown menu, select "Add to the limit".
+1. In the **Amount to add** field, enter `100`.
+1. From the **Override start** dropdown menu, select "Now".
+1. From the **Override end** dropdown menu, select "End of the period".
+1. In the **Reason** field, enter `Launch week load testing`.
+1. Click **Add override**.
+
+The [Action Log](#action-log) records the reason and your name.
+
+If a user is blocked, you can also click the actions menu in the user's row of the **Entity consumption** table, then click **Unblock**.
+The **Unblock with an override** form opens with the user already selected.
+
+{% endnavtab %}
+{% navtab "Konnect API" %}
+
+To give a user $100 more for the rest of the budget window, send a `POST` request to the `/v1/ai-cost-management/budgets/{budgetId}/overrides` endpoint.
+Replace `BUDGET_ID` with the `id` of the budget and `PRINCIPAL_ID` with the ID of the user's principal:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/budgets/$BUDGET_ID/overrides
+status_code: 201
+method: POST
+headers:
+  - 'Content-Type: application/json'
+  - 'Accept: application/json, application/problem+json'
+body:
+  scope:
+    filters:
+      - field: subject
+        op: eq
+        value: principal/$PRINCIPAL_ID
+  effect: add
+  amount:
+    value: "100"
+    currency: USD
+  validity:
+    ends_at: "2027-01-01T00:00:00Z"
+  reason: Launch week load testing
+{% endkonnect_api_request %}
+<!--vale on-->
+
+{% endnavtab %}
+{% endnavtabs %}
+
+Anyone who can edit a budget can add overrides to it.
+Org Admins can add overrides to every budget, Team Managers to their teams' budgets, and Individual Users to the personal budgets they created.
+For more information, see [Roles and permissions](/ai-management/roles-and-permissions/#cost-management).
+
+### Manage overrides
+
+The **Overrides** section of a budget lists its active and scheduled overrides.
+To also list the overrides that ended, enable **Show past overrides**.
+
+To change an override, click the actions menu in its row, then click one of the following:
+* **Edit**: Changes an active or scheduled override.
+* **End now**: Stops an active override and keeps its record.
+* **View in Action Log**: Shows the history of the override.
+* **Delete**: Removes the override and its record.
+
+To end an override with the API, send a `POST` request to the `/v1/ai-cost-management/budgets/{budgetId}/overrides/{overrideId}/end` endpoint.
+Replace `BUDGET_ID` with the `id` of the budget and `OVERRIDE_ID` with the `id` of the override:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/budgets/$BUDGET_ID/overrides/$OVERRIDE_ID/end
+status_code: 200
+method: POST
+headers:
+  - 'Content-Type: application/json'
+  - 'Accept: application/json, application/problem+json'
+body:
+  reason: Load testing finished early
+{% endkonnect_api_request %}
+<!--vale on-->
+
+{:.warning}
+> When you change a budget's scope, the field it splits its limit by, or the length of its budget window, all of its overrides end.
+> Before it saves the change, the {{site.konnect_short_name}} UI lists the overrides that will end.
+> After the change, add new overrides if you still need them.
+
+### Action Log
+
+The Action Log lists who changed a budget's limits, when, and why.
+It records each change to an override, each budget edit that changes a limit, scope, or budget window, and each time spend reaches a notification threshold.
+{{site.ai_cost_management}} keeps each entry for one year.
+
+To see the Action Log, go to **Cost Management** > **Budgets** and click the **Action Log** tab.
+To list the entries with the API, send a `GET` request to the `/v1/ai-cost-management/budget-events` endpoint.
 
 ## Budget balance
 
@@ -659,7 +809,7 @@ The group oidc/finance has used $4,125.50 (82.51%) of its $5,000.00 limit, and i
 
 A notification event records each time spend reaches a threshold for a budget.
 
-To see alert history in the {{site.konnect_short_name}} UI, go to **Cost Management** > **Budgets** and click the **Notification events** tab.
+To see alert history in the {{site.konnect_short_name}} UI, go to **Cost Management** > **Budgets** and click the **Action Log** tab.
 To list events or get one by ID with the API, use the [`/v1/ai-cost-management/notification-events` endpoints](/api/konnect/ai-cost-management/v1/#/operations/list-cost-notification-events).
 
 {{site.ai_cost_management}} records an event only after it has stored and evaluated the usage that reached the threshold, so an event can show up some time after the request that caused it.
@@ -800,7 +950,7 @@ An Express budget resets at the start of each calendar period in UTC.
 To share one limit across all the selected users or groups, select "Pooled cap" from the **Budget type** dropdown menu instead.
 When the scope is a group, the **Cap per** dropdown menu sets the field that splits the limit.
 
-To set the scope with filters, add labels, choose a reset anchor and time zone, set the priority, or customize the alert message, click **Advanced** instead.
+To set the scope with filters, add labels, choose a reset anchor and time zone, or customize the alert message, click **Advanced** instead.
 
 To create a notification channel, see [Set up a notification channel](/ai-cost-management/notification-channels/#set-up-a-notification-channel).
 
@@ -886,11 +1036,11 @@ body:
 <!--vale on-->
 
 To change a budget, send a `PUT` request to the [`/v1/ai-cost-management/budgets/{budgetId}` endpoint](/api/konnect/ai-cost-management/v1/#/operations/upsert-cost-budget).
-The request replaces a budget's `name`, `labels`, `priority`, `scope`, `limit`, `window`, and `posture`.
+The request replaces a budget's `name`, `labels`, `scope`, `limit`, `window`, and `posture`.
 A changed `scope`, `limit`, or `window` applies to the whole current budget window.
 
 The request carries the full budget.
-If you omit `labels`, `priority`, or `posture`, the field resets to its default, so a blocking budget goes back to observe only.
+If you omit `labels` or `posture`, the field resets to its default, so a blocking budget goes back to observe only.
 
 {% endnavtab %}
 {% endnavtabs %}
@@ -900,6 +1050,8 @@ If you omit `labels`, `priority`, or `posture`, the field resets to its default,
 * {{site.ai_gateway}} can't read a request's cost center, so a budget scoped only by cost center can't block requests.
 * Budget windows are fixed and aligned to an anchor.
 * Limits use USD.
+* A budget can have at most 100 active and scheduled overrides, which together name at most 300 users, groups, or teams.
+* An override applies to users, groups, or teams. To give a model, provider, or tag its own limit, create a separate budget for it.
 
 ## Schema
 
