@@ -300,12 +300,14 @@ konnect:
     setup:
       commands: []
     cleanup:
-      commands: &konnect-mesh-teardown
-        - kill "$(cat kong-mesh-zone/kuma-cp.pid)" >/dev/null 2>&1 || true
-        - rm -rf kong-mesh-zone mesh-terraform
-        - k3d cluster delete mesh-konnect-test
+      commands:
+        - &konnect-mesh-kill-pid 'kill "$(cat kong-mesh-zone/kuma-cp.pid)" >/dev/null 2>&1 || true'
+        - &konnect-mesh-remove-dirs rm -rf kong-mesh-zone mesh-terraform
+        - &konnect-mesh-delete-cluster k3d cluster delete mesh-konnect-test
     reset:
       commands:
-        - *konnect-mesh-teardown
+        - *konnect-mesh-kill-pid
+        - *konnect-mesh-remove-dirs
+        - *konnect-mesh-delete-cluster
         - k3d cluster create --k3s-arg "--disable=traefik@server:*" mesh-konnect-test --wait
         - kubectl config use-context k3d-mesh-konnect-test

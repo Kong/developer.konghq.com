@@ -74,8 +74,13 @@ test("the konnect mesh runtime carries the three Terraform environment variables
 test("the konnect mesh reset lists the teardown and cluster commands in order", async () => {
   const config = await runtimesConfig();
   const commands = config.konnect.mesh.reset.commands;
-  const joined = commands.join("\n");
 
+  assert.ok(
+    commands.every((command) => typeof command === "string"),
+    "every reset command must be a single shell string, not a nested list",
+  );
+
+  const joined = commands.join("\n");
   const positions = [
     joined.indexOf("kong-mesh-zone/kuma-cp.pid"),
     joined.indexOf("rm -rf kong-mesh-zone mesh-terraform"),
