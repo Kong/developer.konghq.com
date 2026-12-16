@@ -1,30 +1,28 @@
 ```ansi
-Refresh the budget numbers that the status bar shows.
+Show your budgets, or refresh the numbers that the status bar shows.
 
-The command asks the gateway for your budgets with your saved access token,
-and saves the answer next to the profile. It never signs in, renews the
-token, or asks questions. Without a valid saved token, it saves nothing.
-
-The status bar runs this command in the background and shows the numbers it
-saved last time, so the command always exits with success, even when the
-refresh fails.
+Use budget show to see what you spent, what is left and when each budget
+resets.
 
 Usage:
   kong-harnesses budget [flags]
   kong-harnesses budget [command]
 
 Examples:
+  # Show the budgets of profile work
+  kong-harnesses budget show --profile work
   # Refresh the budget numbers of profile work
   kong-harnesses budget refresh --profile work
 
 Available Commands:
   refresh     Refresh the budget numbers of one profile
+  show        Show what you spent, what is left and when each budget resets
 
 Flags:
   -h, --help   help for budget
 
 Global Flags:
-      --client client     the one agent client to work on: claude-code
+      --client client     the one coding harness (client) to work on: claude-code
       --log-file path     write the debug log to this path instead of stderr
       --log-level level   the log level: trace, debug, info, warn, error; debug and trace also write the debug log (default error)
       --verbose           print every row of a report on a terminal, also the rows that say nothing changed, and every field of a profile to import

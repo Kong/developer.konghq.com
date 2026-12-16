@@ -4,14 +4,15 @@ problem found.
 
 Without --profile or KONG_HARNESSES_PROFILE, doctor checks the only installed
 profile, or the default profile if there are several. Without --client, it
-checks every agent CLI that the profile lists, with one report for each.
+checks every coding harness that the profile lists, with one report for each.
 
 Unlike status, doctor uses the network. It connects to the identity provider
-and to the gateway for each agent CLI. It reads the gateway model list without
-a prompt. It does not open a browser or change settings. It also checks that:
+and to the gateway for each coding harness. It reads the gateway model list
+without a prompt. It does not open a browser or change settings. It also
+checks that:
 
-  - with --inference, the gateway routes each agent CLI that is set up and
-    accepts your sign-in there
+  - with --inference, the gateway routes each coding harness that is set up
+    and accepts your sign-in there
   - for Claude Code, /model offers only the models that the gateway lists,
     the selected model is one of them, and no setting still sends Claude
     Code to Anthropic
@@ -19,7 +20,7 @@ a prompt. It does not open a browser or change settings. It also checks that:
     administrators can change it and the folders above it
 
 -o json prints the report as one JSON document with a schema_version and one
-entry for each agent CLI. -o yaml prints the same document as YAML.
+entry for each coding harness. -o yaml prints the same document as YAML.
 
 --report prints a JSON report to attach to a support ticket. It includes
 skipped checks, full paths, the kong-harnesses version and the platform.
@@ -36,14 +37,14 @@ before it sends. The prompt is "Reply with OK." and the request asks for at
 most 16 tokens, but the gateway route can set a larger limit and bill for it.
 It sends no files and no chat history, and a Responses request asks
 the provider not to store the answer. It does not open a browser, retry, or
-switch to another provider. For an agent CLI that picks its model itself,
+switch to another provider. For a coding harness that picks its model itself,
 such as Claude Code without a gateway model, name the model with --model <id>.
 
 Usage:
   kong-harnesses doctor [flags]
 
 Examples:
-  # Check the default profile and every agent CLI it lists
+  # Check the default profile and every coding harness it lists
   kong-harnesses doctor
   # Also send one small model request through Claude Code's route (this can cost money)
   kong-harnesses doctor --profile work --inference
@@ -60,7 +61,7 @@ Flags:
       --report                     print a JSON report to attach to a support ticket
 
 Global Flags:
-      --client client     the one agent client to work on: claude-code
+      --client client     the one coding harness (client) to work on: claude-code
       --log-file path     write the debug log to this path instead of stderr
       --log-level level   the log level: trace, debug, info, warn, error; debug and trace also write the debug log (default error)
       --verbose           print every row of a report on a terminal, also the rows that say nothing changed, and every field of a profile to import
