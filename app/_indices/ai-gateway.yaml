@@ -134,6 +134,7 @@ sections:
         description: Reference for OpenTelemetry span attributes emitted by {{site.ai_gateway}} for generative AI requests, including model parameters, token usage, and tool-call metadata.
         url: /ai-gateway/llm-open-telemetry/
       - path: /ai-gateway/ai-otel-metrics/
+      - path: /ai-gateway/tracing/
       - path: /ai-gateway/ai-logs/
   - title: AI load balancing
     items:

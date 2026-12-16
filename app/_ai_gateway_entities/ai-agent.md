@@ -337,7 +337,7 @@ You can view A2A analytics in {{site.konnect_short_name}} Explorer and Dashboard
 
 ### OpenTelemetry span attributes
 
-For `a2a` type Agents, when {{site.base_gateway}} tracing is configured, the runtime creates a `kong.a2a` child span with the following attributes:
+For `a2a` type Agents, when {{site.ai_gateway}} tracing is configured, the runtime creates a `kong.a2a` child span with the following attributes:
 
 {% include md/ai-gateway/v2/otel-span-attributes.md %}
 
