@@ -37,6 +37,18 @@
           "items": {
             "type": "object",
             "properties": {
+              "name": {
+                "type": "string",
+                "description": "The model identifier that the list serves. It is the name a caller sends to the inference route."
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "anthropic",
+                  "openai"
+                ],
+                "description": "The list format that serves this entry. A request with an 'anthropic-version' header reads the anthropic entries. Every other request reads the openai entries."
+              },
               "access": {
                 "type": "object",
                 "properties": {
@@ -112,18 +124,6 @@
                 },
                 "minItems": 1,
                 "description": "The ai-proxy-advanced provider types that serve this entry. The entry is listed only when the policies allow each of them. Without this field, a policy on the provider does not apply to the entry on the list, so the list can show a model that such a policy denies on a call."
-              },
-              "name": {
-                "type": "string",
-                "description": "The model identifier that the list serves. It is the name a caller sends to the inference route."
-              },
-              "format": {
-                "type": "string",
-                "enum": [
-                  "anthropic",
-                  "openai"
-                ],
-                "description": "The list format that serves this entry. A request with an 'anthropic-version' header reads the anthropic entries. Every other request reads the openai entries."
               }
             },
             "required": [

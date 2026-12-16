@@ -46,15 +46,15 @@
               "items": {
                 "type": "object",
                 "properties": {
-                  "version": {
-                    "type": "string",
-                    "description": "Unique identifier of this key version, referenced by current_version."
-                  },
                   "key": {
                     "type": "string",
                     "description": "PEM-encoded private key (EC or RSA) of this version of the gateway's credential key pair. Credentials are envelope-encrypted (per-credential DEK, A256GCM; the DEK is wrapped to the matching public key), so only this gateway can decrypt them.",
                     "x-referenceable": true,
                     "x-encrypted": true
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Unique identifier of this key version, referenced by current_version."
                   }
                 },
                 "required": [

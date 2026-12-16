@@ -64,29 +64,36 @@
         "session": {
           "type": "object",
           "properties": {
+            "generate_sequence_number": {
+              "type": "boolean",
+              "description": "When enabled, a sequence number is automatically included (if not already present) in the Solace-defined fields for each message sent.",
+              "default": true
+            },
+            "host": {
+              "type": "string",
+              "description": "The IPv4 or IPv6 address or host name to connect to (see: https://docs.solace.com/API-Developer-Online-Ref-Documentation/c/index.html#host-entry).",
+              "x-referenceable": true
+            },
             "vpn_name": {
               "type": "string",
               "maxLength": 32,
               "description": "The name of the Message VPN to attempt to join when connecting to an event broker."
+            },
+            "connect_timeout": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 100,
+              "description": "The timeout period (in milliseconds) for a connect operation to a given host (per host).",
+              "default": 3000
             },
             "ssl_validate_certificate": {
               "type": "boolean",
               "description": "Indicates whether the API should validate server certificates with the trusted certificates.",
               "default": true
             },
-            "calculate_message_expiry": {
+            "generate_send_timestamps": {
               "type": "boolean",
-              "description": "If this property is true and time-to-live has a positive value in a message, the expiration time is calculated when the message is sent or received",
-              "default": true
-            },
-            "generate_rcv_timestamps": {
-              "type": "boolean",
-              "description": "When enabled, a receive timestamp is recorded for each message.",
-              "default": true
-            },
-            "generate_sequence_number": {
-              "type": "boolean",
-              "description": "When enabled, a sequence number is automatically included (if not already present) in the Solace-defined fields for each message sent.",
+              "description": "When enabled, a send timestamp is automatically included (if not already present) in the Solace-defined fields for each message sent.",
               "default": true
             },
             "properties": {
@@ -98,21 +105,9 @@
               },
               "description": "Additional Solace session properties (each setting needs to have `SESSION_` prefix)."
             },
-            "host": {
-              "type": "string",
-              "description": "The IPv4 or IPv6 address or host name to connect to (see: https://docs.solace.com/API-Developer-Online-Ref-Documentation/c/index.html#host-entry).",
-              "x-referenceable": true
-            },
             "authentication": {
               "type": "object",
               "properties": {
-                "password": {
-                  "type": "string",
-                  "maxLength": 128,
-                  "description": "The password used with `BASIC` authentication scheme when connecting to an event broker.",
-                  "x-encrypted": true,
-                  "x-referenceable": true
-                },
                 "basic_auth_header": {
                   "type": "string",
                   "description": "Specifies the header that contains Basic Authentication credentials for the `BASIC` authentication scheme when connecting to an event broker. This header takes precedence over the `username` and `password` fields."
@@ -151,22 +146,27 @@
                   "type": "string",
                   "maxLength": 189,
                   "description": "The username used with `BASIC` authentication scheme when connecting to an event broker.",
-                  "x-encrypted": true,
-                  "x-referenceable": true
+                  "x-referenceable": true,
+                  "x-encrypted": true
+                },
+                "password": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "description": "The password used with `BASIC` authentication scheme when connecting to an event broker.",
+                  "x-referenceable": true,
+                  "x-encrypted": true
                 }
               },
               "description": "Session authentication related configuration."
             },
-            "connect_timeout": {
-              "type": "integer",
-              "maximum": 100000,
-              "minimum": 100,
-              "description": "The timeout period (in milliseconds) for a connect operation to a given host (per host).",
-              "default": 3000
-            },
-            "generate_send_timestamps": {
+            "calculate_message_expiry": {
               "type": "boolean",
-              "description": "When enabled, a send timestamp is automatically included (if not already present) in the Solace-defined fields for each message sent.",
+              "description": "If this property is true and time-to-live has a positive value in a message, the expiration time is calculated when the message is sent or received",
+              "default": true
+            },
+            "generate_rcv_timestamps": {
+              "type": "boolean",
+              "description": "When enabled, a receive timestamp is recorded for each message.",
               "default": true
             },
             "generate_sender_id": {
@@ -183,6 +183,18 @@
         "message": {
           "type": "object",
           "properties": {
+            "ttl": {
+              "type": "integer",
+              "description": "Sets the time to live (TTL) in milliseconds for the log message. Setting the time to live to zero disables the TTL for the log message.",
+              "default": 0
+            },
+            "custom_fields_by_lua": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "A key-value map that dynamically modifies log fields using Lua code."
+            },
             "destinations": {
               "type": "array",
               "items": {
@@ -209,26 +221,19 @@
               "minItems": 1,
               "description": "The log message destinations."
             },
-            "sender_id": {
+            "delivery_mode": {
               "type": "string",
-              "description": "Allows the application to set the sender identifier."
-            },
-            "priority": {
-              "type": "integer",
-              "maximum": 255,
-              "minimum": 0,
-              "description": "Sets the log message priority.",
-              "default": 4
+              "enum": [
+                "DIRECT",
+                "PERSISTENT"
+              ],
+              "description": "Sets the log message delivery mode.",
+              "default": "DIRECT"
             },
             "dmq_eligible": {
               "type": "boolean",
               "description": "Sets the dead message queue (DMQ) eligible property on the log message.",
               "default": false
-            },
-            "ttl": {
-              "type": "integer",
-              "description": "Sets the time to live (TTL) in milliseconds for the log message. Setting the time to live to zero disables the TTL for the log message.",
-              "default": 0
             },
             "ack_timeout": {
               "type": "integer",
@@ -242,26 +247,21 @@
               "description": "Enable or disable the tracing propagation. This is primarily used for distributed tracing and message correlation, especially in debugging or tracking message flows across multiple systems.",
               "default": false
             },
-            "delivery_mode": {
-              "type": "string",
-              "enum": [
-                "DIRECT",
-                "PERSISTENT"
-              ],
-              "description": "Sets the log message delivery mode.",
-              "default": "DIRECT"
-            },
-            "custom_fields_by_lua": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              },
-              "description": "A key-value map that dynamically modifies log fields using Lua code."
-            },
             "tracing_sampled": {
               "type": "boolean",
               "description": "Forcibly turn on the tracing on all the messages for distributed tracing (tracing needs to be enabled as well).",
               "default": false
+            },
+            "sender_id": {
+              "type": "string",
+              "description": "Allows the application to set the sender identifier."
+            },
+            "priority": {
+              "type": "integer",
+              "maximum": 255,
+              "minimum": 0,
+              "description": "Sets the log message priority.",
+              "default": 4
             }
           },
           "required": [
