@@ -276,6 +276,24 @@ export async function setEnvVariable(container, name, value) {
   return;
 }
 
+export async function truncateEnvVariables(container) {
+  const truncate = await container.exec({
+    Cmd: ["bash", "-c", ": > /env-vars.sh"],
+    AttachStdout: true,
+    AttachStderr: true,
+  });
+
+  await new Promise((resolve, reject) => {
+    truncate.start((err, stream) => {
+      if (err) return reject(err);
+      container.modem.demuxStream(stream, process.stdout, process.stderr);
+      stream.on("end", resolve);
+      stream.on("error", reject);
+      stream.resume();
+    });
+  });
+}
+
 // Marker separating the resolved environment from the raw /env-vars.sh content
 // in one exec's stdout, so the whole read stays a single round trip.
 const ENV_VARS_FILE_MARKER = "__ENV_VARS_FILE__";
