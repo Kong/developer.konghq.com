@@ -1,0 +1,931 @@
+openapi: 3.0.0
+info:
+  title: Konnect Bot Detector
+  version: 1.0.1
+  description: 'Manages bot detection rules and settings for a control plane. Bot detection is part of Web Application and API Protection (WAAP), which protects applications and APIs from malicious traffic.'
+  contact:
+    name: Kong
+    url: 'https://konghq.com'
+servers:
+  - url: 'https://us.api.konghq.com/v1/bot-plugin-manager-api'
+    description: United-States Production region
+  - url: 'https://eu.api.konghq.com/v1/bot-plugin-manager-api'
+    description: Europe Production region
+  - url: 'https://au.api.konghq.com/v1/bot-plugin-manager-api'
+    description: Australia Production region
+  - url: 'https://me.api.konghq.com/v1/bot-plugin-manager-api'
+    description: Middle-East Production region
+  - url: 'https://in.api.konghq.com/v1/bot-plugin-manager-api'
+    description: India Production region
+  - url: 'https://sg.api.konghq.com/v1/bot-plugin-manager-api'
+    description: Singapore Production region
+paths:
+  '/waap/{cpId}/enabled':
+    parameters:
+      - $ref: '#/components/parameters/cpId'
+    get:
+      operationId: get-bot-detector-enabled
+      summary: Get WAAP Bot Detection Settings
+      description: 'Returns the Web Application and API Protection (WAAP) bot detection settings for the control plane, including whether detection and blocking are enabled.'
+      responses:
+        '200':
+          $ref: '#/components/responses/EnabledState'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      tags:
+        - Bot Detector
+    post:
+      operationId: set-bot-detector-enabled
+      summary: Set WAAP Bot Detection Settings
+      description: 'Sets the Web Application and API Protection (WAAP) bot detection settings for the control plane, including whether detection and blocking are enabled.'
+      requestBody:
+        $ref: '#/components/requestBodies/SetEnabledState'
+      responses:
+        '200':
+          $ref: '#/components/responses/EnabledState'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      tags:
+        - Bot Detector
+  '/waap/{cpId}/rules':
+    parameters:
+      - $ref: '#/components/parameters/cpId'
+    get:
+      operationId: list-bot-detector-rules
+      summary: List Bot Detector Rules
+      description: 'Returns all bot detection rules configured for the control plane. This endpoint does not support pagination. The response metadata reports page number 1, page size 100, and the total number of returned rules.'
+      responses:
+        '200':
+          $ref: '#/components/responses/RuleCollection'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+      tags:
+        - Bot Detector
+  '/waap/{cpId}/rule':
+    parameters:
+      - $ref: '#/components/parameters/cpId'
+    post:
+      operationId: create-bot-detector-rule
+      summary: Create Bot Detector Rule
+      description: Creates a bot detection rule for the control plane.
+      requestBody:
+        $ref: '#/components/requestBodies/RuleRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/RuleSingle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      tags:
+        - Bot Detector
+  '/waap/{cpId}/rule/{ruleId}':
+    parameters:
+      - $ref: '#/components/parameters/cpId'
+      - name: ruleId
+        in: path
+        description: The UUID of the bot detection rule.
+        required: true
+        schema:
+          type: string
+          format: uuid
+          example: 9c6f6c6a-0d5c-4e77-9c0e-5e3a6fbb6f0e
+    get:
+      operationId: get-bot-detector-rule
+      summary: Get Bot Detector Rule
+      description: Returns a bot detection rule configured for the control plane.
+      responses:
+        '200':
+          $ref: '#/components/responses/RuleSingle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      tags:
+        - Bot Detector
+    put:
+      operationId: update-bot-detector-rule
+      summary: Update Bot Detector Rule
+      description: Replaces a bot detection rule configured for the control plane. The full rule body is required.
+      requestBody:
+        $ref: '#/components/requestBodies/RuleRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/RuleSingle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      tags:
+        - Bot Detector
+    delete:
+      operationId: delete-bot-detector-rule
+      summary: Delete Bot Detector Rule
+      description: Deletes a bot detection rule configured for the control plane.
+      responses:
+        '204':
+          description: No Content
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      tags:
+        - Bot Detector
+components:
+  parameters:
+    cpId:
+      name: cpId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+        example: 9524ec7d-36d9-465d-a8c5-83a3c9390458
+      description: The UUID of the control plane.
+  schemas:
+    EnabledState:
+      description: Bot detection enabled and block-mode state.
+      type: object
+      properties:
+        enabled:
+          description: Whether bot detection is enabled for the control plane.
+          type: boolean
+          example: true
+        block_mode:
+          description: |-
+            Whether requests matching a bot detection rule are blocked. When `false`,
+            matching requests are only monitored.
+          type: boolean
+          example: false
+      title: EnabledState
+    MatchType:
+      description: The comparison used to evaluate a condition's value.
+      type: string
+      enum:
+        - equals
+        - regex
+    Condition:
+      description: A single match condition evaluated against a request attribute.
+      type: object
+      properties:
+        match:
+          $ref: '#/components/schemas/MatchType'
+        value:
+          description: 'The value to match, interpreted according to `match`.'
+          type: string
+      title: Condition
+    ApplicationRules:
+      description: 'Basic-mode request conditions evaluated against application-layer attributes. No individual field is required, but a basic rule must contain at least one condition across its application and network rules.'
+      type: object
+      properties:
+        user_agents:
+          description: Conditions evaluated against the request's `User-Agent` header.
+          type: array
+          items:
+            $ref: '#/components/schemas/Condition'
+        paths:
+          description: Conditions evaluated against the request path.
+          type: array
+          items:
+            $ref: '#/components/schemas/Condition'
+        ja4:
+          description: Conditions evaluated against the request's JA4 TLS fingerprint.
+          type: array
+          items:
+            $ref: '#/components/schemas/Condition'
+      title: ApplicationRules
+    NetworkRules:
+      description: Basic-mode network conditions evaluated against the client's IP address. Neither field is required; an omitted field adds no network conditions. A basic rule must still contain at least one condition across its network and application rules.
+      type: object
+      properties:
+        ips:
+          description: 'Valid IPv4 or IPv6 client addresses to match. If omitted, no individual IP addresses are matched.'
+          type: array
+          items:
+            type: string
+        cidrs:
+          description: 'Valid client IP CIDR ranges to match. If omitted, no CIDR ranges are matched.'
+          type: array
+          items:
+            type: string
+      title: NetworkRules
+    RuleValue:
+      description: 'The conditions a rule evaluates, in either basic or advanced mode.'
+      type: object
+      properties:
+        application_rules:
+          description: Basic-mode request conditions. Populated when `mode` is `basic`.
+          allOf:
+            - $ref: '#/components/schemas/ApplicationRules'
+        network_rules:
+          description: Basic-mode network conditions. Populated when `mode` is `basic`.
+          allOf:
+            - $ref: '#/components/schemas/NetworkRules'
+        expression:
+          description: The raw ATC expression for advanced-mode rules. Populated when `mode` is `advanced`.
+          type: string
+      title: RuleValue
+    RuleRequest:
+      type: object
+      properties:
+        name:
+          description: 'A unique, descriptive name for the rule.'
+          type: string
+          example: block-known-bot-user-agents
+        action:
+          description: The action to take when the rule matches a request.
+          type: string
+          enum:
+            - block
+            - passthrough
+            - monitor
+        mode:
+          description: Whether the rule's conditions are defined with simple fields (`basic`) or a raw ATC expression (`advanced`).
+          type: string
+          default: basic
+          enum:
+            - basic
+            - advanced
+        priority:
+          description: The order in which the rule is evaluated relative to other rules. Higher values are evaluated first. Defaults to 0 when omitted.
+          type: integer
+          default: 0
+        value:
+          $ref: '#/components/schemas/RuleValue'
+      required:
+        - name
+        - action
+        - value
+      title: RuleRequest
+    Rule:
+      description: A bot detection rule.
+      type: object
+      properties:
+        id:
+          description: The unique ID of the rule.
+          type: string
+          format: uuid
+          readOnly: true
+        control_plane_id:
+          description: The unique ID of the control plane the rule belongs to.
+          type: string
+          format: uuid
+          readOnly: true
+        org_id:
+          description: The unique ID of the organization the rule belongs to.
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          description: 'A unique, descriptive name for the rule.'
+          type: string
+          example: block-known-bot-user-agents
+        action:
+          description: The action to take when the rule matches a request.
+          type: string
+          enum:
+            - block
+            - passthrough
+            - monitor
+        mode:
+          description: Whether the rule's conditions are defined with simple fields (`basic`) or a raw ATC expression (`advanced`).
+          type: string
+          default: basic
+          enum:
+            - basic
+            - advanced
+        priority:
+          description: The order in which the rule is evaluated relative to other rules. Higher values are evaluated first.
+          type: integer
+        value:
+          $ref: '#/components/schemas/RuleValue'
+        created_at:
+          description: Timestamp when the rule was created.
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          description: Timestamp when the rule was last updated.
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+        - id
+        - control_plane_id
+        - org_id
+        - name
+        - action
+        - mode
+        - priority
+        - value
+        - created_at
+        - updated_at
+      title: Rule
+    RuleCollection:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+        meta:
+          $ref: '#/components/schemas/PaginatedMeta'
+      required:
+        - data
+        - meta
+      title: RuleCollection
+    InvalidRules:
+      description: invalid parameters rules
+      type: string
+      enum:
+        - required
+        - unique
+        - is_array
+        - is_base64
+        - is_boolean
+        - is_date_time
+        - is_integer
+        - is_null
+        - is_number
+        - is_object
+        - is_string
+        - is_uuid
+        - is_fqdn
+        - is_arn
+        - unknown_property
+        - missing_reference
+        - is_label
+        - key_invalid
+        - matches_regex
+        - invalid
+        - is_supported_network_availability_zone_list
+        - is_supported_network_cidr_block
+        - is_supported_provider_region
+        - type
+      nullable: true
+      readOnly: true
+    InvalidParameterStandard:
+      type: object
+      properties:
+        field:
+          type: string
+          example: name
+          readOnly: true
+        rule:
+          $ref: '#/components/schemas/InvalidRules'
+        source:
+          type: string
+          example: body
+        reason:
+          type: string
+          example: is a required field
+          readOnly: true
+      additionalProperties: false
+      required:
+        - field
+        - reason
+    InvalidParameterMinimumLength:
+      type: object
+      properties:
+        field:
+          type: string
+          example: name
+          readOnly: true
+        rule:
+          description: invalid parameters rules
+          type: string
+          enum:
+            - min_length
+            - min_digits
+            - min_lowercase
+            - min_uppercase
+            - min_symbols
+            - min_items
+            - min
+          nullable: false
+          readOnly: true
+        minimum:
+          type: integer
+          example: 8
+        source:
+          type: string
+          example: body
+        reason:
+          type: string
+          example: must have at least 8 characters
+          readOnly: true
+      additionalProperties: false
+      required:
+        - field
+        - reason
+        - rule
+        - minimum
+    InvalidParameterMaximumLength:
+      type: object
+      properties:
+        field:
+          type: string
+          example: name
+          readOnly: true
+        rule:
+          description: invalid parameters rules
+          type: string
+          enum:
+            - max_length
+            - max_items
+            - max
+          nullable: false
+          readOnly: true
+        maximum:
+          type: integer
+          example: 8
+        source:
+          type: string
+          example: body
+        reason:
+          type: string
+          example: must not have more than 8 characters
+          readOnly: true
+      additionalProperties: false
+      required:
+        - field
+        - reason
+        - rule
+        - maximum
+    InvalidParameterMinimumTime:
+      type: object
+      properties:
+        field:
+          type: string
+          example: to
+          readOnly: true
+        rule:
+          description: invalid parameters rules
+          type: string
+          enum:
+            - min_time
+          nullable: false
+          readOnly: true
+        minimum:
+          type: string
+          format: date-time
+          example: '2026-10-01T00:00:00Z'
+        source:
+          type: string
+          example: body
+        reason:
+          type: string
+          example: 'must be no earlier than 2026-10-01T00:00:00Z'
+          readOnly: true
+      additionalProperties: false
+      required:
+        - field
+        - reason
+        - rule
+        - minimum
+    InvalidParameterMaximumTime:
+      type: object
+      properties:
+        field:
+          type: string
+          example: to
+          readOnly: true
+        rule:
+          description: invalid parameters rules
+          type: string
+          enum:
+            - max_time
+          nullable: false
+          readOnly: true
+        maximum:
+          type: string
+          format: date-time
+          example: '2026-10-31T23:59:59Z'
+        source:
+          type: string
+          example: body
+        reason:
+          type: string
+          example: 'must be no later than 2026-10-31T23:59:59Z'
+          readOnly: true
+      additionalProperties: false
+      required:
+        - field
+        - reason
+        - rule
+        - maximum
+    InvalidParameterChoiceItem:
+      type: object
+      properties:
+        field:
+          type: string
+          example: name
+          readOnly: true
+        rule:
+          description: invalid parameters rules
+          type: string
+          enum:
+            - enum
+          nullable: false
+          readOnly: true
+        reason:
+          type: string
+          example: is a required field
+          readOnly: true
+        choices:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          nullable: false
+          readOnly: true
+          uniqueItems: true
+        source:
+          type: string
+          example: body
+      additionalProperties: false
+      required:
+        - field
+        - reason
+        - rule
+        - choices
+    InvalidParameterDependentItem:
+      type: object
+      properties:
+        field:
+          type: string
+          example: name
+          readOnly: true
+        rule:
+          description: invalid parameters rules
+          type: string
+          enum:
+            - dependent_fields
+          nullable: true
+          readOnly: true
+        reason:
+          type: string
+          example: is a required field
+          readOnly: true
+        dependents:
+          type: array
+          items:
+            type: string
+          nullable: true
+          readOnly: true
+          uniqueItems: true
+        source:
+          type: string
+          example: body
+      additionalProperties: false
+      required:
+        - field
+        - rule
+        - reason
+        - dependents
+    InvalidParameters:
+      description: invalid parameters
+      type: array
+      items:
+        oneOf:
+          - $ref: '#/components/schemas/InvalidParameterStandard'
+          - $ref: '#/components/schemas/InvalidParameterMinimumLength'
+          - $ref: '#/components/schemas/InvalidParameterMaximumLength'
+          - $ref: '#/components/schemas/InvalidParameterMinimumTime'
+          - $ref: '#/components/schemas/InvalidParameterMaximumTime'
+          - $ref: '#/components/schemas/InvalidParameterChoiceItem'
+          - $ref: '#/components/schemas/InvalidParameterDependentItem'
+      minItems: 1
+      nullable: false
+      uniqueItems: true
+    BadRequestError:
+      description: standard error
+      type: object
+      properties:
+        status:
+          description: |
+            The HTTP status code of the error. Useful when passing the response
+            body to child properties in a frontend UI. Must be returned as an integer.
+          type: integer
+          enum:
+            - 400
+          readOnly: true
+        title:
+          description: |
+            A short, human-readable summary of the problem. It should not
+            change between occurences of a problem, except for localization.
+            Should be provided as "Sentence case" for direct use in the UI.
+          type: string
+          readOnly: true
+        type:
+          description: The error type.
+          type: string
+          readOnly: true
+        instance:
+          description: |
+            Used to return the correlation ID back to the user, in the format
+            kong:trace:<correlation_id>. This helps us find the relevant logs
+            when a customer reports an issue.
+          type: string
+          readOnly: true
+        detail:
+          description: |
+            A human readable explanation specific to this occurence of the problem.
+            This field may contain request/entity data to help the user understand
+            what went wrong. Enclose variable values in square brackets. Should be
+            provided as "Sentence case" for direct use in the UI.
+          type: string
+          readOnly: true
+        invalid_parameters:
+          $ref: '#/components/schemas/InvalidParameters'
+      required:
+        - status
+        - title
+        - instance
+        - detail
+        - invalid_parameters
+    UnauthorizedError:
+      description: standard error
+      type: object
+      properties:
+        status:
+          description: |
+            The HTTP status code of the error. Useful when passing the response
+            body to child properties in a frontend UI. Must be returned as an integer.
+          type: integer
+          example: 401
+          enum:
+            - 401
+          readOnly: true
+        title:
+          description: |
+            A short, human-readable summary of the problem. It should not
+            change between occurences of a problem, except for localization.
+            Should be provided as "Sentence case" for direct use in the UI.
+          type: string
+          example: Unauthorized
+          readOnly: true
+        type:
+          description: The error type.
+          type: string
+          example: 'https://httpstatuses.com/401'
+          readOnly: true
+        instance:
+          description: |
+            Used to return the correlation ID back to the user, in the format
+            kong:trace:<correlation_id>. This helps us find the relevant logs
+            when a customer reports an issue.
+          type: string
+          example: 'kong:trace:1234567890'
+          readOnly: true
+        detail:
+          description: |
+            A human readable explanation specific to this occurence of the problem.
+            This field may contain request/entity data to help the user understand
+            what went wrong. Enclose variable values in square brackets. Should be
+            provided as "Sentence case" for direct use in the UI.
+          type: string
+          example: Invalid credentials
+          readOnly: true
+      required:
+        - status
+        - title
+        - instance
+        - detail
+    PageMeta:
+      description: Contains pagination query parameters and the total number of objects returned.
+      type: object
+      properties:
+        number:
+          type: number
+          example: 1
+        size:
+          type: number
+          example: 10
+        total:
+          type: number
+          example: 100
+      required:
+        - number
+        - size
+        - total
+    PaginatedMeta:
+      description: returns the pagination information
+      type: object
+      properties:
+        page:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+        - page
+      title: PaginatedMeta
+    ConflictError:
+      description: standard error
+      type: object
+      properties:
+        status:
+          description: |
+            The HTTP status code of the error. Useful when passing the response
+            body to child properties in a frontend UI. Must be returned as an integer.
+          type: integer
+          example: 409
+          enum:
+            - 409
+          readOnly: true
+        title:
+          description: |
+            A short, human-readable summary of the problem. It should not
+            change between occurences of a problem, except for localization.
+            Should be provided as "Sentence case" for direct use in the UI.
+          type: string
+          example: Conflict
+          readOnly: true
+        type:
+          description: The error type.
+          type: string
+          example: 'https://httpstatuses.com/409'
+          readOnly: true
+        instance:
+          description: |
+            Used to return the correlation ID back to the user, in the format
+            kong:trace:<correlation_id>. This helps us find the relevant logs
+            when a customer reports an issue.
+          type: string
+          example: 'kong:trace:1234567890'
+          readOnly: true
+        detail:
+          description: |
+            A human readable explanation specific to this occurence of the problem.
+            This field may contain request/entity data to help the user understand
+            what went wrong. Enclose variable values in square brackets. Should be
+            provided as "Sentence case" for direct use in the UI.
+          type: string
+          example: Conflict
+          readOnly: true
+      required:
+        - status
+        - title
+        - instance
+        - detail
+    NotFoundError:
+      description: standard error
+      type: object
+      properties:
+        status:
+          description: |
+            The HTTP status code of the error. Useful when passing the response
+            body to child properties in a frontend UI. Must be returned as an integer.
+          type: integer
+          example: 404
+          enum:
+            - 404
+          readOnly: true
+        title:
+          description: |
+            A short, human-readable summary of the problem. It should not
+            change between occurences of a problem, except for localization.
+            Should be provided as "Sentence case" for direct use in the UI.
+          type: string
+          example: Not Found
+          readOnly: true
+        type:
+          description: The error type.
+          type: string
+          example: 'https://httpstatuses.com/404'
+          readOnly: true
+        instance:
+          description: |
+            Used to return the correlation ID back to the user, in the format
+            kong:trace:<correlation_id>. This helps us find the relevant logs
+            when a customer reports an issue.
+          type: string
+          example: 'kong:trace:1234567890'
+          readOnly: true
+        detail:
+          description: |
+            A human readable explanation specific to this occurence of the problem.
+            This field may contain request/entity data to help the user understand
+            what went wrong. Enclose variable values in square brackets. Should be
+            provided as "Sentence case" for direct use in the UI.
+          type: string
+          example: Not found
+          readOnly: true
+      required:
+        - status
+        - title
+        - instance
+        - detail
+  examples:
+    UnauthorizedExample:
+      value:
+        status: 401
+        title: Unauthorized
+        instance: 'kong:trace:8347343766220159418'
+        detail: Unauthorized
+    NotFoundExample:
+      value:
+        status: 404
+        title: Not Found
+        instance: 'kong:trace:6816496025408232265'
+        detail: Not Found
+  requestBodies:
+    SetEnabledState:
+      description: The enabled and block-mode state to set for the control plane.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/EnabledState'
+    RuleRequest:
+      description: The bot detection rule to create or replace.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RuleRequest'
+  responses:
+    EnabledState:
+      description: The enabled and block-mode state for the control plane.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/EnabledState'
+    RuleSingle:
+      description: Bot detection rule response.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Rule'
+    RuleCollection:
+      description: A list of bot detection rules.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RuleCollection'
+    BadRequest:
+      description: Bad Request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/BadRequestError'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/UnauthorizedError'
+          examples:
+            UnauthorizedExample:
+              $ref: '#/components/examples/UnauthorizedExample'
+    Conflict:
+      description: Conflict
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ConflictError'
+    NotFound:
+      description: Not Found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/NotFoundError'
+          examples:
+            NotFoundExample:
+              $ref: '#/components/examples/NotFoundExample'
+  securitySchemes:
+    personalAccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Token
+      description: |
+        The personal access token is meant to be used as an alternative to basic-auth when accessing Konnect via APIs.
+        You can generate a Personal Access Token (PAT) from the [personal access token page](https://cloud.konghq.com/global/account/tokens/) in the Konnect dashboard.
+        The PAT token must be passed in the header of a request, for example:
+        `curl -X GET 'https://global.api.konghq.com/v2/users/' --header 'Authorization: Bearer kpat_xgfT...'`
+    systemAccountAccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Token
+      description: |
+        The system account access token is meant for automations and integrations that are not directly associated with a human identity.
+        You can generate a system account Access Token by creating a system account and then obtaining a system account access token for that account.
+        The access token must be passed in the header of a request, for example:
+        `curl -X GET 'https://global.api.konghq.com/v2/users/' --header 'Authorization: Bearer spat_i2Ej...'`
+tags:
+  - name: Bot Detector
+security:
+  - personalAccessToken: []
+  - systemAccountAccessToken: []
