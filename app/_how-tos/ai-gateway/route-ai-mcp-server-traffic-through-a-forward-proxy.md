@@ -69,7 +69,7 @@ You then set the `proxy` record so that {{site.ai_gateway}} sends that traffic t
 
 Only the [`passthrough-listener`](/ai-gateway/entities/ai-mcp-server/#server-modes) MCP Server type supports the `proxy` record.
 The `conversion-listener` and `listener` types don't.
-For the full list of fields and limits, see [Forward proxy support](/ai-gateway/forward-proxy/).
+For the fields, see the schema for [AI MCP Servers](/ai-gateway/entities/ai-mcp-server/#schema-aigateway-mcpserver-config-proxy), and for limits, see [Forward proxy support](/ai-gateway/forward-proxy/).
 
 ## Create the AI MCP Server
 

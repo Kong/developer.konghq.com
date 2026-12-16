@@ -47,4 +47,4 @@ Docker Desktop and OrbStack resolve this hostname to the host machine from insid
 
     ```sh
     docker compose up -d
-    ```
+    

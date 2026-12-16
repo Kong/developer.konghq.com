@@ -46,7 +46,7 @@ To try it, see [Route AI Model traffic through a forward proxy](/ai-gateway/rout
 
 {{site.ai_gateway}} sends three categories of outbound request.
 The `proxy` record applies to all three.
-Each category reaches the proxy in a different way, depending on where the request originates.
+Each category uses a different mechanism, depending on where the request originates.
 
 The three request categories are:
 
