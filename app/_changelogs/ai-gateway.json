@@ -3469,6 +3469,11 @@
         "scope": "Plugin"
       },
       {
+        "message": "**analytics**: Added the Kong Identity principal type to the analytics payload as `principal.type`.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
         "message": "**analytics**: Added the Kong Identity principal metadata to the analytics payload as `principal.metadata`. The payload skips objects and nested lists.",
         "type": "feature",
         "scope": "Core"
@@ -4124,16 +4129,6 @@
         "scope": "Plugin"
       },
       {
-        "message": "Fixed a security issue where administrators limited to one workspace could access Admin API endpoints that apply to the whole cluster. Access now requires permissions for the default workspace.",
-        "type": "bugfix",
-        "scope": "Admin API"
-      },
-      {
-        "message": "Fixed a security issue where the keyring Admin API endpoints did not safely handle key identifiers.",
-        "type": "bugfix",
-        "scope": "Admin API"
-      },
-      {
         "message": "Fixed an issue where a DB-less node looked for CA certificate references only\nin the default workspace. The node kept a stale CA store for plugins and\nservices in other workspaces.",
         "type": "bugfix",
         "scope": "Core"
@@ -4312,11 +4307,6 @@
         "message": "Mutating an admin (identity PATCH/DELETE, workspace moves, register-token\nminting) is now only accepted in the workspace where the admin's record\nlives. Previously a single-workspace admin could change a global\nsuper-admin's email or mint their registration token through their own\nworkspace and take over the account. Plain reads are unchanged. Mutations\non an admin whose record lives in another workspace must use that\nworkspace's prefixed path; unprefixed mutations now return 404.",
         "type": "bugfix",
         "scope": "Admin API"
-      },
-      {
-        "message": "**oauth2**: Fixed an authentication bypass for confidential clients whose\n`client_secret` is `NULL`. The token endpoint accepted a token request\nwithout a `client_secret` for such a client. The endpoint now rejects the\nrequest with `invalid_client`. The Admin API now rejects an explicit `null`\nvalue for `client_secret` on confidential clients. To repair an existing\nclient, set a new `client_secret` with `hash_secret`, or change the client\nto `public`.",
-        "type": "bugfix",
-        "scope": "Plugin"
       },
       {
         "message": "**oauth2-introspection**: Fixed an issue where a request that fell back to the anonymous consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
