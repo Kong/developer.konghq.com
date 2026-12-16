@@ -17,7 +17,7 @@ tags:
 min_version:
   ai-gateway: '2.0'
 
-description: "Learn how {{site.ai_gateway}} tracing works, how to enable tracing instrumentations, and how to export spans with the OpenTelemetry or Zipkin Policy."
+description: "{{site.ai_gateway}} tracing uses OpenTelemetry instrumentations to create spans, and the OpenTelemetry Policy or Zipkin Policy to export them to a tracing backend."
 
 search_aliases:
   - OTEL
@@ -117,7 +117,7 @@ The following formats are supported:
 - `jaeger`
 - [`ot`](https://github.com/opentracing/specification/blob/master/rfc/trace_identifiers.md)
 
-The OpenTelemetry Policy also supports `datadog`, `aws`, and `gcp`.
+Both Policies also support `datadog`, `aws`, and `gcp`.
 For the extract, clear, and inject options, see [Propagation](/ai-gateway/policies/opentelemetry/#propagation).
 
 ## Request IDs
