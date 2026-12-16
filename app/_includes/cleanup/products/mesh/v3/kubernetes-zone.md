@@ -1,7 +1,7 @@
 Delete the test namespace:
 
 ```sh
-kubectl delete namespace kong-mesh-demo
+kubectl delete namespace kong-mesh-demo --ignore-not-found
 ```
 {: data-test-cleanup="block" }
 
