@@ -398,7 +398,7 @@ The zone uses a system account access token with the `Connector` role on this co
    ```sh
    kubectl get mesh konnect-demo
    ```
-   {: data-test-step="block" }
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Create `traffic-permission.tf`, which applies a
    [`MeshTrafficPermission`](/mesh/policies/meshtrafficpermission/) to the zone to allow the

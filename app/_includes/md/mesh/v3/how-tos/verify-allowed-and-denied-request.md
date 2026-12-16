@@ -29,7 +29,7 @@
    kubectl -n kong-mesh-demo exec deployment/client -c client -- \
      curl --fail --max-time 10 http://server.kong-mesh-demo.svc.cluster.local/
    ```
-   {: data-test-step="block" }
+   {: data-test-step="block" data-test-retry-count="6" }
 
    You should get the nginx welcome page.
 
@@ -71,6 +71,6 @@
    kubectl -n kong-mesh-demo exec deployment/client -c client -- \
      curl --fail --max-time 10 http://server.kong-mesh-demo.svc.cluster.local/
    ```
-   {: data-test-step="block" }
+   {: data-test-step="block" data-test-retry-count="6" }
 
 If the results differ, see the [MeshTrafficPermission reference](/mesh/policies/meshtrafficpermission/).
