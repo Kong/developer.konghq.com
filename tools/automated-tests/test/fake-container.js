@@ -110,6 +110,12 @@ export async function createFakeContainer({ env = {} } = {}) {
         inspect: async () => ({ ExitCode: exitCode }),
       };
     },
+    setContainerEnv(entries = []) {
+      Object.assign(container.env, parseEnv(entries));
+    },
+    start: async () => {
+      container.started = true;
+    },
     cleanup: async () => {
       await fs.rm(dir, { recursive: true, force: true });
     },

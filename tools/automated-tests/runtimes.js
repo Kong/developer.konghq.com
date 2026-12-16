@@ -198,14 +198,15 @@ export async function setupRuntime(runtimeConfig, docker) {
   } else {
     log(`Setting up ${deploymentModel}/${product}...`);
   }
-  const env = Object.entries(environment).map(
-    ([key, value]) => `${key}=${value}`
-  );
-
   const exportedRealmHostPath = path.resolve(
     __dirname,
     "./config/keycloak-realms"
   );
+  environment["REALM_PATH"] = exportedRealmHostPath;
+  const env = Object.entries(environment).map(
+    ([key, value]) => `${key}=${value}`
+  );
+
   const filesHostPath = path.resolve(__dirname, "../../app/_includes/_files");
 
   // The container talks to the host's Docker daemon over the bind-mounted
@@ -246,9 +247,8 @@ export async function setupRuntime(runtimeConfig, docker) {
 
   await container.start();
 
-  await setEnvVariable(container, "REALM_PATH", exportedRealmHostPath);
-
   const containerOnly = containerOnlyVariables(runtimeConfig);
+  containerOnly.add("REALM_PATH");
   for (const [name, value] of Object.entries(environment)) {
     if (!persistsToEnvFile(name, containerOnly)) {
       continue;
