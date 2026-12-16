@@ -52,16 +52,13 @@ cleanup:
       include_content: cleanup/products/gateway
       icon_url: /assets/icons/gateway.svg
     - title: Destroy the Squid container
-      content: |
-        ```sh
-        docker compose down
-        ```
+      include_content: cleanup/third-party/squid
       icon_url: /assets/icons/third-party/docker.svg
 
 ---
 
 If your {{site.ai_gateway}} data plane runs in a network-isolated environment, a strict egress policy blocks direct connections to the internet, so an AI MCP Server can't reach an upstream MCP server.
-A network-isolated environment usually allows outbound traffic only through an approved HTTP forward proxy, which also gives you one place to audit and filter what leaves the network.
+{% include md/ai-gateway/v2/forward-proxy-egress.md %}
 
 In this guide, you give your AI agents access to the public DeepWiki MCP server from an environment where the egress policy allows outbound traffic only through a Squid proxy.
 You create an AI MCP Server that forwards MCP traffic to DeepWiki.
