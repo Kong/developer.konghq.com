@@ -85,6 +85,12 @@ This change applies only to a self-hosted runtime where you write plugin configu
 On {{site.konnect_short_name}}, the cost fields already live on an [AI Model](/ai-gateway/entities/ai-model/) target, so there's nothing to migrate.
 For more information, see [Model cost management](/ai-gateway/model-cost-management/) and [Configure {{site.ai_gateway_name}} on-prem](/ai-gateway/configure-on-prem/).
 
+#### Known issues in 2.4.0
+
+**AI Rate Limiting Advanced: Redis-backed calendar windows reset after upgrading to 2.4.0.**
+After upgrading from 2.3.2 to 2.4.0, some [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) policies that track a calendar-based window (for example, a monthly budget that resets on a fixed day) in Redis report 0% consumption, even though the window isn't due to reset.
+If you use a calendar-based window with Redis, record each consumer's budget consumption before you upgrade to 2.4.0, so you can restore it if the counter resets. 
+
 ### Deprecations in 2.4.0
 
 The following features still work in 2.4.0 and will be removed in a later release.
