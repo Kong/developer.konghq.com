@@ -55,7 +55,7 @@ The Zipkin Policy samples requests that don't include a trace ID.
 Set [`config.sample_ratio`](/ai-gateway/policies/zipkin/reference/#schema--config-sample-ratio) to `1` to trace every request, which is useful for testing but can be noisy in production.
 Set it to `0` to turn off sampling of requests that don't include a trace ID.
 
-A request that arrives with a trace context follows that context instead of the ratio:
+A request that includes a trace context follows that context instead of the ratio:
 * If the trace context is marked as sampled, the Zipkin Policy traces the request, whatever the ratio.
 * If the trace context is marked as not sampled, the Zipkin Policy doesn't trace the request.
 
@@ -94,7 +94,6 @@ When the value is `method_path`, the name includes the request path, for example
 ### Custom tags
 
 Use [`config.static_tags`](/ai-gateway/policies/zipkin/reference/#schema--config-static-tags) to add tags to the request span.
-Each entry is an object with a `name` and a `value`.
 
 ### Phase durations
 
@@ -163,5 +162,5 @@ If none of the `config.propagation.*` options are set, the Zipkin Policy still u
 
 Apply the Zipkin Policy globally to trace all {{site.ai_gateway}} traffic on the data plane.
 To trace the requests to one entity only, attach the Zipkin Policy to that entity.
-You can attach it to an AI Model, an AI Agent, an AI MCP Server, or an AI Consumer.
+You can attach it to an [AI Model](/ai-gateway/entities/ai-model/), an [AI Agent](/ai-gateway/entities/ai-agent/), an [AI MCP Server](/ai-gateway/entities/ai-mcp-server/), or an [AI Consumer](/ai-gateway/entities/ai-consumer/).
 For details about how scopes work, see [AI Policy scopes](/ai-gateway/entities/ai-policy/#ai-policy-scopes).
