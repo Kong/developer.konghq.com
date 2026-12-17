@@ -1,0 +1,290 @@
+---
+title: "Sessions (beta) in {{site.konnect_short_name}}"
+content_type: reference
+layout: reference
+
+products:
+  - observability
+  - ai-gateway
+
+works_on:
+  - konnect
+
+permalink: /ai-management/conversation-capture/
+breadcrumbs:
+  - /ai-management/
+
+tags:
+  - ai
+  - observability
+  - logging
+  - cost-management
+
+min_version:
+  ai-gateway: '2.4'
+
+description: "Session capture records the prompts and responses that pass through {{site.ai_gateway}}, so you can find out why costs rise, tool calls fail, or agents misbehave."
+
+related_resources:
+  - text: "{{site.ai_gateway}}"
+    url: /ai-gateway/
+  - text: Model cost management
+    url: /ai-gateway/model-cost-management/
+  - text: Analytics and debugging in {{site.ai_cost_management}}
+    url: /ai-cost-management/analytics-and-debugging/
+  - text: "{{site.ai_gateway}} logs"
+    url: /ai-gateway/ai-logs/
+  - text: Gen AI OpenTelemetry spans attributes reference
+    url: /ai-gateway/llm-open-telemetry/
+  - text: "{{site.konnect_short_name}} Debugger"
+    url: /observability/debugger/
+---
+
+Session capture records the prompts and responses that pass through {{site.ai_gateway}} and exports them to {{site.konnect_short_name}}, so you can read the conversation behind a metric.
+You turn it on with the {{site.ai_gateway}} settings API.
+It runs independently of the [OpenTelemetry policy](/ai-gateway/policies/opentelemetry/) and of [Debugger](/observability/debugger/) sessions, so you don't need to change an existing observability setup to use it.
+
+{:.info}
+> Sessions is a beta feature. The settings and API endpoints that it uses might change before general availability.
+
+## Use cases
+
+Session capture is most useful after another signal has pointed at a problem.
+
+{% table %}
+columns:
+  - title: Use case
+    key: scenario
+  - title: What captured sessions show
+    key: shows
+rows:
+  - scenario: "Cost management: a [cost view](/ai-cost-management/analytics-and-debugging/) shows spend rising for a model or consumer"
+    shows: "What drives the cost, such as unusually long prompts, repeated retries, or a cheaper model that misfired a tool call."
+  - scenario: "Tool calls fail after you move traffic to a cheaper model"
+    shows: "The exact request the model received and the tool call it produced."
+  - scenario: "A model picks the wrong tool or passes the wrong arguments"
+    shows: "How the model read the tool definitions, so you can find ambiguous descriptions."
+  - scenario: "An agent behaves unexpectedly"
+    shows: "Each turn the agent took, so you can trace where it went wrong."
+  - scenario: "You need to review the prompts that your applications and agents send"
+    shows: "The prompts as the gateway received them."
+  - scenario: "You need a record of what your applications sent to an LLM provider"
+    shows: "Each request sent to the provider and its response."
+{% endtable %}
+
+## How session capture differs from other tracing
+
+{{site.ai_gateway}} already has two ways to get request detail out of the data plane.
+Session capture is a third, separate mechanism with its own tracer.
+
+{% table %}
+columns:
+  - title: Feature
+    key: feature
+  - title: Where you configure it
+    key: config
+  - title: Characteristics
+    key: characteristics
+rows:
+  - feature: "Session capture"
+    config: "{{site.konnect_short_name}}"
+    characteristics: |
+      Runs continuously on live traffic.
+      Exports to {{site.konnect_short_name}}.
+      Doesn't depend on the OpenTelemetry policy or on Debugger sessions.
+  - feature: "[OpenTelemetry policy](/ai-gateway/policies/opentelemetry/)"
+    config: "AI Policy configuration"
+    characteristics: |
+      Exports to the collector you choose.
+      Which spans are produced depends on the gateway's tracing instrumentation settings.
+  - feature: "[Debugger](/observability/debugger/) session"
+    config: "{{site.konnect_short_name}}"
+    characteristics: |
+      Time-bounded and high-verbosity.
+      A data plane supports one active session at a time.
+{% endtable %}
+
+Use Debugger when you need detailed, high-verbosity data about gateway behavior for a short period, such as troubleshooting a policy.
+Use session capture when you need the prompts and responses behind LLM traffic over time.
+Use the OpenTelemetry policy when you need to send telemetry to your own collector.
+
+Enabling session capture doesn't change the output of the OpenTelemetry policy, and an active Debugger session doesn't block it.
+If you enable both capture and the OpenTelemetry policy, each exports its own access log for the same request.
+
+## What is captured
+
+Session capture exports access logs from the data plane: the same access log data that the OpenTelemetry policy exports, in OTLP format.
+When payload capture is on, prompts and responses are included in the access log.
+See the [spans attributes reference](/ai-gateway/llm-open-telemetry/) for the Gen AI attributes.
+
+Access logs for AI requests can also carry attributes that place the request in a session:
+
+{% table %}
+columns:
+  - title: Attribute
+    key: attribute
+  - title: Value
+    key: value
+rows:
+  - attribute: "`gen_ai.conversation.id`"
+    value: "The ID of the session that the request belongs to."
+  - attribute: "`kong.gen_ai.proxy.conversation.session.source`"
+    value: "How the session was identified: `explicit` when the client names the session, `parent` when the request continues an earlier response, or `content` when {{site.ai_gateway}} derives it from the conversation history."
+  - attribute: "`kong.gen_ai.proxy.conversation.turn.id`"
+    value: "The ID of the user turn that the request belongs to."
+  - attribute: "`kong.gen_ai.proxy.conversation.turn.index`"
+    value: "The position of that user turn in the session."
+  - attribute: "`kong.gen_ai.proxy.conversation.step`"
+    value: "The position of the request within its user turn."
+  - attribute: "`kong.gen_ai.proxy.conversation.tool_call.ids` and `kong.gen_ai.proxy.conversation.tool_call.names`"
+    value: "The IDs and names of the tool calls that the request answers."
+{% endtable %}
+
+These attributes let you group the requests of one agent session and follow its turns and tool calls.
+
+The data plane exports this data to the {{site.konnect_short_name}} telemetry endpoint (`cluster_telemetry_endpoint`) over mutual TLS (mTLS), reusing the certificate it already uses to connect to {{site.konnect_short_name}}.
+{{site.konnect_short_name}} retains sessions for 15 days.
+
+## Capture controls
+
+Session capture settings apply to all traffic through {{site.ai_gateway}}.
+Access log export and payload capture are off by default in the settings, so nothing is exported or captured until you turn it on.
+{{site.konnect_short_name}} trial organizations have both turned on by default.
+
+{% table %}
+columns:
+  - title: Setting
+    key: setting
+  - title: Type
+    key: type
+  - title: Default
+    key: default
+  - title: What it controls
+    key: controls
+rows:
+  - setting: "`observability.access_logs.enabled`"
+    type: boolean
+    default: "`false`"
+    controls: "Whether access logs are exported."
+  - setting: "`observability.payload_capture.enabled`"
+    type: boolean
+    default: "`false`"
+    controls: "Whether exported access logs keep the request and response bodies."
+{% endtable %}
+
+Payloads are part of the access log, so payload capture has an effect only when access log export is on.
+
+### Payload capture
+
+Payload capture controls whether prompts and responses are included in what's exported.
+The setting is off by default, because payloads can be large and can contain sensitive data.
+
+Payloads only exist in the access log when the [AI Model](/ai-gateway/entities/ai-model/), [AI Agent](/ai-gateway/entities/ai-agent/), or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) that serves the request logs payloads.
+Payload capture then decides whether they are exported.
+
+{{site.ai_gateway}} exports a payload only when payload capture is enabled.
+The maximum size of each request or response body is 1 MB (1,000,000 bytes), and you can't change it.
+{{site.ai_gateway}} leaves out a larger body instead of truncating it.
+
+Because payloads can contain sensitive data, review your own data handling requirements before you turn it on.
+
+## PII scrubbing
+
+{{site.ai_gateway}} redacts the values of the `authorization`, `proxy-authorization`, `apikey`, and `cookie` request headers in the data plane before export, and replaces each with `REDACTED`.
+Other headers are exported as they are.
+{{site.ai_gateway}} doesn't inspect the contents of prompts and responses, so it doesn't redact card numbers, personal data, or other sensitive values inside them.
+
+You can't configure what is redacted.
+
+{:.warning}
+> Header redaction doesn't cover the sensitive data that prompts and responses can contain.
+> For traffic that carries sensitive data, keep payload capture off.
+
+## Enable session capture
+
+Kong must enable Sessions for your organization before {{site.ai_gateway}} captures anything.
+To request access:
+
+1. In the {{site.konnect_short_name}} sidebar, click **{{site.observability}}**.
+1. In the {{site.observability}} sidebar, click **Sessions**.
+1. Click **Request access**.
+
+After Kong enables Sessions, turn on session capture by updating the {{site.ai_gateway}} settings.
+The following request uses the settings endpoint to turn on access logs and payload capture:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-gateways/$AI_GATEWAY_ID/settings
+status_code: 200
+method: PATCH
+headers:
+  - 'Content-Type: application/json'
+  - 'Accept: application/json, application/problem+json'
+body:
+  observability:
+    access_logs:
+      enabled: true
+    payload_capture:
+      enabled: true
+{% endkonnect_api_request %}
+<!--vale on-->
+
+A `PATCH` request replaces each top-level property you send in full, and keeps the properties you omit.
+In this request, `observability` is the top-level property, so any other `observability` settings you stored earlier are replaced by their defaults.
+To unset a top-level property, set it to `null`.
+A nested property doesn't accept `null`.
+To remove it, send its parent property again without it.
+
+By default, a `GET` request to the same endpoint returns only the settings you have set.
+To return every setting with its default value, add `view=effective`.
+
+## View sessions in {{site.konnect_short_name}}
+
+{{site.konnect_short_name}} lists the sessions that {{site.ai_gateway}} exported, so you can read what happened in each one.
+A session groups the requests of one conversation or agent run.
+Each session breaks down into turns, and each turn into the requests that it sent to a model or tool.
+
+To open a session:
+
+1. In the {{site.konnect_short_name}} sidebar, click **{{site.observability}}**.
+1. In the {{site.observability}} sidebar, click **Sessions**.
+1. Optionally, use the **Status**, **Cost ($)**, **Model**, **User**, **Durations**, **Tokens**, and **{{site.ai_gateway}}** filters to narrow the list.
+1. Click a session to open it.
+1. In the **Turns** list, click a request to open it.
+1. Click the **Input**, **Output**, **Tool calls**, **Attributes**, or **System instructions** tab to read that part of the request.
+
+{{site.konnect_short_name}} shows the following for each session:
+
+{% table %}
+columns:
+  - title: Where
+    key: where
+  - title: What it shows
+    key: shows
+rows:
+  - where: "Summary"
+    shows: "Cost, tokens, requests, unique users, and time to first token (TTFT) for the selected time range, compared with the previous period."
+  - where: "Session list"
+    shows: "One row per session with its start time, status, the number of LLM, tool, and MCP calls, the session ID, the user, the models used, the duration, the tokens, and the cost."
+  - where: "Session details"
+    shows: "The duration, cost, tokens, TTFT, time per output token (TPOT), and number of turns, and each turn with the requests in it."
+  - where: "Request details: **Input** and **Output** tabs"
+    shows: |
+      The prompt that the client sent and the reply that the model returned.
+      These tabs show content only for requests where {{site.ai_gateway}} captured the payload.
+  - where: "Request details: **Tool calls** tab"
+    shows: "The tools that the model called."
+  - where: "Request details: **Attributes** tab"
+    shows: "Details such as the route, service, model, token counts, cost, and trace ID."
+{% endtable %}
+
+The session ID is the conversation ID that the {{site.konnect_short_name}} API uses to identify the session, as shown in [Investigate rising model spend with Sessions](/ai-gateway/investigate-model-cost/#find-the-session-that-cost-the-most).
+
+## Limitations
+
+- Custom sanitization rules aren't supported.
+- Payloads are exported only for requests that an AI Model, AI Agent, or AI MCP Server serves with payload logging turned on.
+- Other requests, such as requests that authentication rejects or that don't match a route, still produce an access log, but without a payload.
+- The data plane drops access logs that it can't export, for example when its export queue is full.
+- Capture works with {{site.konnect_short_name}} data planes only.
+

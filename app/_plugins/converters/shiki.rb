@@ -31,7 +31,8 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
           "ansi",
           "ini",
           "markdown",
-          "toml"
+          "toml",
+          "rust"
         ],
       });
     JS
@@ -45,7 +46,8 @@ class CodeHighlighter < Nodo::Core # rubocop:disable Style/Documentation
           console: "fish",
           cef: "text",
           conf: "yaml",
-          rego: "text"
+          rego: "text",
+          cedar: "rust"
       };
       const language = languageMap[lang] || lang;
       const html = highlighter.codeToHtml(code, {

@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info:
+  title: Placeholder spec
+  version: 1.0.0
+  description: Placeholder. The platform-api automation replaces this file with the published Konnect Policies spec.
+servers:
+  - url: https://us.api.konghq.com/v1
+    description: US Region Base URL
+  - url: https://eu.api.konghq.com/v1
+    description: EU Region Base URL
+paths: {}

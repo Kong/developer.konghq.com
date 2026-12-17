@@ -22,6 +22,11 @@
     "config": {
       "type": "object",
       "properties": {
+        "keep_incoming_path": {
+          "type": "boolean",
+          "description": "Use the incoming request's path and query string in the redirect URL",
+          "default": false
+        },
         "status_code": {
           "type": "integer",
           "maximum": 599,
@@ -32,11 +37,6 @@
         "location": {
           "type": "string",
           "description": "The URL to redirect to"
-        },
-        "keep_incoming_path": {
-          "type": "boolean",
-          "description": "Use the incoming request's path and query string in the redirect URL",
-          "default": false
         }
       },
       "required": [

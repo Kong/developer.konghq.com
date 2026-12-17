@@ -68,6 +68,7 @@ sections:
       - path: /ai-gateway/changelog/
       - path: /ai-gateway/version-support-policy/
       - path: /ai-gateway/data-plane-version-compatibility/
+      - path: /ai-gateway/breaking-changes/
 
   - title: "{{site.ai_gateway}} entities"
     items:
@@ -145,7 +146,9 @@ sections:
     items:
       - path: /ai-gateway/ai-gateway-v2-concepts/
       - path: /ai-access-management/concepts/
+      - path: /ai-gateway/access-policy-engine/
       - path: /ai-gateway/configuration/
+      - path: /ai-gateway/budget-status/
       - path: /ai-gateway/configure-on-prem/
       - path: /ai-gateway/v2-migration-guide/
       - path: /ai-gateway/on-prem-migration/
