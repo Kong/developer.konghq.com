@@ -63,7 +63,7 @@ rows:
   - category: Identity auth
     description: "Cloud identity authentication issued by provider SDKs. Examples are AWS Bedrock SigV4 signing and Azure and GCP managed identity token acquisition for targets that use managed identity."
   - category: Auxiliary calls
-    description: "Direct HTTP calls from the AI Semantic Cache, AI Semantic Prompt Guard, AI Semantic Response Guard, AI Prompt Compressor, AI Sanitizer, AI AWS Guardrails, AI Azure Content Safety, AI Lakera Guard, AI GCP Model Armor, and AI Custom Guardrail Policies to their external services. These calls go to services such as an embeddings service, AWS Bedrock Guardrails, Azure Content Safety, Lakera, GCP Model Armor, or a configured custom endpoint. For the full list, see [Supported Policies](#supported-policies)."
+    description: "Direct HTTP calls from the AI Semantic Cache, AI Semantic Prompt Guard, AI Semantic Response Guard, AI Prompt Compressor, AI Sanitizer, AI AWS Guardrails, AI Azure Content Safety, AI Lakera Guard, AI GCP Model Armor, and AI Custom Guardrail Policies to their external services. The services include an embeddings service, AWS Bedrock Guardrails, Azure Content Safety, Lakera, GCP Model Armor, and a configured custom endpoint. For the links to each Policy, see [Supported Policies](#supported-policies)."
 {% endtable %}
 <!--vale on-->
 
@@ -157,8 +157,9 @@ rows:
 
 ## Limitations
 
-- Connections to vector databases (for example, pgvector, Redis Vector, or Pinecone) use native database protocols rather than HTTP, so they don't go through the forward proxy.
-  If these connections must traverse a forward proxy, handle it at the network layer.
+- The AI Semantic Cache, AI Semantic Prompt Guard, AI Semantic Response Guard, and AI RAG Injector Policies store vectors in Redis or PostgreSQL with pgvector.
+  The `proxy` record doesn't apply to these connections, because they use the Redis and PostgreSQL protocols instead of HTTP.
+  If they must cross a forward proxy, handle it at the network layer.
 - The [AI Request Transformer](/ai-gateway/policies/ai-request-transformer/), [AI Response Transformer](/ai-gateway/policies/ai-response-transformer/), and [AI LLM as a Judge](/ai-gateway/policies/ai-llm-as-judge/) Policies don't accept a `proxy` record.
   They keep their existing flat proxy fields: `http_proxy_host`, `http_proxy_port`, `https_proxy_host`, and `https_proxy_port`.
   They don't expose `auth_username`, `auth_password`, `proxy_scheme`, or `https_verify`, so proxy authentication and HTTPS-scheme proxies are unavailable for their traffic.
