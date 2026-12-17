@@ -264,8 +264,8 @@ indent: 3
    ```
    {:.no-copy-code}
 
-   The `signature_algorithm` field names the key type of the certificate that {{site.base_gateway}} served.
-   This is the self-signed default certificate, which uses an ECDSA key.
+   The `signature_algorithm` field names the type of the handshake signature.
+   {{site.base_gateway}} serves its self-signed default certificate, which uses an ECDSA key, so the value is `id-ecPublicKey`.
 
 ## Require post-quantum clients
 
