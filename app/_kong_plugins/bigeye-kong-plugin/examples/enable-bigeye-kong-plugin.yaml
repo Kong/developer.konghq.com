@@ -1,0 +1,46 @@
+description: 'Enable the Bigeye plugin with API key authentication.'
+
+extended_description: |
+  Enable the Bigeye plugin and authenticate to Bigeye with an API key.
+
+  The plugin sends each request's data context to the Bigeye access-decision API and blocks the request with a `403` response when Bigeye denies access.
+  The `database_name`, `tables`, and `columns` values are fallbacks that the plugin uses when the request doesn't carry its own.
+
+title: 'Enable Bigeye with an API key'
+
+weight: 900
+
+requirements:
+  - "The Bigeye plugin is [installed](/plugins/bigeye-kong-plugin/#install-the-bigeye-plugin)."
+  - "A Bigeye instance that {{site.base_gateway}} can reach, and a Bigeye API key."
+
+variables:
+  bigeye-url:
+    value: $BIGEYE_URL
+    description: The base URL of your Bigeye instance, for example `https://bigeye.example.com`.
+  api-key:
+    value: $BIGEYE_API_KEY
+    description: Your Bigeye API key.
+  workspace-id:
+    value: $BIGEYE_WORKSPACE_ID
+    description: Your Bigeye workspace ID.
+
+config:
+  bigeye_url: ${bigeye-url}
+  api_key: ${api-key}
+  workspace_id: ${workspace-id}
+  timeout: 5000
+  database_name: production
+  tables:
+    - users
+    - orders
+  columns:
+    - email
+    - phone_number
+
+tools:
+  - deck
+  - admin-api
+  - konnect-api
+  - kic
+  - terraform

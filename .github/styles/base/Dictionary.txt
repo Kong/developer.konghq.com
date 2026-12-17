@@ -84,6 +84,7 @@ backports
 backreference
 backreferences
 baseten
+Bigeye
 Bingbot
 wget
 meshtrust
@@ -503,6 +504,7 @@ KWallet
 Lakera
 langchain
 lapis
+Lasso
 lastTimestamp
 lessThan
 lessThanOrEquals

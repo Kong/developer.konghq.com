@@ -1,0 +1,29 @@
+description: |
+  Configure the Lasso Security AI Guardrail Policy to scan prompts and completions and block flagged traffic.
+  The policy calls the Lasso `/classify` endpoint and doesn't rewrite the body.
+  Set `response_streaming: deny` on the AI Models that use this policy, so clients can't skip completion scanning.
+
+title: Scan prompts and completions
+
+weight: 900
+
+requirements:
+  - A Lasso Security account and API key.
+  - The Lasso Security AI Guardrail [custom policy](/ai-gateway/custom-policies/) registered, and the data plane running with `KONG_UNTRUSTED_LUA=on`.
+  - The `LASSO_API_KEY` environment variable set on each data plane.
+
+name: lasso-guardrail
+display_name: Lasso Security guardrail
+type: ai-lasso-guardrail
+
+config:
+  lasso_api_key: '{vault://env/lasso-api-key}'
+  guard_request: true
+  guard_response: true
+  masking: false
+  fail_open: true
+
+tools:
+  - konnect-api
+  - terraform
+  - kongctl

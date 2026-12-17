@@ -1,0 +1,158 @@
+{
+  "properties": {
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["grpc", "grpcs", "http", "https"]
+      },
+      "description": "A set of strings representing HTTP protocols.",
+      "default": ["grpc", "grpcs", "http", "https"]
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+
+        "lasso_api_key": {
+          "type": "string",
+          "description": "Your Lasso API key. Use a vault reference, for example `{vault://env/lasso-api-key}`, instead of a literal value. This field is referenceable."
+        },
+
+        "lasso_api_base": {
+          "type": "string",
+          "default": "https://server.lasso.security/gateway/v3",
+          "description": "Base URL of the Lasso v3 gateway API. This field is referenceable."
+        },
+
+        "masking": {
+          "type": "boolean",
+          "default": false,
+          "description": "When `true`, the policy calls `/classifix` and rewrites the body with the masked text. When `false`, the policy calls `/classify` and only detects or blocks."
+        },
+
+        "guard_request": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan prompts in the access phase."
+        },
+
+        "guard_response": {
+          "type": "boolean",
+          "default": false,
+          "description": "Scan completions in the response phase. This buffers the upstream response, so set `response_streaming: deny` on the AI Model."
+        },
+
+        "intent": {
+          "type": "boolean",
+          "default": false,
+          "description": "When `true` and a request carries the `intent_trace_header` header, the classify calls also feed the Lasso intent pipeline. Auto-masking doesn't rewrite the body in intent mode, but detection and blocking still apply."
+        },
+
+        "intent_trace_header": {
+          "type": "string",
+          "default": "x-lasso-trace-id",
+          "description": "Header that carries the per-turn ULID trace ID that the application sets. Its presence turns on intent mode for that request."
+        },
+
+        "intent_app_intent_header": {
+          "type": "string",
+          "default": "x-lasso-application-intent",
+          "description": "Header that carries the application intent, the baseline that Lasso scores the trace against."
+        },
+
+        "intent_app_name_header": {
+          "type": "string",
+          "default": "x-lasso-application-name",
+          "description": "Header that carries the application display name shown for the trace in the Lasso console."
+        },
+
+        "intent_encoding_header": {
+          "type": "string",
+          "default": "x-lasso-encoding",
+          "description": "Header that marks percent-encoded identity and intent header values. When its value is `pct`, the policy percent-decodes those headers."
+        },
+
+        "intent_finalize_on_stop": {
+          "type": "boolean",
+          "default": true,
+          "description": "Finalize and score the trace when a completion ends with `finish_reason` `stop`, instead of waiting for the Lasso server's inactivity timeout."
+        },
+
+        "fail_open": {
+          "type": "boolean",
+          "default": true,
+          "description": "Allow traffic when Lasso times out or returns a 5xx error. When `false`, the policy returns `503`. An authentication error always returns `500`, whatever this value is."
+        },
+
+        "timeout": {
+          "type": "number",
+          "default": 10000,
+          "description": "Timeout for the Lasso call, in milliseconds."
+        },
+
+        "source_type": {
+          "type": "string",
+          "default": "kong",
+          "description": "The `source.type` value reported to Lasso."
+        },
+
+        "user_header": {
+          "type": "string",
+          "default": "x-lasso-user-id",
+          "description": "Header to read a stable end-user ID from. Sent to Lasso as `userId`."
+        },
+
+        "session_header": {
+          "type": "string",
+          "default": "x-session-id",
+          "description": "Header that carries a client-supplied conversation ID. Sent to Lasso as `sessionId`. When the header is missing, the policy generates a ULID for the request."
+        },
+
+        "agent_id": {
+          "type": "string",
+          "description": "Static agent ID for a model that serves a single agent. Sent to Lasso as `agentId`. The `agent_id_header` header overrides it per request."
+        },
+
+        "agent_name": {
+          "type": "string",
+          "description": "Static agent display name. Sent to Lasso as `agentName`. The `agent_name_header` header overrides it per request."
+        },
+
+        "agent_id_header": {
+          "type": "string",
+          "default": "x-lasso-agent-id",
+          "description": "Header to read a per-request agent ID from."
+        },
+
+        "agent_name_header": {
+          "type": "string",
+          "default": "x-lasso-agent-name",
+          "description": "Header to read a per-request agent display name from."
+        },
+
+        "block_status_code": {
+          "type": "integer",
+          "default": 400,
+          "minimum": 100,
+          "maximum": 599,
+          "description": "HTTP status code returned when a request or completion is blocked."
+        },
+
+        "block_message": {
+          "type": "string",
+          "default": "Request blocked by Lasso guardrail",
+          "description": "Message returned when a request or completion is blocked."
+        },
+
+        "ssl_verify": {
+          "type": "boolean",
+          "default": true,
+          "description": "Verify the TLS certificate of the Lasso API."
+        }
+
+      },
+      "required": ["lasso_api_key"]
+    }
+  },
+  "required": ["config"]
+}

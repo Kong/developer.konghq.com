@@ -1,0 +1,27 @@
+description: |
+  Configure the Lasso Security AI Guardrail Policy to mask sensitive data in prompts.
+  The policy calls the Lasso `/classifix` endpoint and rewrites the request body with the masked text when a detector's action is `AUTO_MASKING`.
+  Detectors with the `BLOCK` action still block the request.
+
+title: Mask sensitive data
+
+weight: 899
+
+requirements:
+  - A Lasso Security account and API key, with `AUTO_MASKING` set as the action for the detectors that you want to mask.
+  - The Lasso Security AI Guardrail [custom policy](/ai-gateway/custom-policies/) registered, and the data plane running with `KONG_UNTRUSTED_LUA=on`.
+  - The `LASSO_API_KEY` environment variable set on each data plane.
+
+name: lasso-guardrail-masking
+display_name: Lasso Security guardrail with masking
+type: ai-lasso-guardrail
+
+config:
+  lasso_api_key: '{vault://env/lasso-api-key}'
+  guard_request: true
+  masking: true
+
+tools:
+  - konnect-api
+  - terraform
+  - kongctl
