@@ -88,8 +88,8 @@ The request span has tags for the HTTP method, path, host, protocol, and respons
 ### Span names
 
 [`config.http_span_name`](/ai-gateway/policies/zipkin/reference/#schema--config-http-span-name) sets how the Zipkin Policy names spans.
-When the value is `method`, a span is named `POST`.
-When the value is `method_path`, the name includes the request path, for example `POST /chat/completions`.
+When the value is `method`, a span is named after the HTTP method of the request, for example `POST` or `GET`.
+When the value is `method_path`, the name also includes the request path, for example `POST /chat/completions`.
 
 ### Custom tags
 
