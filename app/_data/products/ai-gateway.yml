@@ -73,6 +73,18 @@ releases:
     sunset_eol: 2026-10-31
   - release: "1.0"
 
+public_keys:
+  "24":
+    gpg_key: A16482743683E097
+  "23":
+    gpg_key: 09F747C98DED32E4
+  "22":
+    gpg_key: 6C00BCD7B7511B4B
+  "21":
+    gpg_key: DC9F941AD835DE93
+  "20":
+    gpg_key: 3879C070D8518222
+
 release_dates:
   '2.4.0': 2026/12/17
   '2.3.3': 2026/11/30
