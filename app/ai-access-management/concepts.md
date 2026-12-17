@@ -286,6 +286,8 @@ You can create access rules in **Access Management**, so all of the caller's rul
 * **On {{site.ai_gateway}}:** In **Policies** > **Access**, opt your gateway in to the [Access Policy Engine](/ai-gateway/policies/access-policy-engine/). Without it, {{site.ai_gateway}} doesn't enforce access rules, and any caller that passes the auth strategy of a model or MCP server can call that model or MCP server. The AI Access Policy Engine checks calls to both models and MCP servers.
 * **On Models or MCP servers:** An [auth strategy](/ai-access-management/agents/#authorize-an-agent-to-call-ai-gateway-resources) that identifies the caller in {{site.identity}} (**{{site.identity}}** mode, or **External auth server** mode with **Use principal lookup** enabled). Without one, {{site.ai_gateway}} can't identify the caller, so it doesn't check the caller's rules.
 
+{% include /ai-gateway/access-policy-engine-deny-by-default.md %}
+
 You can apply rules to a single user or agent, or to a group.
 Rules can also apply to all users, all agents, or the whole organization.
 If there are no rules or one rule allows a call while another denies it, {{site.ai_gateway}} denies the call.
