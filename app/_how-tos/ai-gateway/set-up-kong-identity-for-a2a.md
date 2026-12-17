@@ -182,3 +182,41 @@ capture:
 You now have `$ISSUER_URL`, `$CLIENT_ID`, and `$CLIENT_SECRET` for an auth server scoped to the Kong Air Flight Booking Agent. Use these to create an AI Auth Strategy and secure the agent's A2A traffic.
 
 {% include md/ai-gateway/v2/a2a-agent-gateway-llm.md %}
+
+## Validate the client
+
+Request a token with the client credentials. The auth server issues a bearer token:
+
+<!-- vale off -->
+{% validation request-check %}
+konnect_url: $ISSUER_URL
+url: /oauth/token
+method: POST
+headers:
+  - 'Content-Type: application/x-www-form-urlencoded'
+form_url_encoded_data:
+  grant_type: client_credentials
+  client_id: $CLIENT_ID
+  client_secret: $CLIENT_SECRET
+  scope: a2a-access
+status_code: 200
+{% endvalidation %}
+<!-- vale on -->
+
+Send the same request with a wrong secret. The auth server rejects it with `401` and `invalid_client`:
+
+<!-- vale off -->
+{% validation request-check %}
+konnect_url: $ISSUER_URL
+url: /oauth/token
+method: POST
+headers:
+  - 'Content-Type: application/x-www-form-urlencoded'
+form_url_encoded_data:
+  grant_type: client_credentials
+  client_id: $CLIENT_ID
+  client_secret: wrong-secret
+  scope: a2a-access
+status_code: 401
+{% endvalidation %}
+<!-- vale on -->
