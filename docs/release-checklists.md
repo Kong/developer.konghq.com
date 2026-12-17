@@ -79,6 +79,7 @@ After merging release branch, and once the netlify build is complete and docs ar
   - Run [Sync Konnect OAS data](https://github.com/Kong/developer.konghq.com/actions/workflows/sync-konnect-oas-data.yml) on the release branch.
 - [ ] **SBOM:** get the updated link from engineering and add a new entry to the [AI Gateway SBOM page](https://developer.konghq.com/ai-gateway/sbom/). This must wait for the GA build.
 - [ ] **Migration and install guides:** check the [v2 Konnect migration guide](https://developer.konghq.com/ai-gateway/v2-migration-guide/), the [on-prem migration guide](https://developer.konghq.com/ai-gateway/on-prem-migration/), and the [on-prem install page](https://developer.konghq.com/ai-gateway/install/docker/) against the new release, and update them if anything in the release changes what they describe.
+- [ ] Bump the AI Gateway version in `app/_data/products/ai-gateway.yml` and confirm the new version renders correctly on [`version-support-policy.md`](app/ai-gateway/version-support-policy.md)
 - [ ] Share the Netlify preview link with the PM.
 
 ### After merging, once the Netlify build is done and docs are live
