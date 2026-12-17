@@ -279,8 +279,8 @@ If {{site.ai_gateway}} reports no routed model, `model` holds the served model.
 The **Usage event** panel shows **Served model** when it differs from the model.
 You can't filter or group by `served_model`.
 
-Usage events stored before December 17, 2026 hold the served model in `model`, and have no `served_model`.
-If your time range includes earlier usage, the same model can appear under two names.
+Until December 17, 2026, at about 15:50 UTC, {{site.ai_cost_management}} stored the served model in `model` and didn't store `served_model`.
+If your time range includes usage from before then, the same model can appear under two names.
 
 ## Filters and dimensions
 
@@ -307,7 +307,7 @@ rows:
     operators: "`eq`, `neq`, `oeq`, `contains`, `ocontains`"
   - filter: "Model"
     field: "`model`"
-    matches: "The model that {{site.ai_gateway}} routed the request to, not the version that the provider reports. See [Routed and served models](#routed-and-served-models)."
+    matches: "The model that {{site.ai_gateway}} routed the request to. See [Routed and served models](#routed-and-served-models)."
     operators: "`eq`, `neq`, `oeq`, `contains`, `ocontains`"
   - filter: "User"
     field: "`subject`"

@@ -102,10 +102,10 @@ rows:
 
 In both datasets, the model is the [model that {{site.ai_gateway}} routed the request to](/ai-cost-management/analytics-and-debugging/#routed-and-served-models):
 
-* `usage_events` holds it in the `model` column. In schema version `1`, the last column, `served_model`, holds the model that the provider reports. Schema version `2` has no `served_model` column.
+* `usage_events` holds it in the `model` column. In schema version `1`, the last column, `served_model`, holds the model that the provider reports. Schema version `2` doesn't have that column.
 * `focus` holds it in the `ServiceName` column, so the name can differ from the one in the provider's own FOCUS data.
 
-For usage stored before December 17, 2026, `model` and `ServiceName` hold the model that the provider reported, and `served_model` is empty.
+For usage stored until December 17, 2026, `model` and `ServiceName` hold the model that the provider reported, and `served_model` is empty.
 
 ### File formats
 
