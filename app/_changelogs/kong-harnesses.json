@@ -1,4 +1,104 @@
 {
+  "1.2.1": {
+    "kong-harnesses": [
+      {
+        "message": "**budget:** ask again when a race left no answer",
+        "type": "bugfix"
+      },
+      {
+        "message": "**budget:** say when the gateway refuses a read",
+        "type": "bugfix"
+      },
+      {
+        "message": "**budget:** send /budget output to the model",
+        "type": "bugfix"
+      },
+      {
+        "message": "**claudesettings:** qualify Claude Code 2.1.348",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** bound the budget read to 5 seconds",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** prove the keys Claude Code writes",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** run the budget read under org helper",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** send the model probe past safe inputs",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** skip settings checks under org helper",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "1.2.0": {
+    "kong-harnesses": [
+      {
+        "message": "**mod:** name a claude.ai sign-in in the way",
+        "type": "feature"
+      },
+      {
+        "message": "**mod:** open Kong details in a pane",
+        "type": "feature"
+      },
+      {
+        "message": "**mod:** show the model that answered",
+        "type": "feature"
+      },
+      {
+        "message": "**budget:** follow Claude Code's sign-in and pace",
+        "type": "bugfix"
+      },
+      {
+        "message": "**budget:** name a refused budget read",
+        "type": "bugfix"
+      },
+      {
+        "message": "**claudesettings:** qualify Claude Code 2.1.345",
+        "type": "bugfix"
+      },
+      {
+        "message": "**claudesettings:** qualify Claude Code 2.1.346",
+        "type": "bugfix"
+      },
+      {
+        "message": "**claudesettings:** qualify Claude Code 2.1.347",
+        "type": "bugfix"
+      },
+      {
+        "message": "**doctor:** trust another policy helper's setup",
+        "type": "bugfix"
+      },
+      {
+        "message": "**mod:** show budget age and refresh on open",
+        "type": "bugfix"
+      }
+    ]
+  },
+  "1.1.0": {
+    "kong-harnesses": [
+      {
+        "message": "**budget:** show every budget with spend and reset",
+        "type": "feature"
+      },
+      {
+        "message": "**profile:** route base paths",
+        "type": "feature"
+      },
+      {
+        "message": "**claudesettings:** qualify Claude Code 2.1.341's environment names",
+        "type": "bugfix"
+      }
+    ]
+  },
   "1.0.1": {
     "kong-harnesses": [
       {
