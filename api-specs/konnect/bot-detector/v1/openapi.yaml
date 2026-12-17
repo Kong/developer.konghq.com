@@ -6,6 +6,8 @@ info:
   contact:
     name: Kong
     url: 'https://konghq.com'
+  x-oas-source: kong/platform-api@8d192e66b31e01b63abd97e780cc89b34c6dcb79
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/8d192e66b31e01b63abd97e780cc89b34c6dcb79'
 servers:
   - url: 'https://us.api.konghq.com/v1/bot-plugin-manager-api'
     description: United-States Production region
