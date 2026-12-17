@@ -294,6 +294,7 @@ konnect:
 
   mesh:
     env:
+      MINIKUBE_FORCE: "true"
       TF_CLI_ARGS_apply: -auto-approve
       TF_CLI_ARGS_destroy: -auto-approve
       TF_IN_AUTOMATION: "1"
@@ -304,10 +305,14 @@ konnect:
         - &konnect-mesh-kill-pid 'kill "$(cat kong-mesh-zone/kuma-cp.pid)" >/dev/null 2>&1 || true'
         - &konnect-mesh-remove-dirs rm -rf kong-mesh-zone mesh-terraform
         - &konnect-mesh-delete-cluster k3d cluster delete mesh-konnect-test
+        - &konnect-mesh-delete-minikube-zone1 minikube delete -p mesh-zone >/dev/null 2>&1 || true
+        - &konnect-mesh-delete-minikube-zone2 minikube delete -p mesh-zone-2 >/dev/null 2>&1 || true
     reset:
       commands:
         - *konnect-mesh-kill-pid
         - *konnect-mesh-remove-dirs
         - *konnect-mesh-delete-cluster
+        - *konnect-mesh-delete-minikube-zone1
+        - *konnect-mesh-delete-minikube-zone2
         - k3d cluster create --k3s-arg "--disable=traefik@server:*" mesh-konnect-test --wait
         - kubectl config use-context k3d-mesh-konnect-test
