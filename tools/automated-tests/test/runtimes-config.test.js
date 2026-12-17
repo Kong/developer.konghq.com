@@ -61,10 +61,11 @@ test("the konnect mesh runtime runs no setup command", async () => {
   assert.deepEqual(config.konnect.mesh.setup?.commands ?? [], []);
 });
 
-test("the konnect mesh runtime carries the three Terraform environment variables", async () => {
+test("the konnect mesh runtime carries the Terraform and minikube environment variables", async () => {
   const config = await runtimesConfig();
 
   assert.deepEqual(config.konnect.mesh.env, {
+    MINIKUBE_FORCE: "true",
     TF_CLI_ARGS_apply: "-auto-approve",
     TF_CLI_ARGS_destroy: "-auto-approve",
     TF_IN_AUTOMATION: "1",

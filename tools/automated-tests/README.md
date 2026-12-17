@@ -215,6 +215,10 @@ MESH_VERSION=3.0.0 PRODUCTS=mesh DEPLOYMENT_MODEL=konnect npm run run-tests
 
 `MESH_VERSION` overrides the version rendered into every Mesh page, so an unreleased Mesh version can be tested. It accepts a release (`3.0`) or a full version (`3.0.0`), matching `app/_data/products/mesh.yml`. It has to be set on the build step, because the harness scrapes the rendered site; setting it only on the test run changes nothing a page renders. Leave it unset to render the release marked `latest`. A value with no matching Mesh release fails the build rather than serving a page whose image tag and chart version cannot be pulled.
 
+```bash
+gh workflow run mesh-tests.yaml --repo Kong/developer.konghq.com -f mesh_version=3.0.0
+```
+
 #### Supported Env variables
 
 | Variable | Description | Required | Default Value |
