@@ -48,7 +48,7 @@ If the TCP server is unreachable, clients still get their responses and {{site.a
 
 Set [`config.host`](/ai-gateway/policies/tcp-log/reference/#schema--config-host) and [`config.port`](/ai-gateway/policies/tcp-log/reference/#schema--config-port) to the address of your TCP server.
 
-For a configuration that sends logs to a TCP server, see [Send logs to a TCP server](/ai-gateway/policies/tcp-log/examples/enable-tcp-log/).
+For an example, see [Send logs to a TCP server](/ai-gateway/policies/tcp-log/examples/enable-tcp-log/).
 
 ### Use TLS
 
@@ -62,8 +62,7 @@ For a configuration that connects over TLS and sends a server name, see [Send lo
 When the data plane doesn't trust the certificate, {{site.ai_gateway}} drops the log entries.
 Requests still succeed, and the data plane records `failed to perform TLS handshake` in its error log.
 
-The [`config.ssl_verify`](/ai-gateway/policies/tcp-log/reference/#schema--config-ssl-verify) parameter can't turn verification off by default.
-The [`tls_certificate_verify`](/ai-gateway/configuration/#tls-certificate-verify) property is `on` by default, and while it's on, {{site.ai_gateway}} rejects a configuration with `ssl_verify: false` on the data plane.
+While the [`tls_certificate_verify`](/ai-gateway/configuration/#tls-certificate-verify) property is `on` (the default), {{site.ai_gateway}} rejects a configuration with [`config.ssl_verify`](/ai-gateway/policies/tcp-log/reference/#schema--config-ssl-verify) set to `false` on the data plane.
 
 ## Process errors
 
@@ -86,7 +85,7 @@ Each entry also includes data that depends on what the request targeted:
 * For an [AI Consumer](/ai-gateway/entities/ai-consumer/), the entry has a `consumer` object.
 
 The `service` and `route` objects in a log entry describe objects that {{site.ai_gateway}} creates internally for each entity.
-Don't build alerts or parsers that depend on them.
+Don't build alerts or parsers that depend on these objects.
 
 ### Log format definitions
 
@@ -109,7 +108,8 @@ For details, see the [`untrusted_lua`](/ai-gateway/configuration/#untrusted-lua)
 
 ## Scopes
 
-Apply the TCP Log Policy globally to log all {{site.ai_gateway}} traffic, or attach it to an AI Model, an AI Agent, an AI MCP Server, or an AI Consumer to log that entity's traffic only.
+Apply the TCP Log Policy globally to log all {{site.ai_gateway}} traffic.
+Attach it to an AI Model, an AI Agent, an AI MCP Server, or an AI Consumer to log only that entity's traffic.
 For details about how scopes work, see [AI Policy scopes](/ai-gateway/entities/ai-policy/#ai-policy-scopes).
 
 * **Global scope:** the policy logs every request, including requests that {{site.ai_gateway}} rejects before they reach the upstream, such as authentication failures (`401`) and rate limit rejections (`429`).
