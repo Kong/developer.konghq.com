@@ -438,7 +438,7 @@ slug=page.slug %}
 
 ## WebSocket handshake error types {% new_in 3.14 %}
 
-{{site.base_gateway}} validates every WebSocket handshake against [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455) before it upgrades the connection. If a handshake fails that validation, `kong.websocket.handshake.error.count` is incremented once and the `error.type` attribute records the code for the first check that failed.
+{{site.base_gateway}} validates every WebSocket handshake against [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455) before it upgrades the connection. If a handshake fails that validation, {{site.base_gateway}} increments `kong.websocket.handshake.error.count` once. In that case, the `error.type` attribute records the code for the first check that failed.
 
 Only protocol validation failures are counted. If a plugin rejects the handshake before this validation runs, for example an authentication plugin, no code is recorded.
 
