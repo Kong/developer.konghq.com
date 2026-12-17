@@ -62,6 +62,8 @@ The Access Policy Engine doesn't evaluate the following:
 
 Those requests pass through without being checked against any rule, so plain consumer traffic on the same control plane keeps working.
 
+{% include /ai-gateway/access-policy-engine-deny-by-default.md %}
+
 ## How it works
 
 You control the Access Policy Engine entirely through access rules, and turning on the setting for a control plane starts enforcement.
@@ -77,12 +79,6 @@ To use it:
 Access rules belong to your {{site.konnect_short_name}} organization, so you write them once.
 Enforcement is per control plane: it applies only on the control planes where you turn it on.
 If you run production and staging as separate control planes and want the same rules in both, turn it on for each.
-
-{:.warning}
-> **Create your allow rules first**
->
-> A principal needs a matching allow rule, or the request is rejected.
-> If you turn on the Access Policy Engine before any rules exist, every request from a principal is rejected.
 
 ## Use cases
 
