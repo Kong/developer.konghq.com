@@ -49,8 +49,6 @@ related_resources:
     url: /how-to/protect-an-upstream-with-circuit-breaker/
   - text: Health checks and circuit breakers
     url: /gateway/traffic-control/health-checks-circuit-breakers/
-  - text: OpenTelemetry plugin
-    url: /plugins/opentelemetry/
   - text: Plugin priority
     url: /gateway/entities/plugin/#plugin-priority
 ---
@@ -240,49 +238,6 @@ The plugin ignores the following requests:
 Ignored requests don't count towards any circuits.
 
 ## Observability
-
-### Metrics
-
-The plugin records metrics through {{site.base_gateway}}'s metrics registry.
-Use the [OpenTelemetry plugin](/plugins/opentelemetry/) to export them.
-For a walkthrough that exports these metrics, see [Protect an unreliable upstream with the Circuit Breaker plugin](/how-to/protect-an-upstream-with-circuit-breaker/#export-circuit-breaker-metrics-with-opentelemetry).
-
-<!--vale off-->
-{% table %}
-columns:
-  - title: Metric
-    key: metric
-  - title: Type
-    key: type
-  - title: Description
-    key: description
-rows:
-  - metric: "`kong.circuit_breaker.state`"
-    type: Gauge
-    description: |
-      The state of a circuit.
-      One series exists for each state (`closed`, `open`, `half_open`).
-      The series for the current state is `1`, and the other two are `0`.
-  - metric: "`kong.circuit_breaker.policy.failure`"
-    type: Counter
-    description: "Requests that counted as a policy failure."
-  - metric: "`kong.circuit_breaker.latency.violation`"
-    type: Counter
-    description: "Requests that exceeded the latency threshold."
-  - metric: "`kong.circuit_breaker.open`"
-    type: Counter
-    description: "The number of times a circuit opened."
-  - metric: "`kong.circuit_breaker.recovery`"
-    type: Counter
-    description: "The number of times a circuit returned to closed."
-  - metric: "`kong.circuit_breaker.request.rejected`"
-    type: Counter
-    description: "Requests rejected while a circuit was open or the probe sample was full."
-{% endtable %}
-<!--vale on-->
-
-Each metric has the attributes `kong.circuit_breaker.circuit` (`policy` or `latency`) and `kong.plugin.id`.
-Metrics also carry `kong.service.name`, or `kong.route.name` when `config.identifier` is `route`.
 
 ### Logs
 
