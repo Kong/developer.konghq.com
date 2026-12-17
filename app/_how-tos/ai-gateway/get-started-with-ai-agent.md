@@ -90,13 +90,9 @@ faqs:
 
 ---
 
-## What you set up
+This guide puts {{site.ai_gateway}} on both sides of an A2A agent. An [AI Agent](/ai-gateway/entities/ai-agent/) receives A2A requests from clients at `/a2a` and forwards them to the agent. When the agent calls an LLM, the request goes to an [AI Model](/ai-gateway/entities/ai-model/) at `/llm`, which authenticates with OpenAI through an [AI Model Provider](/ai-gateway/entities/ai-model-provider/). The gateway holds the API key, so the agent never sees it.
 
-You route both directions of an A2A agent's traffic through {{site.ai_gateway}}:
-
-* An [AI Agent](/ai-gateway/entities/ai-agent/) proxies A2A requests from clients to the agent at `/a2a`.
-* An [AI Model](/ai-gateway/entities/ai-model/) and [AI Model Provider](/ai-gateway/entities/ai-model-provider/) route the agent's LLM calls to OpenAI at `/llm`. The gateway holds the API key, so the agent never sees it.
-
+<!-- vale off -->
 {% mermaid %}
 flowchart LR
   C[A2A client] -->|"message/send to /a2a"| AG
@@ -108,6 +104,7 @@ flowchart LR
   A -->|"LLM call to /llm/responses"| AM
   AM -->|"OpenAI credentials from the AI Model Provider"| O[OpenAI]
 {% endmermaid %}
+<!-- vale on -->
 
 {% include md/ai-gateway/v2/a2a-agent-gateway-llm.md %}
 
