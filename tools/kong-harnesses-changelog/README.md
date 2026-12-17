@@ -2,7 +2,7 @@
 
 Generates `app/_changelogs/kong-harnesses.json`, the data behind the [kong-harnesses changelog page](../../app/kong-harnesses/changelog.md), from the release-please `CHANGELOG.md` of the `Kong/kong-harnesses` repository.
 
-The [`generate-kong-harnesses-changelog`](../../.github/workflows/generate-kong-harnesses-changelog.yml) workflow runs the script on manual dispatch. It checks out the repository with the Kong docs GitHub App token (`GH_APP_KONG_DOCS_ID`), regenerates the JSON, and opens a pull request.
+The [`generate-kong-harnesses-changelog`](../../.github/workflows/generate-kong-harnesses-changelog.yml) workflow runs the script on manual dispatch, and on the `KONG_HARNESSES_RELEASED` `repository_dispatch` that the `Kong/kong-harnesses` release workflow sends after each release. It checks out the repository with the Kong docs GitHub App token (`GH_APP_KONG_DOCS_ID`), regenerates the JSON, and opens a pull request.
 
 You can also run the script by hand.
 
