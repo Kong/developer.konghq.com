@@ -11,9 +11,16 @@ products:
 works_on:
   - konnect
 
+min_version:
+  ai-gateway: '2.0'
+
 series:
   id: a2a-identity-2-0
   position: 1
+
+entities:
+  - ai-model
+  - ai-model-provider
 
 tags:
   - ai
@@ -25,9 +32,17 @@ tldr:
   q: How do I set up {{site.identity}} to authenticate AI Agent A2A traffic?
   a: |
     Create a {{site.identity}} auth server, scope, claim, and client. The client issues bearer tokens that an `openid-connect` AI Auth Strategy can validate to authenticate requests to an AI Agent.
+    You also route the agent's LLM calls through an [AI Model](/ai-gateway/entities/ai-model/), so the gateway holds the OpenAI key instead of the agent.
 
 tools:
   - konnect-api
+  - kongctl
+
+prereqs:
+  inline:
+    - title: OpenAI API key
+      include_content: md/ai-gateway/v2/prereqs/openai-kongctl
+      icon_url: /assets/icons/openai.svg
 
 related_resources:
   - text: "{{site.identity}}"
@@ -165,3 +180,5 @@ capture:
 <!--vale on-->
 
 You now have `$ISSUER_URL`, `$CLIENT_ID`, and `$CLIENT_SECRET` for an auth server scoped to the Kong Air Flight Booking Agent. Use these to create an AI Auth Strategy and secure the agent's A2A traffic.
+
+{% include md/ai-gateway/v2/a2a-agent-gateway-llm.md %}

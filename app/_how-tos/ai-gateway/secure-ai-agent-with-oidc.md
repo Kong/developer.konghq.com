@@ -36,21 +36,6 @@ tldr:
 tools:
   - kongctl
 
-prereqs:
-  inline:
-    - title: OpenAI API key
-      content: |
-        1. [Create an OpenAI account](https://auth.openai.com/create-account).
-        1. [Get an API key](https://platform.openai.com/api-keys).
-        1. Export your key:
-           ```bash
-           export OPENAI_API_KEY='YOUR_OPENAI_API_KEY'
-           ```
-      icon_url: /assets/icons/openai.svg
-    - title: A2A agent
-      include_content: md/ai-gateway/v2/prereqs/a2a-agent
-      icon_url: /assets/icons/ai.svg
-
 related_resources:
   - text: AI Agent entity
     url: /ai-gateway/entities/ai-agent/
@@ -89,7 +74,7 @@ faqs:
       Yes. [`access.acls`](/ai-gateway/entities/ai-agent/#access-control) on the AI Agent restricts which AI Consumers or AI Consumer Groups can reach it. The AI Auth Strategy authenticates the caller first, then ACLs decide whether that identity is allowed through.
 ---
 
-This how-to continues from [Set up a {{site.identity}} auth server for AI Agent authentication](/ai-gateway/set-up-kong-identity-for-a2a/). Complete that how-to first, you need its `$ISSUER_URL`, `$CLIENT_ID`, and `$CLIENT_SECRET` to create the AI Auth Strategy.
+This how-to continues from [Set up a {{site.identity}} auth server for AI Agent authentication](/ai-gateway/set-up-kong-identity-for-a2a/). Complete that how-to first. You need its `$ISSUER_URL`, `$CLIENT_ID`, and `$CLIENT_SECRET` to create the AI Auth Strategy, and the sample agent and AI Model it sets up.
 
 ## Create an AI Auth Strategy and AI Agent
 

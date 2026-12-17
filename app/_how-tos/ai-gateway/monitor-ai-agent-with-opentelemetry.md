@@ -15,6 +15,8 @@ min_version:
 entities:
   - ai-agent
   - ai-policy
+  - ai-model
+  - ai-model-provider
 
 tags:
   - ai
@@ -26,7 +28,7 @@ tags:
 tldr:
   q: How do I export OpenTelemetry traces and metrics for A2A agent traffic in {{site.ai_gateway}}?
   a: |
-    Attach an [OpenTelemetry Policy](/ai-gateway/policies/opentelemetry/) to an [AI Agent](/ai-gateway/entities/ai-agent/) entity to export distributed traces and OTLP metrics for A2A traffic to a collector.
+    Route the agent's LLM calls through an [AI Model](/ai-gateway/entities/ai-model/) so the gateway holds the OpenAI key instead of the agent, then attach an [OpenTelemetry Policy](/ai-gateway/policies/opentelemetry/) to an [AI Agent](/ai-gateway/entities/ai-agent/) entity to export distributed traces and OTLP metrics for A2A traffic to a collector.
     Configure `traces_endpoint` and `metrics.endpoint` on the Policy to send A2A span and metric data to your observability backend.
 
     This tutorial shows you how to create an AI Agent alongside an OpenTelemetry Policy using [kongctl](/kongctl/), send an A2A request, and validate both the resulting trace span and OTLP metrics in a local OpenTelemetry Collector.
@@ -42,18 +44,8 @@ prereqs:
       value: 1.0
   inline:
     - title: OpenAI API key
-      content: |
-        1. [Create an OpenAI account](https://auth.openai.com/create-account).
-        1. [Get an API key](https://platform.openai.com/api-keys).
-        1. Export your key:
-           ```bash
-           export OPENAI_API_KEY='OPENAI_API_KEY'
-           ```
+      include_content: md/ai-gateway/v2/prereqs/openai-kongctl
       icon_url: /assets/icons/openai.svg
-
-    - title: A2A agent
-      include_content: md/ai-gateway/v2/prereqs/a2a-agent
-      icon_url: /assets/icons/ai.svg
 
     - title: OpenTelemetry Collector
       include_content: md/ai-gateway/v2/prereqs/opentelemetry-collector
@@ -107,6 +99,8 @@ faqs:
       See [A2A metrics](/ai-gateway/ai-otel-metrics/#a2a-metrics) for the full reference.
 
 ---
+
+{% include md/ai-gateway/v2/a2a-agent-gateway-llm.md %}
 
 ## Create an AI Agent and OpenTelemetry Policy
 

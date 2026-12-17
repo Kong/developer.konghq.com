@@ -16,6 +16,8 @@ min_version:
 entities:
   - ai-agent
   - ai-policy
+  - ai-model
+  - ai-model-provider
 
 tags:
   - ai
@@ -25,7 +27,7 @@ tags:
 tldr:
   q: How do I limit the request body size for A2A traffic in {{site.ai_gateway}}?
   a: |
-    Attach a [Request Size Limiting Policy](/ai-gateway/policies/request-size-limiting/) to an [AI Agent](/ai-gateway/entities/ai-agent/).
+    Route the agent's LLM calls through an [AI Model](/ai-gateway/entities/ai-model/) so the gateway holds the OpenAI key instead of the agent, then attach a [Request Size Limiting Policy](/ai-gateway/policies/request-size-limiting/) to an [AI Agent](/ai-gateway/entities/ai-agent/).
     Requests with a body larger than the configured limit are rejected with a 413.
 
 tools:
@@ -34,17 +36,8 @@ tools:
 prereqs:
   inline:
     - title: OpenAI API key
-      content: |
-        1. [Create an OpenAI account](https://auth.openai.com/create-account).
-        1. [Get an API key](https://platform.openai.com/api-keys).
-        1. Export your key:
-           ```bash
-           export OPENAI_API_KEY='YOUR_OPENAI_API_KEY'
-           ```
+      include_content: md/ai-gateway/v2/prereqs/openai-kongctl
       icon_url: /assets/icons/openai.svg
-    - title: A2A agent
-      include_content: md/ai-gateway/v2/prereqs/a2a-agent
-      icon_url: /assets/icons/ai.svg
 
 related_resources:
   - text: AI Agent entity
@@ -81,6 +74,8 @@ faqs:
     a: |
       Yes. Set `global: true` on the Policy to apply it to every resource on your {{site.ai_gateway}} instead of listing it in each Agent's `policies` field.
 ---
+
+{% include md/ai-gateway/v2/a2a-agent-gateway-llm.md %}
 
 ## Create an AI Agent and Request Size Limiting Policy
 
