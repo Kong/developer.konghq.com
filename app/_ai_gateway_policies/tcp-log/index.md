@@ -62,7 +62,7 @@ For a configuration that connects over TLS and sends a server name, see [Send lo
 When the data plane doesn't trust the certificate, {{site.ai_gateway}} drops the log entries.
 Requests still succeed, and the data plane records `failed to perform TLS handshake` in its error log.
 
-While the [`tls_certificate_verify`](/ai-gateway/configuration/#tls-certificate-verify) property is `on` (the default), {{site.ai_gateway}} rejects a configuration with [`config.ssl_verify`](/ai-gateway/policies/tcp-log/reference/#schema--config-ssl-verify) set to `false` on the data plane.
+While the [`tls_certificate_verify`](/ai-gateway/configuration/#tls-certificate-verify) property is `on` (the default), {{site.ai_gateway}} rejects a configuration on the data plane that sets [`config.ssl_verify`](/ai-gateway/policies/tcp-log/reference/#schema--config-ssl-verify) to `false` while [`config.tls`](/ai-gateway/policies/tcp-log/reference/#schema--config-tls) is `true`.
 
 ## Process errors
 
@@ -79,8 +79,8 @@ Failures to deliver logs appear in this file. For example:
 
 Each entry also includes data that depends on what the request targeted:
 
-* For an [AI Model](/ai-gateway/entities/ai-model/), the `ai.proxy` object holds token usage and cost.
-* For an [AI MCP Server](/ai-gateway/entities/ai-mcp-server/), the entry has an `ai.mcp` object.
+* For an [AI Model](/ai-gateway/entities/ai-model/), the `ai.proxy` object holds token usage and cost when statistics logging is enabled on the AI Model.
+* For an [AI MCP Server](/ai-gateway/entities/ai-mcp-server/), the entry has an `ai.mcp` object when `log_statistics`, `log_audits`, or `log_payloads` is enabled on the AI MCP Server.
 * For an [AI Agent](/ai-gateway/entities/ai-agent/), the entry has an `ai.a2a` object when `config.logging.log_statistics` is enabled.
 * For an [AI Consumer](/ai-gateway/entities/ai-consumer/), the entry has a `consumer` object.
 
