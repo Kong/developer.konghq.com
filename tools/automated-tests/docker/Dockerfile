@@ -163,3 +163,14 @@ RUN ARCH=$(dpkg --print-architecture) && \
     unzip terraform.zip && \
     install -o root -g root -m 0755 terraform /usr/local/bin/terraform && \
     rm -rf terraform terraform.zip
+
+RUN ARCH=$(dpkg --print-architecture) && \
+    case "$ARCH" in \
+      amd64) CHECKSUM="d5cf561c71171152ff67d799f041ac0f65c235c87a1e9fc02a6a17b8226214d0" ;; \
+      arm64) CHECKSUM="32f95860fffbbc825be38d05888542f10d3d580fe4d138f4aad71339b8038fb1" ;; \
+      *) echo "Unsupported architecture: $ARCH" && exit 1 ;; \
+    esac && \
+    curl -fsSL -o minikube "https://storage.googleapis.com/minikube/releases/v1.37.0/minikube-linux-${ARCH}" && \
+    echo "$CHECKSUM  minikube" | sha256sum -c - && \
+    install -o root -g root -m 0755 minikube /usr/local/bin/minikube && \
+    rm minikube
