@@ -1,0 +1,288 @@
+{% assign aigw_release = site.data.ai_gateway_latest %}
+{% assign aigw_major_minor = aigw_release.release | remove: '.' %}
+{% assign aigw_repo = aigw_major_minor | prepend: 'ai-gateway-' %}
+{% assign aigw_gpg_key = site.data.products['ai-gateway'].public_keys[aigw_major_minor].gpg_key %}
+{% assign ubuntu_distro = aigw_release.distributions | where: "os", "Ubuntu" | first %}
+{% assign ubuntu_key = ubuntu_distro.version | remove: '.' | prepend: 'ubuntu' %}
+{% assign ubuntu_codename = site.data.support.packages[ubuntu_key].codename %}
+{% assign rhel_distro = aigw_release.distributions | where: "os", "RHEL" | first %}
+{% assign rhel_major = rhel_distro.version | split: '.' | first %}
+
+{% assign ubuntu_amd64_url = site.links.direct | append: '/' | append: aigw_repo | append: '/deb/ubuntu/pool/' | append: ubuntu_codename | append: '/main/k/ko/kong-ai-gateway_' | append: aigw_release.version | append: '/kong-ai-gateway_' | append: aigw_release.version | append: '_amd64.deb' %}
+{% assign ubuntu_arm64_url = site.links.direct | append: '/' | append: aigw_repo | append: '/deb/ubuntu/pool/' | append: ubuntu_codename | append: '/main/k/ko/kong-ai-gateway_' | append: aigw_release.version | append: '/kong-ai-gateway_' | append: aigw_release.version | append: '_arm64.deb' %}
+{% assign ubuntu_fips_url = site.links.direct | append: '/' | append: aigw_repo | append: '/deb/ubuntu/pool/' | append: ubuntu_codename | append: '/main/k/ko/kong-ai-gateway-fips-140-3_' | append: aigw_release.version | append: '/kong-ai-gateway-fips-140-3_' | append: aigw_release.version | append: '_amd64.deb' %}
+
+{% assign rhel_x86_url = site.links.direct | append: '/' | append: aigw_repo | append: '/rpm/el/' | append: rhel_major | append: '/x86_64/kong-ai-gateway-' | append: aigw_release.version | append: '.el' | append: rhel_major | append: '.x86_64.rpm' %}
+{% assign rhel_aarch64_url = site.links.direct | append: '/' | append: aigw_repo | append: '/rpm/el/' | append: rhel_major | append: '/aarch64/kong-ai-gateway-' | append: aigw_release.version | append: '.el' | append: rhel_major | append: '.aarch64.rpm' %}
+{% assign rhel_fips_url = site.links.direct | append: '/' | append: aigw_repo | append: '/rpm/el/' | append: rhel_major | append: '/x86_64/kong-ai-gateway-fips-140-3-' | append: aigw_release.version | append: '.el' | append: rhel_major | append: '.x86_64.rpm' %}
+
+{% capture ubuntu_tab %}
+Import the GPG key, add the {{site.ai_gateway}} package repository, and install the package:
+
+```bash
+curl -1sLf "{{ site.links.direct }}/{{ aigw_repo }}/gpg.{{ aigw_gpg_key }}.key" | gpg --dearmor | sudo tee /usr/share/keyrings/kong-{{ aigw_repo }}-archive-keyring.gpg > /dev/null
+curl -1sLf "{{ site.links.direct }}/{{ aigw_repo }}/config.deb.txt?distro=ubuntu&codename={{ ubuntu_codename }}" | sudo tee /etc/apt/sources.list.d/kong-{{ aigw_repo }}.list > /dev/null
+sudo apt-get update && sudo apt-get install -y kong-ai-gateway={{ aigw_release.version }}
+```
+
+{:.info}
+> {{site.ai_gateway_name}} {{aigw_release.release}} is packaged for Ubuntu {{ubuntu_distro.version}}. These commands assume you are running {{ubuntu_codename | capitalize}}. Replace it with your release. To check the name of your release, run `lsb_release -sc`.
+
+For a FIPS 140-3 compliant build, install `kong-ai-gateway-fips-140-3` instead, then [enable `fips = on`](/ai-gateway/fips-support/#configure-fips) in your configuration.
+{% endcapture %}
+
+{% capture rhel_tab %}
+Add the {{site.ai_gateway}} package repository, then install the package:
+
+```bash
+curl -1sLf "{{ site.links.direct }}/{{ aigw_repo }}/config.rpm.txt?distro=el&codename=$(rpm --eval '%{rhel}')" | sudo tee /etc/yum.repos.d/kong-{{ aigw_repo }}.repo
+sudo yum -q makecache -y --disablerepo='*' --enablerepo='kong-{{ aigw_repo }}'
+sudo yum install -y kong-ai-gateway-{{ aigw_release.version }}
+```
+
+For a FIPS 140-3 compliant build, install `kong-ai-gateway-fips-140-3` instead, then [enable `fips = on`](/ai-gateway/fips-support/#configure-fips) in your configuration.
+{% endcapture %}
+
+{% capture ubuntu_binaries_md %}
+[AMD64 {{ aigw_release.version }}]({{ ubuntu_amd64_url }})
+{% if ubuntu_distro.arm %}
+[ARM64 {{ aigw_release.version }}]({{ ubuntu_arm64_url }})
+{% endif %}
+{% if ubuntu_distro.fips %}
+[AMD64 - FIPS 140-3 {{ aigw_release.version }}]({{ ubuntu_fips_url }})
+{% endif %}
+{% endcapture %}
+
+{% capture ubuntu_binaries_html %}
+<div class="card card__highlighted">
+    <a href="{{ ubuntu_amd64_url | strip }}" class="flex w-full gap-4 p-5 justify-between no-icon" target="_blank" rel="noopener nofollow noreferrer">
+        <div class="flex flex-col gap-1">
+            <p class="text-primary text-sm">AMD64</p>
+            <p class="text-secondary text-xs">{{ aigw_release.version }}</p>
+        </div>
+        <div class="flex items-center"><div class="h-5 w-5">{% include_svg '/assets/icons/download.svg' %}</div></div>
+    </a>
+</div>
+{% if ubuntu_distro.arm %}
+<div class="card card__highlighted">
+    <a href="{{ ubuntu_arm64_url | strip }}" class="flex w-full gap-4 p-5 justify-between no-icon" target="_blank" rel="noopener nofollow noreferrer">
+        <div class="flex flex-col gap-1">
+            <p class="text-primary text-sm">ARM64</p>
+            <p class="text-secondary text-xs">{{ aigw_release.version }}</p>
+        </div>
+        <div class="flex items-center"><div class="h-5 w-5">{% include_svg '/assets/icons/download.svg' %}</div></div>
+    </a>
+</div>
+{% endif %}
+{% if ubuntu_distro.fips %}
+<div class="card card__highlighted">
+    <a href="{{ ubuntu_fips_url | strip }}" class="flex w-full gap-4 p-5 justify-between no-icon" target="_blank" rel="noopener nofollow noreferrer">
+        <div class="flex flex-col gap-1">
+            <p class="text-primary text-sm">AMD64 - FIPS 140-3</p>
+            <p class="text-secondary text-xs">{{ aigw_release.version }}</p>
+        </div>
+        <div class="flex items-center"><div class="h-5 w-5">{% include_svg '/assets/icons/download.svg' %}</div></div>
+    </a>
+</div>
+{% endif %}
+{% endcapture %}
+
+{% capture rhel_binaries_md %}
+[X86_64 {{ aigw_release.version }}]({{ rhel_x86_url }})
+{% if rhel_distro.arm %}
+[AARCH64 {{ aigw_release.version }}]({{ rhel_aarch64_url }})
+{% endif %}
+{% if rhel_distro.fips %}
+[X86_64 - FIPS 140-3 {{ aigw_release.version }}]({{ rhel_fips_url }})
+{% endif %}
+{% endcapture %}
+
+{% capture rhel_binaries_html %}
+<div class="card card__highlighted">
+    <a href="{{ rhel_x86_url | strip }}" class="flex w-full gap-4 p-5 justify-between no-icon" target="_blank" rel="noopener nofollow noreferrer">
+        <div class="flex flex-col gap-1">
+            <p class="text-primary text-sm">X86_64</p>
+            <p class="text-secondary text-xs">{{ aigw_release.version }}</p>
+        </div>
+        <div class="flex items-center"><div class="h-5 w-5">{% include_svg '/assets/icons/download.svg' %}</div></div>
+    </a>
+</div>
+{% if rhel_distro.arm %}
+<div class="card card__highlighted">
+    <a href="{{ rhel_aarch64_url | strip }}" class="flex w-full gap-4 p-5 justify-between no-icon" target="_blank" rel="noopener nofollow noreferrer">
+        <div class="flex flex-col gap-1">
+            <p class="text-primary text-sm">AARCH64</p>
+            <p class="text-secondary text-xs">{{ aigw_release.version }}</p>
+        </div>
+        <div class="flex items-center"><div class="h-5 w-5">{% include_svg '/assets/icons/download.svg' %}</div></div>
+    </a>
+</div>
+{% endif %}
+{% if rhel_distro.fips %}
+<div class="card card__highlighted">
+    <a href="{{ rhel_fips_url | strip }}" class="flex w-full gap-4 p-5 justify-between no-icon" target="_blank" rel="noopener nofollow noreferrer">
+        <div class="flex flex-col gap-1">
+            <p class="text-primary text-sm">X86_64 - FIPS 140-3</p>
+            <p class="text-secondary text-xs">{{ aigw_release.version }}</p>
+        </div>
+        <div class="flex items-center"><div class="h-5 w-5">{% include_svg '/assets/icons/download.svg' %}</div></div>
+    </a>
+</div>
+{% endif %}
+{% endcapture %}
+
+{% capture hybrid_docker_tab %}
+To run {{site.ai_gateway_name}} as a data plane connected to a {{site.konnect_short_name}}-hosted {{site.ai_gateway}}, start the container with `KONG_ROLE=data_plane` and the connection details from your {{site.ai_gateway}}'s overview page in {{site.konnect_short_name}}:
+
+```bash
+docker run -d --name kong-ai-gateway-dp \
+  -p 8000:8000 -p 8443:8443 \
+  -e KONG_ROLE=data_plane \
+  -e KONG_DATABASE=off \
+  -e KONG_KONNECT_MODE=on \
+  -e KONG_CLUSTER_MTLS=pki \
+  -e KONG_CLUSTER_CONTROL_PLANE=<configuration-endpoint>:443 \
+  -e KONG_CLUSTER_SERVER_NAME=<configuration-endpoint> \
+  -e KONG_CLUSTER_TELEMETRY_ENDPOINT=<telemetry-endpoint>:443 \
+  -e KONG_CLUSTER_TELEMETRY_SERVER_NAME=<telemetry-endpoint> \
+  -e KONG_LUA_SSL_TRUSTED_CERTIFICATE=system \
+  -e KONG_CLUSTER_CERT="$(cat tls.crt)" \
+  -e KONG_CLUSTER_CERT_KEY="$(cat key.crt)" \
+  kong/kong-ai-gateway:{{ aigw_release.version }}
+```
+
+Replace `<configuration-endpoint>` and `<telemetry-endpoint>` with your {{site.ai_gateway}}'s configuration and telemetry endpoints, and register `tls.crt` as an [AI Data Plane Certificate](/ai-gateway/entities/ai-data-plane-certificate/) before starting the container.
+{% endcapture %}
+
+{% if page.output_format == 'markdown' %}
+## Linux
+
+{{site.ai_gateway_name}} is distributed as `.deb` and `.rpm` packages.
+
+{% navtabs "aigw-install-os" %}
+{% navtab "Ubuntu" %}
+{% include install/ai-gateway/linux.html packages=ubuntu_tab binaries_md=ubuntu_binaries_md %}
+{% endnavtab %}
+{% navtab "Red Hat" %}
+{% include install/ai-gateway/linux.html packages=rhel_tab binaries_md=rhel_binaries_md %}
+{% endnavtab %}
+{% endnavtabs %}
+
+## Docker
+
+{{site.ai_gateway_name}} is available as a Docker image on [Docker Hub](https://hub.docker.com/r/kong/kong-ai-gateway).
+
+### Hybrid mode
+
+{{ hybrid_docker_tab }}
+
+### On-prem
+
+- [Install {{site.ai_gateway_name}} 2.x on-prem using Docker Compose](/ai-gateway/install/docker/) walks through a complete Postgres-backed deployment.
+
+### Distroless image
+
+For a minimal runtime with no shell or package manager, pull the distroless variant instead, for example `kong/kong-ai-gateway:{{ aigw_release.version }}-distroless` (or `{{ aigw_release.version }}-distroless-fips-140-3` for the FIPS build).
+
+- [Browse all tags on Docker Hub](https://hub.docker.com/r/kong/kong-ai-gateway/tags)
+
+## Kubernetes
+
+Deploy {{site.ai_gateway_name}} on Kubernetes with {{site.operator_product_name}}, which manages the data plane through the `AIGatewayDataPlane` CRD.
+
+- [Install {{site.operator_product_name}} for {{site.ai_gateway_name}} with a {{site.konnect_short_name}} control plane](/operator/get-started/ai-gateway/install/?deployment=konnect)
+- [Install {{site.operator_product_name}} for {{site.ai_gateway_name}} with an on-prem control plane](/operator/get-started/ai-gateway/install/?deployment=on-prem)
+{% else %}
+<div class="flex flex-col gap-5 p-5 shadow-primary bg-secondary rounded-md heading-section">
+    <div class="flex gap-2 items-center">
+        {% include_svg '/assets/icons/third-party/linux.svg' %}
+        {% include anchor_heading.html tag="h2" id="linux" text="Linux" %}
+    </div>
+
+    {% html_tag type="p" css_classes="text-secondary" %}
+{{site.ai_gateway_name}} is distributed as `.deb` and `.rpm` packages.
+    {% endhtml_tag %}
+
+    <div class="flex flex-col">
+        {% navtabs "aigw-install-os" %}
+        {% navtab "Ubuntu" %}
+{% include install/ai-gateway/linux.html packages=ubuntu_tab binaries_html=ubuntu_binaries_html %}
+        {% endnavtab %}
+        {% navtab "Red Hat" %}
+{% include install/ai-gateway/linux.html packages=rhel_tab binaries_html=rhel_binaries_html %}
+        {% endnavtab %}
+        {% endnavtabs %}
+    </div>
+</div>
+
+<div class="flex flex-col gap-5 p-5 shadow-primary bg-secondary rounded-md heading-section">
+    <div class="flex gap-2 items-center">
+        {% include_svg '/assets/icons/third-party/docker.svg' %}
+        {% include anchor_heading.html tag="h2" id="docker" text="Docker" %}
+    </div>
+
+    <div class="flex flex-col gap-2">
+        {% html_tag type="p" css_classes="text-secondary" %}
+{{site.ai_gateway_name}} is available as a Docker image on [Docker Hub](https://hub.docker.com/r/kong/kong-ai-gateway).
+        {% endhtml_tag %}
+    </div>
+
+    <div class="border-t border-primary"></div>
+
+    <div class="flex flex-col gap-2">
+        {% include anchor_heading.html tag="h3" id="hybrid-mode" class="font-semibold text-base leading-6" text="Hybrid mode" %}
+
+        {% html_tag type="p" css_classes="text-secondary" %}
+{{ hybrid_docker_tab }}
+        {% endhtml_tag %}
+    </div>
+
+    <div class="border-t border-primary"></div>
+
+    <div class="flex flex-col gap-2">
+        {% include anchor_heading.html tag="h3" id="on-prem" class="font-semibold text-base leading-6" text="On-prem" %}
+
+        <a href="/ai-gateway/install/docker/" class="flex w-full p-5 gap-4 rounded-md shadow-primary text-sm text-primary font-semibold bg-terciary items-center justify-between hover:no-underline hover:bg-primary">
+            Install {{site.ai_gateway_name}} 2.x on-prem using Docker Compose
+            <span class="flex text-terciary h-5 w-5">&rarr;</span>
+        </a>
+    </div>
+
+    <div class="border-t border-primary"></div>
+
+    <div class="flex flex-col gap-2">
+        {% include anchor_heading.html tag="h3" id="distroless-image" class="font-semibold text-base leading-6" text="Distroless image" %}
+
+        {% html_tag type="p" css_classes="text-secondary" %}
+For a minimal runtime with no shell or package manager, pull the distroless variant instead, for example `kong/kong-ai-gateway:{{ aigw_release.version }}-distroless` (or `{{ aigw_release.version }}-distroless-fips-140-3` for the FIPS build).
+        {% endhtml_tag %}
+
+        <a href="https://hub.docker.com/r/kong/kong-ai-gateway/tags" class="flex w-full p-5 gap-4 rounded-md shadow-primary text-sm text-primary font-semibold bg-terciary items-center justify-between hover:no-underline hover:bg-primary no-icon" rel="noopener nofollow noreferrer" target="_blank">
+            Browse all tags on Docker Hub
+            <span class="flex text-terciary h-5 w-5">&rarr;</span>
+        </a>
+    </div>
+</div>
+
+<div class="flex flex-col gap-5 p-5 shadow-primary bg-secondary rounded-md heading-section">
+    <div class="flex gap-2 items-center">
+        {% include_svg '/assets/icons/third-party/kubernetes.svg' %}
+        {% include anchor_heading.html tag="h2" id="kubernetes" text="Kubernetes" %}
+    </div>
+
+    <div class="flex flex-col gap-2">
+        {% html_tag type="p" css_classes="text-secondary" %}
+Deploy {{site.ai_gateway_name}} on Kubernetes with {{site.operator_product_name}}, which manages the data plane through the `AIGatewayDataPlane` CRD.
+        {% endhtml_tag %}
+
+        <a href="/operator/get-started/ai-gateway/install/?deployment=konnect" class="flex w-full p-5 gap-4 rounded-md shadow-primary text-sm text-primary font-semibold bg-terciary items-center justify-between hover:no-underline hover:bg-primary">
+            Install {{site.operator_product_name}} for {{site.ai_gateway_name}} with a {{site.konnect_short_name}} control plane
+            <span class="flex text-terciary h-5 w-5">&rarr;</span>
+        </a>
+        <a href="/operator/get-started/ai-gateway/install/?deployment=on-prem" class="flex w-full p-5 gap-4 rounded-md shadow-primary text-sm text-primary font-semibold bg-terciary items-center justify-between hover:no-underline hover:bg-primary">
+            Install {{site.operator_product_name}} for {{site.ai_gateway_name}} with an on-prem control plane
+            <span class="flex text-terciary h-5 w-5">&rarr;</span>
+        </a>
+    </div>
+</div>
+{% endif %}

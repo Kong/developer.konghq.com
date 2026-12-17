@@ -1,0 +1,35 @@
+{% if page.output_format == 'markdown' %}
+### Package manager
+
+{{ include.packages }}
+
+### Binary Download
+
+{{ include.binaries_md }}
+
+> **Warning:** For FIPS-compliant environments, you must also [enable `fips = on` in your Kong configuration file](/ai-gateway/fips-support/#configure-fips).
+{% else %}
+<div class="flex flex-col gap-5">
+    <div class="flex flex-col gap-4">
+        <h3 class="font-semibold text-base leading-6">Package manager</h3>
+
+{{ include.packages | markdownify }}
+    </div>
+
+    <div class="border-t border-primary"></div>
+
+    <div class="flex flex-col gap-2">
+        <h3 class="font-semibold text-base leading-6">Binary Download</h3>
+
+        <div class="grid md:grid-cols-2 gap-4">
+{{ include.binaries_html }}
+        </div>
+
+        <blockquote class="warning">
+          <span>
+            For FIPS-compliant environments, you must also <a href="/ai-gateway/fips-support/#configure-fips" class="underline hover:no-underline" target="_blank" rel="noopener noreferrer">enable <code>fips = on</code> in your Kong configuration file</a>.
+          </span>
+        </blockquote>
+    </div>
+</div>
+{% endif %}
