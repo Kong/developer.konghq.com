@@ -286,7 +286,7 @@ providers:
         model_example: 'n/a'
         min_version: '2.0'
         note:
-          content: 'Assistants API requires header `OpenAI-Beta: assistants=v2`. Responses API requires `config.azure_api_version` set to `"preview"`.'
+          content: 'Assistants API requires header `OpenAI-Beta: assistants=v2`. Responses API requests don''t include the target''s dated `api_version`.'
       audio_speech:
         supported: true
         streaming: false
@@ -343,6 +343,108 @@ providers:
       provider_specific: []
       statistics_logging:
         - 'No statistics logging for assistants, batch, or audio APIs'
+
+  - name: Microsoft Foundry
+    url_patterns:
+      - 'https://{foundry_resource}.services.ai.azure.com/openai/v1/{capability_path}'
+      - 'https://{foundry_resource}.services.ai.azure.com/anthropic/v1/{capability_path}'
+    min_version: '2.0'
+    capabilities:
+      generate:
+        supported: true
+        streaming: true
+        paths:
+          - '/chat/completions'
+        upstream_path: '`/openai/v1/chat/completions` or `/anthropic/v1/messages`'
+        model_example: 'gpt-4.1'
+        min_version: '2.0'
+        note:
+          content: 'Requests to Claude models use the Anthropic API at `/anthropic/v1/messages`. Set `foundry_path_prefix` to `/anthropic/v1` on the AI Model target.'
+      embeddings:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      files:
+        supported: true
+        streaming: false
+        upstream_path: '`/openai/v1/files`'
+        model_example: 'n/a'
+        min_version: '2.0'
+        note:
+          content: 'Not yet verified end to end with Microsoft Foundry.'
+      batches:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      skills:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      agentic:
+        supported: true
+        streaming: false
+        paths:
+          - '/responses'
+        upstream_path: '`/openai/v1/responses`'
+        model_example: 'gpt-4.1'
+        min_version: '2.0'
+        note:
+          content: 'Supports the Responses API only. The Assistants API isn''t supported.'
+      audio_speech:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      audio_transcription:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      audio_translation:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      image:
+        supported: true
+        streaming: false
+        upstream_path: '`/openai/v1/images/generations` and `/openai/v1/images/edits`'
+        model_example: 'gpt-image-1'
+        min_version: '2.0'
+      video:
+        supported: true
+        streaming: false
+        upstream_path: '`/openai/v1/video/generations/jobs`'
+        model_example: 'sora-2'
+        min_version: '2.0'
+        note:
+          content: 'Not yet verified end to end with Microsoft Foundry.'
+      realtime:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      rerank:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+      decisions:
+        supported: false
+        streaming: false
+        model_example: ''
+        min_version: ''
+    native_formats:
+      - llm_format: 'anthropic'
+        supported_apis:
+          - '/v1/messages'
+    limitations:
+      provider_specific:
+        - 'Does not support embeddings'
+      statistics_logging: []
 
   - name: Baseten
     url_patterns:
