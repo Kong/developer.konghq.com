@@ -454,7 +454,7 @@ When several overrides cover a request, an **Unlimited** override removes the li
 Otherwise, the limit is the highest of the budget's limit and any **Raise the limit to** values, plus all **Add to the limit** amounts.
 For example, a budget with a $400 limit and two overrides, one that raises the limit to $1,000 and one that adds $100, has a limit of $1,100 for the requests that both overrides cover.
 
-When an override changes the limit, {{site.ai_cost_management}} checks the budget's [notification rule](#notification-rules) against the new limit right away.
+When an override changes the limit, {{site.ai_cost_management}} checks the budget's [notification rule](#notification-rules) against the new limit immediately.
 
 An override never lowers a limit.
 To give a user a lower limit, create a separate blocking budget scoped to that user.
@@ -624,7 +624,6 @@ rows:
   - field: "`effective`"
     description: |
       The limit that applies once the [overrides](#budget-overrides) that cover all of the budget's spend are combined, and the spend left under it.
-      `limit` and `remaining` keep the budget's own limit.
       The value is `null` when the overrides that apply depend on who made each request, for example an override for one group on a pooled budget.
   - field: "`projected`"
     description: |
