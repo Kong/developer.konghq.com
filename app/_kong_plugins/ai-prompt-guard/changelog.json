@@ -83,6 +83,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where the plugin did not inspect the prompt in some request\nbodies, so `allow_patterns` and `deny_patterns` rules did not apply to the prompt\nthat the upstream service received.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.9.0.0": [
     {
       "message": "Fixed an issue where the *ai-prompt-guard* plugin could fail when handling requests with multiple models.",

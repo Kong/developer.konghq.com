@@ -110,6 +110,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where Kong Gateway did not send an SNI to the OPA server. Kong Gateway now sends the `opa_host` value as the SNI when it is a hostname. When `ssl_verify` is `true`, the OPA server's certificate must include `opa_host`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.2.1.0": [
     {
       "message": "This plugin can now handle custom messages from the OPA server.",
