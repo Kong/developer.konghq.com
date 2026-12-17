@@ -85,20 +85,17 @@
                 <div :class="{ 'hidden': areFiltersOpen }">
                     <ais-hits v-show="hits.length > 0">
                         <template v-slot:item="{ item }">
-                            <div class="flex hover:bg-hover-component/100 hover:first:rounded-t-md hover:last:rounded-b-md  border-b border-primary">
-                                <a :href="getPath(item.url)" class="py-4 px-5 w-full text-primary flex justify-between hover:no-underline items-center gap-2">
-                                    <div class="flex flex-col gap-1 w-full">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-primary font-bold text-base tracking-[-.01em]">{{ item.title }}</span>
-                                            <div class="flex flex-wrap gap-2" v-if="item.products && item.products.length > 0">
-                                                <ProductIcon v-for="product in item.products" :name="product" />
-                                            </div>
-                                        </div>
-                                        <p class="text-sm line-clamp-1">
-                                            {{ item.description }}
-                                        </p>
-                                    </div>
-                                </a>
+                            <div class="relative flex flex-col gap-3 md:flex-row md:items-start md:gap-2 py-4 px-5 hover:bg-hover-component/100 hover:first:rounded-t-md hover:last:rounded-b-md  border-b border-primary">
+                                <div class="flex flex-col gap-1 w-full min-w-0">
+                                    <a :href="getPath(item.url)" class="text-primary font-bold text-base tracking-[-.01em] hover:no-underline after:absolute after:inset-0">{{ item.title }}</a>
+                                    <p class="text-sm line-clamp-1">
+                                        {{ item.description }}
+                                    </p>
+                                </div>
+                                <div class="relative z-10 pointer-events-none flex flex-wrap items-center md:justify-end gap-2 shrink-0" v-if="isAgentReady(item) || (item.products && item.products.length > 0)">
+                                    <AgentPromptBadge v-if="isAgentReady(item)" :url="getPathname(item.url)" :title="item.title" class="pointer-events-auto" />
+                                    <ProductIcon v-for="product in item.products" :name="product" />
+                                </div>
                             </div>
                         </template>
                     </ais-hits>
@@ -126,6 +123,7 @@ import AisProductsFilter from './components/AisProductsFilter.vue';
 import AisPluginsFilter from './components/AisPluginsFilter.vue';
 import MobileDrawer from './components/MobileDrawer.vue'
 import ProductIcon from './components/ProductIcon.vue';
+import AgentPromptBadge from './components/AgentPromptBadge.vue';
 
 import 'instantsearch.css/themes/reset.css';
 
@@ -147,7 +145,8 @@ export default {
         AisProductsFilter,
         AisPluginsFilter,
         MobileDrawer,
-        ProductIcon
+        ProductIcon,
+        AgentPromptBadge
     },
     data() {
         return {
@@ -160,6 +159,7 @@ export default {
             searchParameters: '',
             filters,
             areFiltersOpen: false,
+            agentUrls: new Set(),
         };
     },
     mounted() {
@@ -167,12 +167,21 @@ export default {
         if (contentType !== undefined && contentType.dataset.contentType) {
             this.searchParameters = `content_type:${contentType.dataset.contentType}`;
         }
+        if (contentType && contentType.dataset.agentUrls) {
+            this.agentUrls = new Set(JSON.parse(contentType.dataset.agentUrls).map((url) => url.replace(/\/$/, '')));
+        }
     },
     methods: {
         getPath(url) {
             const urlObj = new URL(url);
 
             return `${urlObj.pathname}${urlObj.hash}`;
+        },
+        getPathname(url) {
+            return new URL(url).pathname;
+        },
+        isAgentReady(item) {
+            return this.agentUrls.has(this.getPathname(item.url).replace(/\/$/, ''));
         },
         getProductName(slug) {
             const product = this.filters.products.find((p) => p.value === slug);
