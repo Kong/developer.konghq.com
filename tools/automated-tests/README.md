@@ -203,9 +203,7 @@ Requirements and behavior:
 
 `DEPLOYMENT_MODEL='konnect' PRODUCTS='ai-gateway' npm run run-tests`
 
-#### Run the Mesh pilot
-
-The Mesh how-tos are annotated in a pilot only: the on-prem Universal series and three Konnect API how-tos (a Universal zone, a Kubernetes zone, and a Terraform deployment). Mesh is testable in product mode only, so `mesh` is not in the full scan's product list and a scheduled run never picks up an unannotated Mesh page or the frozen `app/_how-tos/mesh/v2/` snapshot.
+#### Run Mesh tests
 
 ```bash
 MESH_VERSION=3.0.0 CONTENT_TYPE=how_to make run
@@ -216,10 +214,6 @@ MESH_VERSION=3.0.0 PRODUCTS=mesh DEPLOYMENT_MODEL=konnect npm run run-tests
 ```
 
 `MESH_VERSION` overrides the version rendered into every Mesh page, so an unreleased Mesh version can be tested. It accepts a release (`3.0`) or a full version (`3.0.0`), matching `app/_data/products/mesh.yml`. It has to be set on the build step, because the harness scrapes the rendered site; setting it only on the test run changes nothing a page renders. Leave it unset to render the release marked `latest`. A value with no matching Mesh release fails the build rather than serving a page whose image tag and chart version cannot be pulled.
-
-An on-prem Mesh run needs no Kong Gateway license, because the pilot's self-managed control plane does not consume one. Its runtime block in `config/runtimes.yaml` runs no setup command; each page starts its own control plane. The reset and cleanup remove the pilot's three containers, its Docker network and its working directory.
-
-The Konnect Mesh run covers `connect-universal-zone-to-konnect-api`, `connect-kubernetes-zone-to-konnect-api`, and `deploy-mesh-using-terraform-and-konnect`. It needs `TESTS_KONNECT_TOKEN` (the token must belong to a dedicated docs test org; the pages create and delete real Konnect resources). Its `konnect.mesh` runtime block runs no setup command, sets `TF_CLI_ARGS_apply=-auto-approve`, `TF_CLI_ARGS_destroy=-auto-approve`, and `TF_IN_AUTOMATION=1` for Terraform, and resets local state only: it kills any leftover `kuma-cp`, removes the `kong-mesh-zone` and `mesh-terraform` working directories, and recreates the k3d cluster `mesh-konnect-test`. It makes no Konnect API call; each page's cleanup section deletes the control plane, the system account, and the zone it created. The UI pages, `deploy-mesh-scoped-zone-proxies`, and the scenarios series keep `automated_tests: false`.
 
 #### Supported Env variables
 
