@@ -23,6 +23,7 @@ sections:
         url: /dedicated-cloud-gateways/reference/#ai-gateway-2-0-on-dedicated-cloud-gateways
       - path: /ai-gateway/architecture/
       - path: /ai-access-management/
+      - path: /ai-access-management/agents/
       - title: "{{site.ai_gateway}} capabilities"
         description: Learn about the core capabilities of {{site.ai_gateway}}.
         url: /ai-gateway/#ai-gateway-capabilities
@@ -89,6 +90,7 @@ sections:
       - path: /ai-management/
       - path: /ai-management/roles-and-permissions/
       - path: /ai-management/observability/
+      - path: /ai-observability/
   - title: "{{site.ai_gateway}} providers"
     items:
       - path: /ai-gateway/ai-providers/**/*
@@ -146,6 +148,7 @@ sections:
     items:
       - path: /ai-gateway/ai-gateway-v2-concepts/
       - path: /ai-access-management/concepts/
+      - path: /ai-access-management/virtual-keys/
       - path: /ai-gateway/access-policy-engine/
       - path: /ai-gateway/configuration/
       - path: /ai-gateway/budget-status/

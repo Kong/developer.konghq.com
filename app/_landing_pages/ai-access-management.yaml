@@ -1,7 +1,7 @@
 metadata:
   title: "Access management"
   content_type: landing_page
-  description: "Control who can use models and MCP servers in {{site.ai_gateway}} with users, groups, identity providers, Token Vault, and virtual keys."
+  description: "Control who can use models and MCP servers in {{site.ai_gateway}} with users, agents, groups, identity providers, Token Vault, and virtual keys."
   permalink: /ai-access-management/
   products:
     - ai-gateway
@@ -38,7 +38,7 @@ rows:
 
                 - type: unordered_list
                   items:
-                    - Add users that call {{site.ai_gateway}}.
+                    - Add the users and agents that call {{site.ai_gateway}}.
                     - Apply rules and spend limits to many callers at once with groups.
                     - Let users sign in with your existing identity provider.
                     - Keep provider credentials out of your apps with Token Vault and virtual keys.
@@ -62,13 +62,24 @@ rows:
       - blocks:
         - type: card
           config:
+            title: Agents
+            description: |
+              Software systems that call {{site.ai_gateway}} with their own identity, credentials, and access rules.
+            icon: /assets/icons/ai.svg
+            cta:
+              text: Learn about agents
+              url: /ai-access-management/agents/
+              align: end
+      - blocks:
+        - type: card
+          config:
             title: Groups
             description: |
-              Set rules once for a collection of users.
+              Set rules once for a collection of users and agents.
             icon: /assets/icons/group.svg
             cta:
               text: Learn about groups
-              url: /ai-access-management/concepts/#groups
+              url: /identity/groups/
               align: end
       - blocks:
         - type: card
@@ -101,7 +112,7 @@ rows:
             icon: /assets/icons/key.svg
             cta:
               text: Learn about virtual keys
-              url: /ai-access-management/concepts/#virtual-keys
+              url: /ai-access-management/virtual-keys/
               align: end
 
   - header:
@@ -114,13 +125,15 @@ rows:
           config:
             title: Who can call {{site.ai_gateway}}
             description: |
-              Add users, organize them into groups, connect an identity provider for sign-in, and set rules for which models and MCP tools each group can use.
+              Add users and agents, organize them into groups, connect an identity provider for sign-in, and set rules for which models and MCP tools each group can use.
             icon: /assets/icons/team.svg
             ctas:
               - text: Users
                 url: /ai-access-management/concepts/#users
+              - text: Agents
+                url: /ai-access-management/agents/
               - text: Groups
-                url: /ai-access-management/concepts/#groups
+                url: /identity/groups/
               - text: Identity providers
                 url: /ai-access-management/concepts/#identity-providers
               - text: Access Policy Engine
@@ -134,7 +147,7 @@ rows:
             icon: /assets/icons/lock.svg
             ctas:
               - text: Virtual keys
-                url: /ai-access-management/concepts/#virtual-keys
+                url: /ai-access-management/virtual-keys/
               - text: Token Vault
                 url: /identity/token-vault/
               - text: Authenticate to a GitHub MCP server with Token Vault and Okta

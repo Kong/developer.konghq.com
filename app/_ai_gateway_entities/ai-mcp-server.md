@@ -50,6 +50,8 @@ related_resources:
     url: /ai-gateway/aggregate-mcp-tools/
   - text: Catalog MCP servers
     url: /catalog/mcp-servers/
+  - text: AI Management roles and permissions
+    url: /ai-management/roles-and-permissions/
 faqs:
   - q: What happens if a client requests an unsupported protocol revision?
     a: |
@@ -131,6 +133,13 @@ faqs:
     a: |
       Set [`config.certificates`](#schema-aigateway-mcpserver-config-certificates) for mTLS, or [`config.ca_certificates`](#schema-aigateway-mcpserver-config-ca-certificates) for a private CA.
       See [Upstream TLS](/ai-gateway/mcp-servers/upstream-authentication-and-tls/#upstream-tls).
+
+  - q: Can I create an AI MCP Server without the Admin role?
+    a: |
+      No, creating an AI MCP Server requires the [Admin role](/konnect-platform/teams-and-roles/#ai-gateways) on the {{site.ai_gateway}}. 
+      However, you can request one in the {{site.konnect_short_name}} UI by clicking **Request an MCP server**.
+      Pick a server from the library, or click **Request a server that isn't listed** and enter the URL of a remote MCP server.
+      You don't need credentials for the server. You can also explain what the platform team needs to evaluate the request in the **Why you need it** field.
 ---
 
 ## What is an AI MCP Server?
@@ -194,7 +203,15 @@ AI MCP Servers can be created and managed through the:
 * {{site.ai_gateway}} API: `/v1/ai-gateways/{aiGatewayId}/mcp-servers`
 * [kongctl](/kongctl/)
 
+{% include md/ai-gateway/v2/view-declarative-config.md entity="AI MCP Server" %}
+
 For configuration examples and step-by-step setup instructions, see [Set up an AI MCP Server](#set-up-an-ai-mcp-server).
+
+What you can do with AI MCP Servers in {{site.konnect_short_name}} depends on your [AI Management role](/ai-management/roles-and-permissions/#mcp-servers):
+
+* Org Admins create, edit, and delete AI MCP Servers.
+* Team Managers and Individual Users can view AI MCP Servers and their tools, and request new ones with **Request an MCP server**. On an AI MCP Server's page, the **Connect** section has an example request. To call the AI MCP Server with your own key, see [Use a virtual key](/ai-access-management/virtual-keys/#use-a-virtual-key).
+* When [access rules](/ai-gateway/policies/access-policy-engine/) deny a Team Manager or Individual User an AI MCP Server, the **MCP Servers** page shows a lock icon next to it, and the user can [request access](/ai-management/roles-and-permissions/#request-access-to-an-ai-model-or-ai-mcp-server).
 
 After you've created an MCP server, you can [add it to {{site.konnect_catalog}}](/catalog/mcp-servers/).
 {{site.konnect_catalog}} gives you a single place to see every MCP server across your organization, so you don't have to track each one down in a separate tool to know what it does or how to connect to it.
@@ -308,6 +325,14 @@ rows:
     mode: "`upstream-server`"
 {% endtable %}
 <!-- vale on -->
+
+In the {{site.konnect_short_name}} UI, the **New** dropdown menu on the **MCP Servers** page has two options:
+
+* **MCP server** creates a server that clients connect to. Its **Connection** sets the mode: **Passthrough** for `passthrough-listener`, **Interface** for `listener`, and **From API** for `conversion-listener`.
+* **Tool source** creates a server that provides tools to an **Interface** server. Its **Source** sets the mode: **MCP server** for `upstream-server`, and **API** for `conversion-only`.
+
+When you create a **Passthrough** server or an **MCP server** tool source, you can click **Browse library** next to the **Upstream URL** field to connect a third-party MCP server.
+{{site.konnect_short_name}} fills in the display name and the upstream URL, and you can change both afterwards.
 
 {:.info}
 > `allowed_versions` and `cache` only apply to `listener` and `conversion-listener` modes. `passthrough-listener` keeps the base server configuration and doesn't accept either field; `upstream-server` instead accepts `upstream_protocol_version`. See [MCP versions](#mcp-versions).

@@ -15,11 +15,13 @@ breadcrumbs:
 description: "Store third-party credentials with {{site.identity}} Token Vault"
 
 api_specs:
-    - konnect/kong-identity
+    - konnect/kong-identity-principals
 
 related_resources:
   - text: Get started with the {{site.identity}} Token Vault
     url: /how-to/get-started-with-token-vault/
+  - text: "{{site.identity}} Token Vault credentials"
+    url: /identity/token-vault/credentials/
   - text: Authenticate to a GitHub MCP server with Token Vault and Okta
     url: /ai-gateway/use-token-vault-with-github-mcp-server/
   - text: Principals
@@ -79,9 +81,9 @@ rows:
 The following diagram shows how a request flows from a principal to a third-party credential provider through the {{site.identity}} Token Vault:
 
 1. A principal (your users, agents, and applications) sends a request through {{site.ai_gateway}}.
-1. {{site.ai_gateway}} routes the request to an MCP server with a Token Vault provider attached for outbound authentication.
+1. {{site.ai_gateway}} routes the request to an MCP server or a Model Provider with a Token Vault provider attached for outbound authentication.
 1. Token Vault verifies the caller's token with the trusted IdP, using the token's issuer (`iss`) and subject (`sub`) to identify the principal.
-1. Token Vault releases the matching credential for the credential provider, such as GitHub or Slack. If the principal doesn't have a credential for that provider yet, {{site.ai_gateway}} returns an enrollment URL so they can connect their account first. See [Credential enrollment](#credential-enrollment).
+1. Token Vault releases the matching credential for the credential provider, such as GitHub or Slack. If the principal doesn't have a credential for that provider yet, {{site.ai_gateway}} returns an enrollment URL so they can connect their account first. The URL is a link for the MCP servers that support the [URL elicitation mode](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation) and text for other clients. See [Credential enrollment](/identity/token-vault/credentials/#credential-enrollment).
 
 The IdP token only identifies the principal. It never becomes the stored credential.
 
@@ -138,15 +140,17 @@ You attach policies to the {{site.ai_gateway}}, which is where you scope and enf
 
 1. Receives a caller's Okta-issued token.
 1. Presents it to Token Vault to request a credential for a specific provider.
-1. After it gets one back, it injects the credential into the actual outbound request to the third-party service (for example, as a header, for providers that support it).
+1. After it gets one back, it injects the credential into the actual outbound request to the third-party service.
+
+By default, {{site.ai_gateway}} sends the credential in an `Authorization: Bearer` header. To use a different header or a query parameter, set [`config.upstream.auth.token_vault.credential.outbound`](/ai-gateway/entities/ai-mcp-server/#schema-aigateway-mcpserver-config-upstream) on the AI MCP Server.
 
 ## Directory
 
 The [{{site.identity}} directory](/identity/principals/) is the tenant boundary that scopes identities and access in Token Vault. To use Token Vault, you activate it in your directory with the `vault_enabled` flag.
 
 The directory is also the encryption boundary for Token Vault.
-After you enable Token Vault on your directory, register a public vault key on it (`POST /v2/directories/{directoryId}/vault/keys`).
-The vault key protects the credentials you store. See [Credential storage and encryption](#credential-storage-and-encryption).
+After you enable Token Vault on your directory, register a public vault key on it by sending a `POST` request to the [`createVaultKey` endpoint](/api/konnect/kong-identity-principals/v2/#/operations/createVaultKey).
+The vault key protects the credentials you store. See [Credential storage and encryption](/identity/token-vault/credentials/#credential-storage-and-encryption).
 Trusted IdPs, providers, and credentials are all scoped to the directory, so no other directory can access them.
 
 ## Trusted IdP
@@ -166,7 +170,7 @@ Users don't need to exist in {{site.identity}} beforehand. Token Vault supports 
 To enable JIT provisioning in the {{site.konnect_short_name}} UI, go to **AI** > **Access Management** > **Identity Providers**, then create a new IdP or edit an existing one, and enable **Automatic user provisioning**.
 
 
-To add a trusted IdP, send a `POST` request to the `/v2/directories/{directoryId}/trusted-idps` endpoint. The `issuer_url` must be unique within the directory, so a `POST` reusing an existing issuer returns a `409`. The comparison ignores case and trailing slashes, so `https://example.com/` and `https://EXAMPLE.com` count as the same issuer. The request accepts the following body parameters:
+To add a trusted IdP, send a `POST` request to the [`createTrustedIdp` endpoint](/api/konnect/kong-identity-principals/v2/#/operations/createTrustedIdp) endpoint. The `issuer_url` must be unique within the directory, so a `POST` reusing an existing issuer returns a `409`. The comparison ignores case and trailing slashes, so `https://example.com/` and `https://EXAMPLE.com` count as the same issuer. The request accepts the following body parameters:
 
 <!--vale off-->
 {% table %}
@@ -204,15 +208,16 @@ rows:
       The token claim that identifies the user. Defaults to `sub`.
 {% endtable %}
 
-`PUT` on `/v2/directories/{directoryId}/trusted-idps/{trustedIdpId}` replaces the whole configuration, so omitted fields reset to their defaults. Use `PATCH` to change individual fields.
+A `PUT` on the [`updateTrustedIdp` endpoint](/api/konnect/kong-identity-principals/v2/#/operations/updateTrustedIdp) replaces the whole configuration, so omitted fields reset to their defaults. Use [`PATCH`](/api/konnect/kong-identity-principals/v2/#/operations/patchTrustedIdp) to change individual fields.
 <!--vale on-->
 
 ## Providers
 
 You connect third-party services by adding a provider to the {{site.identity}} Token Vault. This lets an organization centralize identities and shared connections in one place, instead of configuring each service separately in every agent or client.
 
-{{site.identity}} provides templates to bind external services. The template supplies the third-party service's secret type, default OAuth endpoints, default scopes, and credential placement. 
-To list the templates and their defaults, send a `GET` request to `/v2/credential-provider-templates`. You create a provider by sending a `POST` request to the `/v2/directories/{directoryId}/vault/providers` endpoint with the following fields:
+{{site.identity}} provides templates to bind external services. The template supplies the third-party service's secret type, default OAuth endpoints, default scopes, and the credential placements the service supports.
+
+To list the templates and their defaults, send a `GET` request to the [`listCredentialProviderTemplates` endpoint](/api/konnect/kong-identity-principals/v2/#/operations/listCredentialProviderTemplates). You create a provider by sending a `POST` request to the [`createVaultProvider` endpoint](/api/konnect/kong-identity-principals/v2/#/operations/createVaultProvider) with the following fields:
 
 * `template_name`: The provider template to bind, listed in the following table.
 * `name`: The custom name for this provider. Use it to tell apart several providers built from the same template. Must be unique in the directory, and match `^[a-zA-Z0-9_-]+$`.
@@ -251,12 +256,12 @@ rows:
       * `datadog` (requires PKCE)
       * `miro` (requires PKCE)
     param: |
-      None. Don't send a `client_id`: set `dcr_enabled` (it defaults to `true` for templates that ship a registration endpoint, such as `datadog` and `miro`), and Token Vault registers the client with the provider on first use.
+      None. Don't send a `client_id`: set `dcr_enabled` (it defaults to `true` for templates that ship a registration endpoint, such as `datadog` and `miro`), and {{site.ai_gateway}} registers the client with the provider on first use.
   - provider: "OAuth authorization code provider that isn't in the catalog"
     value: "`custom-oauth`"
     param: |
       `client_id`, `client_secret`, `authorization_endpoint`, and `token_endpoint`.
-  - provider: "Provider that authenticates with a pre-issued API key or token in a header"
+  - provider: "Provider that authenticates with a pre-issued API key or token in a header or query parameter"
     value: "`static_secret`"
     param: |
       None. You store the secret as a credential after creating the provider. `client_id` and `client_secret` aren't allowed.
@@ -266,116 +271,7 @@ rows:
 
 ## Credentials
 
-The {{site.identity}} Token Vault protects the credential, the actual secret (a token or a key) for connecting to a provider. 
-The credential is encrypted at rest in Token Vault. See [Credential storage and encryption](#credential-storage-and-encryption).
-
-The credentials can be personal or shared across the organization. You define this with the `credential_type` field on the provider:
-
-* `user` sets a personal credential, enrolled by each user.
-* `shared` sets a credential shared across the directory, managed by an admin.
-
-The allowed values and default depend on the provider's secret type:
-
-<!--vale off-->
-{% table %}
-columns:
-  - title: Secret type
-    key: type
-  - title: Default `credential_type`
-    key: default
-  - title: Allowed values
-    key: allowed
-rows:
-  - type: "`authorization_code`"
-    default: "`user`"
-    allowed: "`user`, `shared` (an admin enrolls the shared credential)"
-  - type: "`static_secret`"
-    default: "`shared`"
-    allowed: "`shared` only"
-{% endtable %}
-<!--vale on-->
-
-### Credential storage and encryption
-
-Token Vault encrypts every credential before storing it, using a key that you control. Each directory has its own vault key, so one directory can't read another directory's credentials.
-
-The following table shows what encrypts what, and what can access each key:
-
-<!--vale off-->
-{% table %}
-columns:
-  - title: Key
-    key: key
-  - title: What it does
-    key: does
-  - title: What has access
-    key: access
-rows:
-  - key: "**Credential key**"
-    does: |
-      Generated by Token Vault for each credential. Encrypts that credential's value.
-    access: |
-      Token Vault stores it only in encrypted form, protected by your vault key.
-  - key: "**Vault key (public)**"
-    does: |
-      You register it on the directory. Protects the credential keys.
-    access: |
-      {{site.identity}} stores it, but can't use it to decrypt anything.
-  - key: "**Vault key (private)**"
-    does: |
-      Unlocks a credential so it can be released.
-    access: |
-      Only {{site.ai_gateway_name}}. It never leaves {{site.ai_gateway_name}}.
-{% endtable %}
-<!--vale on-->
-
-You need to register a vault key because it makes you the owner of the encryption: without the private key, Kong can't read your credentials. Token Vault doesn't store any credential until you register one.
-
-A credential's value never comes back through any API. Read endpoints only return metadata (IDs, timestamps, status). Only the {{site.ai_gateway}} receives a credential, to use in outbound calls.
-
-### OAuth-based credential lifecycle
-
-A credential moves through the following stages, depending on the action a user performs:
-
-1. **Enrollment**: When no credentials exist yet, the first-time flow returns an enrollment URL instead of a token.
-1. **Creation**: At creation, {{site.identity}} stores the credential in Token Vault. For `static_secret` providers, you generate the secret in the third-party service and store it in Token Vault yourself. For OAuth-based providers, the OAuth consent flow creates the credential and stores it automatically.
-1. **Refresh**: For OAuth-based providers, Token Vault refreshes credentials automatically before they expire (see the provider's `refresh_buffer_seconds`), with locking, to prevent concurrent requests from consuming a refresh token. If a refresh fails while the stored token is still valid, Token Vault keeps releasing the stored token.
-1. **Deletion/Revocation**: You can revoke credentials independently of the provider itself. Admins can list and delete a user's credentials with the `/v2/directories/{directoryId}/principals/{principalId}/vault-credentials` endpoints. Deleting a credential doesn't delete the provider, but the user must re-enroll before an agent can call that provider on their behalf again.
-
-Token Vault never exposes the credentials to the API that created them: it releases them to the {{site.ai_gateway}} for outbound calls without making the credentials accessible from any read endpoint.
-
-
-## Credential enrollment
-
-Credential enrollment is a one-time process where a user grants {{site.identity}} permission to act on their behalf with a third-party service. 
-During enrollment, Token Vault creates the credential for the first time.
-
-When you configure a provider (for example, GitHub), Token Vault registers it as a service it knows how to talk to. It doesn't mean any user has actually authorized anything yet, since there are still no credentials to hand back for Token Vault. The enrollment process follows these steps:
-
-1. When a request comes in from the agent, Token Vault returns an enrollment URL, valid for 10 minutes, to open the third-party service's OAuth consent screen. The screen lists exactly the scopes the provider requested (for example, `repo` on GitHub).
-1. When the user approves, the third-party service redirects back to the {{site.ai_gateway}}'s `/_vault/callback` endpoint and sends an authorization code. The `token-vault-callback-handler` policy serves this endpoint.
-1. Token Vault exchanges the authorization code for the third-party service's access token and refresh token. This exchange happens only between Token Vault and the third-party service, not through the agent.
-1. Token Vault writes a new credential row for the access token, encrypted with your directory's vault key and stored for that user and provider. This is the credential that Token Vault releases to the {{site.ai_gateway}} on every future request.
-
-Enrollment happens once per user and per provider, not per organization.
-If a second user wants to use GitHub with an agent, they need to go through enrollment, and get their own credentials stored in Token Vault. What is shared across the organization is the provider configuration (Client ID, scopes, endpoints).
-
-For providers that support dynamic client registration (DCR), such as `atlassian-rovo`, you don't need to create an app in the provider's console: Token Vault registers the OAuth client with the provider at first use.
-
-### Shared credential enrollment
-
-A shared credential means one credential for the whole directory, managed by an admin instead of per user. A shared authorization code provider is an OAuth provider with `credential_type` you set to `shared`. Authorization code providers default to `user`, so you must set `credential_type: shared` explicitly when you [add the provider](/how-to/get-started-with-token-vault/#add-a-provider).
-
-Then, enroll the shared credential:
-
-1. An admin enrolls once on behalf of the directory: send a `POST` request to the `/v2/directories/{directoryId}/vault/providers/{providerId}/credentials` endpoint without a `secret`. The request fails if you send one.
-1. Token Vault creates a `pending` credential and returns an `enrollment_url`.
-1. The admin opens that URL and completes the provider's OAuth consent.
-1. The credential becomes `active` and Token Vault releases it to any authorized caller.
-
-To re-enroll the shared account at any time, send a `GET` request to the `/v2/directories/{directoryId}/vault/providers/{providerId}/credentials/{credentialId}` endpoint. Each `GET` by credential ID returns a fresh `enrollment_url`, whether the credential is `pending` or `active`. The list endpoint never returns the `enrollment_url`.
-
-To remove the shared credential, send a `DELETE` request to the same endpoint. The provider stays in place, but Token Vault has nothing to release until an admin enrolls again.
+The {{site.identity}} Token Vault stores the credentials that providers use to connect to third-party services. For details on credential types, encryption, enrollment, static secrets, and credential management, see [Token Vault credentials](/identity/token-vault/credentials/).
 
 ## Set up Token Vault
 
@@ -386,187 +282,17 @@ To set up Token Vault:
 1. Add your first provider (see [Get started with the {{site.identity}} Token Vault](/how-to/get-started-with-token-vault/)).
 1. [Register a vault key](/how-to/get-started-with-token-vault/#register-a-vault-key) to start using the provider.
 
-To disable a provider without deleting it, for example as a kill switch, send a `PATCH` request to `/v2/directories/{directoryId}/vault/providers/{providerId}` with `enabled: false`.
+To disable a provider without deleting it, for example as a kill switch, send a `PATCH` request to the [`updateVaultProvider` endpoint](/api/konnect/kong-identity-principals/v2/#/operations/updateVaultProvider) with `enabled: false`.
 
-A `PUT` on the same endpoint also sets `enabled` to `false` if you omit it.
+A [`PUT`](/api/konnect/kong-identity-principals/v2/#/operations/replaceVaultProvider) on the same endpoint also sets `enabled` to `false` if you omit it.
 
-## Static secret
-
-A provider built on the `static_secret` template doesn't run an OAuth flow. The setup steps are the following:
-
-1. You generate the credential yourself in the third-party service, for example an API key or a personal access token.
-1. You store the credential on the provider.
-
-The static credential belongs to the directory instead of to an individual principal. A `static_secret` provider only accepts `credential_type` set to `shared`.
-
-
-### Store a static secret
-
-To store a static secret:
-
-1. Make sure the directory has a [vault key](#credential-storage-and-encryption). {{site.identity}} rejects a request to store a static secret with a `400` until you register one.
-2. Create the provider: For `static_secret`, send only:
-  * `template_name`
-  * `name`
-  * Optionally `credential_type` and `base_url`.
-  
-{{site.identity}} rejects `client_id` and `client_secret` with a `400` for this template:
-
-<!--vale off-->
-{% konnect_api_request %}
-url: /v2/directories/$DIRECTORY_ID/vault/providers
-status_code: 201
-method: POST
-headers:
-  - 'Content-Type: application/json'
-body:
-  template_name: static_secret
-  name: internal-api
-  credential_type: shared
-capture:
-  - variable: PROVIDER_ID
-    jq: ".id"
-{% endkonnect_api_request %}
-<!--vale on-->
-
-The request accepts the following body parameters:
-
-<!--vale off-->
-{% table %}
-columns:
-  - title: Parameter
-    key: param
-  - title: Required
-    key: required
-  - title: Description
-    key: description
-rows:
-  - param: "`template_name`"
-    required: Yes
-    description: |
-      Set to `static_secret` for a provider that authenticates with a pre-issued credential.
-  - param: "`name`"
-    required: Yes
-    description: |
-      Your name for this provider. Use it to tell apart several providers built from the same template.
-  - param: "`credential_type`"
-    required: No
-    description: |
-      Must be `shared` for `static_secret` providers, and defaults to `shared`. A shared credential is released to any authorized caller instead of being enrolled per principal.
-  - param: "`base_url`"
-    required: No
-    description: |
-      Overrides the base URL that the template supplies.
-{% endtable %}
-<!--vale on-->
-
-3. Store the credential on that provider by sending a `POST` request to the `/v2/directories/{directoryId}/vault/providers/{providerId}/credentials` endpoint.
-   {{site.identity}} encrypts the value at rest and never returns it from any read endpoint:
-
-<!--vale off-->
-{% konnect_api_request %}
-url: /v2/directories/$DIRECTORY_ID/vault/providers/$PROVIDER_ID/credentials
-status_code: 201
-method: POST
-headers:
-  - 'Content-Type: application/json'
-body:
-  secret: $STATIC_SECRET
-capture:
-  - variable: CREDENTIAL_ID
-    jq: ".id"
-{% endkonnect_api_request %}
-<!--vale on-->
-
-A shared provider can hold one default credential and any number of credentials with a `selector`. 
-A second credential without a selector returns a `409`. To rotate the secret, update the existing credential instead of creating another one.
-
-### Select a shared credential per principal
-
-To release different shared credentials to different callers, for example one API key per team, add a `selector` and a `priority` to the credential:
-
-<!--vale off-->
-{% konnect_api_request %}
-url: /v2/directories/$DIRECTORY_ID/vault/providers/$PROVIDER_ID/credentials
-status_code: 201
-method: POST
-headers:
-  - 'Content-Type: application/json'
-body:
-  secret: $TEAM_SECRET
-  selector: 'principal.groups.exists(g, g.id == "$GROUP_ID")'
-  priority: 10
-{% endkonnect_api_request %}
-<!--vale on-->
-
-* `selector` is a CEL expression (up to 1,024 characters) that decides which callers get this credential. Token Vault checks it against the principal making the request. It can use either:
-
-* `principal.id`
-* `principal.display_name`
-* `principal.groups`
-* `principal.metadata`
-
-`principal.groups` lists the groups the principal belongs to, directly or through a nested team. Each item is an object with an `id` key and a `type` key (`group` or `team`).
-To check whether the caller belongs to a group, compare against each group's id: `principal.groups.exists(g, g.id == "<group-id>")`. Writing "<group-id>" in principal.groups doesn't work and is rejected.
-* `priority` is required with a selector, and not allowed without one. Each priority must be unique on the provider, otherwise the request returns a `409`.
-
-When the {{site.ai_gateway_name}} requests a credential, Token Vault evaluates the selectors in ascending priority order and releases the first match. 
-If no selector matches, it releases the default credential. If a selector fails to evaluate, the request fails instead of falling back to the next credential.
-
-## Manage credentials
-
-{% navtabs "manage static secret" %}
-{% navtab "Check stored credentials" %}
-
-To list the credential metadata for a provider, send a `GET` request to the same endpoint. The response contains the credential metadata (ID, `selector`, `priority`, `status`, and timestamps), never the value:
-
-<!--vale off-->
-{% konnect_api_request %}
-url: /v2/directories/$DIRECTORY_ID/vault/providers/$PROVIDER_ID/credentials
-status_code: 200
-method: GET
-{% endkonnect_api_request %}
-<!--vale on-->
-{% endnavtab %}
-{% navtab "Rotate the secret" %}
-
-To replace the stored value, send a `PUT` request to the `/v2/directories/{directoryId}/vault/providers/{providerId}/credentials/{credentialId}` endpoint. This operation only updates an existing credential, and returns a `404` when the credential doesn't exist for this provider. The response contains the updated credential metadata, never the value:
-
-<!--vale off-->
-{% konnect_api_request %}
-url: /v2/directories/$DIRECTORY_ID/vault/providers/$PROVIDER_ID/credentials/$CREDENTIAL_ID
-status_code: 200
-method: PUT
-headers:
-  - 'Content-Type: application/json'
-body:
-  secret: $NEW_STATIC_SECRET
-{% endkonnect_api_request %}
-<!--vale on-->
-
-{% endnavtab %}
-{% navtab "Delete the secret" %}
-
-To remove the stored credential, send a `DELETE` request to the same endpoint:
-
-<!--vale off-->
-{% konnect_api_request %}
-url: /v2/directories/$DIRECTORY_ID/vault/providers/$PROVIDER_ID/credentials/$CREDENTIAL_ID
-status_code: 204
-method: DELETE
-{% endkonnect_api_request %}
-<!--vale on-->
-
-{% endnavtab %}
-
-{% endnavtabs %}
 
 ## Limitations
 
 The following limitations apply to Token Vault:
 
 * **Policy enforcement:** Token Vault isn't a policy enforcement point, only {{site.ai_gateway_name}} can enforce policies. Token Vault doesn't handle authorization logic.
-* **Customer-managed encryption key:** You register a public key on the directory (`POST /v2/directories/{directoryId}/vault/keys`) to encrypt Token Vault data. The key must be a PEM-encoded RSA (≥2048-bit) or EC (≥256-bit) key. The matching private key stays on the {{site.ai_gateway_name}}, so Kong can't decrypt stored credentials. A directory can hold up to 5 vault keys for rotation.
+* **Customer-managed encryption key:** You register a public key on the directory by sending a `POST` request to the [`createVaultKey` endpoint](/api/konnect/kong-identity-principals/v2/#/operations/createVaultKey) to encrypt Token Vault data. The key must be a PEM-encoded RSA (≥2048-bit) or EC (≥256-bit) key. The matching private key stays on the {{site.ai_gateway_name}}, so Kong can't decrypt stored credentials. A directory can hold up to 5 vault keys for rotation.
 * **{{site.konnect_short_name}} only:** Token Vault isn't available for self-hosted/on-prem deployments. 
 * **Unique issuer per trusted IdP:** Within a directory, each trusted IdP must have a distinct `issuer_url`.
 * **No vault purge:** You can't disable Token Vault and delete all of its data in one step. Delete providers and credentials individually, or delete the directory.
