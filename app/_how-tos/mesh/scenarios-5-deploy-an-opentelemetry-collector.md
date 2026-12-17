@@ -142,6 +142,7 @@ prereqs:
            helm repo add grafana https://grafana.github.io/helm-charts
            helm repo update
            ```
+           {: data-test-prereq="block" }
 
         1. Create the Tempo values file:
 
@@ -157,6 +158,7 @@ prereqs:
                      endpoint: 0.0.0.0:4318
            EOF
            ```
+           {: data-test-prereq="block" }
 
         1. Install Tempo:
 
@@ -165,6 +167,7 @@ prereqs:
              --namespace mesh-observability --create-namespace \
              -f values-tempo.yaml
            ```
+           {: data-test-prereq="block" }
 
         1. Wait for Tempo to be ready:
 
@@ -172,6 +175,7 @@ prereqs:
            kubectl wait -n mesh-observability --for=condition=ready pod \
              -l app.kubernetes.io/name=tempo --timeout=120s
            ```
+           {: data-test-prereq="block" }
       icon_url: /assets/icons/third-party/grafana.svg
     - title: Loki
       content: |
@@ -183,6 +187,7 @@ prereqs:
            helm repo add grafana https://grafana.github.io/helm-charts
            helm repo update
            ```
+           {: data-test-prereq="block" }
 
         1. Create the Loki values file:
 
@@ -218,6 +223,7 @@ prereqs:
              enabled: false
            EOF
            ```
+           {: data-test-prereq="block" }
 
         1. Install Loki:
 
@@ -226,6 +232,7 @@ prereqs:
              --namespace mesh-observability --create-namespace \
              -f values-loki.yaml
            ```
+           {: data-test-prereq="block" }
       icon_url: /assets/icons/third-party/grafana.svg
     - title: Prometheus
       content: |
@@ -237,6 +244,7 @@ prereqs:
            helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
            helm repo update
            ```
+           {: data-test-prereq="block" }
 
         1. Create the Prometheus values file:
 
@@ -248,6 +256,7 @@ prereqs:
                  - targets: ['otel-collector.mesh-observability:8889']
            EOF
            ```
+           {: data-test-prereq="block" }
 
         1. Install Prometheus:
 
@@ -256,6 +265,7 @@ prereqs:
              --namespace mesh-observability --create-namespace \
              -f values-prometheus.yaml
            ```
+           {: data-test-prereq="block" }
 
         For the scrape jobs for proxy and control plane metrics, see [Prometheus scrape jobs](/mesh/observe-mesh-traffic-in-practice/#prometheus-scrape-jobs).
       icon_url: /assets/icons/prometheus.svg
@@ -284,12 +294,14 @@ To learn more about how observability policies share one collector, read [MeshOp
    ```sh
    kubectl create namespace mesh-observability --dry-run=client -o yaml | kubectl apply -f -
    ```
+   {: data-test-step="block" }
 
 1. Disable sidecar injection in the `mesh-observability` namespace, so the collector runs outside the mesh:
 
    ```sh
    kubectl label namespace mesh-observability kuma.io/sidecar-injection=disabled --overwrite
    ```
+   {: data-test-step="block" }
 
    The collector must run without a sidecar.
    `kuma-dp` exports telemetry as plaintext.
@@ -352,6 +364,7 @@ To learn more about how observability policies share one collector, read [MeshOp
              exporters: [otlphttp/loki, debug]
    EOF
    ```
+   {: data-test-step="block" }
 
    The collector configuration defines three pipelines: traces, metrics, and logs.
    Each pipeline runs a memory limiter, a batch processor, and a debug exporter that shows telemetry flowing during testing.
@@ -430,6 +443,7 @@ To learn more about how observability policies share one collector, read [MeshOp
          targetPort: prometheus
    EOF
    ```
+   {: data-test-step="block" }
 
    `hostPort: 4317` publishes the collector on each node's IP.
 
@@ -438,6 +452,7 @@ To learn more about how observability policies share one collector, read [MeshOp
    ```sh
    kubectl rollout status daemonset/otel-collector -n mesh-observability --timeout=180s
    ```
+   {: data-test-step="block" }
 
 ## Name the collector with MeshOpenTelemetryBackend
 
@@ -459,6 +474,7 @@ metadata:
 spec: {}
 EOF
 ```
+{: data-test-step="block" }
 
 With an empty spec, each sidecar sends to port 4317 on its own node's IP, where the `DaemonSet`'s `hostPort` publishes the collector.
 For more information, see [Configure the collector connection](/mesh/meshopentelemetrybackend/#configure-the-collector-connection).
@@ -541,6 +557,7 @@ spec:
                   value: "%KUMA_DESTINATION_SERVICE%"
 EOF
 ```
+{: data-test-step="block" }
 
 {:.info}
 > The `MeshTrace` policy samples 100% of traces, so you see traces during testing.
@@ -552,11 +569,19 @@ When a `backendRef` matches no `MeshOpenTelemetryBackend`, the control plane sti
 The `BackendRefsResolved` status condition shows whether a policy's references resolved.
 Check the condition on each policy:
 
-```sh
-for p in meshmetric/all-metrics meshtrace/all-traces meshaccesslog/all-access-logs; do
-  kubectl get "$p" -n {{site.mesh_namespace}} -o jsonpath='{.metadata.name}{"\t"}{.status.conditions[?(@.type=="BackendRefsResolved")].reason}{"\n"}'
-done
-```
+{% validation custom-command %}
+command: |
+  for p in meshmetric/all-metrics meshtrace/all-traces meshaccesslog/all-access-logs; do
+    kubectl get "$p" -n {{site.mesh_namespace}} -o jsonpath='{.metadata.name}{"\t"}{.status.conditions[?(@.type=="BackendRefsResolved")].reason}{"\n"}'
+  done
+expected:
+  return_code: 0
+  message: |-
+    all-metrics	AllBackendRefsResolved
+    all-traces	AllBackendRefsResolved
+    all-access-logs	AllBackendRefsResolved
+render_output: false
+{% endvalidation %}
 
 The output shows `AllBackendRefsResolved` for each policy:
 
@@ -571,10 +596,16 @@ all-access-logs	AllBackendRefsResolved
 
 1. Send a request from `flight-control` to `check-in-api`, which the Kong Air `MeshTrafficPermission` allows:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/flight-control -- \
-     wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/flight-control -- \
+       wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 0
+     message: check-in-api
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The response is the name of the `check-in-api` Pod that served the request:
 
@@ -588,6 +619,7 @@ all-access-logs	AllBackendRefsResolved
    ```sh
    kubectl logs -n mesh-observability -l app=otel-collector --tail=40 | grep -E 'Traces|Metrics|Logs'
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
    With the `debug` exporter at `verbosity: basic`, the collector logs one line per batch for each signal.
    `Metrics` lines flow continuously from Envoy stats.

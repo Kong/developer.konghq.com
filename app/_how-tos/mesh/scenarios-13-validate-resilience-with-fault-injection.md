@@ -105,10 +105,15 @@ To learn more about what this guide does, read the following reference pages:
 
 Check that `flight-control` can call `check-in-api` before you inject a fault, so you can tell an injected fault apart from a permission denial or a broken deployment:
 
-```sh
-kubectl exec -n kong-air-production deploy/flight-control -- \
-  wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-```
+{% validation custom-command %}
+command: |
+  kubectl exec -n kong-air-production deploy/flight-control -- \
+    wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+expected:
+  return_code: 0
+  message: check-in-api
+render_output: false
+{% endvalidation %}
 
 The command returns immediately and prints the name of the Pod that responded.
 
@@ -142,13 +147,20 @@ The command returns immediately and prints the name of the Pod that responded.
                  percentage: 100
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Call `check-in-api` from `flight-control`, and print the response status:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/flight-control -- \
-     wget -S -q -T 5 -O /dev/null http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/flight-control -- \
+       wget -S -q -T 5 -O /dev/null http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 1
+     message: 503 Service Unavailable
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The `check-in-api` sidecar returns `503` before the request reaches the application, so `wget` reports a failure:
 
@@ -166,6 +178,7 @@ The command returns immediately and prints the name of the Pod that responded.
    ```sh
    kubectl delete meshfaultinjection test-check-in-api-abort -n kong-air-production
    ```
+   {: data-test-step="block" }
 
 ## Add latency
 
@@ -197,13 +210,20 @@ The command returns immediately and prints the name of the Pod that responded.
                  percentage: 100
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Call `check-in-api` from `flight-control`, with a `wget` timeout longer than the delay:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/flight-control -- \
-     wget -q -T 15 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/flight-control -- \
+       wget -q -T 15 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 1
+     message: 504 Gateway Timeout
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    After about 5 seconds, the `flight-control` sidecar ends the request:
 
@@ -219,6 +239,7 @@ The command returns immediately and prints the name of the Pod that responded.
    ```sh
    kubectl delete meshfaultinjection test-check-in-api-latency -n kong-air-production
    ```
+   {: data-test-step="block" }
 
 ## Slow down responses
 
@@ -229,6 +250,7 @@ The command returns immediately and prints the name of the Pod that responded.
    kubectl exec -n kong-air-production deploy/check-in-api -c check-in-api -- \
      sh -c 'head -c 3072 /dev/urandom > /tmp/manifest.bin'
    ```
+   {: data-test-step="block" }
 
 1. Create a `MeshFaultInjection` that limits each `check-in-api` response to `flight-control` to 1 kbps.
    Unlike a delay, it forwards the request right away and slows the response body on its way back:
@@ -259,6 +281,7 @@ The command returns immediately and prints the name of the Pod that responded.
                  percentage: 100
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Download the file from `flight-control`, and print the time before and after the download:
 
@@ -266,6 +289,7 @@ The command returns immediately and prints the name of the Pod that responded.
    kubectl exec -n kong-air-production deploy/flight-control -- sh -c \
      'date +%s; wget -q -T 60 -O /dev/null http://check-in-api.kong-air-production.svc.cluster.local:8080/manifest.bin; date +%s'
    ```
+   {: data-test-step="block" }
 
    The two timestamps are about 3 seconds apart, because the `check-in-api` sidecar sends the 3 KiB body at 1 KiB per second:
 
@@ -282,12 +306,19 @@ The command returns immediately and prints the name of the Pod that responded.
    ```sh
    kubectl delete meshfaultinjection test-check-in-api-throttle -n kong-air-production
    ```
+   {: data-test-step="block" }
 
 1. Call `check-in-api` from `flight-control`:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/flight-control -- \
-     wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/flight-control -- \
+       wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 0
+     message: check-in-api
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The command prints the Pod name immediately, as in the baseline, so no fault remains.

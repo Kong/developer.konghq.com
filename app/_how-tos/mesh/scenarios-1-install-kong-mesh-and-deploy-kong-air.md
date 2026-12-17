@@ -11,7 +11,6 @@ tools:
   - kongctl
 products:
   - mesh
-automated_tests: false
 works_on:
   - konnect
 tags:
@@ -71,12 +70,13 @@ To learn more about what this guide does, read the following reference pages:
 
 ## Create a working directory
 
-Create a directory for the files that the series creates, such as Helm values files, and change to it.
-Run the commands of every guide in the series from this directory:
+Create a directory for the files that the series creates, such as Helm values files:
 
 ```sh
-mkdir kong-air-scenarios && cd kong-air-scenarios
+export KONG_AIR_DIR="$PWD/kong-air-scenarios"
+mkdir -p "$KONG_AIR_DIR"
 ```
+{: data-test-step="block" }
 
 ## Create a global control plane in {{site.konnect_short_name}}
 
@@ -100,18 +100,21 @@ You create the mesh on the global control plane with [kongctl](/kongctl/), then 
    name: kong-air-mesh
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Export the Kuma Discovery Service (KDS) address that the zone connects to:
 
    ```sh
    export CONTROL_PLANE_URL="grpcs://$KONNECT_REGION.mesh.sync.konghq.com:443"
    ```
+   {: data-test-step="block" }
 
 1. Create the namespace for the zone control plane:
 
    ```sh
    kubectl create namespace kong-mesh-system
    ```
+   {: data-test-step="block" }
 
 1. Store the system account token in the `token` key of a Kubernetes secret named `cp-token`.
    The zone control plane uses this token to prove its identity when it joins the global control plane:
@@ -121,12 +124,13 @@ You create the mesh on the global control plane with [kongctl](/kongctl/), then 
      -n kong-mesh-system \
      --from-literal=token="$CONTROL_PLANE_TOKEN"
    ```
+   {: data-test-step="block" }
 
 1. Create the Helm values file.
    The `meshes` entry deploys a zone ingress and a zone egress for `kong-air-mesh`:
 
    ```sh
-   cat <<EOF > values.yaml
+   cat <<EOF > "$KONG_AIR_DIR/values.yaml"
    kuma:
      controlPlane:
        mode: zone
@@ -149,6 +153,7 @@ You create the mesh on the global control plane with [kongctl](/kongctl/), then 
            enabled: true
    EOF
    ```
+   {: data-test-step="block" }
 
    The ingress Service uses the `NodePort` type, because a local cluster such as minikube doesn't assign an address to a `LoadBalancer` Service.
    The zone control plane publishes the node IP and port in a `MeshZoneAddress`, so other zones can reach the ingress.
@@ -167,22 +172,30 @@ You create the mesh on the global control plane with [kongctl](/kongctl/), then 
    helm repo add kong-mesh https://kong.github.io/kong-mesh-charts
    helm repo update
    ```
+   {: data-test-step="block" }
 
 1. Install the {{site.mesh_product_name}} zone control plane with your values file and wait for it to be ready:
 
    ```sh
    helm upgrade --install \
      --namespace kong-mesh-system \
-     kong-mesh kong-mesh/kong-mesh -f values.yaml
+     kong-mesh kong-mesh/kong-mesh -f "$KONG_AIR_DIR/values.yaml"
    kubectl wait -n kong-mesh-system --for=condition=ready pod \
      --selector=app=kong-mesh-control-plane --timeout=90s
    ```
+   {: data-test-step="block" }
 
 1. Confirm that the zone joined the global control plane and received the mesh:
 
-   ```sh
-   kubectl get meshes
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl get meshes
+   expected:
+     return_code: 0
+     message: kong-air-mesh
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The output lists `kong-air-mesh` after the global control plane sends the mesh to the zone over KDS.
    This confirms that the zone is connected.
@@ -395,7 +408,7 @@ You create the mesh on the global control plane with [kongctl](/kongctl/), then 
          appProtocol: http
    EOF
    ```
-   {:.collapsible}
+   {: data-test-step="block" .collapsible}
 
    Each application is an nginx server that returns its Pod name on `/` and `ok` on `/health`.
    The `/manifest.bin` location serves a file that [Validate resilience with fault injection](/mesh/validate-resilience-with-fault-injection/) creates to show a bandwidth limit.
@@ -406,6 +419,7 @@ You create the mesh on the global control plane with [kongctl](/kongctl/), then 
    ```sh
    kubectl wait -n kong-air-production --for=condition=available --timeout=120s deployment --all
    ```
+   {: data-test-step="block" }
 
 ## Validate
 
@@ -414,6 +428,7 @@ Confirm that each Kong Air pod is running with a {{site.mesh_product_name}} side
 ```sh
 kubectl get pods -n kong-air-production
 ```
+{: data-test-step="block" }
 
 Every pod reports `2/2` in the `READY` column.
 One container runs the application, and the other runs the sidecar proxy.

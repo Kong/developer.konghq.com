@@ -58,6 +58,7 @@ To learn more about what this guide does, read the following reference pages:
    ```sh
    export ZONE1_CONTEXT=$(kubectl config current-context)
    ```
+   {: data-test-step="block" }
 
 1. Start a second minikube cluster on the same Docker network as `zone1`, so that the two zones can reach each other:
 
@@ -66,6 +67,7 @@ To learn more about what this guide does, read the following reference pages:
    minikube start -p mesh-zone-2 --driver=docker --network=mesh-zone --static-ip="${ZONE1_IP%.*}.3"
    export ZONE2_CONTEXT=mesh-zone-2
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
    On a shared network, minikube would give the new node the same IP address as the `zone1` node, so `--static-ip` picks the next free address in the `zone1` subnet.
    `--driver=docker` keeps minikube from falling back to a driver that doesn't support `--network`.
@@ -81,6 +83,7 @@ To learn more about what this guide does, read the following reference pages:
    ```sh
    kubectl --context "$ZONE2_CONTEXT" create namespace kong-mesh-system
    ```
+   {: data-test-step="block" }
 
 1. Store the system account token in the `token` key of a Kubernetes secret named `cp-token`:
 
@@ -89,6 +92,7 @@ To learn more about what this guide does, read the following reference pages:
      -n kong-mesh-system \
      --from-literal=token="$ZONE2_CONTROL_PLANE_TOKEN"
    ```
+   {: data-test-step="block" }
 
 1. Create the Helm values file.
    It matches the values you used for `zone1` in [Install {{site.mesh_product_name}} and deploy Kong Air](/mesh/install-kong-mesh-and-deploy-kong-air/), except for the zone name:
@@ -117,6 +121,7 @@ To learn more about what this guide does, read the following reference pages:
            enabled: true
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Install the {{site.mesh_product_name}} zone control plane in `zone2` and wait for it to be ready:
 
@@ -127,12 +132,14 @@ To learn more about what this guide does, read the following reference pages:
    kubectl --context "$ZONE2_CONTEXT" wait -n kong-mesh-system --for=condition=ready pod \
      --selector=app=kong-mesh-control-plane --timeout=90s
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Switch back to the `zone1` context:
 
    ```sh
    kubectl config use-context "$ZONE1_CONTEXT"
    ```
+   {: data-test-step="block" }
 
 ## Validate
 
@@ -140,8 +147,13 @@ To learn more about what this guide does, read the following reference pages:
 
 Then confirm that `zone2` received `kong-air-mesh` from the global control plane:
 
-```sh
-kubectl --context "$ZONE2_CONTEXT" get meshes
-```
+{% validation custom-command %}
+command: |
+  kubectl --context "$ZONE2_CONTEXT" get meshes
+expected:
+  return_code: 0
+  message: kong-air-mesh
+render_output: false
+{% endvalidation %}
 
 The output lists `kong-air-mesh`.
