@@ -2,12 +2,12 @@ openapi: 3.0.3
 info:
   title: Portal API
   description: Portal API
-  version: 3.8.2
+  version: 3.8.3
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@c2d8ade8903c1acdc11f4edba6489be27872a339
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/c2d8ade8903c1acdc11f4edba6489be27872a339'
+  x-oas-source: kong/platform-api@eb03c521f61d644c20bf55f165d133a281a569d2
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/eb03c521f61d644c20bf55f165d133a281a569d2'
 servers:
   - url: 'https://custom.example.com'
     description: Production
@@ -53,6 +53,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
       security:
         - portalAccessToken: []
         - {}

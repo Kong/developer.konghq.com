@@ -3320,7 +3320,7 @@
       "description": "Controls the type of the `upstream_status`\nfield that `kong.log.serialize()` returns\nto logging plugins.\n\nWhen a plugin needs the response body,\nKong buffers the response. Examples are\n`ai-proxy` with `stream: false`, or any\nplugin that calls\n`kong.service.request.enable_buffering()`.\nThe buffered path reports the status as a\nnumber. Without buffering it reports a\nstring, unless the `forward-proxy` plugin\nsets the status, which it reports as a\nnumber as well.\n\nAccepted values are:\n\n- `legacy`: (default) keep the current\n  behavior, so the type depends on the code\n  path.\n- `integer`: return a number. On a retry the\n  field holds only the status of the last\n  try, while `legacy` and `string` hold the\n  whole retry list, for example\n  \"500, 200 : 200, 200\". When the last try\n  holds no numeric code, such as the marker\n  \"502 : \" or a request that Kong did not\n  proxy, the log entry does not contain the\n  field.\n- `string`: always return a string.\n\nThis option changes the log payload only.\nIt does not change the\n`X-Kong-Upstream-Status` header or the\nvalue from\n`kong.service.response.get_status()`.\n",
       "sectionTitle": "GENERAL",
       "min_version": {
-        "ai-gateway": "2.4"
+        "ai-gateway": "4.0"
       }
     },
     "authenticated_consumer_consistency": {
@@ -3328,7 +3328,7 @@
       "description": "Controls the behavior when authentication\nplugins stacked on the same Gateway Service or\nRoute resolve to different Consumers.\n\nEach authentication plugin authenticates\nindependently. By default the plugin that runs\nlast sets the Consumer, and a request can\nsatisfy the whole chain with credentials that\nbelong to two different Consumers. Kong\ncompares the first Consumer that authenticated\nwith a credential against each later one.\n\nAccepted values are:\n\n- `off`: (default) Kong does not compare the\n  identities and keeps the current behavior.\n- `warn`: Kong logs one warning that names\n  both Consumer ids and the plugins that bound\n  them, and the request continues.\n- `reject`: Kong logs the same message at\n  `error` level and rejects the request with\n  `403`. Kong does not run the access handler\n  of the plugins after the conflict, so\n  authorization and rate limiting never\n  evaluate the ambiguous identity.\n\nKong only compares an authentication that sets\nboth a Consumer and a credential. It does not\ncompare an identity binding that sets neither\ntogether, for any of these reasons:\n\n- An anonymous fallback carries no credential.\n  Stacked plugins in logical OR mode mix an\n  anonymous Consumer with a real\n  authentication on purpose.\n- A plugin sets a Consumer without a\n  credential, for example `saml`.\n- A plugin clears the Consumer, for example\n  `ldap-auth`.\n- A plugin enables `skip_consumer_lookup`. It\n  binds no Consumer.\n\nA node that runs an older Kong version does not\nrecognize this option and does not apply it.\nUpgrade every node before you set `reject`.\n",
       "sectionTitle": "GENERAL",
       "min_version": {
-        "ai-gateway": "2.4"
+        "ai-gateway": "4.0"
       }
     },
     "pg_ssl_negotiation": {
@@ -3336,7 +3336,7 @@
       "description": "How Kong starts TLS with PostgreSQL when\n`pg_ssl` is on. Accepted values are:\n- `postgres`: Kong sends an SSLRequest\n  message in plain text first, and starts\n  TLS when the server agrees.\n- `direct`: Kong starts the TLS handshake\n  right after it opens the connection, with\n  the ALPN protocol `postgresql` and\n  `pg_host` as SNI. Proxies that route TLS by\n  SNI need this mode. It requires\n  PostgreSQL 17 or newer and `pg_ssl = on`.\n  TLS is always required, so Kong never\n  falls back to plain text.\n  Not supported in traditional mode\n  together with `stream_listen`.\n",
       "sectionTitle": "DATASTORE",
       "min_version": {
-        "ai-gateway": "2.4"
+        "ai-gateway": "4.0"
       }
     },
     "pg_ro_ssl_negotiation": {
@@ -3344,7 +3344,7 @@
       "description": "Same as `pg_ssl_negotiation`, but for the\nread-only connection.\n",
       "sectionTitle": "DATASTORE",
       "min_version": {
-        "ai-gateway": "2.4"
+        "ai-gateway": "4.0"
       }
     }
   }

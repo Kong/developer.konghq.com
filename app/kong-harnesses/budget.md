@@ -24,6 +24,9 @@ rows:
   - command: |
       [kong-harnesses budget refresh](/kong-harnesses/budget/refresh/)
     description: "Refresh the budget numbers of one profile."
+  - command: |
+      [kong-harnesses budget show](/kong-harnesses/budget/show/)
+    description: "Show what you spent, what is left, and when each budget resets."
 {% endtable %}
 
 ## Command usage

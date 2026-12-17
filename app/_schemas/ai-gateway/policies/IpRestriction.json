@@ -31,6 +31,10 @@
     "config": {
       "type": "object",
       "properties": {
+        "message": {
+          "type": "string",
+          "description": "The message to send as a response body to rejected requests."
+        },
         "allow": {
           "type": "array",
           "items": {
@@ -50,10 +54,6 @@
         "status": {
           "type": "number",
           "description": "The HTTP status of the requests that will be rejected by the policy."
-        },
-        "message": {
-          "type": "string",
-          "description": "The message to send as a response body to rejected requests."
         }
       }
     },

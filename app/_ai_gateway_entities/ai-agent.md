@@ -331,7 +331,7 @@ When an upstream agent returns an agent card, the runtime rewrites the [`url`](#
 
 For `a2a` type AI Agents, {{site.ai_gateway}} automatically emits structured A2A telemetry to track agent performance, debug issues, and monitor A2A traffic patterns. This telemetry flows to {{site.konnect_short_name}} analytics, logging plugins, and OpenTelemetry for full visibility into agent operations, with no separate toggle required.
 
-The telemetry data is emitted into the `ai.a2a` namespace (consumed by {{site.konnect_short_name}} analytics and logging AI Policies) and creates a `kong.a2a` child span when you've configured [{{site.base_gateway}} tracing](/gateway/tracing/). For the canonical metric and attribute list, see [A2A metrics](/ai-gateway/ai-otel-metrics/#a2a-metrics).
+The telemetry data is emitted into the `ai.a2a` namespace (consumed by {{site.konnect_short_name}} analytics and logging AI Policies) and creates a `kong.a2a` child span when you've configured [{{site.ai_gateway}} tracing](/ai-gateway/tracing/). For the canonical metric and attribute list, see [A2A metrics](/ai-gateway/ai-otel-metrics/#a2a-metrics).
 
 {:.info}
 > For `a2a` type Agents, the runtime removes the `Accept-Encoding` request header before forwarding
@@ -352,7 +352,7 @@ You can view A2A analytics in {{site.konnect_short_name}} Explorer and Dashboard
 
 ### OpenTelemetry span attributes
 
-For `a2a` type Agents, when {{site.base_gateway}} tracing is configured, the runtime creates a `kong.a2a` child span with the following attributes:
+For `a2a` type Agents, when {{site.ai_gateway}} tracing is configured, the runtime creates a `kong.a2a` child span with the following attributes:
 
 {% include md/ai-gateway/v2/otel-span-attributes.md %}
 
