@@ -641,6 +641,7 @@ rows:
   - field: "`effective`"
     description: |
       The limit that applies once the [overrides](#budget-overrides) that cover all of the budget's spend are combined, and the spend left under it.
+      `limit` and `remaining` keep the limit set on the budget.
       The value is `null` when the overrides that apply depend on who made each request, for example an override for one group on a pooled budget.
   - field: "`projected`"
     description: |

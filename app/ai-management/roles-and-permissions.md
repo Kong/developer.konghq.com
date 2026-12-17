@@ -362,6 +362,8 @@ rows:
 {% endtable %}
 <!-- vale on -->
 
+A user with the AI Gateways Admin role on an {{site.ai_gateway}} can also set up attribution on that gateway.
+
 ## Observability
 
 Individual Users can view a dashboard's sharing settings, but only Org Admins and Team Managers can change them.
