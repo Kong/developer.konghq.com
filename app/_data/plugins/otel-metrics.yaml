@@ -250,7 +250,7 @@ metrics:
       - kong.auth.consumer.name
   - name: kong.websocket.handshake.error.count
     min_version: "3.14"
-    description: Number of errors seen during the WebSocket handshake.
+    description: "Number of errors seen during the WebSocket handshake. For the codes reported in `error.type`, see [WebSocket handshake error types](/plugins/opentelemetry/#websocket-handshake-error-types)."
     unit: "{error}"
     type: Sum
     attributes:

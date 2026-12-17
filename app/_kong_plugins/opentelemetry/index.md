@@ -436,6 +436,33 @@ slug=page.slug %}
 
 {% include /plugins/logging/custom-lua-limitations.md %}
 
+## WebSocket handshake error types {% new_in 3.14 %}
+
+{{site.base_gateway}} validates every WebSocket handshake against [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455) before it upgrades the connection. If a handshake fails that validation, `kong.websocket.handshake.error.count` is incremented once and the `error.type` attribute records the code for the first check that failed.
+
+Only protocol validation failures are counted. If a plugin rejects the handshake before this validation runs, for example an authentication plugin, no code is recorded.
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Code
+    key: code
+  - title: What the client sent
+    key: cause
+rows:
+  - code: "`10001`"
+    cause: "A request with a method other than `GET`."
+  - code: "`10002`"
+    cause: "A `Connection` header that is missing, repeated, or doesn't contain the `upgrade` token."
+  - code: "`10003`"
+    cause: "An `Upgrade` header that is missing, repeated, or doesn't contain the `websocket` token."
+  - code: "`10004`"
+    cause: "A `Sec-WebSocket-Key` header that is missing or repeated."
+  - code: "`10005`"
+    cause: "A `Sec-WebSocket-Version` header that is missing, repeated, or set to a value other than `13`."
+{% endtable %}
+<!--vale on-->
+
 ## Troubleshooting
 
 The OpenTelemetry spans are printed to the console when the log level is set to `debug` in the {{site.base_gateway}} configuration file.
