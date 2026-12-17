@@ -322,6 +322,9 @@ The following example is the body of the response, a problem document that names
 ```
 {:.no-copy-code}
 
+A block can take up to 60 seconds to reach the gateway data plane, after the budget reaches its limit or after you create a blocking budget that's already over its limit.
+Until then, the gateway lets requests through, and their spend counts toward the budget.
+
 AI Policies that run earlier in the request, like the [AI Semantic Cache Policy](/ai-gateway/policies/ai-semantic-cache/) or a guardrail that calls a model, run on a blocked request too, and any model calls they make cost money.
 
 ### Which requests a budget can block
@@ -449,6 +452,9 @@ rows:
 
 When several overrides cover a request, an **Unlimited** override removes the limit.
 Otherwise, the limit is the highest of the budget's limit and any **Raise the limit to** values, plus all **Add to the limit** amounts.
+For example, a budget with a $400 limit and two overrides, one that raises the limit to $1,000 and one that adds $100, has a limit of $1,100 for the requests that both overrides cover.
+
+When an override changes the limit, {{site.ai_cost_management}} checks the budget's [notification rule](#notification-rules) against the new limit right away.
 
 An override never lowers a limit.
 To give a user a lower limit, create a separate blocking budget scoped to that user.
@@ -539,7 +545,8 @@ For more information, see [Roles and permissions](/ai-management/roles-and-permi
 ### Manage overrides
 
 The **Overrides** section of a budget lists its active and scheduled overrides.
-To also list the overrides that ended, enable **Show past overrides**.
+To also list the overrides that ended or were cancelled, enable **Show past overrides**.
+In the budget list, a budget with an active or scheduled override has an **Override** badge.
 
 To change an override, click the actions menu in its row, then click one of the following:
 * **Edit**: Changes an active or scheduled override.
@@ -571,10 +578,15 @@ body:
 ### Action Log
 
 The Action Log lists who changed a budget's limits, when, and why.
-It records each change to an override, each budget edit that changes a limit, scope, or budget window, and each time spend reaches a notification threshold.
+It records the following events:
+* Each change to an override, including when a scheduled override starts and when an override expires
+* Each budget edit that changes a limit, scope, or budget window
+* Each time spend reaches a notification threshold, with the recipients and channels that each alert went to
+
 {{site.ai_cost_management}} keeps each entry for one year.
 
 To see the Action Log, go to **Cost Management** > **Budgets** and click the **Action Log** tab.
+To see the values before and after a change, click its entry.
 To list the entries with the API, send a `GET` request to the `/v1/ai-cost-management/budget-events` endpoint.
 
 ## Budget balance
@@ -609,6 +621,11 @@ rows:
       For a budget with `each`, this total includes usage that has no value for the `each` field.
   - field: "`remaining`"
     description: The limit minus `consumed`. The value is negative once spend exceeds the limit.
+  - field: "`effective`"
+    description: |
+      The limit that applies once the [overrides](#budget-overrides) that cover all of the budget's spend are combined, and the spend left under it.
+      `limit` and `remaining` keep the budget's own limit.
+      The value is `null` when the overrides that apply depend on who made each request, for example an override for one group on a pooled budget.
   - field: "`projected`"
     description: |
       The spend expected by the end of the budget window at the current pace, rounded to the cent. The pace extrapolates `consumed` over the whole window from the share that has elapsed.
