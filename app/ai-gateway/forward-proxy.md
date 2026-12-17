@@ -99,12 +99,11 @@ When `proxy` is set on an AI Model or MCP Server entity, every outbound request 
 For non-AI services, use that plugin.
 
 The plugin takes over the request before the balancer phase runs.
-The plugin works for standard Gateway Services, but not for behavior that {{site.ai_gateway}} depends on.
-That behavior includes upstream load balancing, health check reporting, retries, and WebSocket upgrades.
+The plugin works for standard Gateway Services, but not for behavior that {{site.ai_gateway}} depends on, like upstream load balancing, health check reporting, retries, and WebSocket upgrades.
 
 For traffic through an AI Model or MCP Server entity, use the native `proxy` configuration instead.
 When `proxy` is set, the balancer phase still runs.
-Load balancing across LLM targets, streaming, real-time API traffic, and HTTP/2 client requests keep working.
+Load balancing keeps working across LLM targets, streaming, real-time API traffic, and HTTP/2 client requests.
 
 ## Configure the proxy record
 
