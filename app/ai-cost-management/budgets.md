@@ -322,7 +322,8 @@ The following example is the body of the response, a problem document that names
 ```
 {:.no-copy-code}
 
-A block can take up to 60 seconds to reach the gateway data plane, after the budget reaches its limit or after you create a blocking budget that's already over its limit.
+{{site.ai_cost_management}} recomputes blocks every 60 seconds, and {{site.konnect_short_name}} then delivers the blocking rule to the gateway data plane.
+So after the budget reaches its limit, or after you create a blocking budget that's already over its limit, a block can take a minute or more to start.
 Until then, the gateway lets requests through, and their spend counts toward the budget.
 
 AI Policies that run earlier in the request, like the [AI Semantic Cache Policy](/ai-gateway/policies/ai-semantic-cache/) or a guardrail that calls a model, run on a blocked request too, and any model calls they make cost money.
@@ -454,7 +455,7 @@ When several overrides cover a request, an **Unlimited** override removes the li
 Otherwise, the limit is the highest of the budget's limit and any **Raise the limit to** values, plus all **Add to the limit** amounts.
 For example, a budget with a $400 limit and two overrides, one that raises the limit to $1,000 and one that adds $100, has a limit of $1,100 for the requests that both overrides cover.
 
-When an override changes the limit, {{site.ai_cost_management}} checks the budget's [notification rule](#notification-rules) against the new limit immediately.
+When an override raises the limit that alerts use, {{site.ai_cost_management}} checks the budget's [notification rule](#notification-rules) against the new limit immediately.
 
 An override never lowers a limit.
 To give a user a lower limit, create a separate blocking budget scoped to that user.
@@ -546,7 +547,7 @@ For more information, see [Roles and permissions](/ai-management/roles-and-permi
 
 The **Overrides** section of a budget lists its active and scheduled overrides.
 To also list the overrides that ended or were cancelled, enable **Show past overrides**.
-In the budget list, a budget with an active or scheduled override has an **Override** badge.
+To find the budgets that have an active or scheduled override, look for the **Override** badge in the budget list.
 
 To change an override, click the actions menu in its row, then click one of the following:
 * **Edit**: Changes an active or scheduled override.
