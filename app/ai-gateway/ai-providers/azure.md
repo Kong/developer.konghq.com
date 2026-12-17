@@ -59,7 +59,7 @@ The service you choose determines the base URL, the supported capabilities, and 
 
 ## Microsoft Foundry
 
-### Base URL
+### Microsoft Foundry base URL
 
 {{site.ai_gateway}} sends Microsoft Foundry requests to `https://{foundry_resource}.{foundry_domain}{foundry_path_prefix}/{capability_path}`, where:
 
@@ -68,81 +68,16 @@ The service you choose determines the base URL, the supported capabilities, and 
 * `{foundry_path_prefix}` is `foundry_path_prefix` on the AI Model target: `/openai/v1` (the default) for the OpenAI-compatible API, or `/anthropic/v1` for the Anthropic API.
 * `{capability_path}` is determined by the AI capability.
 
-### Upstream paths and supported capabilities
+### Microsoft Foundry upstream paths and supported capabilities
 
 The following table shows the capabilities that Microsoft Foundry supports and the upstream path {{site.ai_gateway}} uses for each.
 
 {% include md/ai-gateway/v2/provider-capabilities-table.md providers=site.data.ai-gateway.v2.providers provider_name="Microsoft Foundry" %}
 
-### Provider fields
-
-{% table %}
-columns:
-  - title: Field
-    key: field
-  - title: Required
-    key: required
-  - title: Default
-    key: default
-  - title: Description
-    key: description
-rows:
-  - field: "`config.auth`"
-    required: "Yes"
-    default: "None"
-    description: "How {{site.ai_gateway}} authenticates to Azure. Use `basic` for an API key or `azure` for Azure IAM. See [Authentication with Azure IAM](#authentication-with-azure-iam)."
-  - field: "`config.service`"
-    required: "Yes"
-    default: "`azure-openai`"
-    description: "Set to `azure-foundry`."
-  - field: "`config.foundry.resource`"
-    required: "Yes"
-    default: "None"
-    description: "Your Microsoft Foundry resource name: the subdomain in your resource's endpoint, for example `kong-foundry-east` in `https://kong-foundry-east.services.ai.azure.com`. Must be a valid DNS label."
-  - field: "`config.foundry.domain`"
-    required: "No"
-    default: "`services.ai.azure.com`"
-    description: "The domain of your Microsoft Foundry endpoint. Change it only if your resource uses a different domain."
-{% endtable %}
-
-Don't set `config.instance` when `config.service` is `azure-foundry`.
-
-### Target fields
-
-{% table %}
-columns:
-  - title: Field
-    key: field
-  - title: Required
-    key: required
-  - title: Default
-    key: default
-  - title: Description
-    key: description
-rows:
-  - field: "`targets[].name`"
-    required: "Yes"
-    default: "None"
-    description: "The name of the model deployment in your Microsoft Foundry resource, for example `gpt-4o` or `claude-sonnet-4-5`."
-  - field: "`targets[].config.type`"
-    required: "Yes"
-    default: "None"
-    description: "Set to `azure`."
-  - field: "`targets[].config.foundry_path_prefix`"
-    required: "No"
-    default: "`/openai/v1`"
-    description: |
-      The Microsoft Foundry API surface to send requests to:
-      * `/openai/v1`: The OpenAI-compatible API, for OpenAI models and other models that Foundry serves through it.
-      * `/anthropic/v1`: The Anthropic API, for Claude models. {{site.ai_gateway}} sends the `anthropic-version` header, `2023-06-01` by default.
-{% endtable %}
-
-Microsoft Foundry doesn't use a deployment ID or a dated API version, so don't set `deployment_id` on a Foundry target. {{site.ai_gateway}} builds the upstream URL from the resource, domain, and path prefix, so you also can't set `upstream_url` on a Foundry target.
-
 {:.warning}
 > Microsoft Foundry doesn't support embeddings through {{site.ai_gateway}}. To use Azure embeddings models, use Azure OpenAI.
 
-### Configuration example
+### Microsoft Foundry configuration example
 
 The following AI Model Provider connects to a Microsoft Foundry resource with an API key:
 
@@ -155,13 +90,16 @@ data:
   config:
     service: azure-foundry
     foundry:
-      resource: kong-foundry-east
+      resource: ${resource}
     auth:
       type: basic
       headers:
         - name: Authorization
           value: ${key}
 variables:
+  resource:
+    value: $FOUNDRY_RESOURCE_NAME
+    description: "Your Microsoft Foundry resource name: the subdomain in your resource's endpoint, for example `kong-foundry-east` in `https://kong-foundry-east.services.ai.azure.com`. Must be a valid DNS label."
   key:
     value: $AZURE_FOUNDRY_API_KEY
     secret: true
@@ -196,11 +134,13 @@ variables:
     description: The name of a model deployment in your Microsoft Foundry resource, for example `gpt-4o`.
 {% endentity_example %}
 
+The `foundry_path_prefix` field selects the Microsoft Foundry API surface. Use `/openai/v1` (the default) for OpenAI models, or `/anthropic/v1` for Claude models.
 To send Anthropic requests to a Claude model in Microsoft Foundry, set `formats` to `anthropic` and `foundry_path_prefix` to `/anthropic/v1`.
+{{site.ai_gateway}} then sends the `anthropic-version` header.
 
 ## Azure OpenAI
 
-### Base URL
+### Azure OpenAI base URL
 
 {{site.ai_gateway}} sends Azure OpenAI requests to `https://{azure_instance}.openai.azure.com/openai/deployments/{deployment_id}/{capability_path}`, where:
 
@@ -210,69 +150,13 @@ To send Anthropic requests to a Claude model in Microsoft Foundry, set `formats`
 
 The Responses, Files, Batches, Assistants, and video APIs don't use a deployment path. The following table lists their upstream paths.
 
-### Upstream paths and supported capabilities
+### Azure OpenAI upstream paths and supported capabilities
 
 The following table shows the capabilities that Azure OpenAI supports and the upstream path {{site.ai_gateway}} uses for each.
 
 {% include md/ai-gateway/v2/provider-capabilities-table.md providers=site.data.ai-gateway.v2.providers provider_name="Azure OpenAI" %}
 
-### Provider fields
-
-{% table %}
-columns:
-  - title: Field
-    key: field
-  - title: Required
-    key: required
-  - title: Default
-    key: default
-  - title: Description
-    key: description
-rows:
-  - field: "`config.auth`"
-    required: "Yes"
-    default: "None"
-    description: "How {{site.ai_gateway}} authenticates to Azure. Use `basic` for an API key or `azure` for Azure IAM. See [Authentication with Azure IAM](#authentication-with-azure-iam)."
-  - field: "`config.service`"
-    required: "No"
-    default: "`azure-openai`"
-    description: "Set to `azure-openai`, or leave unset."
-  - field: "`config.instance`"
-    required: "Yes"
-    default: "None"
-    description: "Your Azure OpenAI resource instance name: the subdomain in your resource's endpoint, for example `kong-az-east` in `https://kong-az-east.openai.azure.com`."
-{% endtable %}
-
-Don't set `config.foundry` when `config.service` is `azure-openai`.
-
-### Target fields
-
-{% table %}
-columns:
-  - title: Field
-    key: field
-  - title: Required
-    key: required
-  - title: Default
-    key: default
-  - title: Description
-    key: description
-rows:
-  - field: "`targets[].config.type`"
-    required: "Yes"
-    default: "None"
-    description: "Set to `azure`."
-  - field: "`targets[].config.deployment_id`"
-    required: "Yes, unless `upstream_url` is set"
-    default: "None"
-    description: "The name of the model deployment in your Azure OpenAI resource."
-  - field: "`targets[].config.api_version`"
-    required: "No"
-    default: "`2023-05-15`"
-    description: "The Azure OpenAI `api-version` to send. {{site.ai_gateway}} doesn't send it for the Responses API or the generally available Realtime API, which don't accept dated versions."
-{% endtable %}
-
-### Configuration example
+### Azure OpenAI configuration example
 
 The following AI Model Provider connects to an Azure OpenAI resource with an API key:
 
@@ -284,13 +168,16 @@ data:
   type: azure
   config:
     service: azure-openai
-    instance: kong-az-east
+    instance: ${instance}
     auth:
       type: basic
       headers:
         - name: Authorization
           value: ${key}
 variables:
+  instance:
+    value: $AZURE_OPENAI_INSTANCE
+    description: "Your Azure OpenAI resource instance name: the subdomain in your resource's endpoint, for example `kong-az-east` in `https://kong-az-east.openai.azure.com`."
   key:
     value: $AZURE_OPENAI_API_KEY
     secret: true
@@ -325,6 +212,9 @@ variables:
     value: $AZURE_OPENAI_DEPLOYMENT_ID
     description: The name of a model deployment in your Azure OpenAI resource.
 {% endentity_example %}
+
+Azure OpenAI targets send the `api_version` you set.
+The Responses API doesn't accept the target's dated `api_version`, so {{site.ai_gateway}} doesn't send it for those requests.
 
 ## Authentication with Azure IAM
 
