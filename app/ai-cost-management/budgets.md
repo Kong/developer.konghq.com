@@ -55,10 +55,11 @@ related_resources:
 faqs:
   - q: Why doesn't a user or group appear in the list when I create a budget?
     a: |
-      When you create a budget, the user and group lists show only users and groups that have AI usage.
-      A user or group appears in the list after {{site.ai_gateway}} records usage for it.
+      The lists depend on your role:
+      * If you're an Org Admin, the lists show the users, groups, and teams in {{site.identity}}, and your Consumers and Consumer Groups, whether or not they have AI usage. Type a name to find one that isn't listed.
+      * If you're a Team Manager, the lists show the groups and teams you manage and the people in your teams, including people in the teams that report to yours.
 
-      To set a limit on a user or group that has no usage yet, set a spend limit from the details page of the [user](/ai-access-management/concepts/#users) or [group](/ai-access-management/concepts/#groups).
+      Users and groups from OpenID Connect (OIDC) tokens appear only after {{site.ai_gateway}} records usage for them.
 ---
 
 ## What is a budget?
@@ -169,6 +170,19 @@ The [subject, group, and team fields](#schema-aicost-limit-budget-input-scope-fi
 
 A filter group combines several filters with `and` or `or`, and a group can contain further groups.
 A scope allows at most 15 conditions in total, nested at most 4 groups deep.
+
+### Model filters
+
+The `model` field holds the [model that {{site.ai_gateway}} routed the request to](/ai-cost-management/analytics-and-debugging/#routed-and-served-models), which can differ from the version that the provider reports.
+Use the model name set on the target, for example `gpt-4o-mini` instead of `gpt-4o-mini-2024-07-18`.
+
+For usage stored before December 17, 2026, `model` holds the name that the provider reported.
+If you created a budget with a model filter or a per-model limit before that date, check the following:
+
+* **`eq` and `in` filters**: A filter on a provider-reported name doesn't count new usage that was routed under another name. Use `in` with both names to count earlier and new usage.
+* **`neq` and `nin` filters**: A filter that excludes a provider-reported name no longer excludes new usage that was routed under another name. Use `nin` with both names.
+* **`contains` and `ocontains` filters**: A filter on part of a provider-reported name, such as its date, can stop matching.
+* **Individual limits split by model**: In the budget window that includes December 17, 2026, one model can have two derived budgets, one for each name. Each has its own limit.
 
 ### Pooled and individual limits
 
@@ -957,6 +971,8 @@ To see your budgets then, add the [`statusline`](/kong-harnesses/statusline/) co
 
 Which budgets you can see and manage depends on your role.
 An Individual User can create a personal budget but can't add a notification rule to it.
+A Team Manager can set a budget on their teams, and on any person in those teams or in the teams that report to them.
+When that person moves to another manager, their budget moves with them.
 For what each role can do, see [Roles and permissions](/ai-management/roles-and-permissions/#cost-management).
 
 {% navtabs "set-up-budget" %}

@@ -265,7 +265,8 @@ The event should look like this:
   "subject": "principal/01a1c15c-310d-79a6-acde-85f746946396",
   "context": {
     "provider": "openai",
-    "model": "gpt-5.4-nano-2026-03-17",
+    "model": "gpt-5.4-nano",
+    "served_model": "gpt-5.4-nano-2026-03-17",
     "model_id": "5382d282-c9d3-4c96-910e-76af70e3c883",
     "request_mode": "oneshot"
   },

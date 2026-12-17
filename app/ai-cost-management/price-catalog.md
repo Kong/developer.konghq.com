@@ -70,7 +70,7 @@ faqs:
 ---
 
 {{site.ai_cost_management}} reports the cost of each AI request that passes through {{site.ai_gateway}}. 
-Cost depends on the price of the model that served the request. 
+Cost depends on the price of the model that {{site.ai_gateway}} routed the request to, whichever version the provider reports. 
 Usage queries, forecasts, and budgets all need to calculate their totals from accurate model prices.
 
 The price catalog holds provider list prices and shows the price history of each model, including when each change took effect.
@@ -194,8 +194,12 @@ It prices each line of the output file separately, from that line's model and to
   If the entry has no batch factor, the line bills at the standard rate.
 * For a target with its own [cost management settings](/ai-gateway/model-cost-management/), each line applies `context_window_factor` to its own tokens, and skips `service_tier_factor`.
 
-Each download of an output file records its cost again.
-To identify repeat downloads, use the `meta.output_file_id` field of the [{{site.ai_gateway}} logs](/ai-gateway/ai-logs/#ai-gateway-policy-logs).
+With {{site.ai_gateway}} 2.4 or later, {{site.ai_cost_management}} counts the cost of an output file once, however many times clients download it.
+It counts the file again if more than 45 days pass between two downloads.
+With earlier versions, each download counts again.
+
+The [{{site.ai_gateway}} logs](/ai-gateway/ai-logs/#ai-gateway-policy-logs) record the cost of every download.
+To identify repeat downloads there, use the `meta.output_file_id` field.
 
 ### Regional and batch factors in a local catalog
 

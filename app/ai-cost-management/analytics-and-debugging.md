@@ -262,6 +262,26 @@ For the full schema, see the [`/v1/ai-cost-management/events` API reference](/ap
 ```
 {:.collapsible.no-copy-code}
 
+### Routed and served models
+
+A usage event from {{site.ai_gateway}} can name two models:
+
+* `model`: The model that {{site.ai_gateway}} routed the request to, as the target names it.
+* `served_model`: The model that the provider reports in its response.
+
+The names differ when the provider resolves an alias.
+For example, a request routed to `gpt-4o-mini` can have the served model `gpt-4o-mini-2024-07-18`.
+With Azure OpenAI, `model` can be the name of your deployment.
+
+If the provider doesn't report a model, `served_model` is the same as `model` or is missing.
+If {{site.ai_gateway}} reports no routed model, `model` holds the served model.
+
+The **Usage event** panel shows **Served model** when it differs from the model.
+You can't filter or group by `served_model`.
+
+Usage events stored before December 17, 2026 hold the served model in `model`, and have no `served_model`.
+If your time range includes earlier usage, the same model can appear under two names.
+
 ## Filters and dimensions
 
 The Explorer, the Events debugger, and the [usage events API](/api/konnect/ai-cost-management/v1/) filter events using the same fields.
@@ -287,7 +307,7 @@ rows:
     operators: "`eq`, `neq`, `oeq`, `contains`, `ocontains`"
   - filter: "Model"
     field: "`model`"
-    matches: "The model that the provider reports as served."
+    matches: "The model that {{site.ai_gateway}} routed the request to, not the version that the provider reports. See [Routed and served models](#routed-and-served-models)."
     operators: "`eq`, `neq`, `oeq`, `contains`, `ocontains`"
   - filter: "User"
     field: "`subject`"
