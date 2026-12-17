@@ -125,6 +125,42 @@ This matters even when every caller shares one IdP.
 If several AI Models reference the same OpenID Connect AI Auth Strategy, every caller with a valid token from that IdP passes authentication on all of them.
 `access.acls` is what actually segments access to a specific AI Model, AI Agent, or AI MCP Server.
 
+### Authenticated groups claim
+
+Set `config.authenticated_groups_claim` to read Authenticated Groups from the token, so that `access.acls` can match them by name.
+The value is an array of path segments: `["groups"]` reads the top-level `groups` claim, and `["user", "groups"]` reads a `groups` claim nested inside `user`.
+{{site.ai_gateway}} looks for the claim in the introspection response, then the ID token, then the access token, and, if `config.search_user_info` is enabled, the user info response. It uses the first match.
+
+`config.authenticated_groups_claim` doesn't support jq filters, and it doesn't decode JSON-encoded strings.
+The claim value is turned into groups as follows:
+
+<!-- vale off -->
+{% table %}
+columns:
+  - title: Claim value
+    key: value
+  - title: Groups
+    key: groups
+rows:
+  - value: "JSON array of strings, for example `[\"admin\", \"dev\"]`"
+    groups: Each element is a separate group. Elements aren't split on whitespace.
+  - value: "String without whitespace, for example `\"IT\"`"
+    groups: One group.
+  - value: "String that contains whitespace, for example `\"platform team\"`"
+    groups: "The string is split on whitespace, so `platform` and `team` are separate groups. An ACL that allows either `platform` or `team` matches."
+  - value: "JSON array encoded in a string, for example `\"[\\\"admin\\\",\\\"dev\\\"]\"`"
+    groups: |
+      Not parsed. Without whitespace, the whole string is one group, so only an ACL entry of `["admin","dev"]` matches it.
+      With whitespace, such as `"[\"admin\", \"dev\"]"`, the string is split on whitespace into fragments like `["admin",` and `"dev"]`.
+{% endtable %}
+<!-- vale on -->
+
+Group names are matched exactly against the `allow` or `deny` entries in `access.acls`.
+
+If the claim is a JSON array encoded as a string, `config.authenticated_groups_claim` can't convert it to separate groups.
+For [AI MCP Server](/ai-gateway/entities/ai-mcp-server/) ACLs, use [`access_token_claim_field`](/ai-gateway/mcp-servers/access-control/#access-token-claim-values) with a `fromjson` jq filter instead.
+`access_token_claim_field` doesn't split strings on whitespace, so the same claim can produce different subjects in the two settings.
+
 ### Use token claims in CEL
 
 After {{site.ai_gateway}} has validated a caller's token, a CEL expression can read that token's claims through `access_token.claims`.
