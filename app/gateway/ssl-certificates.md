@@ -131,6 +131,9 @@ For each client, it presents the certificate that the client supports.
 To serve both, list both certificates in `ssl_cert` and `ssl_cert_key`, or add the ML-DSA key pair to a [Certificate entity](/gateway/entities/certificate/).
 See [post-quantum TLS](/gateway/post-quantum-tls/#post-quantum-certificates) for details.
 
+When `ssl_cipher_suite` is `cnsa2`, {{site.base_gateway}} serves and presents ML-DSA-87 certificates only.
+See [CNSA 2.0 strict mode](/gateway/post-quantum-tls/#cnsa-2-0-strict-mode).
+
 ## Configuring SSL connections through kong.conf
 
 You can directly upload certificates and keys to {{site.base_gateway}} through [configuration in `kong.conf`](/gateway/configuration/).

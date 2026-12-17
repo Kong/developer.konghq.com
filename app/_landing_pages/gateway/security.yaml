@@ -70,7 +70,7 @@ rows:
           config:
             title: Post-quantum TLS
             description: |
-              Protect traffic against harvest now, decrypt later attacks with hybrid post-quantum key exchange.
+              Protect traffic against harvest now, decrypt later attacks with hybrid post-quantum key exchange and the CNSA 2.0 presets.
               
             icon: /assets/icons/lock.svg
             cta:
