@@ -169,6 +169,7 @@ When more than one applies to a request, each one evaluates it, and a rejection 
 
 Access rules are called ACLs in the {{site.konnect_short_name}} API.
 A rule has an effect (`allow` or `deny`), the resources it applies to, and an optional anchor, which limits it to a group or a principal.
+For conditions that these fields can't express, you can [write a rule in Cedar](#write-access-rules-in-cedar) instead.
 A deny always takes precedence over an allow.
 
 A new rule takes effect after a delay:
@@ -178,9 +179,9 @@ A new rule takes effect after a delay:
 
 ### Allow a group to access a family of models
 
-Access rules for a model match the model name that the provider serves.
-The name that clients send in the request must be the same as the name that the AI Model's target sends to the provider.
-If they differ, for example when clients send `my-gpt-5-mini` and the target is `gpt-5-mini`, the Access Policy Engine can't tell which model the request serves, and it returns a `500` response.
+Access rules for a model match the model that clients send in the request: the AI Model's alias if it has one, otherwise its name.
+The model that the AI Model's target sends to the provider doesn't affect the match.
+For example, if clients send `my-gpt-5-mini` and the target is `gpt-5-mini`, the rule must name `my-gpt-5-mini`.
 A trailing wildcard keeps the rule working when the provider releases a new version.
 The following request creates a rule that allows the `employees` group to call every model that matches `gpt-*`:
 
@@ -192,6 +193,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
+  type: definition
   display_name: "employees-can-call-gpt-models"
   anchor:
     type: group
@@ -200,7 +202,7 @@ body:
   effect: allow
   resources:
     - type: Model
-      name: gpt-*
+      model_id: gpt-*
 {% endkonnect_api_request %}
 <!--vale on-->
 
@@ -218,11 +220,12 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
+  type: definition
   display_name: "no-gpt-4-turbo-for-anyone"
   effect: deny
   resources:
     - type: Model
-      name: gpt-4-turbo
+      model_id: gpt-4-turbo
 {% endkonnect_api_request %}
 <!--vale on-->
 
@@ -242,6 +245,7 @@ method: POST
 headers:
   - 'Content-Type: application/json'
 body:
+  type: definition
   display_name: "support-agent-can-read-jira-tickets"
   anchor:
     type: principal
@@ -259,6 +263,63 @@ body:
 
 The principal can call those two tools, and any other tool call is rejected with a `403`.
 The server's `tools/list` response shows that principal only the two tools they can call.
+
+## Write access rules in Cedar
+
+The Access Policy Engine evaluates rules written in [Cedar](https://www.cedarpolicy.com/), and {{site.konnect_short_name}} compiles every rule you create with an effect and resources into Cedar.
+You can also write a rule in Cedar directly, which lets a rule check things that the effect and resources fields can't, such as principal metadata, request headers, or the client's IP address.
+
+A rule written in Cedar works like this:
+* It can't have an anchor. Instead, you set who it applies to in the `principal` part of each policy. For example, `principal in Group::"<group-id>"` applies to the members of a group, and `principal` on its own applies to everyone in the organization.
+* It holds a whole policy set, which can contain several `permit` and `forbid` policies, up to 65,536 bytes.
+* All organization-wide rules in your organization, including rules written in Cedar, can total at most 256 KiB.
+* {{site.konnect_short_name}} validates the policy set when you save it, and rejects a policy that doesn't match the [Cedar schema](/api/konnect/policies/v1/#/schemas/AclCedarPolicy).
+* {{site.konnect_short_name}} assigns each policy its ID, so don't add `@id` annotations.
+
+{% navtabs "cedar-access-rule" %}
+{% navtab "UI" %}
+1. In {{site.konnect_short_name}}, go to **Policies** > **Access**.
+1. Click **Add access rule**.
+1. Click **Import**.
+1. In the **Cedar** field, enter your policy set, or click **Choose a file** to upload a `.cedar` or `.txt` file.
+1. In the **Display name** field, enter the rule's name.
+1. Click **Import**.
+{% endnavtab %}
+{% navtab "API" %}
+Send a `POST` request to the `/v1/policies/acls` endpoint with `type` set to `raw` and the policy set in `cedar_policy`.
+The following request creates a rule that denies `gpt-4` models to users whose `employment` metadata is `contractor`:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/policies/acls
+status_code: 201
+method: POST
+headers:
+  - 'Content-Type: application/json'
+body:
+  type: raw
+  display_name: "contractors-no-gpt-4"
+  cedar_policy: |
+    forbid (
+      principal is User,
+      action == Action::"CallModel",
+      resource is Model
+    ) when {
+      resource.model_id like "gpt-4*" &&
+      principal.metadata.hasTag("employment") &&
+      principal.metadata.getTag("employment").strings.contains("contractor")
+    };
+{% endkonnect_api_request %}
+<!--vale on-->
+{% endnavtab %}
+{% endnavtabs %}
+
+A policy can read principal metadata, token claims, and request context such as headers and the client's IP address.
+For the entity types, actions, and context fields that a policy can use, see [`cedar_policy`](/api/konnect/policies/v1/#/schemas/AclCedarPolicy) in the Policies API reference.
+
+{:.warning}
+> Check `hasTag` before every `getTag` in a `forbid` policy.
+> If a principal doesn't have the key, the read fails, and the `forbid` doesn't deny the request.
 
 ## Limitations
 
