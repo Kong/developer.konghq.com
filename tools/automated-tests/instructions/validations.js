@@ -623,7 +623,7 @@ async function customCommand(validationName, config, runtimeConfig, container) {
       log(
         `Retry attempt ${
           attempt + 1
-        } - command "${config.command}" did not meet expectations (exit code: ${
+        } - command did not meet expectations (exit code: ${
           result.exitCode
         }, output: ${result.output || "(empty)"}), retrying in ${backoffDelay}ms...`,
       );
