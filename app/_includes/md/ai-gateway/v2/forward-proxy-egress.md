@@ -1,0 +1,1 @@
+A network-isolated environment usually allows outbound traffic only through an approved HTTP forward proxy, which also gives you one place to audit and filter what leaves the network.
