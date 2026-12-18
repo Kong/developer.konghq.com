@@ -52,10 +52,15 @@ To learn more about what this guide does, read the following reference pages:
 Each zone control plane publishes the address of its zone ingress in a `MeshZoneAddress`, and the global control plane syncs it to the other zones.
 List the addresses that `zone1` knows:
 
-```sh
-kubectl get meshzoneaddresses -n {{site.mesh_namespace}} \
-  -o custom-columns='ZONE:.metadata.labels.kuma\.io/zone,ORIGIN:.metadata.labels.kuma\.io/origin,ADDRESS:.spec.address,PORT:.spec.port'
-```
+{% validation custom-command %}
+command: |
+  kubectl get meshzoneaddresses -n {{site.mesh_namespace}} \
+    -o custom-columns='ZONE:.metadata.labels.kuma\.io/zone,ORIGIN:.metadata.labels.kuma\.io/origin,ADDRESS:.spec.address,PORT:.spec.port'
+expected:
+  return_code: 0
+  message: zone2
+render_output: false
+{% endvalidation %}
 
 The output lists the ingress of `zone1`, and the ingress of `zone2` that the global control plane synced:
 
@@ -160,7 +165,7 @@ If the `zone2` entry is missing, `zone1` has no address to send cross-zone traff
          appProtocol: http
    EOF
    ```
-   {:.collapsible}
+   {: data-test-step="block" .collapsible }
 
 1. Wait for `baggage-api` to be available:
 
@@ -168,12 +173,19 @@ If the `zone2` entry is missing, `zone1` has no address to send cross-zone traff
    kubectl --context "$ZONE2_CONTEXT" wait -n kong-air-production \
      --for=condition=available deployment/baggage-api --timeout=180s
    ```
+   {: data-test-step="block" }
 
 1. Check that `zone1` received the `baggage-api` `MeshService` from `zone2`:
 
-   ```sh
-   kubectl get meshservices -n {{site.mesh_namespace}} -l kuma.io/zone=zone2
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl get meshservices -n {{site.mesh_namespace}} -l kuma.io/zone=zone2
+   expected:
+     return_code: 0
+     message: baggage-api.kong-air-production.svc.zone2.mesh.local
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The `zone2` control plane generated the `MeshService`, and the global control plane synced it to `zone1`, with a hash suffix in its name:
 
@@ -211,6 +223,7 @@ spec:
               value: spiffe://kong-air-mesh.zone1.mesh.local/ns/kong-air-production/sa/passenger-portal
 EOF
 ```
+{: data-test-step="block" }
 
 The SPIFFE ID keeps the `zone1` trust domain, because the zone ingress doesn't terminate the connection.
 
@@ -218,10 +231,16 @@ The SPIFFE ID keeps the `zone1` trust domain, because the zone ingress doesn't t
 
 1. Send a request from `passenger-portal` in `zone1` to `baggage-api` in `zone2`:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/passenger-portal -- \
-     wget -q -T 5 -O- http://baggage-api.kong-air-production.svc.zone2.mesh.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/passenger-portal -- \
+       wget -q -T 5 -O- http://baggage-api.kong-air-production.svc.zone2.mesh.local:8080/
+   expected:
+     return_code: 0
+     message: baggage-api
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The response is the name of the `baggage-api` Pod that served the request:
 
@@ -239,6 +258,7 @@ The SPIFFE ID keeps the `zone1` trust domain, because the zone ingress doesn't t
    kubectl --context "$ZONE2_CONTEXT" -n {{site.mesh_namespace}} port-forward svc/kong-mesh-control-plane 5681:5681 > /dev/null 2>&1 &
    export PORT_FORWARD_PID=$!
    ```
+   {: data-test-step="block" }
 
 1. Get the name of the `zone2` ingress Pod, and the admin token of the `zone2` control plane.
    The statistics endpoint requires an authenticated user:
@@ -249,14 +269,21 @@ The SPIFFE ID keeps the `zone1` trust domain, because the zone ingress doesn't t
    export ZONE2_ADMIN_TOKEN=$(kubectl --context "$ZONE2_CONTEXT" -n {{site.mesh_namespace}} get secret admin-user-token \
      -o jsonpath='{.data.value}' | base64 -d)
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Read the connection count of the ingress for `baggage-api`:
 
-   ```sh
-   curl -sS --fail -H "Authorization: Bearer $ZONE2_ADMIN_TOKEN" \
-     "http://localhost:5681/meshes/kong-air-mesh/dataplanes/${INGRESS_POD}.{{site.mesh_namespace}}/stats" | \
-     grep 'baggage-api_http.upstream_cx_total'
-   ```
+   {% validation custom-command %}
+   command: |
+     curl -sS --fail -H "Authorization: Bearer $ZONE2_ADMIN_TOKEN" \
+       "http://localhost:5681/meshes/kong-air-mesh/dataplanes/${INGRESS_POD}.{{site.mesh_namespace}}/stats" | \
+       grep 'baggage-api_http.upstream_cx_total'
+   expected:
+     return_code: 0
+     message: baggage-api_http.upstream_cx_total
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The count is greater than zero:
 
@@ -272,3 +299,4 @@ The SPIFFE ID keeps the `zone1` trust domain, because the zone ingress doesn't t
    ```sh
    kill $PORT_FORWARD_PID
    ```
+   {: data-test-step="block" }

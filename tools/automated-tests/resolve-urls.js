@@ -44,7 +44,10 @@ export async function resolveUrlsToTest(
   if (args.product) {
     const { files } = collectHowToFiles(args.product, { repoRoot });
     return {
-      urlsToTest: await testeableUrlsFromFiles(config, files, versionInputs),
+      urlsToTest: await testeableUrlsFromFiles(config, files, {
+        ...versionInputs,
+        productScope: args.product,
+      }),
       // Scanning a whole product routinely hits non-first series pages;
       // log and skip them instead of aborting the rest of the batch.
       haltOnSeriesError: false,

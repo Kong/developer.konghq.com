@@ -14,7 +14,7 @@ import {
   getRuntimeConfig,
   afterAll,
   beforeAll,
-  licenseRequired,
+  runRequiresLicense,
 } from "./runtimes.js";
 import { stopContainer, removeContainer } from "./docker-helper.js";
 import {
@@ -32,7 +32,8 @@ function checkEnvVariables() {
   const deploymentModels = process.env.DEPLOYMENT_MODEL
     ? [process.env.DEPLOYMENT_MODEL]
     : ["on-prem", "konnect"];
-  if (deploymentModels.some(licenseRequired) && !process.env.KONG_LICENSE_DATA) {
+  const products = process.env.PRODUCTS ? process.env.PRODUCTS.split(",") : [];
+  if (runRequiresLicense(deploymentModels, products) && !process.env.KONG_LICENSE_DATA) {
     console.error("Missing env variable KONG_LICENSE_DATA");
     process.exit(1);
   }

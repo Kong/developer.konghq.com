@@ -93,9 +93,14 @@ To learn more about what this guide does, read the following reference pages:
 Confirm that `check-in-api` reaches an external destination before any policy exists.
 Pick a destination that your cluster can resolve and reach, so that you can tell a policy block from a DNS failure later:
 
-```sh
-kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- http://httpbin.konghq.com/ip
-```
+{% validation custom-command %}
+command: |
+  kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- http://httpbin.konghq.com/ip
+expected:
+  return_code: 0
+  message: '"origin":'
+render_output: false
+{% endvalidation %}
 
 The command prints the IP address that `httpbin.konghq.com` saw:
 
@@ -126,12 +131,18 @@ The command prints the IP address that `httpbin.konghq.com` saw:
        passthroughMode: None
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Call the same destination again:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- http://httpbin.konghq.com/ip
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- http://httpbin.konghq.com/ip
+   expected:
+     return_code: 1
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The command fails with a non-zero exit status and prints no response body.
    The Kong Air proxies in `kong-air-production` now reach only the destinations that the mesh knows about.
@@ -169,24 +180,37 @@ spec:
         protocol: tls
 EOF
 ```
+{: data-test-step="block" }
 
 ## Validate
 
 1. Confirm that the policy blocks a destination outside the allowlist.
    Use a host that your cluster can resolve and reach, so that only the policy can cause a failure:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- http://httpbin.org/ip
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- http://httpbin.org/ip
+   expected:
+     return_code: 1
+     message: 503 Service Unavailable
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The command fails with a non-zero exit status and prints no response body.
    The sidecar has no route for `httpbin.org` on port 80, so it answers with `503 Service Unavailable`.
 
 1. Confirm that the `httpbin.konghq.com` entry allows traffic to that host on port 80:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- http://httpbin.konghq.com/ip
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- http://httpbin.konghq.com/ip
+   expected:
+     return_code: 0
+     message: '"origin":'
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The command prints the IP address that `httpbin.konghq.com` saw:
 
@@ -199,9 +223,14 @@ EOF
 
 1. Confirm that the port 80 entry doesn't cover the same host on port 443:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- https://httpbin.konghq.com/ip
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 5 -O- https://httpbin.konghq.com/ip
+   expected:
+     return_code: 1
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The command fails.
    If the workload needs HTTPS to this host, add a second `appendMatch` entry for port 443 with `protocol: tls`.

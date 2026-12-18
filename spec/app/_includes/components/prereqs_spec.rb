@@ -105,6 +105,94 @@ RSpec.describe 'components/prereqs.html' do
       )
     end
   end
+
+  context 'a Mesh how-to on on-prem' do
+    let(:page_data) do
+      {
+        'prereqs' => {},
+        'tools' => %w[kongctl],
+        'products' => ['mesh'],
+        'works_on' => ['on-prem'],
+        'min_version' => { 'mesh' => '3.0' },
+        'output_format' => 'html'
+      }
+    end
+    let(:drop_page) { instance_double(Jekyll::Page, data: page_data, url: '/test/') }
+    let(:site) { instance_double(Jekyll::Site, data: { 'products' => {} }, source: '/source') }
+    let(:page) { page_data }
+    let(:locals) { { 'prereqs' => Jekyll::Drops::Prereqs.new(page: drop_page, site: site) } }
+
+    it 'renders no Gateway setup marker' do
+      expect(html).to have_no_css('.prerequisites [data-test-setup*="gateway"]')
+    end
+
+    it 'declares the hidden mesh test setup marker' do
+      expect(html).to have_css('.prerequisites [data-deployment-topology="on-prem"] .hidden[data-test-setup="mesh"]')
+    end
+
+    it 'adds no reader-visible text for the marker' do
+      expect(html.find('[data-test-setup="mesh"]', visible: :all).text).to eq('')
+    end
+
+    it 'wraps the marker outside an accordion item, so it leaves no empty prereq row' do
+      marker = Nokogiri::HTML(rendered).at_css('[data-test-setup="mesh"]')
+      expect(marker.ancestors('.accordion-item')).to be_empty
+
+      items = Nokogiri::HTML(rendered).css('.prerequisites > .accordion-item')
+      expect(items).not_to be_empty
+      items.each do |item|
+        expect(item.at_css('.accordion-trigger')).not_to be_nil
+      end
+    end
+  end
+
+  context 'a KIC how-to on on-prem' do
+    let(:page_data) do
+      {
+        'prereqs' => { 'kubernetes' => {} },
+        'tools' => [],
+        'products' => ['kic'],
+        'works_on' => %w[konnect on-prem],
+        'output_format' => 'html'
+      }
+    end
+    let(:drop_page) { instance_double(Jekyll::Page, data: page_data, url: '/test/') }
+    let(:site) { instance_double(Jekyll::Site, data: { 'products' => {} }, source: '/source') }
+    let(:page) { page_data }
+    let(:locals) { { 'prereqs' => Jekyll::Drops::Prereqs.new(page: drop_page, site: site) } }
+
+    it 'renders no Gateway setup marker for the KIC product include' do
+      expect(html).to have_no_css('.prerequisites [data-test-setup*="gateway"]')
+    end
+
+    it 'keeps the konnect setup marker' do
+      expect(html).to have_css('.prerequisites [data-deployment-topology="konnect"][data-test-setup="konnect"]')
+    end
+  end
+
+  context 'a Gateway how-to on on-prem' do
+    let(:page_data) do
+      {
+        'prereqs' => {},
+        'tools' => [],
+        'products' => ['gateway'],
+        'works_on' => ['on-prem'],
+        'min_version' => { 'gateway' => '3.9' },
+        'output_format' => 'html'
+      }
+    end
+    let(:drop_page) { instance_double(Jekyll::Page, data: page_data, url: '/test/') }
+    let(:site) { instance_double(Jekyll::Site, data: { 'products' => {} }, source: '/source') }
+    let(:page) { page_data }
+    let(:locals) { { 'prereqs' => Jekyll::Drops::Prereqs.new(page: drop_page, site: site) } }
+
+    it 'keeps the Gateway setup marker carrying the page version' do
+      expect(html).to have_css(
+        '.prerequisites [data-deployment-topology="on-prem"] [data-test-setup*="gateway"]'
+      )
+      expect(rendered).to include('3.9')
+    end
+  end
 end
 
 RSpec.describe 'components/prereqs.md' do

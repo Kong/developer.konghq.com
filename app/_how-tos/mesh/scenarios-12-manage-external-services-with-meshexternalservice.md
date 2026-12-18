@@ -121,6 +121,7 @@ To learn more about what this guide does, read the following reference pages:
          port: 5432
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Allow `flight-control` to reach `flight-db` through the zone egress:
 
@@ -149,6 +150,7 @@ To learn more about what this guide does, read the following reference pages:
                  value: sni.extsvc.kong-air-mesh.zone1.{{site.mesh_namespace}}.flight-db.5432
    EOF
    ```
+   {: data-test-step="block" }
 
 ## Define AeroPay with TLS origination
 
@@ -179,6 +181,7 @@ To learn more about what this guide does, read the following reference pages:
          serverName: api.aeropay.com
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Allow `passenger-portal` to reach `aeropay-api` through the zone egress.
    The SNI ends with `80`, the `match.port` of `aeropay-api`:
@@ -208,6 +211,7 @@ To learn more about what this guide does, read the following reference pages:
                  value: sni.extsvc.kong-air-mesh.zone1.{{site.mesh_namespace}}.aeropay-api.80
    EOF
    ```
+   {: data-test-step="block" }
 
 ## Retry failed calls to AeroPay
 
@@ -241,14 +245,21 @@ spec:
             - GatewayError
 EOF
 ```
+{: data-test-step="block" }
 
 ## Validate
 
 1. Confirm that the control plane accepted both `MeshExternalService` resources and gave each one a mesh-generated hostname:
 
-   ```sh
-   kubectl get meshexternalservice -n {{site.mesh_namespace}}
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl get meshexternalservice -n {{site.mesh_namespace}}
+   expected:
+     return_code: 0
+     message: aeropay-api.extsvc.mesh.local
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The `HOSTNAME` column shows the internal name of each external dependency:
 
@@ -261,27 +272,45 @@ EOF
 
 1. Confirm that a mesh-scoped zone egress serves `kong-air-mesh`:
 
-   ```sh
-   kubectl get dataplanes.kuma.io -n {{site.mesh_namespace}} \
-     -l kuma.io/listener-zoneegress=enabled,kuma.io/mesh=kong-air-mesh
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl get dataplanes.kuma.io -n {{site.mesh_namespace}} \
+       -l kuma.io/listener-zoneegress=enabled,kuma.io/mesh=kong-air-mesh
+   expected:
+     return_code: 0
+     message: kong-air-mesh-egress
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The output lists one `Dataplane`, named after the zone egress Pod.
 
 1. Confirm that `flight-control` resolves the generated hostname of `flight-db`:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/flight-control -- nslookup flight-db.extsvc.mesh.local
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/flight-control -- nslookup flight-db.extsvc.mesh.local
+   expected:
+     return_code: 0
+     message: flight-db.extsvc.mesh.local
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The hostname resolves to an address in the `MeshExternalService` virtual IP range, `242.0.0.0/8`.
 
 1. Confirm that the permission controls access.
    Call the AeroPay hostname from `check-in-api`:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 10 -O- http://aeropay-api.extsvc.mesh.local
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/check-in-api -- wget -q -T 10 -O- http://aeropay-api.extsvc.mesh.local
+   expected:
+     return_code: 1
+     message: 403 Forbidden
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The command fails with `403 Forbidden`.
    The connection reached the zone egress, and the zone egress denied it, because `aeropay-access` allows only `passenger-portal`.

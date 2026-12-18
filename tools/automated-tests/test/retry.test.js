@@ -5,6 +5,7 @@ import {
   parseRetryCount,
   computeRetryDelay,
   retryWithBackoff,
+  executeDocCommandWithRetry,
   INITIAL_RETRY_DELAY_MS,
   MAX_RETRY_DELAY_MS,
 } from "../instructions/retry.js";
@@ -131,4 +132,48 @@ test("honors an injected delay function", async () => {
     onRetry: () => {},
   }).catch(() => {});
   assert.deepEqual(delays, [1, 1]);
+});
+
+
+test("a retried step asks the doc command to fail on an empty substitution", async () => {
+  const seen = [];
+  await executeDocCommandWithRetry({}, 'export TOKEN="$(false)"', 1, {
+    execute: async (container, command, options) => {
+      seen.push({ command, options });
+      return { exitCode: 0, output: "" };
+    },
+    sleepFn: async () => {},
+  });
+  assert.deepEqual(seen, [
+    { command: 'export TOKEN="$(false)"', options: { requireNonEmpty: true } },
+  ]);
+});
+
+test("a retried step repeats until the guarded assignment resolves", async () => {
+  let attempts = 0;
+  const delays = [];
+  await executeDocCommandWithRetry({}, 'export TOKEN="$(fetch)"', 3, {
+    execute: async () => {
+      attempts++;
+      if (attempts < 3) {
+        throw new Error("TOKEN resolved to an empty value");
+      }
+      return { exitCode: 0, output: "" };
+    },
+    sleepFn: async (ms) => delays.push(ms),
+  });
+  assert.equal(attempts, 3);
+  assert.deepEqual(delays, [5000, 10000]);
+});
+
+test("a retried step without a retry count runs the command once", async () => {
+  let attempts = 0;
+  await executeDocCommandWithRetry({}, 'export TOKEN="$(fetch)"', null, {
+    execute: async () => {
+      attempts++;
+      return { exitCode: 0, output: "" };
+    },
+    sleepFn: async () => {},
+  });
+  assert.equal(attempts, 1);
 });

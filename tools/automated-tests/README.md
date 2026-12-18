@@ -203,13 +203,30 @@ Requirements and behavior:
 
 `DEPLOYMENT_MODEL='konnect' PRODUCTS='ai-gateway' npm run run-tests`
 
+#### Run Mesh tests
+
+```bash
+MESH_VERSION=3.0.0 CONTENT_TYPE=how_to make run
+cd tools/automated-tests
+MESH_VERSION=3.0.0 npm run generate-instruction-files -- --product=mesh
+MESH_VERSION=3.0.0 PRODUCTS=mesh DEPLOYMENT_MODEL=on-prem npm run run-tests
+MESH_VERSION=3.0.0 PRODUCTS=mesh DEPLOYMENT_MODEL=konnect npm run run-tests
+```
+
+`MESH_VERSION` overrides the version rendered into every Mesh page, so an unreleased Mesh version can be tested. It accepts a release (`3.0`) or a full version (`3.0.0`), matching `app/_data/products/mesh.yml`. It has to be set on the build step, because the harness scrapes the rendered site; setting it only on the test run changes nothing a page renders. Leave it unset to render the release marked `latest`. A value with no matching Mesh release fails the build rather than serving a page whose image tag and chart version cannot be pulled.
+
+```bash
+gh workflow run mesh-tests.yaml --repo Kong/developer.konghq.com -f mesh_version=3.0.0
+```
+
 #### Supported Env variables
 
 | Variable | Description | Required | Default Value |
 |----------|-------------|----------|---------------|
 | `GATEWAY_VERSION` | Specifies which gateway version to run the tests against. Required for products with a version matrix. | conditional | null |
 | `DEPLOYMENT_MODEL` | Specifies which deployment model (`on-prem`/`konnect`) to run, runs all by default. | false | null |
-| `PRODUCTS` | Specifies which products to test (e.g. `gateway`, `ai-gateway`, `operator`, `event-gateway`). | true | null |
+| `PRODUCTS` | Specifies which products to test (e.g. `gateway`, `ai-gateway`, `operator`, `event-gateway`, `mesh`). | true | null |
+| `MESH_VERSION` | Mesh only. Selects the Mesh release (`3.0`) or full version (`3.0.0`) rendered into every Mesh page. Read at build time, so it must be set when the site is built (or the dev server is started), not only on the test run. Unset renders the release marked `latest`; a value with no matching release fails the build. | false | null |
 | `CONTINUE_ON_ERROR` | Whether to continue running tests after a test fails. | false | null |
 | `KONNECT_DOMAIN` | Selects the Konnect target for the run (e.g. `konghq.tech` to run against the internal environment). Also builds the site if you pass it to `exe/build`, so the rendered commands and the test run agree. | false | `konghq.com` |
 | `KONNECT_EVENT_GATEWAY_MIN_VERSION` | Sets the minimum Konnect Event Gateway version that the `get.konghq.com/event-gateway` quickstart script deploys. Passed through to the test container only when set. At generation time, its numeric value (with `KONG_IMAGE_TAG`'s) is the Event Gateway version under test that gates event-gateway how-tos whose `min_version` is newer; unset or non-numeric values never gate. | false | null |

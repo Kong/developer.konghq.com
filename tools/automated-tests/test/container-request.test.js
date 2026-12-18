@@ -192,6 +192,9 @@ test("isNetworkLevelError classifies every network-level cause code", () => {
     "ENOTFOUND",
     "ECONNRESET",
     "UND_ERR_SOCKET",
+    "UND_ERR_CONNECT_TIMEOUT",
+    "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_BODY_TIMEOUT",
   ];
 
   for (const code of codes) {

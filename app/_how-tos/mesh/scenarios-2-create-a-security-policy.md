@@ -53,10 +53,15 @@ To learn more about what this guide does, read the following reference pages:
 
 Before you add any security resources, confirm that `flight-control` can reach `check-in-api`:
 
-```sh
-kubectl exec -n kong-air-production deploy/flight-control -- \
-  wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-```
+{% validation custom-command %}
+command: |
+  kubectl exec -n kong-air-production deploy/flight-control -- \
+    wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+expected:
+  return_code: 0
+  message: check-in-api
+render_output: false
+{% endvalidation %}
 
 The `check-in-api` application responds with its pod hostname.
 
@@ -93,6 +98,7 @@ For trust across zones, see [Multi-zone meshes](/mesh/policies/meshidentity/#mul
      spiffeID:
        path: /ns/{% raw %}{{ .Namespace }}{% endraw %}/sa/{% raw %}{{ .ServiceAccount }}{% endraw %}' | kubectl apply -f -
    ```
+   {: data-test-step="block" }
 
 1. Wait for the `MeshIdentity` resource to be ready:
 
@@ -100,6 +106,7 @@ For trust across zones, see [Multi-zone meshes](/mesh/policies/meshidentity/#mul
    kubectl wait meshidentity kong-air-identity -n {{site.mesh_namespace}} \
      --for=condition=Ready --timeout=60s
    ```
+   {: data-test-step="block" }
 
    The zone control plane then sends each sidecar its certificate over xDS, so you don't need to restart the workloads.
 
@@ -108,6 +115,7 @@ For trust across zones, see [Multi-zone meshes](/mesh/policies/meshidentity/#mul
    ```sh
    kubectl get dataplaneinsights -n kong-air-production -o yaml | grep -A4 issuedBackend
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
    The output shows one entry for each data plane proxy.
 
@@ -152,15 +160,22 @@ With this policy in place, the configuration states the `Strict` mode explicitly
        - default:
            mode: Strict' | kubectl apply -f -
    ```
+   {: data-test-step="block" }
 
    In `Strict` mode, the receiving proxy accepts only connections with a valid mTLS certificate.
    The proxy rejects plaintext connections before it checks any traffic permission.
 
 1. Confirm that `check-in-api` still rejects calls from `flight-control`:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/flight-control -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/flight-control -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 1
+     message: 403 Forbidden
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The request fails:
 
@@ -203,6 +218,7 @@ spec:
               type: Exact
               value: spiffe://kong-air-mesh.zone1.mesh.local/ns/kong-air-production/sa/flight-control' | kubectl apply -f -
 ```
+{: data-test-step="block" }
 
 The control plane takes up to 10 seconds to send a `MeshTrafficPermission` change to the data plane proxies. If a request returns an unexpected result right after you apply a policy, wait and try again.
 
@@ -210,9 +226,15 @@ The control plane takes up to 10 seconds to send a `MeshTrafficPermission` chang
 
 1. Confirm that `flight-control` can now reach `check-in-api`:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/flight-control -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/flight-control -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 0
+     message: check-in-api
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The response contains the `check-in-api` pod hostname:
 
@@ -224,6 +246,12 @@ The control plane takes up to 10 seconds to send a `MeshTrafficPermission` chang
 1. Confirm that `check-in-api` still denies every other workload.
    No `MeshTrafficPermission` allows `passenger-portal` to reach `check-in-api`, so the same request from `passenger-portal` fails:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 1
+     message: 403 Forbidden
+   render_output: false
+   indent: 3
+   {% endvalidation %}

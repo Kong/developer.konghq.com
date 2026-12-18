@@ -34,15 +34,14 @@ import {
   compareKubernetesResourceProperty,
 } from "./kubernetes-commands.js";
 import { expectedHeaderChecks } from "./expected-headers.js";
+import { skipEnvVariablesFromConfig } from "./skip-env-variables.js";
 
 const log = debug("tests:runner");
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const testsConfig = load(fs.readFileSync("./config/tests.yaml", "utf-8"));
-const skipEnvVariables = new Set(
-  testsConfig.validations?.skip_env_variables ?? [],
-);
+const skipEnvVariables = skipEnvVariablesFromConfig(testsConfig);
 
 // Create cookie jar (in-memory)
 const cookieJars = {};
@@ -624,7 +623,7 @@ async function customCommand(validationName, config, runtimeConfig, container) {
       log(
         `Retry attempt ${
           attempt + 1
-        } - command "${config.command}" did not meet expectations (exit code: ${
+        } - command did not meet expectations (exit code: ${
           result.exitCode
         }, output: ${result.output || "(empty)"}), retrying in ${backoffDelay}ms...`,
       );

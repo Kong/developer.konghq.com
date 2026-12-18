@@ -83,18 +83,19 @@ cleanup:
         ```sh
         kill $GRAFANA_PORT_FORWARD_PID
         ```
+        {: data-test-cleanup="block" }
       icon_url: /assets/icons/code.svg
     - title: Remove the Kong Air foundation
       include_content: md/mesh/v3/cleanup/kong-air-foundation
       icon_url: /assets/icons/gateway.svg
     - title: Delete the working directory
       content: |
-        Change to the parent directory, and delete the `kong-air-scenarios` directory and the files that the series created in it:
+        Delete the working directory and the files that the series created in it:
 
         ```sh
-        cd ..
-        rm -rf kong-air-scenarios
+        rm -rf "$KONG_AIR_DIR"
         ```
+        {: data-test-cleanup="block" }
       icon_url: /assets/icons/code.svg
 related_resources:
   - text: reachableBackends
@@ -134,37 +135,59 @@ To learn more about what this guide does, read the following reference pages:
            kuma.io/component-log-level: dnsproxy:debug
    '
    ```
+   {: data-test-step="block" }
 
 1. Wait for the new Pods to roll out:
 
    ```sh
    kubectl rollout status deployment/passenger-portal -n kong-air-production --timeout=120s
    ```
+   {: data-test-step="block" }
 
 1. Send a request from `passenger-portal` to `check-in-api`, so the DNS proxy logs a lookup:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 1
+     message: 403 Forbidden
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The request fails with `403 Forbidden`, because `MeshTrafficPermission` allows only `flight-control` to call `check-in-api`.
    The DNS proxy logs the lookup before the request reaches `check-in-api`, so the response isn't important.
 
 1. Send a request from `passenger-portal` to `flight-control`:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://flight-control.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://flight-control.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 1
+     message: 403 Forbidden
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    This request also fails with `403 Forbidden`, and the DNS proxy logs the lookup.
 
 1. Read the distinct names that the workload resolved successfully.
    The `"rcode": "noerror"` filter drops the failed lookups that Kubernetes search domains add for each name:
 
-   ```sh
-   kubectl logs -n kong-air-production deploy/passenger-portal -c kuma-sidecar \
-     | grep '"rcode": "noerror"' | grep -o '"name": "[^"]*"' | cut -d'"' -f4 | sort -u
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl logs -n kong-air-production deploy/passenger-portal -c kuma-sidecar \
+       | grep '"rcode": "noerror"' | grep -o '"name": "[^"]*"' | cut -d'"' -f4 | sort -u
+   expected:
+     return_code: 0
+     message: |-
+       check-in-api.kong-air-production.svc.cluster.local.
+       flight-control.kong-air-production.svc.cluster.local.
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The output is the candidate list for `passenger-portal`:
 
@@ -180,6 +203,7 @@ To learn more about what this guide does, read the following reference pages:
    kubectl patch deployment passenger-portal -n kong-air-production --type json \
      -p '[{"op": "remove", "path": "/spec/template/metadata/annotations/kuma.io~1component-log-level"}]'
    ```
+   {: data-test-step="block" }
 
 ## Declare reachable backends for Kong Air
 
@@ -203,6 +227,7 @@ To learn more about what this guide does, read the following reference pages:
                  kuma.io/display-name: flight-db
    '
    ```
+   {: data-test-step="block" }
 
 1. Declare that `check-in-api` calls `passenger-portal` on port 8080:
 
@@ -221,6 +246,7 @@ To learn more about what this guide does, read the following reference pages:
                port: 8080
    '
    ```
+   {: data-test-step="block" }
 
 1. Declare that `passenger-portal` calls `check-in-api` on port 8080, `baggage-api` in `zone2` on port 8080, and the `aeropay-api` external service:
 
@@ -248,6 +274,7 @@ To learn more about what this guide does, read the following reference pages:
                  kuma.io/display-name: aeropay-api
    '
    ```
+   {: data-test-step="block" }
 
 1. Declare the same destinations for `passenger-portal-v2`:
 
@@ -275,6 +302,7 @@ To learn more about what this guide does, read the following reference pages:
                  kuma.io/display-name: aeropay-api
    '
    ```
+   {: data-test-step="block" }
 
 1. Wait for the new Pods to roll out.
    The annotation lives on the Pod template, so the control plane reads it when Kubernetes recreates each Pod:
@@ -282,6 +310,7 @@ To learn more about what this guide does, read the following reference pages:
    ```sh
    kubectl rollout status deployment -n kong-air-production --timeout=120s
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 ## Turn on restricted outbound
 
@@ -292,6 +321,7 @@ To learn more about what this guide does, read the following reference pages:
      --namespace kong-mesh-system --reuse-values \
      --set kuma.controlPlane.envVars.KUMA_DEFAULTS_RESTRICT_OUTBOUND="true"
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
    The control plane restarts and regenerates every proxy's configuration.
    The data plane proxies don't restart.
@@ -303,6 +333,7 @@ To learn more about what this guide does, read the following reference pages:
      --namespace kong-mesh-system --reuse-values \
      --set kuma.controlPlane.envVars.KUMA_DEFAULTS_RESTRICT_OUTBOUND="true"
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Wait for the new control plane Pods to replace the old ones:
 
@@ -310,13 +341,19 @@ To learn more about what this guide does, read the following reference pages:
    kubectl rollout status deployment/kong-mesh-control-plane -n kong-mesh-system --timeout=90s
    kubectl --context "$ZONE2_CONTEXT" rollout status deployment/kong-mesh-control-plane -n kong-mesh-system --timeout=90s
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Confirm that the `zone1` control plane runs with outbound traffic restricted.
    A control plane with the setting off logs a warning at startup that names `KUMA_DEFAULTS_RESTRICT_OUTBOUND`:
 
-   ```sh
-   kubectl logs -n kong-mesh-system deploy/kong-mesh-control-plane | grep 'KUMA_DEFAULTS_RESTRICT_OUTBOUND is disabled'
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl logs -n kong-mesh-system deploy/kong-mesh-control-plane | grep 'KUMA_DEFAULTS_RESTRICT_OUTBOUND is disabled'
+   expected:
+     return_code: 1
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The command prints nothing.
 
@@ -324,10 +361,16 @@ To learn more about what this guide does, read the following reference pages:
 
 1. Check the destinations that each Kong Air proxy declares:
 
-   ```sh
-   kubectl get dataplanes.kuma.io -n kong-air-production \
-     -o custom-columns='APP:.metadata.labels.app,VERSION:.metadata.labels.version,REACHABLE BACKENDS:.spec.networking.transparentProxying.reachableBackends.refs[*].labels.kuma\.io/display-name'
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl get dataplanes.kuma.io -n kong-air-production \
+       -o custom-columns='APP:.metadata.labels.app,VERSION:.metadata.labels.version,REACHABLE BACKENDS:.spec.networking.transparentProxying.reachableBackends.refs[*].labels.kuma\.io/display-name'
+   expected:
+     return_code: 0
+     message: check-in-api,baggage-api,aeropay-api
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    Each proxy lists the destinations from its annotation, so each annotation parsed:
 
@@ -344,9 +387,15 @@ To learn more about what this guide does, read the following reference pages:
 
 1. Confirm that `passenger-portal` still reaches `check-in-api`, a destination that it declared:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 1
+     message: 403 Forbidden
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The request fails with `403 Forbidden`:
 
@@ -360,17 +409,29 @@ To learn more about what this guide does, read the following reference pages:
 
 1. Confirm that `passenger-portal` still reaches `baggage-api` in `zone2`, a destination that it declared and that `MeshTrafficPermission` allows:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://baggage-api.kong-air-production.svc.zone2.mesh.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://baggage-api.kong-air-production.svc.zone2.mesh.local:8080/
+   expected:
+     return_code: 0
+     message: baggage-api
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The response is the name of the `baggage-api` Pod that served the request.
 
 1. Confirm that `passenger-portal` can't reach `flight-control`, a destination that it didn't declare:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://flight-control.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/passenger-portal -- wget -q -T 5 -O- http://flight-control.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 1
+     message: 'wget: error getting response:'
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The request gets no HTTP response, not even a `403`:
 
@@ -383,8 +444,14 @@ To learn more about what this guide does, read the following reference pages:
 
 1. Confirm that `flight-control` still reaches `check-in-api`, a destination that it declared and that `MeshTrafficPermission` allows:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/flight-control -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/flight-control -- wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 0
+     message: check-in-api
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The response is the name of the `check-in-api` Pod that served the request.

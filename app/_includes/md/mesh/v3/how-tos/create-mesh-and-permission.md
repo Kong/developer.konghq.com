@@ -24,6 +24,7 @@
          meshTrustCreation: Enabled
    EOF
    ```
+   {: data-test-step="block" }
 
    [`MeshIdentity`](/mesh/policies/meshidentity/) issues certificates and publishes their CA in `MeshTrust`. This example accepts
    a generated self-signed CA for the demo; review your production PKI requirements before reusing
@@ -39,12 +40,14 @@
      --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
      --pat "$KONNECT_TOKEN"
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Confirm that the new mesh has synced to the Kubernetes zone:
 
    ```sh
    kubectl{{ kubectl_context }} get mesh konnect-demo
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Apply a [`MeshTrafficPermission`](/mesh/policies/meshtrafficpermission/) to the zone to allow the `client` ServiceAccount to call the `server` workload:
 
@@ -71,3 +74,4 @@
                  value: spiffe://konnect-demo.mesh.local/ns/kong-mesh-demo/sa/client
    EOF
    ```
+   {: data-test-step="block" }

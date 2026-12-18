@@ -131,6 +131,24 @@ RSpec.describe Jekyll::Validation do
     end
   end
 
+  context 'when the page is a Mesh how-to' do
+    let(:page) { { 'output_format' => 'html', 'path' => 'test.md', 'products' => ['mesh'] } }
+    let(:template) do
+      <<~LIQUID
+        {% validation custom-command %}
+        command: kongctl get mesh dataplanes
+        expected:
+          return_code: 0
+        {% endvalidation %}
+      LIQUID
+    end
+
+    it 'renders the assertion payload instead of raising' do
+      expect(html).to have_css('div.content[data-test-step]')
+      expect(rendered).to include('kongctl get mesh dataplanes')
+    end
+  end
+
   describe 'template source' do
     subject(:template_source) { File.read('app/_includes/how-tos/validations/custom-command/index.html') }
 

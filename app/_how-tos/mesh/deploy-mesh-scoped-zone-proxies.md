@@ -121,18 +121,21 @@ cleanup:
         ```sh
         minikube delete -p guide-mz-zone-1
         ```
+        {: data-test-cleanup="block" }
 
         Delete the zone-2 minikube profile:
 
         ```sh
         minikube delete -p guide-mz-zone-2
         ```
+        {: data-test-cleanup="block" }
 
         Delete the shared Docker network:
 
         ```sh
         docker network rm guide-mz-net
         ```
+        {: data-test-cleanup="block" }
 
         Leave the zone working directory and delete it:
 
@@ -140,6 +143,7 @@ cleanup:
         cd "$(dirname "$MESH_INSTALL_DIR")"
         rm -rf "$MESH_INSTALL_DIR"
         ```
+        {: data-test-cleanup="block" }
     - title: Delete the control plane
       include_content: cleanup/products/mesh/v3/control-plane-api
     - title: Delete the zone-1 system account
@@ -153,6 +157,7 @@ cleanup:
           "https://global.api.konghq.com/v3/system-accounts/$ZONE2_ACCOUNT_ID" \
           -H "Authorization: Bearer $KONNECT_TOKEN"
         ```
+        {: data-test-cleanup="block" }
 ---
 
 This guide connects two Kubernetes zones to a {{site.konnect_short_name}}-managed global control plane, then deploys a zone ingress and zone egress in each zone through `kuma.meshes[]`.
@@ -172,6 +177,7 @@ This guide connects two Kubernetes zones to a {{site.konnect_short_name}}-manage
    export ZONE1_IP=192.168.240.21
    export ZONE2_IP=192.168.240.31
    ```
+   {: data-test-step="block" }
 
 1. Create the shared Docker bridge:
 
@@ -179,18 +185,21 @@ This guide connects two Kubernetes zones to a {{site.konnect_short_name}}-manage
    docker network inspect $MZ_NETWORK >/dev/null 2>&1 || \
      docker network create --driver bridge --subnet 192.168.240.0/24 $MZ_NETWORK
    ```
+   {: data-test-step="block" }
 
 1. Start the zone-1 minikube cluster on the shared Docker bridge:
 
    ```sh
    minikube start -p $ZONE1_PROFILE --driver=docker --network=$MZ_NETWORK --static-ip=$ZONE1_IP
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Start the zone-2 minikube cluster on the shared Docker bridge:
 
    ```sh
    minikube start -p $ZONE2_PROFILE --driver=docker --network=$MZ_NETWORK --static-ip=$ZONE2_IP
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 ## Connect zone-1
 
@@ -237,6 +246,7 @@ This guide connects two Kubernetes zones to a {{site.konnect_short_name}}-manage
                  value: spiffe://konnect-demo.mesh.local/ns/kong-mesh-demo/sa/client
    EOF
    ```
+   {: data-test-step="block" }
 
 ## Deploy zone proxies
 
@@ -255,6 +265,7 @@ This guide connects two Kubernetes zones to a {{site.konnect_short_name}}-manage
            enabled: true
    EOF
    ```
+   {: data-test-step="block" }
 
    Set the ingress Service type to `NodePort` so the other minikube cluster can reach it on the shared Docker network.
    Kubernetes assigns the port automatically, and the zone control plane publishes the resulting `<node IP>:<nodePort>` address in a `MeshZoneAddress`. Other zones use that address to reach this zone's ingress.
@@ -270,6 +281,7 @@ This guide connects two Kubernetes zones to a {{site.konnect_short_name}}-manage
        --reuse-values --values zone-proxies-values.yaml
    done
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Wait for the zone proxies to become available in both zones:
 
@@ -279,13 +291,20 @@ This guide connects two Kubernetes zones to a {{site.konnect_short_name}}-manage
        --for=condition=available deployment -l kuma.io/mesh=konnect-demo --timeout=180s
    done
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Confirm that each zone published a `MeshZoneAddress` and received the other zone's:
 
-   ```sh
-   kubectl --context $ZONE1_PROFILE -n kong-mesh-system get meshzoneaddresses \
-     -o custom-columns='ZONE:.metadata.labels.kuma\.io/zone,ADDRESS:.spec.address,PORT:.spec.port'
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl --context $ZONE1_PROFILE -n kong-mesh-system get meshzoneaddresses \
+       -o custom-columns='ZONE:.metadata.labels.kuma\.io/zone,ADDRESS:.spec.address,PORT:.spec.port'
+   expected:
+     return_code: 0
+     message: zone-2
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    You should see one entry for each zone, with its ingress `NodePort`.
 
@@ -305,6 +324,7 @@ For cross-zone mTLS to work, each zone must trust the other zone's CA.
    export ZONE2_CA=$(kubectl --context $ZONE2_PROFILE -n kong-mesh-system get meshtrust \
      -l kuma.io/mesh=konnect-demo,kuma.io/origin=zone -o jsonpath='{.items[0].spec.caBundles[0].pem.value}')
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
    The `kuma.io/origin=zone` selector returns the trust that the zone itself created.
 
@@ -328,6 +348,7 @@ For cross-zone mTLS to work, each zone must trust the other zone's CA.
    $(printf '%s\n' "$ZONE1_CA" | sed 's/^/          /')
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Add zone-2's CA to zone-1:
 
@@ -349,6 +370,7 @@ For cross-zone mTLS to work, each zone must trust the other zone's CA.
    $(printf '%s\n' "$ZONE2_CA" | sed 's/^/          /')
    EOF
    ```
+   {: data-test-step="block" }
 
    Proxies trust every CA listed for a trust domain, so each zone now accepts certificates issued in either zone.
 
@@ -372,10 +394,16 @@ Those labels also match the `server` `MeshService` synced from the other zone, s
 
 1. From the `client` pod in zone-1, request the `server` in zone-2 using its cross-zone hostname:
 
-   ```sh
-   kubectl --context $ZONE1_PROFILE -n kong-mesh-demo exec deployment/client -c client -- \
-     curl --fail --max-time 10 http://server.kong-mesh-demo.svc.zone-2.mesh.local/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl --context $ZONE1_PROFILE -n kong-mesh-demo exec deployment/client -c client -- \
+       curl --fail --max-time 10 http://server.kong-mesh-demo.svc.zone-2.mesh.local/
+   expected:
+     return_code: 0
+     message: 'Welcome to nginx!'
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    You should get the nginx welcome page.
    The request goes from the zone-1 sidecar straight to the zone-2 zone ingress, at the address in zone-2's `MeshZoneAddress`.
@@ -393,6 +421,7 @@ Those labels also match the `server` `MeshService` synced from the other zone, s
    kubectl --context $ZONE2_PROFILE -n kong-mesh-system port-forward svc/kong-mesh-control-plane 5681:5681 > /dev/null 2>&1 &
    export PORT_FORWARD_PID=$!
    ```
+   {: data-test-step="block" }
 
 1. Look up the zone-2 ingress pod:
 
@@ -400,6 +429,7 @@ Those labels also match the `server` `MeshService` synced from the other zone, s
    export INGRESS_POD=$(kubectl --context $ZONE2_PROFILE -n kong-mesh-system get pod \
      -l app=kong-mesh-konnect-demo-ingress -o jsonpath='{.items[0].metadata.name}')
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Get the zone-2 admin token. The stats endpoint requires a user that can view stats:
 
@@ -407,15 +437,22 @@ Those labels also match the `server` `MeshService` synced from the other zone, s
    export ZONE2_ADMIN_TOKEN=$(kubectl --context $ZONE2_PROFILE -n kong-mesh-system get secret admin-user-token \
      -o jsonpath='{.data.value}' | base64 -d)
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Read the ingress pod's connection count for the `server` cluster:
 
-   ```sh
-   curl -sS --fail --retry 5 --retry-delay 1 --retry-connrefused \
-     -H "Authorization: Bearer $ZONE2_ADMIN_TOKEN" \
-     "http://localhost:5681/meshes/konnect-demo/dataplanes/${INGRESS_POD}.kong-mesh-system/stats" | \
-     grep 'kong-mesh-demo_server_80.upstream_cx_total'
-   ```
+   {% validation custom-command %}
+   command: |
+     curl -sS --fail --retry 5 --retry-delay 1 --retry-connrefused \
+       -H "Authorization: Bearer $ZONE2_ADMIN_TOKEN" \
+       "http://localhost:5681/meshes/konnect-demo/dataplanes/${INGRESS_POD}.kong-mesh-system/stats" | \
+       grep 'kong-mesh-demo_server_80.upstream_cx_total'
+   expected:
+     return_code: 0
+     message: kong-mesh-demo_server_80.upstream_cx_total
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    You should see a count greater than zero for the zone-2 `server` cluster:
 
@@ -431,3 +468,4 @@ Those labels also match the `server` `MeshService` synced from the other zone, s
    ```sh
    kill $PORT_FORWARD_PID
    ```
+   {: data-test-step="block" }

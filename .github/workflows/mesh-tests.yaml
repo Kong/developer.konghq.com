@@ -1,0 +1,80 @@
+name: Mesh Automated Tests
+on:
+  workflow_dispatch:
+    inputs:
+      mesh_version:
+        description: "Mesh version rendered into every Mesh page (e.g. 3.0.0); leave empty for the latest release"
+        required: false
+      konnect_domain:
+        description: "Set to konghq.tech to run against .tech"
+        required: false
+  schedule:
+  - cron: '0 0 * * TUE'
+
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.workflow }}
+
+permissions:
+  actions: read
+  contents: read
+  checks: write
+  statuses: write
+
+env:
+  VITE_PORTAL_API_URL: ${{ vars.VITE_PORTAL_API_URL }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        deployment_model: [on-prem, konnect]
+    env:
+      KONNECT_DOMAIN: ${{ inputs.konnect_domain || 'konghq.com' }}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: 'recursive'
+
+      - name: Install deps
+        uses: './.github/reusable-steps/install-deps'
+
+      - name: Run site
+        uses: './.github/reusable-steps/run-site'
+        with:
+          konnect-domain: ${{ env.KONNECT_DOMAIN }}
+          mesh-version: ${{ inputs.mesh_version }}
+
+      - name: Generate instruction files
+        uses: './.github/reusable-steps/generate-instruction-files'
+        with:
+          product: mesh
+
+      - name: Run tests
+        working-directory: tools/automated-tests
+        shell: bash
+        env:
+          DEPLOYMENT_MODEL: ${{ matrix.deployment_model }}
+          PRODUCTS: mesh
+          CONTINUE_ON_ERROR: true
+          KONNECT_DOMAIN: ${{ env.KONNECT_DOMAIN }}
+          TESTS_KONNECT_TOKEN: ${{ inputs.konnect_domain != '' && secrets.KONNECT_TOKEN_TECH || secrets.KONNECT_TOKEN }}
+        run: |
+          DEBUG=tests:*,debug npm run run-tests
+
+      - name: Publish Test Report
+        uses: './.github/reusable-steps/publish-test-report'
+        if: always()
+
+      - name: Notify Slack
+        if: ${{ !cancelled() }}
+        uses: './.github/reusable-steps/notify-slack'
+        with:
+          webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          status: ${{ job.status }}
