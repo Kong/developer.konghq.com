@@ -125,7 +125,7 @@ For example, a `POST` request to `/my-agent/a/b?foo=bar` produces this input:
     "request": {
       "http": {
         "host": "localhost",
-        "port": 8000,
+        "port": "8000",
         "method": "POST",
         "scheme": "http",
         "path": "/my-agent/a/b",
@@ -151,7 +151,7 @@ To send more, use the `include_*` parameters:
 * Set [`config.include_consumer_in_opa_input`](/ai-gateway/policies/opa/reference/#schema--config-include-consumer-in-opa-input) to send the [AI Consumer](/ai-gateway/entities/ai-consumer/) that the request authenticated as, in `consumer`.
 
 The [configuration reference](/ai-gateway/policies/opa/reference/) lists the other `include_*` parameters.
-The `route` and `service` parameters add objects that {{site.ai_gateway}} creates internally, so base your OPA rules on other fields.
+The `include_route_in_opa_input` and `include_service_in_opa_input` parameters add objects that {{site.ai_gateway}} creates internally, so base your OPA rules on other fields.
 
 For an AI MCP Server, the JSON-RPC message is in the request body.
 To write rules on its method, enable `include_parsed_json_body_in_opa_input` and use `input.request.http.parsed_body.method`.
@@ -228,7 +228,3 @@ For details about how scopes work, see [AI Policy scopes](/ai-gateway/entities/a
 
 The [IP Restriction Policy](/ai-gateway/policies/ip-restriction/) runs before the OPA Policy, so OPA doesn't see requests that IP Restriction rejects.
 
-## Limitations
-
-The OPA Policy doesn't support AI Consumer and AI Consumer Group scopes.
-The control plane rejects the configuration.
