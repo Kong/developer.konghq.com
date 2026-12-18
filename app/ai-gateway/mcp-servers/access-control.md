@@ -137,6 +137,77 @@ For modes that support server-level ACL configuration (`conversion-listener`, `l
 
 `conversion-only` AI MCP Servers have no `access` field of their own, since they never accept incoming MCP traffic directly. They only support per-tool ACLs (via [`tools[].access.acls`](#schema-aigateway-mcpserver-tools-access)), which travel with the tool definition when a `listener` aggregates it.
 
+### Access token claim values
+
+When `access.acl_attribute_type` is `oauth_access_token`, {{site.ai_gateway}} reads [`access.access_token_claim_field`](#schema-aigateway-mcpserver-access-access-token-claim-field) from the validated access token and turns the claim value into one or more ACL subjects.
+The same rules apply to the default ACL, to per-tool ACLs (`tools[].access.acls`), and to `tools/list` filtering.
+
+#### Claim lookup
+
+How {{site.ai_gateway}} reads the field depends on its first character:
+
+* If the value starts with `.`, {{site.ai_gateway}} runs it as a [jq](https://jqlang.org/) filter against the token claims. For example, `.user.email` reads a nested claim.
+* Otherwise, {{site.ai_gateway}} reads the top-level claim with that exact name. For example, `groups` reads the `groups` claim.
+
+A jq filter must produce exactly one output.
+Filters that emit several outputs, such as `.groups[]`, aren't supported: the request fails with `401 Unauthorized` and the log contains `failed to decode jq result`.
+To match on each element of an array, return the array itself (for example, `.groups`) instead of iterating over it.
+
+If the claim is a JSON array encoded as a string, for example `"groups": "[\"admin\",\"dev\"]"`, use `fromjson` in the filter to decode it into an array:
+
+```yaml
+access:
+  acl_attribute_type: oauth_access_token
+  access_token_claim_field: ".groups | fromjson"
+```
+
+With this filter, `admin` and `dev` each match the ACL as separate subjects.
+
+#### Claim value types
+
+The type of the claim value determines how {{site.ai_gateway}} builds subjects from it:
+
+<!-- vale off -->
+{% table %}
+columns:
+  - title: Claim value
+    key: value
+  - title: Subjects
+    key: subjects
+  - title: Result
+    key: result
+rows:
+  - value: "Array of strings, numbers, or booleans, for example `[\"admin\", \"dev\"]`"
+    subjects: Each element is a separate subject.
+    result: Evaluated against the ACL.
+  - value: "String, for example `\"platform team\"`"
+    subjects: |
+      The whole string is one subject. {{site.ai_gateway}} doesn't split strings on whitespace, so the ACL must list `platform team` exactly. A string that contains a JSON array, such as `"[\"admin\",\"dev\"]"`, is also one opaque subject unless you decode it with `fromjson`.
+    result: Evaluated against the ACL.
+  - value: Number or boolean
+    subjects: "Converted to a string, for example `42` or `true`, and used as one subject."
+    result: Evaluated against the ACL.
+  - value: Missing claim, or a jq filter that returns `null`
+    subjects: None
+    result: "`401 Unauthorized`, logged as `claim field not found`."
+  - value: Empty array, or an array with only `null` elements
+    subjects: None
+    result: "`401 Unauthorized`, logged as `no valid subjects found in claim`."
+  - value: Object
+    subjects: None
+    result: "`401 Unauthorized`, logged as `object type claims are not supported for ACL`."
+  - value: Array that contains objects or arrays
+    subjects: None
+    result: "`401 Unauthorized`, logged as `nested object/array in claim array is not supported`."
+{% endtable %}
+<!-- vale on -->
+
+A `401` means {{site.ai_gateway}} couldn't build subjects from the claim, so it never evaluated the ACL.
+A `403` means it evaluated the ACL and the subjects didn't pass.
+This applies to `tools/list` too: if the claim can't be read, `tools/list` returns `401 Unauthorized`; if the claim is read but no tool passes the ACL, `tools/list` returns HTTP 200 with an empty tool list (`{"result":{"tools":[]}}`).
+
+When a claim yields several subjects, {{site.ai_gateway}} checks each of them against the ACL as described in [ACL evaluation logic](#acl-evaluation-logic).
+
 ### Using AI Consumers and Groups in ACLs
 
 When `access.acl_attribute_type` is `consumer`, you can gate access by individual [AI Consumers](/ai-gateway/entities/ai-consumer/) (using username, UUID, or custom ID) or by [AI Consumer Group](/ai-gateway/entities/ai-consumer-group/) membership. This flexibility lets you define rules at the right level: deny a specific user or allow a tier-based group.
@@ -186,6 +257,10 @@ Both default and per-tool ACLs use `allow` and `deny` lists. Evaluation follows 
 1. **No allow list configuration**. If no `allow` list exists and the subject is not in `deny`, the request is allowed.
 1. **No ACL configuration**. If neither list exists, the request is allowed.
 
+A request can carry several subjects, for example an AI Consumer and its AI Consumer Groups, or each element of an access token claim array.
+The deny list blocks the request if any subject matches it, and the allow list admits the request if any subject matches it.
+Deny takes precedence: if one subject is in the `deny` list and another is in the `allow` list, the request is rejected with `HTTP 403 Forbidden`.
+
 All access attempts (allowed or denied) are written to the audit log.
 
 The following table summarizes the possible ACL configurations and their outcomes.
@@ -223,7 +298,7 @@ The runtime evaluates ACLs for both tool discovery and tool invocation. These ar
 1. The AI Auth Strategy validates the request and identifies the AI Consumer.
 1. The runtime loads the AI Consumer's group memberships.
 1. The runtime evaluates each tool against `default_tool_acls`.
-1. The runtime returns an HTTP 200 response with only the tools the AI Consumer is allowed to access.
+1. The runtime returns an HTTP 200 response with only the tools the AI Consumer is allowed to access. If no tool passes the ACL, the list is empty. Denied tools are left out of the list; `tools/list` doesn't return `403`.
 1. The runtime logs the discovery attempt.
 
 **Tool invocation**:
@@ -253,11 +328,7 @@ sequenceDiagram
     Auth-->>Gateway: Consumer identity
     Gateway->>ACL: Evaluate scoped default ACL
     ACL-->>Log: Audit entry
-    alt If allowed
-      Gateway-->>Client: Filtered tool list
-    else If denied
-      Gateway-->>Client: HTTP 403 Forbidden
-    end
+    Gateway-->>Client: HTTP 200, filtered tool list (empty if no tool is allowed)
   end
 
   %% ----- Tool Invocation -----

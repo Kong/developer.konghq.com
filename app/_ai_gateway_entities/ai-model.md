@@ -422,6 +422,7 @@ When [`config.route.model`](#schema-aigateway-model-config-route-model) isn't se
 ## Access control
 
 To limit which teams or applications can call an AI Model, use the [`access.acls`](#schema-aigateway-model-access) field to set an allow list or a deny list. Reference [AI Consumers](/ai-gateway/entities/ai-consumer/) (individual applications), [AI Consumer Groups](/ai-gateway/entities/ai-consumer-group/) (teams), or Authenticated Groups (all consumers authenticated via a specific OAuth2 scope or claim) by name.
+For how an `openid-connect` AI Auth Strategy turns a token claim into Authenticated Groups, see [Authenticated groups claim](/ai-gateway/openid-connect/#authenticated-groups-claim).
 
 If your callers are {{site.identity}} principals and you want to manage access rules in {{site.konnect_short_name}} instead of on each AI Model, use the [Access Policy Engine](/ai-gateway/access-policy-engine/). For a comparison, see [Choose between access control options](/ai-gateway/access-policy-engine/#choose-between-access-control-options).
 
