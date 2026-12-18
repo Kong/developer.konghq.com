@@ -46,11 +46,20 @@ Breaking changes in the 3.17.0.0 release.
 {{site.base_gateway}} 3.17 upgrades OpenResty to 1.31.9.1 to support HTTP/2 connections to upstream services.
 This change only affects [custom Nginx templates](/gateway/nginx-directives/#custom-nginx-templates).
 
-Custom nginx templates that define the Kong proxy server block must be updated.
-Templates that use `include 'nginx-kong.conf';` need no change.
-In `location /` and `location = /kong_buffered_http`, replace `proxy_pass` with `kong_pass $upstream_scheme kong_upstream $upstream_uri version=$proxy_http_version;` and remove `$kong_proxy_mode`.
-In `location /`, define the `$proxy_buffering`, `$proxy_request_buffering` and `$proxy_http_version` variables, use the first two in the `proxy_buffering` and `proxy_request_buffering` directives, and add the `grpc_*` directives next to the `proxy_*` ones.
-Remove the `@grpc`, `@unbuffered*`, `@websocket` and `@server_sent_events` locations.
+Custom Nginx templates that define the Kong proxy server block must be updated.
+Templates that use `include 'nginx-kong.conf'` need no change.
+
+To update a custom template:
+
+1. In `location /` and `location = /kong_buffered_http`:
+   * Replace `proxy_pass` with `kong_pass $upstream_scheme kong_upstream $upstream_uri version=$proxy_http_version`.
+   * Remove `$kong_proxy_mode`.
+1. In `location /`:
+   * Define the `$proxy_buffering`, `$proxy_request_buffering`, and `$proxy_http_version` variables.
+   * Use `$proxy_buffering` and `$proxy_request_buffering` in the `proxy_buffering` and `proxy_request_buffering` directives.
+   * Add the `grpc_*` directives next to the `proxy_*` ones.
+1. Remove the `@grpc`, `@unbuffered*`, `@websocket`, and `@server_sent_events` locations.
+
 Refer to the default template for an example.
 
 With an outdated template, gRPC services and routes with buffering turned off fail.
