@@ -61,7 +61,7 @@ After connecting and syncing your Gateway Services, {{ site.insomnia }}:
 
 - An {{ site.insomnia }} [Enterprise account](/insomnia/enterprise/)
 - A {{ site.konnect_short_name }} [Gateway Service](/gateway/).
-- A [Personal Access Token (PAT)](/konnect-api/#personal-access-tokens) 
+- A {{ site.konnect_short_name }} account to sign in with OAuth, or a [Personal Access Token (PAT)](/konnect-api/#personal-access-tokens)
 
 ## Available features
 
@@ -79,11 +79,13 @@ rows:
   - feature: "Authenticate"
     usage: "Link {{ site.insomnia }} to your Gateway Service"
     how: |
-      1. From {{ site.konnect_short_name }}, generate a [Personal Access Token (PAT)](/konnect-api/#personal-access-tokens).
-      1. Copy the PAT.
-      1. In {{ site.insomnia }}, open **Preferences** > **Konnect**.
-      1. Paste the PAT.
-      1. Click **Validate & Save**.
+      1. In {{ site.insomnia }}, switch to the **Kong API Gateway** organization.
+      1. In the sidebar, click **Configure**. If you're already connected, click the gear icon in the sidebar instead.
+      1. Connect with one of the following methods:
+         * {% new_in 13.6 %} **Connect with OAuth**: Click **Sign in & Sync** and sign in to {{ site.konnect_short_name }} in your browser.
+         * **Connect with Kong API Gateway Personal Access Token**: Generate a [Personal Access Token (PAT)](/konnect-api/#personal-access-tokens) in {{ site.konnect_short_name }}, paste it, and click **Connect & Sync**.
+
+      If you connect with both OAuth and a PAT, {{ site.insomnia }} only uses OAuth.
   - feature: |
       **Konnect** tab
     usage: |
@@ -185,7 +187,7 @@ The waterfall under the time split lists each [span](/observability/debugger-spa
 
 ### Debugger requirements
 
-* A {{ site.konnect_short_name }} personal access token configured in {{ site.insomnia }}.
+* {{ site.insomnia }} connected to {{ site.konnect_short_name }} with OAuth or a personal access token.
 * At least one data plane node connected to the control plane.
 * The [requirements for {{ site.konnect_short_name }} Debugger](/observability/debugger/#start-your-first-debug-session), including the {{site.base_gateway}} version and the permissions needed to create debug sessions.
 
