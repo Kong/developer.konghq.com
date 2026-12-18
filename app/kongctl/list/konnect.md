@@ -86,6 +86,12 @@ Get current organization information.
 
 {% include_cached /kongctl/help/list/konnect/organization.md %}
 
+### kongctl list konnect policies
+
+Inspect {{site.konnect_short_name}} access policies.
+
+{% include_cached /kongctl/help/list/konnect/policies.md %}
+
 ### kongctl list konnect portal
 
 List or get {{site.konnect_short_name}} portals.

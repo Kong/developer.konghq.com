@@ -26,6 +26,12 @@ Adopt {{site.konnect_short_name}} resources.
 
 {% include_cached /kongctl/help/adopt/konnect/index.md %}
 
+### kongctl adopt konnect ai
+
+Adopt existing {{site.konnect_short_name}} AI resources into namespace management.
+
+{% include_cached /kongctl/help/adopt/konnect/ai.md %}
+
 ### kongctl adopt konnect ai-gateway
 
 Apply the KONGCTL-namespace label to an existing {{site.konnect_short_name}} {{site.ai_gateway}} that is not currently managed by kongctl.
@@ -49,6 +55,12 @@ Adopt {{site.konnect_short_name}} APIs.
 Adopt {{site.konnect_short_name}} authentication strategies.
 
 {% include_cached /kongctl/help/adopt/konnect/auth-strategy.md %}
+
+### kongctl adopt konnect cloud-gateway
+
+Adopt an existing Dedicated or Serverless {{site.ai_gateway}} configuration.
+
+{% include_cached /kongctl/help/adopt/konnect/cloud-gateway.md %}
 
 ### kongctl adopt konnect control-plane
 

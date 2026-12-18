@@ -80,6 +80,9 @@ columns:
     key: description
 rows:
   - command: |
+      [kongctl adopt ai](/kongctl/adopt/ai/)
+    description: "Adopt existing {{site.konnect_short_name}} AI resources into namespace management."
+  - command: |
       [kongctl adopt ai-gateway](/kongctl/adopt/ai-gateway/)
     description: "Adopt an existing {{site.konnect_short_name}} {{site.ai_gateway}} into namespace management."
   - command: |
@@ -91,6 +94,9 @@ rows:
   - command: |
       [kongctl adopt auth-strategy](/kongctl/adopt/auth-strategy/)
     description: "Adopt authentication strategies."
+  - command: |
+      [kongctl adopt cloud-gateway](/kongctl/adopt/cloud-gateway/)
+    description: "Adopt an existing Dedicated or Serverless {{site.ai_gateway}} configuration."
   - command: |
       [kongctl adopt control-plane](/kongctl/adopt/control-plane/)
     description: "Adopt control plane configuration."

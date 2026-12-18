@@ -85,6 +85,9 @@ rows:
       [kongctl get ai-gateway policies](#kongctl-get-ai-gateway-policies)
     description: "Use the `policies` command to list or retrieve Policies for a specific {{site.konnect_short_name}} {{site.ai_gateway}}."
   - command: |
+      [kongctl get ai-gateway settings](#kongctl-get-ai-gateway-settings)
+    description: "Use the `settings` command to get the stored or effective settings of a {{site.konnect_short_name}} {{site.ai_gateway}}."
+  - command: |
       [kongctl get ai-gateway snis](#kongctl-get-ai-gateway-snis)
     description: "Use the `snis` command to list or retrieve SNIs for a specific {{site.konnect_short_name}} {{site.ai_gateway}}."
   - command: |
@@ -191,6 +194,12 @@ Use the `nodes` command to list or retrieve data plane Nodes for a specific {{si
 Use the `policies` command to list or retrieve Policies for a specific {{site.konnect_short_name}} {{site.ai_gateway}}.
 
 {% include_cached /kongctl/help/get/ai-gateway/policies.md %}
+
+### kongctl get ai-gateway settings
+
+Use the `settings` command to get the stored or effective settings of a {{site.konnect_short_name}} {{site.ai_gateway}}.
+
+{% include_cached /kongctl/help/get/ai-gateway/settings.md %}
 
 ### kongctl get ai-gateway snis
 

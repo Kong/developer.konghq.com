@@ -65,6 +65,9 @@ rows:
       [kongctl list organization](/kongctl/list/organization/)
     description: "List organizations."
   - command: |
+      [kongctl list policies](/kongctl/list/policies/)
+    description: "Inspect {{site.konnect_short_name}} access policies."
+  - command: |
       [kongctl list portal](/kongctl/list/portal/)
     description: "List Portal configurations."
   - command: |
