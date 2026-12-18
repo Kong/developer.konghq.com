@@ -488,7 +488,7 @@ The **Attribution** page has two more tabs:
 Team Managers and Individual Users can open **Attribution** to read each integration's header instructions and the **Tag catalog**.
 They can't change cost tags.
 Unless they also have a role on an {{site.ai_gateway}}, they can't turn on integrations, and the **Gateways** tab isn't available to them.
-The AI Gateways Admin role on a gateway lets them set up attribution there, as [roles and permissions](/ai-management/roles-and-permissions/#cost-management) describes.
+The AI Gateways Admin role on a gateway lets them set up attribution there. For more information, see [roles and permissions](/ai-management/roles-and-permissions/#cost-management).
 
 {% endnavtab %}
 {% navtab "Konnect API" %}

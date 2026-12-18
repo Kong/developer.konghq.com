@@ -175,16 +175,20 @@ A scope allows at most 15 conditions in total, nested at most 4 groups deep.
 
 ### Model filters
 
-The `model` field holds the [model that {{site.ai_gateway}} routed the request to](/ai-cost-management/analytics-and-debugging/#routed-and-served-models), which can differ from the version that the provider reports.
-Use the model name set on the target, for example `gpt-4o-mini` instead of `gpt-4o-mini-2024-07-18`.
+The `model` field holds the [model that {{site.ai_gateway}} routed the request to](/ai-cost-management/analytics-and-debugging/#routed-and-served-models), which can differ from the served model that the provider reports.
+In a model filter, use the model name set on the target, for example `gpt-4o-mini` instead of `gpt-4o-mini-2024-07-18`.
 
-`model` used to hold the name that the provider reported.
-If you created a budget with a model filter or a per-model limit before that changed, check the following:
+Before {{site.ai_cost_management}} stored the routed model, `model` held the served model.
+If you created a budget with a model filter or an individual limit split by model before then, check the following:
 
-* **`eq` and `in` filters**: A filter on a provider-reported name misses new usage that was routed under another name. Use `in` with both names to count earlier and new usage.
-* **`neq` and `nin` filters**: A filter that excludes a provider-reported name no longer excludes new usage that was routed under another name. Use `nin` with both names.
-* **`contains` and `ocontains` filters**: A filter on part of a provider-reported name, such as its date, can stop matching.
-* **Individual limits split by model**: In the budget window that includes the change, one model can have two derived budgets, one for each name. Each has its own limit.
+* **`eq` and `in` filters**: A filter on a served model name doesn't match newer usage whose routed model has another name.
+  Use `in` with both names to count older and newer usage.
+* **`neq` and `nin` filters**: A filter that excludes a served model name doesn't exclude newer usage whose routed model has another name.
+  Use `nin` with both names.
+* **`contains` and `ocontains` filters**: A filter on part of a served model name, such as its date, doesn't match a routed model name that leaves that part out.
+  Filter on a part that both names share.
+* **Individual limits split by model**: In the budget window when {{site.ai_cost_management}} started storing the routed model, one model can have two derived budgets, one for each name.
+  The model's spend for that window is split between the two, and each has its own limit.
 
 ### Pooled and individual limits
 

@@ -34,7 +34,7 @@ tools:
 tldr:
   q: How do I block AI requests when spend reaches a budget limit?
   a: |
-    To block AI requests at a budget limit, enable **Budget blocking** for your {{site.ai_gateway}} in **Cost Management** > **Attribution** > **Gateways**.
+    To block AI requests at a budget limit, enable budget blocking for your {{site.ai_gateway}} by sending a `PUT` request to `/v1/ai-cost-management/ai-gateways/{gatewayId}/enforcement-plugin`.
     Then create a limit budget with `posture: enforce`.
 
     Once spend reaches the limit, {{site.ai_gateway}} refuses the requests that the budget covers with a `429` response.
@@ -77,12 +77,13 @@ cleanup:
         ```
         {: data-test-cleanup="block" }
 
-        To disable budget blocking for the gateway:
-        1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
-        1. In the Cost Management sidebar, click **Attribution**.
-        1. Click the **Gateways** tab.
-        1. In the row of the `ai-quickstart` gateway, disable **Budget blocking**.
-        1. Click **Turn off blocking**.
+        Disable budget blocking for the gateway:
+
+        ```sh
+        curl -X DELETE "$KONNECT_CONTROL_PLANE_URL/v1/ai-cost-management/ai-gateways/$AI_GATEWAY_ID/enforcement-plugin" \
+          -H "Authorization: Bearer $KONNECT_TOKEN"
+        ```
+        {: data-test-cleanup="block" }
     - title: Clean up {{site.ai_gateway}} resources
       icon_url: /assets/icons/ai-gateway.svg
       include_content: cleanup/products/ai-gateway
@@ -116,12 +117,19 @@ When you enable blocking, {{site.ai_cost_management}} installs an enforcement pl
 It also installs the [attribution plugin](/ai-cost-management/attribution/) if the gateway doesn't have it, or updates it if its version is older.
 Blocking reads each request's tags from that plugin.
 
-To enable budget blocking for the quickstart gateway:
-1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
-1. In the Cost Management sidebar, click **Attribution**.
-1. Click the **Gateways** tab.
-1. In the row of the `ai-quickstart` gateway, enable **Budget blocking**.
-1. Click **Turn on blocking**.
+Enable budget blocking for the quickstart gateway:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/ai-gateways/$AI_GATEWAY_ID/enforcement-plugin
+status_code: 201
+method: PUT
+headers:
+  - 'Accept: application/json, application/problem+json'
+{% endkonnect_api_request %}
+<!--vale on-->
+
+The request returns `201` when it enables blocking, and `200` when blocking is already enabled.
 
 ## Create a blocking budget
 
