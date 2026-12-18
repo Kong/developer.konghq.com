@@ -266,7 +266,7 @@ The server's `tools/list` response shows that principal only the two tools they 
 
 ## Write access rules in Cedar
 
-The Access Policy Engine evaluates rules written in [Cedar](https://www.cedarpolicy.com/), and {{site.konnect_short_name}} compiles every rule you create with an effect and resources into Cedar.
+The Access Policy Engine evaluates rules written in [Cedar](https://docs.cedarpolicy.com/), and {{site.konnect_short_name}} compiles every rule you create with an effect and resources into Cedar.
 You can also write a rule in Cedar directly, which lets a rule check things that the effect and resources fields can't, such as principal metadata, request headers, or the client's IP address.
 
 A rule written in Cedar works like this:
