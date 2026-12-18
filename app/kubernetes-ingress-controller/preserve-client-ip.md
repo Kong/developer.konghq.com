@@ -50,10 +50,12 @@ config:
 {% endkong_config_table %}
 <!--vale on-->
 
+With `real_ip_header=proxy_protocol`, set `trusted_ips` to the addresses that {{site.base_gateway}} sees on the TCP connection, such as your load balancer or node IPs. {{site.base_gateway}} only uses the client address from the PROXY header when the connection comes from one of these addresses.
+
 For example:
 
 ```bash
-KONG_TRUSTED_IPS=0.0.0.0/0,::/0  # This trusts all IPs
+KONG_TRUSTED_IPS=10.0.0.0/16  # Replace with the CIDR of your load balancer or nodes
 KONG_PROXY_LISTEN="0.0.0.0:8000 proxy_protocol, 0.0.0.0:8443 ssl proxy_protocol"
 KONG_REAL_IP_HEADER=proxy_protocol
 ```
