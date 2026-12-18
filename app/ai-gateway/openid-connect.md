@@ -1070,6 +1070,37 @@ ai_gateway_auth_strategies:
       cache_tokens_salt: dpop-auth-cache-salt
 {% endentity_examples %}
 
+##### DPoP nonces
+
+A DPoP nonce is a value that {{site.ai_gateway}} sends to the client, and that the client must put in its next DPoP proof, as described in [RFC 9449, section 9](https://www.rfc-editor.org/rfc/rfc9449#section-9).
+Nonces stop a client from creating proofs in advance.
+To require a nonce in each DPoP proof, set [`config.dpop_use_nonce`](/plugins/openid-connect/reference/#schema--config-dpop-use-nonce) to `true`.
+
+When a proof doesn't contain a nonce, {{site.ai_gateway}} rejects the request with a `401` response and `error="use_dpop_nonce"` in the `WWW-Authenticate` header.
+The client must send the request again with a new proof that contains the nonce from the `DPoP-Nonce` response header.
+Every `401` response for a failed DPoP check contains a new nonce in the `DPoP-Nonce` header.
+A nonce is valid for [`config.dpop_proof_lifetime`](/plugins/openid-connect/reference/#schema--config-dpop-proof-lifetime) seconds.
+When a nonce has less than 60 seconds left, a successful response also contains a new nonce.
+
+{{site.ai_gateway}} doesn't store nonces.
+It signs each nonce with the private key in [`config.client_jwk`](/plugins/openid-connect/reference/#schema--config-client-jwk), and accepts a nonce only if the same key verifies it.
+If `config.client_jwk` isn't set, {{site.ai_gateway}} uses a default key:
+* In traditional mode with a database, all nodes share the default key that is stored in the database.
+* In hybrid mode with a self-managed control plane, data plane nodes get the default key from the control plane, so they all share it.
+* In DB-less mode, each node generates its own default key in memory when it starts.
+  A nonce from one node fails on all other nodes with `error="invalid_dpop_proof"`.
+  All nonces from a node also become invalid when the node restarts.
+
+{:.warning}
+> If you enable `config.dpop_use_nonce`, set `config.client_jwk` in the auth strategy.
+> All data plane nodes then sign and verify nonces with the same key, and nonces stay valid when a node restarts.
+> If you set more than one [`config.client_id`](/plugins/openid-connect/reference/#schema--config-client-id), set the same key at each position in `config.client_jwk`.
+> {{site.ai_gateway}} uses the key at the same position as the `client_id` that it uses for the request.
+
+{{site.ai_gateway}} also uses `config.client_jwk` for `private_key_jwt` client authentication, and you can use the same key for both purposes.
+If the auth strategy authenticates to the IdP with `private_key_jwt`, the IdP must have the public key.
+If the auth strategy doesn't use `private_key_jwt`, you can use a new key that only signs nonces, for example an `ES256` key.
+
 ### Multi-IdP support
 
 If your APIs serve clients that authenticate with different identity providers, the OIDC auth strategy can validate tokens from multiple issuers at the gateway layer, so backends don't need per-IdP logic.

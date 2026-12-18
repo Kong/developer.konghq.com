@@ -198,7 +198,7 @@ Set up session auth:
 #### JWT access token authentication flow
 
 For legacy reasons, the stateless `JWT Access Token` authentication is named `bearer` (see [`config.auth_methods`](/plugins/openid-connect/reference/#schema--config-auth-methods)). 
-Stateless authentication means that the signature verification uses the identity provider to publish public keys and the standard claims verification (such as `exp` or expiry). 
+Stateless authentication means that the signature verification uses the identity provider to publish public keys and the standard claims verification, for example `exp` (expiry). 
 The client may receive the token directly from the identity provider or by other means.
 
 {% include_cached plugins/oidc/diagrams/jwt-access-token.md %}
@@ -286,7 +286,7 @@ Set up client credentials grant auth:
 #### Authorization code flow
 
 The authorization code flow is the three-legged OAuth/OpenID Connect flow.
-The sequence diagram below describes the participants and their interactions
+The following sequence diagram describes the participants and their interactions
 for this usage scenario, including the use of session cookies:
 
 {% include_cached plugins/oidc/diagrams/auth-code.md %}
@@ -599,6 +599,36 @@ To enable DPoP for OpenID Connect:
 * Use the [`config.proof_of_possession_dpop`](/plugins/openid-connect/reference/#schema--config-proof-of-possession-dpop) configuration option to ensure that the supplied access token is bound to the client by verifying its association with the JWT provided in the request.
 
 See the [DPoP configuration example](/plugins/openid-connect/examples/dpop/) for more detail.
+
+#### DPoP nonces
+
+A DPoP nonce is a value that {{site.base_gateway}} sends to the client, and that the client must put in its next DPoP proof, as described in [RFC 9449, section 9](https://www.rfc-editor.org/rfc/rfc9449#section-9).
+Nonces stop a client from creating proofs in advance.
+To require a nonce in each DPoP proof, set [`config.dpop_use_nonce`](/plugins/openid-connect/reference/#schema--config-dpop-use-nonce) to `true`.
+
+When a proof doesn't contain a nonce, {{site.base_gateway}} rejects the request with a `401` response and `error="use_dpop_nonce"` in the `WWW-Authenticate` header.
+The client must send the request again with a new proof that contains the nonce from the `DPoP-Nonce` response header.
+Every `401` response for a failed DPoP check contains a new nonce in the `DPoP-Nonce` header.
+A nonce is valid for [`config.dpop_proof_lifetime`](/plugins/openid-connect/reference/#schema--config-dpop-proof-lifetime) seconds.
+When a nonce has less than 60 seconds left, a successful response also contains a new nonce.
+
+{{site.base_gateway}} doesn't store nonces.
+It signs each nonce with the private key in [`config.client_jwk`](/plugins/openid-connect/reference/#schema--config-client-jwk), and accepts a nonce only if the same key verifies it.
+If `config.client_jwk` isn't set, {{site.base_gateway}} uses a default key:
+* In traditional mode with a database, all nodes share the default key that is stored in the database.
+* In hybrid mode with a self-managed control plane, data plane nodes get the default key from the control plane, so they all share it.
+* In DB-less mode, each node generates its own default key in memory when it starts.
+  A nonce from one node fails on all other nodes with `error="invalid_dpop_proof"`.
+  All nonces from a node also become invalid when the node restarts.
+
+{:.warning}
+> If you enable `config.dpop_use_nonce` and run more than one data plane node in DB-less mode or in {{site.konnect_short_name}}, for example behind a load balancer, set `config.client_jwk` to the same private JWK on every node.
+> If you set more than one [`config.client_id`](/plugins/openid-connect/reference/#schema--config-client-id), set the same key at each position in `config.client_jwk`.
+> {{site.base_gateway}} uses the key at the same position as the `client_id` that it uses for the request.
+
+{{site.base_gateway}} also uses `config.client_jwk` for `private_key_jwt` client authentication, and you can use the same key for both purposes.
+If the plugin authenticates to the IdP with `private_key_jwt`, the IdP must have the public key.
+If the plugin doesn't use `private_key_jwt`, you can use a new key that only signs nonces, for example an `ES256` key.
 
 ## Multi-IdP support
 
