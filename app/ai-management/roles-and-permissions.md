@@ -355,6 +355,10 @@ rows:
     admin: true
     manager: false
     individual: false
+  - capability: "Turn budget blocking on and off for gateways"
+    admin: true
+    manager: false
+    individual: false
   - capability: "Use exports"
     admin: true
     manager: false
@@ -362,7 +366,8 @@ rows:
 {% endtable %}
 <!-- vale on -->
 
-A user with the AI Gateways Admin role on an {{site.ai_gateway}} can also set up attribution on that gateway.
+A user with the AI Gateways Admin role on an {{site.ai_gateway}} can also set up attribution on that gateway and turn budget blocking off there.
+Turning blocking on also needs permission to edit every budget, because it copies the organization's blocking rules to the gateway.
 
 ## Observability
 
