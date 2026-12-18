@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added the `log_blocked_content` field to allow logging prompts and responses blocked by the guardrail, and updated the `continue_on_detection` description to mention that block data is visible via Kong logs.",
+      "type": "feature",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed an issue where AI Gateway guardrail plugins' request extractors did not correctly honor the configured `text_source` option.",

@@ -1,4 +1,26 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added `producer_idempotent`. When it is on, a retry of a produce request does not store a message twice. Added `producer_transactional`, `producer_transactional_id_prefix` and `producer_transaction_timeout`. When a request has `topics_query_arg`, the plugin writes to all its topics in one Kafka transaction. Transactions work only in sync mode (`producer_async` set to `false`). Requests of one plugin instance in one worker run one after the other. To read only committed messages, set `isolation.level=read_committed` in the configuration of the Kafka consumer.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the Kafka broker connection ignored its configured socket timeout and used a large hardcoded value instead, so a stalled connection could tie up a worker for a long time.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the error for a failed topic metadata fetch had no reason, for example a rejected SASL login. The error now includes the error of each broker. Before, only a separate log line showed the reason.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where each configuration change kept the memory of the old schema registry configuration.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added `producer_config_enabled` (default `false`) to opt into\nhonoring the `producer_*` delivery settings (asynchronous mode, request\nacks/limits/retries), which the plugin previously ignored while always\nproducing synchronously. The default preserves the existing synchronous\nbehavior for current configurations.",

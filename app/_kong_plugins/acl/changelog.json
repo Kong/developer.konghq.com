@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where an anonymous consumer without groups got a 403 response instead of a 401 response when `include_consumer_groups` was enabled.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added `allow_when`/`deny_when` fields that evaluate CEL boolean expressions against the request context to provide more expressive access‑control policies.",

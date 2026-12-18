@@ -1,4 +1,26 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed quadratic\nmemory allocation when decoding an AWS Bedrock response stream\n(`application/vnd.amazon.eventstream`). `Stream:next_utf_8` built its result\none byte at a time, so an N-byte message body allocated about N^2/2 bytes:\na 48 KiB body allocated 1.1 GiB. A large streamed event could make a single\nworker allocate gigabytes in under a second, block the other requests on\nthat worker, and keep the memory resident, which could push a data plane\nnode into an out-of-memory kill. The decoder now runs in one linear pass and\nreturns the same bytes.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin cached a request with an `Authorization` header when `cache_control` was enabled. The plugin read a wrong nginx variable, so it never found the header.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed OpenAI Responses API (`llm/v1/responses`) support: cache hits returned a malformed stream that clients rejected with `stream closed before response.completed`, and different prompts could collapse to the same cache entry. Responses answers are now captured and replayed in the Responses wire format, and the prompt is embedded as plain text instead of the JSON `input_text` envelope.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Reduced memory allocation when decoding AWS Bedrock response streams by parsing binary EventStream data directly instead of using an intermediate hex representation.",
+      "type": "performance",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed vector database indexes and cached embedding records being left behind when a plugin instance was deleted.",

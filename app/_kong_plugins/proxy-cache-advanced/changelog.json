@@ -1,4 +1,31 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where the plugin could generate the same cache key for different requests, causing Kong to serve a cached response meant for a different request.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin's cache key did not include the request's hostname, causing Kong to serve a cached response meant for a different hostname.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where responses to authenticated requests could be incorrectly cached and served to a caller without valid credentials.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `kong migrations finish` could fail when a plugin configuration has no `redis` object in the database.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added `cache_by_principal` configuration option to\nswitch cache key segmentation by Principal when using Kong Identity Directory.\nWhen enabled, the authenticated Principal's ID is used to compose the cache\nkey.",

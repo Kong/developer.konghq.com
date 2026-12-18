@@ -1,4 +1,21 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where the plugin could generate the same cache key for different requests, causing Kong to serve a cached response meant for a different request.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin's cache key did not vary by all of the callout request's headers, causing Kong to serve the wrong cached response.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where an upstream failure could be misattributed\nto a `custom` template error. This happened when the plugin's `error_response_msg`\ntemplate also failed to render.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed an issue where empty `callouts[].request.body.custom` or `upstream.body.custom` maps caused the plugin to send `{}` request bodies.",
