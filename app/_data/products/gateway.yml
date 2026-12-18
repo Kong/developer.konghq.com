@@ -1424,6 +1424,7 @@ releases:
   - release: "3.13"
     ee-version: "3.13.0.15"
     eol: 2026-12-18
+    sunset: true
     distributions:
       - amazonlinux2:
           package: true
