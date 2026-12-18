@@ -236,7 +236,7 @@ For the full schema, see the [`/v1/ai-cost-management/events` API reference](/ap
       "output_text_tokens": "402"
     },
     "reported_cost": { "value": "0.004372", "currency": "USD" },
-    "reported_cache_cost": { "value": "0.000512", "currency": "USD" },
+    "reported_cache_cost": { "value": "0", "currency": "USD" },
     "context": {
       "provider": "anthropic",
       "model": "claude-sonnet-4-6",
@@ -261,6 +261,27 @@ For the full schema, see the [`/v1/ai-cost-management/events` API reference](/ap
 }
 ```
 {:.collapsible.no-copy-code}
+
+### Routed and served models
+
+A usage event from {{site.ai_gateway}} can name two models:
+
+* `model`: The model that {{site.ai_gateway}} routed the request to, as the target names it.
+* `served_model`: The model that the provider reports in its response.
+
+The names differ when the provider resolves an alias.
+For example, a request routed to `gpt-4o-mini` can have the served model `gpt-4o-mini-2024-07-18`.
+With Azure OpenAI, `model` can be the name of your deployment.
+
+If the provider doesn't report a model, the event leaves out `served_model` rather than repeating `model`.
+If {{site.ai_gateway}} doesn't report a routed model, `model` holds the served model.
+
+The **Usage event** panel shows **Served model** when it differs from the model.
+You can't filter or group by `served_model`.
+
+Usage events that {{site.ai_cost_management}} recorded before it stored the routed model don't have `served_model`.
+In those events, `model` holds the served model.
+If your time range includes those events, the same model can appear under two names, for example `gpt-4o-mini-2024-07-18` in older events and `gpt-4o-mini` in newer ones.
 
 ## Filters and dimensions
 
@@ -287,7 +308,7 @@ rows:
     operators: "`eq`, `neq`, `oeq`, `contains`, `ocontains`"
   - filter: "Model"
     field: "`model`"
-    matches: "The model that the provider reports as served."
+    matches: "The model that {{site.ai_gateway}} routed the request to. See [Routed and served models](#routed-and-served-models)."
     operators: "`eq`, `neq`, `oeq`, `contains`, `ocontains`"
   - filter: "User"
     field: "`subject`"

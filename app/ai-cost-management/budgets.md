@@ -55,10 +55,13 @@ related_resources:
 faqs:
   - q: Why doesn't a user or group appear in the list when I create a budget?
     a: |
-      When you create a budget, the user and group lists show only users and groups that have AI usage.
-      A user or group appears in the list after {{site.ai_gateway}} records usage for it.
+      The lists depend on your role:
+      * If you're an Org Admin, the lists show the users, groups, and teams in {{site.identity}}, and your AI Consumers and AI Consumer Groups, whether or not they have AI usage. Type a name to find one that isn't listed.
+      * If you're a Team Manager, the lists show the groups and teams you manage and the people in your teams, including people in the teams that report to yours.
 
-      To set a limit on a user or group that has no usage yet, set a spend limit from the details page of the [user](/ai-access-management/concepts/#users) or [group](/ai-access-management/concepts/#groups).
+      Users and groups from OpenID Connect (OIDC) tokens appear only after {{site.ai_gateway}} records usage for them.
+
+      You can also set a spend limit from the details page of the [user](/ai-access-management/concepts/#users) or [group](/ai-access-management/concepts/#groups).
 ---
 
 ## What is a budget?
@@ -170,6 +173,23 @@ The [subject, group, and team fields](#schema-aicost-limit-budget-input-scope-fi
 A filter group combines several filters with `and` or `or`, and a group can contain further groups.
 A scope allows at most 15 conditions in total, nested at most 4 groups deep.
 
+### Model filters
+
+The `model` field holds the [model that {{site.ai_gateway}} routed the request to](/ai-cost-management/analytics-and-debugging/#routed-and-served-models), which can differ from the served model that the provider reports.
+In a model filter, use the model name set on the target, for example `gpt-4o-mini` instead of `gpt-4o-mini-2024-07-18`.
+
+Before {{site.ai_cost_management}} stored the routed model, `model` held the served model.
+If you created a budget with a model filter or an individual limit split by model before then, check the following:
+
+* **`eq` and `in` filters**: A filter on a served model name doesn't match newer usage whose routed model has another name.
+  Use `in` with both names to count older and newer usage.
+* **`neq` and `nin` filters**: A filter that excludes a served model name doesn't exclude newer usage whose routed model has another name.
+  Use `nin` with both names.
+* **`contains` and `ocontains` filters**: A filter on part of a served model name, such as its date, doesn't match a routed model name that leaves that part out.
+  Filter on a part that both names share.
+* **Individual limits split by model**: In the budget window when {{site.ai_cost_management}} started storing the routed model, one model can have two derived budgets, one for each name.
+  The model's spend for that window is split between the two, and each has its own limit.
+
 ### Pooled and individual limits
 
 Budgets can apply their spend limits in one of the following ways:
@@ -243,7 +263,11 @@ Enable blocking on at least one gateway before you create a blocking budget. Unt
 Before you enable blocking for a gateway, make sure you have the following:
 * The [Org Admin](/ai-management/roles-and-permissions/#roles) role, which gives access to **Attribution**.
 * The AI Gateways Admin role on the gateway, because enabling blocking installs the attribution plugin on the gateway with your permissions.
-* Data planes that run {{site.ai_gateway}} 2.4 or later.
+* Data planes that run {{site.ai_gateway}} 2.4 or later with [`KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on`](/gateway/configuration/#custom-plugin-streaming-enabled).
+  If the gateway doesn't have blocking yet and a data plane reports streaming off, or doesn't report the setting, enabling blocking fails, and the error names the data plane.
+
+{% navtabs "enable-blocking" %}
+{% navtab "Konnect UI" %}
 
 To enable blocking for a gateway:
 1. In the {{site.konnect_short_name}} sidebar, click **Cost Management**.
@@ -252,12 +276,57 @@ To enable blocking for a gateway:
 1. In the row of the gateway, enable **Budget blocking**.
 1. Click **Turn on blocking**.
 
+To disable blocking for a gateway, disable **Budget blocking** in the gateway's row, then click **Turn off blocking**.
+
+{% endnavtab %}
+{% navtab "Konnect API" %}
+
+To enable blocking for a gateway, send a `PUT` request without a body to the [`/v1/ai-cost-management/ai-gateways/{gatewayId}/enforcement-plugin` endpoint](/api/konnect/ai-cost-management/v1/#/operations/upsert-cost-enforcement-plugin).
+Replace `GATEWAY_ID` with the ID of the {{site.ai_gateway}}:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/ai-gateways/$GATEWAY_ID/enforcement-plugin
+status_code: 201
+method: PUT
+headers:
+  - 'Accept: application/json, application/problem+json'
+{% endkonnect_api_request %}
+<!--vale on-->
+
+The request returns `201` the first time, and `200` when blocking is already enabled.
+Repeat the request to update the plugin to its latest version, or to finish an installation that failed partway.
+
+To disable blocking for a gateway, send a `DELETE` request to the [same endpoint](/api/konnect/ai-cost-management/v1/#/operations/delete-cost-enforcement-plugin):
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/ai-gateways/$GATEWAY_ID/enforcement-plugin
+status_code: 204
+method: DELETE
+headers:
+  - 'Accept: application/json, application/problem+json'
+{% endkonnect_api_request %}
+<!--vale on-->
+
+{% endnavtab %}
+{% endnavtabs %}
+
 When you enable blocking, {{site.ai_cost_management}} also installs the [attribution plugin](/ai-cost-management/attribution/) on the gateway if it doesn't have it, or updates the plugin if its version is older.
 Blocking reads each request's tags from that plugin.
 From then on, the gateway's usage includes the OIDC groups of each request's bearer token, so budgets scoped by those groups start counting that gateway's usage.
 
-To disable blocking for a gateway, disable **Budget blocking** in the gateway's row, then click **Turn off blocking**.
 Disabling blocking lifts every block on that gateway at once, and leaves the attribution plugin installed.
+
+To check whether {{site.konnect_short_name}} holds the current blocking rules for a gateway, look at the badge next to **Budget blocking** in the gateway's row, or [get the gateway's enforcement plugin](/api/konnect/ai-cost-management/v1/#/operations/get-cost-enforcement-plugin) and read its `sync_status`:
+* `in_sync`: The gateway's configuration in {{site.konnect_short_name}} holds the current rules.
+* `pending`: The gateway's configuration holds earlier rules, and the next update brings the current ones.
+* `failing`: The last update failed, and `last_error` says why. The gateway doesn't get new rules until an update succeeds.
+
+The status describes the configuration in {{site.konnect_short_name}}, not each data plane.
+A data plane applies the rules after it receives the configuration, and a data plane earlier than {{site.ai_gateway}} 2.4 lets every request through even when the status is `in_sync`.
+
+To list every gateway with blocking enabled, use the [`/v1/ai-cost-management/enforcement-plugins` endpoint](/api/konnect/ai-cost-management/v1/#/operations/list-cost-enforcement-plugins).
 
 ### Create a blocking budget
 
@@ -300,8 +369,8 @@ To check whether a blocking budget can block requests, [get the budget](/api/kon
 * `not_enforced`: The budget can't block any request, and `enforcement.reason` says why:
   * `no_gateway`: No gateway has blocking enabled.
   * `scope_not_evaluable`: Gateways can't read the scope fields in `enforcement.unread_fields` on any request, or the window is longer than 12 months.
-  * `outranked`: A higher-priority budget, named in `enforcement.outranked_by`, covers every caller instead.
   * `rule_limit`: The budget has reached its limit, but the gateway's blocking rules have no room left for it.
+  * `delivery_failed`: At least one gateway with blocking enabled isn't getting the current rules, so it lets through requests that the budget would block. [Check the gateway's status](#enable-blocking-for-a-gateway).
 * `off`: The budget is set to observe only.
 
 ### Blocked requests
@@ -386,6 +455,9 @@ The **Enforcements** table lists one row for each block, with the following info
 
 To download the list, click **Export**.
 
+To list the blocks with the API, send a `GET` request to the [`/v1/ai-cost-management/budget-blocks` endpoint](/api/konnect/ai-cost-management/v1/#/operations/list-cost-budget-blocks).
+Each item names a blocking budget that has reached its limit, with filters that select the usage it blocks.
+
 ### Lift a block
 
 A block lifts on the data plane as soon as the budget window ends.
@@ -407,6 +479,8 @@ A failure lets requests through, or keeps the blocking rules that a gateway alre
 * If {{site.ai_cost_management}} stops recomputing blocks, existing blocks stay until each budget window ends. Raising a limit or adding an override doesn't lift them until then, but disabling blocking does.
 
 If blocking fails on a gateway, the **Gateways** tab shows **Failing** in the gateway's row, with the reason and how to fix it.
+With the API, the gateway's [enforcement plugin](/api/konnect/ai-cost-management/v1/#/operations/get-cost-enforcement-plugin) has `sync_status` set to `failing`, and `last_error` says why.
+While a gateway is failing, budgets set to block requests report the `not_enforced` state with the reason `delivery_failed`, unless an earlier reason applies.
 
 ## Budget overrides
 
@@ -512,7 +586,7 @@ The **Unblock with an override** form opens with the user already selected.
 {% endnavtab %}
 {% navtab "Konnect API" %}
 
-To give everyone in a budget $100 more for the rest of the budget window, send a `POST` request to the `/v1/ai-cost-management/budgets/{budgetId}/overrides` endpoint with an empty `scope.filters` list.
+To give everyone in a budget $100 more for the rest of the budget window, send a `POST` request to the [`/v1/ai-cost-management/budgets/{budgetId}/overrides` endpoint](/api/konnect/ai-cost-management/v1/#/operations/create-cost-budget-override) with an empty `scope.filters` list.
 Replace `BUDGET_ID` with the `id` of the budget:
 
 <!--vale off-->
@@ -555,7 +629,8 @@ To change an override, click the actions menu in its row, then click one of the 
 * **View in Action Log**: Shows the history of the override.
 * **Delete**: Removes the override and its record.
 
-To end an override with the API, send a `POST` request to the `/v1/ai-cost-management/budgets/{budgetId}/overrides/{overrideId}/end` endpoint.
+To list a budget's overrides with the API, use the [`/v1/ai-cost-management/budgets/{budgetId}/overrides` endpoint](/api/konnect/ai-cost-management/v1/#/operations/list-cost-budget-overrides).
+To end an override, send a `POST` request to the [`/v1/ai-cost-management/budgets/{budgetId}/overrides/{overrideId}/end` endpoint](/api/konnect/ai-cost-management/v1/#/operations/end-cost-budget-override).
 Replace `BUDGET_ID` with the `id` of the budget and `OVERRIDE_ID` with the `id` of the override:
 
 <!--vale off-->
@@ -588,7 +663,7 @@ It records the following events:
 
 To see the Action Log, go to **Cost Management** > **Budgets** and click the **Action Log** tab.
 To see the values before and after a change, click its entry.
-To list the entries with the API, send a `GET` request to the `/v1/ai-cost-management/budget-events` endpoint.
+To list the entries with the API, send a `GET` request to the [`/v1/ai-cost-management/budget-events` endpoint](/api/konnect/ai-cost-management/v1/#/operations/list-cost-budget-events).
 
 ## Budget balance
 
@@ -625,6 +700,7 @@ rows:
   - field: "`effective`"
     description: |
       The limit that applies once the [overrides](#budget-overrides) that cover all of the budget's spend are combined, and the spend left under it.
+      `limit` and `remaining` keep the limit set on the budget.
       The value is `null` when the overrides that apply depend on who made each request, for example an override for one group on a pooled budget.
   - field: "`projected`"
     description: |
@@ -957,6 +1033,8 @@ To see your budgets then, add the [`statusline`](/kong-harnesses/statusline/) co
 
 Which budgets you can see and manage depends on your role.
 An Individual User can create a personal budget but can't add a notification rule to it.
+A Team Manager can set a budget on their teams, and on any person in those teams or in the teams that report to them.
+When that person moves to another manager, their budget moves with them.
 For what each role can do, see [Roles and permissions](/ai-management/roles-and-permissions/#cost-management).
 
 {% navtabs "set-up-budget" %}
@@ -1069,11 +1147,11 @@ body:
 <!--vale on-->
 
 To change a budget, send a `PUT` request to the [`/v1/ai-cost-management/budgets/{budgetId}` endpoint](/api/konnect/ai-cost-management/v1/#/operations/upsert-cost-budget).
-The request replaces a budget's `name`, `labels`, `priority`, `scope`, `limit`, `window`, and `posture`.
+The request replaces a budget's `name`, `labels`, `scope`, `limit`, `window`, and `posture`.
 A changed `scope`, `limit`, or `window` applies to the whole current budget window.
 
 The request carries the full budget.
-If you omit `labels`, `priority`, or `posture`, the field resets to its default, so a blocking budget goes back to observe only.
+If you omit `labels` or `posture`, the field resets to its default, so a blocking budget goes back to observe only.
 
 {% endnavtab %}
 {% endnavtabs %}

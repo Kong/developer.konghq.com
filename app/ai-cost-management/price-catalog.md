@@ -70,7 +70,7 @@ faqs:
 ---
 
 {{site.ai_cost_management}} reports the cost of each AI request that passes through {{site.ai_gateway}}. 
-Cost depends on the price of the model that served the request. 
+Cost depends on the price of the model that {{site.ai_gateway}} routed the request to, whichever version the provider reports. 
 Usage queries, forecasts, and budgets all need to calculate their totals from accurate model prices.
 
 The price catalog holds provider list prices and shows the price history of each model, including when each change took effect.
@@ -194,8 +194,12 @@ It prices each line of the output file separately, from that line's model and to
   If the entry has no batch factor, the line bills at the standard rate.
 * For a target with its own [cost management settings](/ai-gateway/model-cost-management/), each line applies `context_window_factor` to its own tokens, and skips `service_tier_factor`.
 
-Each download of an output file records its cost again.
-To identify repeat downloads, use the `meta.output_file_id` field of the [{{site.ai_gateway}} logs](/ai-gateway/ai-logs/#ai-gateway-policy-logs).
+With {{site.ai_gateway}} 2.4 or later, {{site.ai_cost_management}} counts the cost of an output file once, however many times clients download it.
+It counts the file again if more than 45 days pass between two downloads.
+With earlier versions, each download counts again.
+
+The [{{site.ai_gateway}} logs](/ai-gateway/ai-logs/#ai-gateway-policy-logs) record the cost of every download.
+To identify repeat downloads there, use the `meta.output_file_id` field.
 
 ### Regional and batch factors in a local catalog
 
@@ -225,7 +229,8 @@ For example, the following `pricing` object bills requests served in `eu` at 10%
 
 The price catalog lists the model prices that {{site.ai_gateway}} uses to calculate the cost of each request. 
 To open it, in the {{site.konnect_short_name}} sidebar, switch to the AI view and click **Cost Management** > **Price Catalog**.
-Only organization admins see the **Price Catalog**.
+Org Admins, Team Managers, and Individual Users all see the **Price Catalog**, overrides included.
+Team Managers and Individual Users can't add or delete overrides.
 
 The price catalog shows effective rates, which include your overrides.
 All prices in the price catalog are in USD per million tokens.
@@ -389,7 +394,8 @@ The following limitations apply to rate overrides:
 * A new custom rate for a model ends the model's earlier custom rate at the time the new one takes effect.
 * A custom rate can have at most one Batch, one Flex tier, and one Priority tier card, and at most one card for each region.
 * A custom rate can't have two long-context rate cards with the same threshold and **Applies to** value.
-* You can't edit an override, so to change one, you must delete the override and create a new one.
+* You can't edit an override. To change a custom rate, add a new one for the model.
+  To change a percentage off override, or a custom rate that hasn't taken effect yet, delete it and create a new one.
 
 ### Set up an override
 

@@ -321,30 +321,53 @@ rows:
     individual: "Yes, for their own usage"
   - capability: "View budgets"
     admin: "All budgets"
-    manager: "Budgets for their teams"
+    manager: "Budgets for their teams and the people in them"
     individual: "Budgets that apply to them"
   - capability: "Create, edit, and delete budgets"
     admin: "Yes, for the whole organization"
-    manager: "Yes, for their teams"
+    manager: "Yes, for their teams and the people in them"
     individual: "Yes, for their own personal budgets"
   - capability: "Add, edit, and end budget overrides"
     admin: "Yes, for the whole organization"
-    manager: "Yes, for their teams"
+    manager: "Yes, for their teams and the people in them"
     individual: "Yes, for their own personal budgets"
   - capability: "View the Action Log"
     admin: "All budgets"
-    manager: "Budgets for their teams"
+    manager: "Budgets for their teams and the people in them"
     individual: "Budgets that apply to them"
   - capability: "Set budget notification thresholds"
     admin: true
-    manager: "Yes, for their teams' budgets"
+    manager: "Yes, for the budgets of their teams and the people in them"
     individual: false
-  - capability: "Use the price catalog, attribution, and exports"
+  - capability: "View the price catalog and overrides"
+    admin: true
+    manager: true
+    individual: true
+  - capability: "Add and delete price overrides"
+    admin: true
+    manager: false
+    individual: false
+  - capability: "View attribution integrations and the tag catalog"
+    admin: true
+    manager: true
+    individual: true
+  - capability: "Set up attribution on gateways, including cost tags"
+    admin: true
+    manager: false
+    individual: false
+  - capability: "Turn budget blocking on and off for gateways"
+    admin: true
+    manager: false
+    individual: false
+  - capability: "Use exports"
     admin: true
     manager: false
     individual: false
 {% endtable %}
 <!-- vale on -->
+
+A user with the AI Gateways Admin role on an {{site.ai_gateway}} can also set up attribution on that gateway and turn budget blocking off there.
+Turning blocking on also needs permission to edit every budget, because it copies the organization's blocking rules to the gateway.
 
 ## Observability
 
