@@ -521,7 +521,6 @@ rows:
             config:
               title: Changelog
               description: Changelog for released {{site.ai_gateway}} versions
-              icon: /assets/icons/service-document.svg
               cta:
                 text: See changelog
                 url: /ai-gateway/changelog/
