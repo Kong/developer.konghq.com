@@ -65,3 +65,4 @@ Flags:
 Use "kongctl adopt konnect analytics [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

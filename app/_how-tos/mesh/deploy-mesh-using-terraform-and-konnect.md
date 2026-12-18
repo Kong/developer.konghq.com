@@ -86,7 +86,6 @@ This guide uses Terraform to create a {{site.mesh_product_name}} 3.x global cont
 1. Set the region and pass your {{site.konnect_short_name}} credentials to Terraform:
 
    ```sh
-   export KONNECT_REGION='us'
    export TF_VAR_konnect_token="$KONNECT_TOKEN"
    export TF_VAR_region="$KONNECT_REGION"
    ```

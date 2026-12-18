@@ -52,3 +52,4 @@ Flags:
 Use "kongctl logout [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

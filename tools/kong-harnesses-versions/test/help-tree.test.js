@@ -98,7 +98,7 @@ test('wraps help content in the given fence', () => {
 
   assert.equal(
     fs.readFileSync(path.join(includesDir, 'doctor', 'index.md'), 'utf8'),
-    '```ansi\nCheck one profile end to end.\n```',
+    '```ansi\nCheck one profile end to end.\n```\n{:.no-copy-code}',
   );
 });
 
@@ -113,7 +113,7 @@ test('escapes ${{ ... }} sequences into raw wrapping', () => {
 
   assert.equal(
     fs.readFileSync(path.join(includesDir, 'token', 'index.md'), 'utf8'),
-    '```\nPrint {% raw %}${{ env.PROFILE_NAME }}{% endraw %} for the profile.\n```',
+    '```\nPrint {% raw %}${{ env.PROFILE_NAME }}{% endraw %} for the profile.\n```\n{:.no-copy-code}',
   );
 });
 

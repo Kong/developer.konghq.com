@@ -79,7 +79,17 @@ export default class TopNav {
   }
 
   onDocumentClick(event) {
-    if (!this.elem.contains(event.target)) {
+    // The configuration menu is mounted inside the drawer so its mobile theme
+    // row can flow with the drawer's controls. Its desktop presentation (the
+    // gear and its popover) is not one of the nav's own menus, so a click there
+    // dismisses an open nav menu the way it did when the mount sat outside the
+    // drawer. A tap on the drawer's inline mobile theme row is a tap inside the
+    // drawer, so it leaves an open nav item alone.
+    const inConfigDesktop =
+      event.target instanceof Element &&
+      event.target.closest(".configuration-menu-desktop");
+
+    if (!this.elem.contains(event.target) || inConfigDesktop) {
       this.closeAllMenus();
     }
   }

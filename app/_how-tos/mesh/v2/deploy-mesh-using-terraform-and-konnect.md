@@ -109,7 +109,7 @@ This guide uses Terraform to provision a {{site.konnect_short_name}}-managed glo
 
    ```sh
    export TF_VAR_konnect_personal_access_token=$KONNECT_TOKEN
-   export TF_VAR_region="us"
+   export TF_VAR_region=$KONNECT_REGION
    ```
 
 ## Configure the providers

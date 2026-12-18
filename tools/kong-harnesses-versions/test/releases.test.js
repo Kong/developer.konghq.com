@@ -126,9 +126,7 @@ test('ignores tags that the versions job refuses, so the data and the help name 
       '    latest: true\n' +
       '    released: 2026-10-06\n' +
       '\nrelease_dates:\n' +
-      "  '0.5.10': 2026/10/06\n" +
-      "  '0.5.9': 2026/10/05\n" +
-      "  '0.5.2': 2026/10/05\n",
+      "  '0.5.10': 2026/10/06\n",
   );
 });
 

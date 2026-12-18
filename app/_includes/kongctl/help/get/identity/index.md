@@ -75,3 +75,4 @@ Flags:
 Use "kongctl get identity [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

@@ -115,3 +115,4 @@ Flags:
 Use "kongctl apply [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

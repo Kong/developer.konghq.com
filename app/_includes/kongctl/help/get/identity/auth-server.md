@@ -72,3 +72,4 @@ Flags:
 Use "kongctl get identity auth-server [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

@@ -90,3 +90,4 @@ Flags:
 Use "kongctl get konnect portal [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

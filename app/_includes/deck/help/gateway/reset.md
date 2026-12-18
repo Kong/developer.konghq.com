@@ -17,3 +17,4 @@ Flags:
   -w, --workspace string                           reset configuration of a specific workspace(Kong Enterprise only).
 
 ```
+{:.no-copy-code}

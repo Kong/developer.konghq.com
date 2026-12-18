@@ -108,3 +108,4 @@ Flags:
 Use "kongctl get konnect audit-logs [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

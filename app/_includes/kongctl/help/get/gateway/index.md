@@ -80,3 +80,4 @@ Flags:
 Use "kongctl get gateway [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

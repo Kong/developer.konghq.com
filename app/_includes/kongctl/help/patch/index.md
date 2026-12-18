@@ -58,3 +58,4 @@ Flags:
 Use "kongctl patch [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

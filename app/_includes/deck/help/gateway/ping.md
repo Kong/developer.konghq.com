@@ -8,3 +8,4 @@ Flags:
                             Useful when RBAC permissions are scoped to a Workspace.
 
 ```
+{:.no-copy-code}

@@ -86,3 +86,4 @@ Flags:
                                        - Config path: [ konnect.event-gateway.tls-trust-bundle.name ]
 
 ```
+{:.no-copy-code}

@@ -100,3 +100,4 @@ Flags:
 Use "kongctl get event-gateway virtual-clusters [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

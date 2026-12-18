@@ -55,3 +55,4 @@ Flags:
 Use "kongctl tail konnect [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

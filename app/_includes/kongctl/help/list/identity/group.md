@@ -74,3 +74,4 @@ Flags:
 Use "kongctl list identity group [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

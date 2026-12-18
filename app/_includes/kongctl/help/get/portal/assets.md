@@ -84,3 +84,4 @@ Flags:
 Use "kongctl get portal assets [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

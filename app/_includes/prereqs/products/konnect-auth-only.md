@@ -7,10 +7,11 @@ If you don't have a Konnect account, you can get started quickly with our [onboa
 1. The following Konnect items are required to complete this tutorial:
     * Personal access token (PAT): Create a new personal access token by opening the [Konnect PAT page](https://cloud.konghq.com/global/account/tokens) and selecting **Generate Token**.
 
-2. Set the personal access token as an environment variable:
+2. Set the personal access token and your region as environment variables:
 
    ```sh
    export KONNECT_TOKEN='YOUR KONNECT TOKEN'
+   export KONNECT_REGION='us'
    ```
 {% endcapture %}
 

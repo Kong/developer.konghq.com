@@ -45,3 +45,4 @@ Flags:
 Use "kongctl upgrade [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

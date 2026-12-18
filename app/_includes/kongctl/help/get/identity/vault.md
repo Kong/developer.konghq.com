@@ -68,3 +68,4 @@ Flags:
 Use "kongctl get identity vault [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

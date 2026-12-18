@@ -18,7 +18,7 @@ Read `references/dcgw-terraform-patterns.md` before doing anything else. It cont
 
 This skill produces how-to guide files (`.md`) under `app/_how-tos/dedicated-cloud-gateways/` that provision Dedicated Cloud Gateways resources using Terraform and follow the conventions on `developer.konghq.com`. It works for new how-tos and revisions.
 
-Two things make this skill necessary. First, no existing DCGW how-to uses Terraform yet, they all use `{% konnect_api_request %}` blocks, cloud provider CLIs, and UI steps. So you are combining the DCGW how-to structure with the repo's established Terraform how-to pattern. Second, the Konnect cloud-gateway Terraform resources have specific argument names and the transit gateway attachment config differs per cloud provider.
+Two things make this skill necessary. First, only one DCGW how-to uses Terraform so far (`flush-managed-cache.md`); the rest use `{% konnect_api_request %}` blocks, cloud provider CLIs, and UI steps. So you are combining the DCGW how-to structure with the repo's established Terraform how-to pattern. Second, the Konnect cloud-gateway Terraform resources have specific argument names and the transit gateway attachment config differs per cloud provider.
 
 The most important rule: **do not invent Terraform resource argument names, attachment `kind` values, provider account regions, `availability_zones`, or `cidr_block` values**. A guessed field name produces HCL that won't `terraform apply`. Env var placeholders like `$KONNECT_NETWORK_ID` or `$CONTROL_PLANE_ID` are fine when that value is exported or captured in an earlier step of the same how-to. When you are unsure what a resource argument is called, consult the cloud-gateways OpenAPI spec at `api-specs/konnect/cloud-gateways/v2/openapi.yaml` and the Konnect Terraform provider registry (`registry.terraform.io/providers/Kong/konnect/latest/docs`) rather than guessing. `references/dcgw-terraform-patterns.md` lists the verified resource names and the Azure attachment fields.
 
@@ -129,7 +129,7 @@ Follow this order (see `references/dcgw-terraform-patterns.md` for the full fron
 
 Follow the repo's established pattern (see `app/_how-tos/gateway/terraform-gateway-authentication.md`):
 - Build the config with `echo '...' > auth.tf` for the provider block and `echo '...' >> main.tf` for resources, each in an ```hcl fenced block.
-- Provider auth uses the `KONNECT_TOKEN` env var automatically; note that `server_url` changes by region.
+- Provider auth uses the `KONNECT_TOKEN` env var automatically. `server_url` is `https://${var.region}.api.konghq.com`, so the provider block needs a `variable "region"` with `default = "us"` in the same file. Put the declaration in `auth.tf`, never in a `variables.tf` created later, because every page that includes the shared prereq gets the provider block. See `references/dcgw-terraform-patterns.md`.
 - `terraform init`, then `terraform apply -auto-approve`. Show the expected `Apply complete!` output in a ```text block with `{:.no-copy-code}` under it.
 
 **Passing inputs (this matters, get it right):** never interpolate shell env vars into the echoed HCL (e.g. `name = "'$FOO'"`). Once the text lands in `main.tf`, Terraform has no concept of your shell vars, so this is fragile and usually wrong. Instead:

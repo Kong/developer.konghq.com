@@ -3,12 +3,17 @@ import { promisify } from 'util';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { buildHelpInclude, isEntryModule } from '../lib/tool-versions.js';
 
 const execAsync = promisify(execCb);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 (async () => {
+  if (!isEntryModule(import.meta.url, process.argv[1])) {
+    return;
+  }
+
   try {
     const { stdout } = await execAsync('deck --help');
 
@@ -26,11 +31,9 @@ const __dirname = path.dirname(__filename);
         }
 
         const help = extractCommandSpecificHelp(stdout);
-        const escapedHelp = help.replace(/\$\{\{[^}]*\}\}/g, '{% raw %}$&{% endraw %}');
-        const content = "```ansi\n" + escapedHelp + "\n```";
 
         const filePath = path.join(outputDir, `${subCommand}.md`);
-        fs.writeFileSync(filePath, content, 'utf8');
+        fs.writeFileSync(filePath, buildHelpInclude({ help, fence: '```ansi' }), 'utf8');
         console.log(`Wrote help for 'deck ${command} ${subCommand}'`);
       }
     }

@@ -283,7 +283,6 @@ First, create and configure the custom plugin:
 {% konnect_api_request %}
 url: /v2/control-planes/$TF_VAR_control_plane_id
 method: GET
-region: us
 status_code: 200
 capture:
   - variable: CONTROL_PLANE_DETAILS

@@ -8,6 +8,7 @@ class ProductsRenderer
   end
 
   def read?(page)
+    return true if page.url == '/'
     return false if page.relative_path.start_with?('assets')
     return true if @build_filter.content_type.include?(page.data['content_type'])
     return @build_filter.path_included?(page.url) if @build_filter.page_paths.any?
@@ -16,6 +17,7 @@ class ProductsRenderer
   end
 
   def render?(page)
+    return true if page.url == '/'
     return false if page.relative_path.start_with?('assets')
     return true if @build_filter.content_type.include?(page.data['content_type'])
     return @build_filter.path_included?(page.url) if @build_filter.page_paths.any?

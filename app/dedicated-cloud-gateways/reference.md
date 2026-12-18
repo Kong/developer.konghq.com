@@ -132,7 +132,7 @@ A --auto-scale configuration---> C
 1. Create a Dedicated Cloud Gateway Control Plane using by issuing a `POST` request to the [Control Plane API](/api/konnect/control-planes/#/operations/create-control-plane):
 <!-- vale off -->
 {% capture request %}
-{% control_plane_request %}
+{% konnect_api_request %}
 url: /v2/control-planes/
 method: POST
 headers:
@@ -148,7 +148,10 @@ body:
     - host: example.com
     - port: 443
     - protocol: https
-{% endcontrol_plane_request %}
+capture:
+  - variable: CONTROL_PLANE_ID
+    jq: ".id"
+{% endkonnect_api_request %}
 {% endcapture %}
 {{request | indent: 3}}
 <!--vale on -->
@@ -156,9 +159,10 @@ body:
 2. Create a Dedicated Cloud Gateway Data Plane by issuing a `PUT` request to the [Cloud Gateways API](/api/konnect/cloud-gateways/#/operations/create-configuration):
 <!--vale off -->
 {% capture request %}
-  {% control_plane_request %}
+{% konnect_api_request %}
   url: /v2/cloud-gateways/configurations
   status_code: 201
+  region: global
   method: PUT
   headers:
       - 'Accept: application/json'
@@ -167,7 +171,7 @@ body:
   body:
       control_plane_id: $CONTROL_PLANE_ID
       version: 3.9
-      control_plane_geo: ap-northeast-1
+      control_plane_geo: us
       dataplane_groups:
         - provider: aws 
         - region: na
@@ -175,7 +179,7 @@ body:
         - autoscale: 
           - kind: autopilot
           - base_rps: 100
-  {% endcontrol_plane_request %}
+{% endkonnect_api_request %}
 {% endcapture %}
 {{request | indent: 3}}
 <!--vale on -->
@@ -521,7 +525,7 @@ To securely connect a Dedicated Cloud Gateway to your backend, you can inject a 
 1. Attach the Request Transformer plugin to the Control Plane and Gateway Service that you want to secure:
 <!--vale off-->
 {% capture request %}
-{% control_plane_request %}
+{% konnect_api_request %}
 url: /v2/control-planes/$CONTROL_PLANE_ID/core-entities/services/$SERVICE_ID/plugins
 method: POST
 status_code: 201
@@ -535,7 +539,7 @@ body:
     add:
       headers:
         - 'Authorization:Bearer $SECRET_TOKEN_VALUE'
-{% endcontrol_plane_request %}
+{% endkonnect_api_request %}
 {% endcapture %}
 {{ request | indent:3 }}
 <!--vale on-->

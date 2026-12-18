@@ -51,3 +51,4 @@ Flags:
   -s, --state string                         decK file to process. Use - to read from stdin. (default "-")
 
 ```
+{:.no-copy-code}

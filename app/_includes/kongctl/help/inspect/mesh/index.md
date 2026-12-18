@@ -89,3 +89,4 @@ Flags:
 Use "kongctl inspect mesh [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

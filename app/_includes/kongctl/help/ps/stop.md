@@ -43,3 +43,4 @@ Flags:
       --timeout duration            How long to wait for graceful process shutdown. (default 15s)
 
 ```
+{:.no-copy-code}

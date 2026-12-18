@@ -15,3 +15,4 @@ Flags:
       --value stringArray      A value to set in the selected entry in <key:value> format. Can be specified multiple times.
 
 ```
+{:.no-copy-code}

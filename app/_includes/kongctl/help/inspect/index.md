@@ -56,3 +56,4 @@ Flags:
 Use "kongctl inspect [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}

@@ -105,3 +105,4 @@ Flags:
 Use "kongctl get audit-logs [command] --help" for more information about a command.
 
 ```
+{:.no-copy-code}
