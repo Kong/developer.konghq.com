@@ -6,6 +6,7 @@ description: "Learn about private Dedicated Cloud Gateway network architecture, 
 
 products:
     - gateway
+    - ai-gateway
 breadcrumbs:
   - /dedicated-cloud-gateways/
 works_on:
@@ -82,6 +83,9 @@ rows:
       * Your upstreams sit behind ALBs or other load balancers that handle L7 routing
     clouds: AWS
 {% endtable %}
+
+{:.info}
+> **Note:** GCP network peering is available for {{site.base_gateway}} Dedicated Cloud Gateways only.
 
 Your team is responsible for the following components regardless of which connectivity type you use:
 
