@@ -1,20 +1,20 @@
 openapi: 3.0.3
 info:
   title: Konnect AI Cost Management
-  version: 0.13.0
+  version: 0.14.0
   description: |-
     The AI Cost Management API reports an organization's AI usage and spend, and manages the budgets, notifications, and exports built on it.
 
     - Usage events record each call to an AI model, with its usage quantities and reported cost.
-    - Budgets set spending limits, or exemptions from them, for parts of the organization's usage. A budget's notification rule alerts notification channels, by email, Slack, or Konnect webhook, when spend crosses a threshold.
+    - Budgets set spending limits for parts of the organization's usage. A budget's notification rule alerts notification channels, by email, Slack, or Konnect webhook, when spend crosses a threshold.
     - Exports copy usage data into files to download, once or on a schedule.
     - The attribution plugin, installed on an AI Gateway, tags each request with its cost attribution.
     - The enforcement plugin, installed on an AI Gateway, refuses the requests of callers whose enforced budgets have reached their limits.
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@0fdc1b3400bfc468fcfbdc792f7ea21dedb720f7
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/0fdc1b3400bfc468fcfbdc792f7ea21dedb720f7'
+  x-oas-source: kong/platform-api@14e68c964cd495085823c4746b0d1c2166d4611f
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/14e68c964cd495085823c4746b0d1c2166d4611f'
 servers:
   - url: 'https://us.api.konghq.com/v1'
     description: United-States Production region
@@ -1559,7 +1559,7 @@ paths:
       operationId: list-cost-budgets
       summary: List budgets
       description: |-
-        Returns a page of the organization's budgets, newest first unless the request sets `sort`. Filters on `name`, `effect`, `priority`, `posture`, `labels.<key>`, and `managed_by.<key>` narrow the list.
+        Returns a page of the organization's budgets, newest first unless the request sets `sort`. Filters on `name`, `effect`, `posture`, `labels.<key>`, and `managed_by.<key>` narrow the list. Filtering and sorting by the deprecated `priority`, and filtering on `effect` for `exempt`, keep working until those fields are removed.
 
         For a caller whose access covers only particular principals or groups, the list holds only the budgets whose scope lies within those principals and groups. It also holds each budget with `each` set to `subject` or `subject_id` whose scope covers one of the caller's principals.
       parameters:
@@ -1578,7 +1578,7 @@ paths:
           description: |-
             The order of the results, as a comma-separated list of fields in priority order. Each field can be followed by a space and `asc` or `desc`, and sorts in ascending order without one. The service breaks ties so that the order is unique.
 
-            Sortable fields: `name`, `effect`, `priority`, `posture`, `created_at`, `updated_at`. Defaults to `created_at desc`.
+            Sortable fields: `name`, `effect`, `priority` (deprecated), `posture`, `created_at`, `updated_at`. Defaults to `created_at desc`.
           schema:
             type: string
         - name: 'page[size]'
@@ -1652,7 +1652,7 @@ paths:
       description: |-
         Creates a budget and returns it. The service assigns the identifier and records the caller as `created_by`.
 
-        `effect` selects the kind of budget: a limit budget takes `limit`, `window`, and `posture`, and an exemption takes `validity`. A limit budget can split its limit with `scope.each`.
+        `effect` selects the kind of budget: a limit budget takes `limit`, `window`, and `posture`, and a deprecated exemption takes `validity`. The service stores an exemption and `priority`, but blocking ignores both. A limit budget can split its limit with `scope.each`.
 
         - If the body is invalid, the request fails with `400`.
         - For a caller whose access covers only particular principals or groups, a `scope` that doesn't lie within those principals and groups fails with `400`. `invalid_parameters` names `scope`.
@@ -1740,7 +1740,7 @@ paths:
       operationId: upsert-cost-budget
       summary: Replace a budget's updatable fields
       description: |-
-        Replaces a budget's `name`, `labels`, `priority`, and `scope`, with `limit`, `window`, and `posture` on a limit budget or `validity` on an exemption. Returns the result. The request carries the full budget. The budget keeps its identifier, notification rule, and recorded firings.
+        Replaces a budget's `name`, `labels`, `priority`, and `scope`, with `limit`, `window`, and `posture` on a limit budget or `validity` on a deprecated exemption. Returns the result. The request carries the full budget. The budget keeps its identifier, notification rule, and recorded firings.
 
         - An omitted `labels`, `managed_by`, `priority`, or `posture` resets to its default.
         - `effect` can't change. A request that changes it fails with `400` naming `effect`.
@@ -1851,7 +1851,7 @@ paths:
 
         A caller who sees only their own derived budget reads that one. Its amounts count that caller's usage alone, and `derived` holds the caller's value, or is empty without usage in the budget window.
 
-        The amounts count the usage stored when the request runs. `latest_record_at` shows when the newest counted usage reached the service. Only a limit budget has a balance, so if the budget is an exemption, the request fails with `400`. If the organization has no budget with this identifier that the caller can see, or the identifier isn't a valid UUID, the request fails with `404`.
+        The amounts count the usage stored when the request runs. `latest_record_at` shows when the newest counted usage reached the service. Only a limit budget has a balance, so if the budget is a deprecated exemption, the request fails with `400`. If the organization has no budget with this identifier that the caller can see, or the identifier isn't a valid UUID, the request fails with `404`.
       parameters:
         - name: budgetId
           in: path
@@ -2022,7 +2022,7 @@ paths:
       operationId: list-cost-budget-balances
       summary: List budget balances
       description: |-
-        Returns a page of the balances of the organization's limit budgets, highest consumed share first unless the request sets `sort`. Exemptions have no balance.
+        Returns a page of the balances of the organization's limit budgets, highest consumed share first unless the request sets `sort`. A deprecated exemption has no balance.
 
         - A limit budget without `each` has one balance for its whole scope, with `value` set to `null`.
         - A limit budget with `each` has one balance for every value of the `each` field with usage in the budget window.
@@ -2209,6 +2209,821 @@ paths:
                 type: string
         '400':
           description: 'A query parameter is invalid. `invalid_parameters` names each invalid parameter. A CSV request that sends a pagination parameter, such as `page[size]`, also fails with this status, because CSV returns every matching balance.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+      tags:
+        - budgets
+  /ai-cost-management/budget-blocks:
+    get:
+      operationId: list-cost-budget-blocks
+      summary: List active budget blocks
+      description: |-
+        Returns a page of the organization's active budget blocks, oldest budget first unless the request sets `sort`. A block is a limit budget with `posture` `enforce` whose spend in its current budget window is at or over its limit. The service refuses no request because of a block: the list names the usage that the organization's `enforce` budgets would refuse now.
+
+        Without active overrides:
+
+        - A budget without `each` is one item, and its `filters` are the budget's scope filters.
+        - A budget with `each` is one item when at least one value is at or over the limit. Its `filters` end with one filter on the `each` field that selects those values.
+        - A budget with a zero limit is always a block. With `each`, its last filter is `exists` on the `each` field. For a budget the caller sees only through their own derived budget, it's `in` over the caller's own values.
+        With active overrides, a budget is a block when some of its usage reaches the limit those overrides give it, and the filter after the scope filters can be a group, also for a budget without `each`: an `and` group, or an `or` group of alternatives that each select some of the usage at or over its limit. With `each`, every alternative names values of the `each` field, by `in` over them or by `exists` with `nin` over the values it leaves out. Filters on `subject`, `group`, or `team` in an alternative select the requests of those values that an override on that field leaves at or over their limit.
+
+        `filter[budget.id]` narrows the list to some budgets. `budget` is a reference unless the request sends `expand=budget`, which renders the full budget.
+
+        The list counts each usage event once. A resent usage event alone can't put a budget on the list, even while a balance briefly counts it twice.
+
+        For a caller whose access covers only particular principals or groups, the list holds the blocks of the budgets that the budget list shows that caller. For a budget that the caller sees only through their own derived budget, spend counts only the caller's own usage, as their balance does. The last filter then names only the caller's own values, also for a zero limit. Such a caller's list reflects only their visible balances. Reading every page doesn't return an organization-wide budget or any other budget they can't see, even when it is a block. A caller that refuses requests from this list needs organization-wide access.
+
+        Each request computes the list from the usage stored at that time, so an organization-wide caller that needs every block reads every page each time.
+      parameters:
+        - name: filter
+          in: query
+          description: |-
+            Narrows the list. Each filter has the form `filter[field][operator]=value`, or `filter[field]=value` for `eq`. An operator that takes no value, such as `exists`, leaves out `=value`.
+
+            A request can combine several filters, and every filter must match.
+          schema:
+            $ref: '#/components/schemas/AICostBudgetBlockFilterParameters'
+          explode: true
+          style: deepObject
+        - name: sort
+          in: query
+          description: |-
+            The order of the results, as a comma-separated list of fields in priority order. Each field can be followed by a space and `asc` or `desc`, and sorts in ascending order without one. The service breaks ties so that the order is unique.
+
+            Sortable fields: `budget.name`, `budget.created_at`, `budget.updated_at`. Defaults to `budget.created_at asc`.
+          schema:
+            type: string
+        - name: 'page[size]'
+          in: query
+          description: |-
+            The number of results on each page.
+
+            1 to 100. Defaults to `20`.
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+            minimum: 1
+        - name: 'page[after]'
+          in: query
+          description: |-
+            A cursor for the page after an earlier response's page. Clients take it from that response's `meta.page.next` link, which also carries the request's other parameters, and don't build or change it.
+
+            A request can't send both `page[after]` and `page[before]`.
+          schema:
+            type: string
+        - name: 'page[before]'
+          in: query
+          description: |-
+            A cursor for the page before an earlier response's page. Clients take it from that response's `meta.page.previous` link, which also carries the request's other parameters, and don't build or change it.
+
+            A request can't send both `page[after]` and `page[before]`.
+          schema:
+            type: string
+        - name: expand
+          in: query
+          description: 'The references to render as full resources, as a comma-separated list of paths. Accepts `budget`. Without it, a reference renders as an object with the resource''s `id`.'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A page of budget blocks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    description: 'The budget blocks on this page, in `sort` order.'
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        budget:
+                          description: 'The limit budget that is a block: a reference by default, or the full budget when the request sends `expand=budget`.'
+                          oneOf:
+                            - $ref: '#/components/schemas/AICostLimitBudget'
+                            - $ref: '#/components/schemas/AICostBudgetReference'
+                        filters:
+                          description: |-
+                            The filters that select the usage the block covers, in the language of a budget's `scope.filters`. Usage must match every filter, and an empty list covers all of the organization's usage.
+
+                            For a budget without active overrides and without `each`, these are the budget's scope filters. For one with `each`, one more filter on the `each` field follows them:
+
+                            - An `in` predicate over the values at or over the limit.
+                            - An `or` group of such predicates, for more than 100 values.
+                            - `exists`, when the limit is zero.
+
+                            With active overrides, the filter after the scope filters can be a group, also for a budget without `each`: an `and` group, or an `or` group of alternatives that each select some of the usage at or over its limit. With `each`, every alternative names values of the `each` field, by `in` over them or by `exists` with `nin` over the values it leaves out. Filters on `subject`, `group`, or `team` in an alternative select the requests of those values that an override on that field leaves at or over their limit.
+                          type: array
+                          items:
+                            $ref: '#/components/schemas/AICostBudgetScopeFilter'
+                          x-max-depth: 5
+                      required:
+                        - budget
+                        - filters
+                  meta:
+                    $ref: '#/components/schemas/CursorMeta'
+                required:
+                  - data
+                  - meta
+        '400':
+          description: A query parameter is invalid. `invalid_parameters` names each invalid parameter.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+      tags:
+        - budgets
+  '/ai-cost-management/budgets/{budgetId}/overrides':
+    get:
+      operationId: list-cost-budget-overrides
+      summary: List a budget's overrides
+      description: |-
+        Returns a page of a limit budget's overrides, newest first unless the request sets `sort`. The list includes ended and cancelled overrides, and `filter[state]` narrows it. Page links keep the time of the first page, so an override whose `state` changes while a client reads the pages doesn't move between them.
+
+        Whoever can read the budget reads its active and scheduled overrides. For a caller whose access covers only particular principals or groups, the list holds an ended or cancelled override only when the budget scope it was written under also lies within those principals and groups. A caller who sees the budget only as their own derived budget reads no overrides.
+
+        If the budget is an exemption, the request fails with `400`, and `invalid_parameters` names `budgetId`. If the organization has no budget with this identifier that the caller can see, or the identifier isn't a valid UUID, the request fails with `404`.
+      parameters:
+        - name: budgetId
+          in: path
+          description: The `id` of the budget.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: filter
+          in: query
+          description: |-
+            Narrows the list. Each filter has the form `filter[field][operator]=value`, or `filter[field]=value` for `eq`. An operator that takes no value, such as `exists`, leaves out `=value`.
+
+            A request can combine several filters, and every filter must match.
+          schema:
+            $ref: '#/components/schemas/AICostBudgetOverrideFilterParameters'
+          explode: true
+          style: deepObject
+        - name: sort
+          in: query
+          description: |-
+            The order of the results, as a comma-separated list of fields in priority order. Each field can be followed by a space and `asc` or `desc`, and sorts in ascending order without one. The service breaks ties so that the order is unique.
+
+            Sortable fields: `state`, `effect`, `validity.starts_at`, `created_at`, `updated_at`. Defaults to `created_at desc`.
+          schema:
+            type: string
+        - name: 'page[size]'
+          in: query
+          description: |-
+            The number of results on each page.
+
+            1 to 100. Defaults to `20`.
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+            minimum: 1
+        - name: 'page[after]'
+          in: query
+          description: |-
+            A cursor for the page after an earlier response's page. Clients take it from that response's `meta.page.next` link, which also carries the request's other parameters, and don't build or change it.
+
+            A request can't send both `page[after]` and `page[before]`.
+          schema:
+            type: string
+        - name: 'page[before]'
+          in: query
+          description: |-
+            A cursor for the page before an earlier response's page. Clients take it from that response's `meta.page.previous` link, which also carries the request's other parameters, and don't build or change it.
+
+            A request can't send both `page[after]` and `page[before]`.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A page of overrides.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    description: 'The overrides on this page, in `sort` order.'
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AICostBudgetOverride'
+                  meta:
+                    $ref: '#/components/schemas/CursorMeta'
+                required:
+                  - data
+                  - meta
+        '400':
+          description: 'A query parameter is invalid. `invalid_parameters` names each invalid parameter. An exemption also fails with this status, with `invalid_parameters` naming `budgetId`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: The organization has no budget with this identifier that the caller can see.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+      tags:
+        - budgets
+    post:
+      operationId: create-cost-budget-override
+      summary: Create a budget override
+      description: |-
+        Creates an override on a limit budget and returns it. Each accepted request saves a new override, so two equal requests save two, and two additions both apply.
+
+        - `effect` selects the money field: `amount` for `add`, `limit` for `set`, and none for `unlimited`. A missing money field, or one the effect excludes, even as `null`, fails with `400` naming it.
+        - An omitted `validity.starts_at` starts the override at the server's write time, and a future one schedules it. A `starts_at` earlier than the write time, or an `ends_at` that isn't later than both the start and the write time, fails with `400`.
+        - A `budget` or `budget_id` member, or a read-only member such as `state` or `cancelled_at`, fails with `400`.
+        - `scope.filters` that no request the budget counts can match fail with `400` naming `scope.filters`, such as a subject the budget's scope never counts, or groups or teams it excludes. A request can have several groups and teams, so an override on one the budget doesn't name is accepted.
+        - The write records an `override_created` budget event with the caller and `reason`.
+        - Only overrides for everyone, and those that name a field other than the one the budget is split by, count toward a budget's limits: at most 100 active and scheduled overrides, and at most 300 references in their `scope.filters`. On a pooled budget that is every override. Every override counts toward the organization's limits on its overrides and on what its gateways have to know of them. The budget's enforcement rule must still fit one policy set. A create that would pass one of these limits, or outgrow the rule, fails with `403` and the `quota-exceeded` problem, whose `detail` names the limit. Nothing is saved.
+        - After the write is stored, the service evaluates the budget's notification rule for the current budget window, so a threshold that spend reaches under the changed limit fires at once. If that evaluation fails, the request still succeeds, and the threshold fires at the next evaluation after a usage event.
+        - If the budget is an exemption, the request fails with `400`, and `invalid_parameters` names `budgetId`. If the caller can read the budget but can't replace it, the request fails with `403`. If the organization has no budget with this identifier that the caller can see, or the identifier isn't a valid UUID, the request fails with `404`.
+      parameters:
+        - name: budgetId
+          in: path
+          description: The `id` of the budget.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              discriminator:
+                propertyName: effect
+                mapping:
+                  add: '#/components/schemas/AICostAddBudgetOverrideInput'
+                  set: '#/components/schemas/AICostSetBudgetOverrideInput'
+                  unlimited: '#/components/schemas/AICostUnlimitedBudgetOverrideInput'
+              oneOf:
+                - $ref: '#/components/schemas/AICostAddBudgetOverrideInput'
+                - $ref: '#/components/schemas/AICostSetBudgetOverrideInput'
+                - $ref: '#/components/schemas/AICostUnlimitedBudgetOverrideInput'
+      responses:
+        '201':
+          description: The created override.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AICostBudgetOverride'
+        '400':
+          description: 'The request body is invalid. `invalid_parameters` names each invalid field. An exemption also fails with this status, with `invalid_parameters` naming `budgetId`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists. The response is also `403`, with a `type` ending in `quota-exceeded`, when the override would pass a limit on the budget''s or the organization''s overrides, or the size of the budget''s enforcement rule.'
+          content:
+            application/problem+json:
+              examples:
+                forbidden:
+                  summary: A missing permission
+                  value:
+                    type: 'https://kongapi.info/konnect/forbidden'
+                    title: Forbidden
+                    status: 403
+                    detail: You do not have permission to perform this action
+                    instance: 'kong:trace:4bf92f3577b34da6a3ce929d0e0e4736'
+                quota-exceeded:
+                  summary: A capacity limit
+                  value:
+                    type: 'https://kongapi.info/konnect/quota-exceeded'
+                    title: Quota exceeded
+                    status: 403
+                    detail: 'Maximum number of active and scheduled overrides exceeded. Max allowed: 100.'
+                    instance: 'kong:trace:4bf92f3577b34da6a3ce929d0e0e4736'
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: The organization has no budget with this identifier that the caller can see.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+      tags:
+        - budgets
+  '/ai-cost-management/budgets/{budgetId}/overrides/{overrideId}':
+    get:
+      operationId: get-cost-budget-override
+      summary: Get a budget override
+      description: |-
+        Returns one of a limit budget's overrides, in any state.
+
+        Whoever can read the budget reads its active and scheduled overrides. A caller whose access covers only particular principals or groups reads an ended or cancelled override only when the budget scope it was written under also lies within those principals and groups.
+
+        If the budget is an exemption, the request fails with `400`, and `invalid_parameters` names `budgetId`. If the organization has no override with this identifier on a budget the caller can see, or either identifier isn't a valid UUID, the request fails with `404`.
+      parameters:
+        - name: budgetId
+          in: path
+          description: The `id` of the budget.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: overrideId
+          in: path
+          description: The `id` of the override.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The override.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AICostBudgetOverride'
+        '400':
+          description: 'The budget is an exemption, which has no overrides. `invalid_parameters` names `budgetId`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: The organization has no override with this identifier on a budget the caller can see.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+      tags:
+        - budgets
+    put:
+      operationId: upsert-cost-budget-override
+      summary: Replace a budget override
+      description: |-
+        Replaces a scheduled or active override whole and returns it. The request applies to the override as it's stored at the write, so it also replaces a change made since the caller read it.
+
+        - The body takes the same members as a create. An omitted `labels` or `managed_by` resets to `{}`.
+        - An omitted `validity.starts_at` keeps the stored start. A start that has passed can't change, though the request may send it again. A changed `ends_at` must be later than the write time.
+        - A changed amount on an active override applies from the write, and counts the whole window's spend.
+        - A changed `scope.filters` that no request the budget counts can match fails with `400`, as on a create.
+        - A write that changes the override records an `override_updated` budget event with the caller, `reason`, and both sides of the change. A write that changes nothing records no event.
+        - Only overrides for everyone, and those that name a field other than the one the budget is split by, count toward a budget's limits: at most 100 active and scheduled overrides, and at most 300 references in their `scope.filters`. On a pooled budget that is every override. Every override counts toward the organization's limits on its overrides and on what its gateways have to know of them. An edit fails with `403` and the `quota-exceeded` problem when it makes an override count that didn't and the budget then has more than 100, when it adds references and the budget then has more than 300, when it takes the budget's enforcement rule past its size where the rule fit, or when it takes what the gateways have to know past the organization's limit. So moving an override of a person to everyone can fail on the count even though it removes a reference. Nothing is saved.
+        - After the write is stored, the service evaluates the budget's notification rule for the current budget window, so a threshold that spend reaches under the changed limit fires at once. If that evaluation fails, the request still succeeds, and the threshold fires at the next evaluation after a usage event.
+        - If the budget is an exemption, or the body is invalid, the request fails with `400`. If the caller can read the budget but can't replace it, the request fails with `403`. If the organization has no override with this identifier on a budget the caller can see, or either identifier isn't a valid UUID, the request fails with `404`. The service assigns override IDs, so the request never creates one.
+        - If the override is ended or cancelled, the request fails with `409`.
+      parameters:
+        - name: budgetId
+          in: path
+          description: The `id` of the budget.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: overrideId
+          in: path
+          description: The `id` of the override.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              discriminator:
+                propertyName: effect
+                mapping:
+                  add: '#/components/schemas/AICostAddBudgetOverrideInput'
+                  set: '#/components/schemas/AICostSetBudgetOverrideInput'
+                  unlimited: '#/components/schemas/AICostUnlimitedBudgetOverrideInput'
+              oneOf:
+                - $ref: '#/components/schemas/AICostAddBudgetOverrideInput'
+                - $ref: '#/components/schemas/AICostSetBudgetOverrideInput'
+                - $ref: '#/components/schemas/AICostUnlimitedBudgetOverrideInput'
+      responses:
+        '200':
+          description: The override after the replacement.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AICostBudgetOverride'
+        '400':
+          description: 'The request body is invalid. `invalid_parameters` names each invalid field. An exemption also fails with this status, with `invalid_parameters` naming `budgetId`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists. The response is also `403`, with a `type` ending in `quota-exceeded`, when the edit passes a limit on the budget''s overrides or on what the organization''s gateways have to know of them, or takes the budget''s enforcement rule past its size where the rule fit.'
+          content:
+            application/problem+json:
+              examples:
+                forbidden:
+                  summary: A missing permission
+                  value:
+                    type: 'https://kongapi.info/konnect/forbidden'
+                    title: Forbidden
+                    status: 403
+                    detail: You do not have permission to perform this action
+                    instance: 'kong:trace:4bf92f3577b34da6a3ce929d0e0e4736'
+                quota-exceeded:
+                  summary: A capacity limit
+                  value:
+                    type: 'https://kongapi.info/konnect/quota-exceeded'
+                    title: Quota exceeded
+                    status: 403
+                    detail: 'Maximum number of references in active and scheduled overrides exceeded. Max allowed: 300.'
+                    instance: 'kong:trace:4bf92f3577b34da6a3ce929d0e0e4736'
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: The organization has no override with this identifier on a budget the caller can see.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+        '409':
+          description: 'The override is ended or cancelled, so it can''t change.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+      tags:
+        - budgets
+    patch:
+      operationId: update-cost-budget-override
+      summary: Update a budget override
+      description: |-
+        Changes part of a scheduled or active override with a JSON Merge Patch and returns it.
+
+        - An omitted member keeps its stored value. `scope`, `validity`, `amount`, and `limit` merge member by member, so `{"amount": {"value": "42"}}` keeps the stored currency, and `scope.filters` replaces the stored list whole.
+        - The service validates the merged override against the rules of a replacement body, and an invalid result fails with `400`.
+        - `labels` and `managed_by` merge per key, and a key set to `null` is removed.
+        - `validity.ends_at` set to `null` makes a standing override.
+        - A changed `scope.filters` that no request the budget counts can match fails with `400`, as on a create.
+        - The merged override must hold exactly the money field of its `effect`, so a patch that changes `effect` sends `null` for the old money field and a complete value for the new one. A missing or leftover money field fails with `400` naming it.
+        - Every patch carries a `reason`, so an empty patch fails with `400`.
+        - A write that changes the override records an `override_updated` budget event with the caller, `reason`, and both sides of the change. A write that changes nothing records no event.
+        - Only overrides for everyone, and those that name a field other than the one the budget is split by, count toward a budget's limits: at most 100 active and scheduled overrides, and at most 300 references in their `scope.filters`. On a pooled budget that is every override. Every override counts toward the organization's limits on its overrides and on what its gateways have to know of them. An edit fails with `403` and the `quota-exceeded` problem when it makes an override count that didn't and the budget then has more than 100, when it adds references and the budget then has more than 300, when it takes the budget's enforcement rule past its size where the rule fit, or when it takes what the gateways have to know past the organization's limit. So moving an override of a person to everyone can fail on the count even though it removes a reference. Nothing is saved.
+        - After the write is stored, the service evaluates the budget's notification rule for the current budget window, so a threshold that spend reaches under the changed limit fires at once. If that evaluation fails, the request still succeeds, and the threshold fires at the next evaluation after a usage event.
+        - The body is `application/merge-patch+json` or `application/json`. Any other media type fails with `415`.
+        - If the budget is an exemption, or the patch or its result is invalid, the request fails with `400`. If the caller can read the budget but can't replace it, the request fails with `403`. If the organization has no override with this identifier on a budget the caller can see, or either identifier isn't a valid UUID, the request fails with `404`.
+        - If the override is ended or cancelled, the request fails with `409`.
+      parameters:
+        - name: budgetId
+          in: path
+          description: The `id` of the budget.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: overrideId
+          in: path
+          description: The `id` of the override.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AICostBudgetOverridePatch'
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/AICostBudgetOverridePatch'
+      responses:
+        '200':
+          description: The override after the update.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AICostBudgetOverride'
+        '400':
+          description: 'The patch, or the override it produces, is invalid. `invalid_parameters` names each invalid field. An exemption also fails with this status, with `invalid_parameters` naming `budgetId`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists. The response is also `403`, with a `type` ending in `quota-exceeded`, when the edit passes a limit on the budget''s overrides or on what the organization''s gateways have to know of them, or takes the budget''s enforcement rule past its size where the rule fit.'
+          content:
+            application/problem+json:
+              examples:
+                forbidden:
+                  summary: A missing permission
+                  value:
+                    type: 'https://kongapi.info/konnect/forbidden'
+                    title: Forbidden
+                    status: 403
+                    detail: You do not have permission to perform this action
+                    instance: 'kong:trace:4bf92f3577b34da6a3ce929d0e0e4736'
+                quota-exceeded:
+                  summary: A capacity limit
+                  value:
+                    type: 'https://kongapi.info/konnect/quota-exceeded'
+                    title: Quota exceeded
+                    status: 403
+                    detail: 'Maximum size of the budget''s enforcement rule exceeded. Max allowed: 262144 bytes. Use fewer overrides on the budget, or name fewer references in them.'
+                    instance: 'kong:trace:4bf92f3577b34da6a3ce929d0e0e4736'
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: The organization has no override with this identifier on a budget the caller can see.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+        '409':
+          description: 'The override is ended or cancelled, so it can''t change.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+      tags:
+        - budgets
+    delete:
+      operationId: delete-cost-budget-override
+      summary: Delete a budget override
+      description: |-
+        Deletes an override's record, in any state. A scheduled or active override stops applying at the write time. Deleting the same override again fails with `404`.
+
+        The write records an `override_deleted` budget event with the caller and the override as it was. The request takes no reason; to stop an override with a reason and keep its record, use the end operation. The override's earlier budget events stay.
+
+        After the write is stored, the service evaluates the budget's notification rule for the current budget window, so a threshold that spend reaches under the changed limit fires at once. If that evaluation fails, the request still succeeds, and the threshold fires at the next evaluation after a usage event.
+
+        If the budget is an exemption, the request fails with `400`, and `invalid_parameters` names `budgetId`. If the caller can read the budget but can't replace it, the request fails with `403`. If the organization has no override with this identifier on a budget the caller can see, or either identifier isn't a valid UUID, the request fails with `404`.
+      parameters:
+        - name: budgetId
+          in: path
+          description: The `id` of the budget.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: overrideId
+          in: path
+          description: The `id` of the override.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: The override was deleted.
+        '400':
+          description: 'The budget is an exemption, which has no overrides. `invalid_parameters` names `budgetId`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: The organization has no override with this identifier on a budget the caller can see.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+      tags:
+        - budgets
+  '/ai-cost-management/budgets/{budgetId}/overrides/{overrideId}/end':
+    post:
+      operationId: end-cost-budget-override
+      summary: End a budget override
+      description: |-
+        Stops an override at the server's write time and returns it, keeping its record. `state` in the response says what happened:
+
+        - An active override ends: `validity.ends_at` becomes the write time, and `state` is `ended`.
+        - A scheduled override is cancelled: `cancelled_at` becomes the write time, `validity` keeps the planned bounds, and `state` is `cancelled`.
+
+        The request's `reason` becomes the override's `reason`, and the write records an `override_ended` or `override_cancelled` budget event with the caller. To end an override at a later time, update `validity.ends_at` instead.
+
+        After the write is stored, the service evaluates the budget's notification rule for the current budget window, so a threshold that spend reaches under the changed limit fires at once. If that evaluation fails, the request still succeeds, and the threshold fires at the next evaluation after a usage event.
+
+        If the budget is an exemption, or the body is invalid, the request fails with `400`. If the caller can read the budget but can't replace it, the request fails with `403`. If the organization has no override with this identifier on a budget the caller can see, or either identifier isn't a valid UUID, the request fails with `404`. If the override is already ended or cancelled, the request fails with `409`.
+      parameters:
+        - name: budgetId
+          in: path
+          description: The `id` of the budget.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: overrideId
+          in: path
+          description: The `id` of the override.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AICostBudgetOverrideEndInput'
+      responses:
+        '200':
+          description: 'The override, ended or cancelled.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AICostBudgetOverride'
+        '400':
+          description: 'The request body is invalid. `invalid_parameters` names each invalid field. An exemption also fails with this status, with `invalid_parameters` naming `budgetId`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: The organization has no override with this identifier on a budget the caller can see.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+        '409':
+          description: The override is already ended or cancelled.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+      tags:
+        - budgets
+  /ai-cost-management/budget-events:
+    get:
+      operationId: list-cost-budget-events
+      summary: List budget events
+      description: |-
+        Returns a page of the organization's budget events, newest first unless the request sets `sort`. A budget event records a change to a budget's overrides, a replacement that changed a limit budget's `limit`, `scope`, or `window`, or a firing of a budget's notification rule. `notification_event` is a reference unless the request sends `expand=notification_event`, which renders the full threshold event. Page links keep the time of the first page, so an override that starts or expires while a client reads the pages adds no event to a page already read.
+
+        Events with the same `occurred_at` are ordered by `kind`, then by `id`. The list holds no event older than one year. An override event or a `budget_updated` event is kept for one year from its own `occurred_at`, and outlives the budget or override it records. A `threshold_crossed` event disappears with its firing when the notification rule or the budget is deleted.
+
+        A `threshold_crossed` event is visible to the callers who can read its notification event, including a caller who sees the budget only as their own derived budget. An override event or a `budget_updated` event stores the budget scope it was written under, both scopes when the change moved it. A caller whose access covers only particular principals or groups reads such an event only when they can read the budget now and every stored scope lies within those principals and groups. After the budget is deleted, only callers with organization-wide access read its override and `budget_updated` events.
+      parameters:
+        - name: filter
+          in: query
+          description: |-
+            Narrows the list. Each filter has the form `filter[field][operator]=value`, or `filter[field]=value` for `eq`. An operator that takes no value, such as `exists`, leaves out `=value`.
+
+            A request can combine several filters, and every filter must match.
+          schema:
+            $ref: '#/components/schemas/AICostBudgetEventFilterParameters'
+          explode: true
+          style: deepObject
+        - name: sort
+          in: query
+          description: |-
+            The order of the results, as a comma-separated list of fields in priority order. Each field can be followed by a space and `asc` or `desc`, and sorts in ascending order without one. The service breaks ties so that the order is unique.
+
+            Sortable fields: `occurred_at`. Defaults to `occurred_at desc`.
+          schema:
+            type: string
+        - name: 'page[size]'
+          in: query
+          description: |-
+            The number of results on each page.
+
+            1 to 100. Defaults to `20`.
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+            minimum: 1
+        - name: 'page[after]'
+          in: query
+          description: |-
+            A cursor for the page after an earlier response's page. Clients take it from that response's `meta.page.next` link, which also carries the request's other parameters, and don't build or change it.
+
+            A request can't send both `page[after]` and `page[before]`.
+          schema:
+            type: string
+        - name: 'page[before]'
+          in: query
+          description: |-
+            A cursor for the page before an earlier response's page. Clients take it from that response's `meta.page.previous` link, which also carries the request's other parameters, and don't build or change it.
+
+            A request can't send both `page[after]` and `page[before]`.
+          schema:
+            type: string
+        - name: expand
+          in: query
+          description: 'The references to render as full resources, as a comma-separated list of paths. Accepts `notification_event`. Without it, a reference renders as an object with the resource''s `id`.'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A page of budget events.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    description: 'The budget events on this page, in `sort` order.'
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AICostBudgetEvent'
+                  meta:
+                    $ref: '#/components/schemas/CursorMeta'
+                required:
+                  - data
+                  - meta
+        '400':
+          description: A query parameter is invalid. `invalid_parameters` names each invalid parameter.
           content:
             application/problem+json:
               schema:
@@ -4142,6 +4957,238 @@ paths:
                 $ref: '#/components/schemas/ConflictError'
       tags:
         - attribution-plugins
+  /ai-cost-management/enforcement-plugins:
+    get:
+      operationId: list-cost-enforcement-plugins
+      summary: List enforcement plugin installations
+      description: 'Returns a page of the enforcement plugin installations on the AI Gateways the caller may read, sorted by `gateway_id` unless the request sets `sort`. An AI Gateway that blocking isn''t turned on for has no entry.'
+      parameters:
+        - name: sort
+          in: query
+          description: |-
+            The order of the results, as a comma-separated list of fields in priority order. Each field can be followed by a space and `asc` or `desc`, and sorts in ascending order without one. The service breaks ties so that the order is unique.
+
+            Sortable fields: `gateway_id`, `created_at`, `updated_at`. Defaults to `gateway_id asc`.
+          schema:
+            type: string
+        - name: 'page[size]'
+          in: query
+          description: |-
+            The number of results on each page.
+
+            1 to 100. Defaults to `20`.
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+            minimum: 1
+        - name: 'page[after]'
+          in: query
+          description: |-
+            A cursor for the page after an earlier response's page. Clients take it from that response's `meta.page.next` link, which also carries the request's other parameters, and don't build or change it.
+
+            A request can't send both `page[after]` and `page[before]`.
+          schema:
+            type: string
+        - name: 'page[before]'
+          in: query
+          description: |-
+            A cursor for the page before an earlier response's page. Clients take it from that response's `meta.page.previous` link, which also carries the request's other parameters, and don't build or change it.
+
+            A request can't send both `page[after]` and `page[before]`.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A page of enforcement plugin installations.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    description: 'The enforcement plugin installations on this page, in `sort` order.'
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AICostEnforcementPlugin'
+                  meta:
+                    $ref: '#/components/schemas/CursorMeta'
+                required:
+                  - data
+                  - meta
+        '400':
+          description: A query parameter is invalid. `invalid_parameters` names each invalid parameter.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+      tags:
+        - enforcement-plugins
+  '/ai-cost-management/ai-gateways/{gatewayId}/enforcement-plugin':
+    get:
+      operationId: get-cost-enforcement-plugin
+      summary: Get an AI Gateway's enforcement plugin
+      description: 'Returns the enforcement plugin installed on an AI Gateway: its version, the newest version, and whether the gateway holds the organization''s current blocking rules. If blocking isn''t turned on for the gateway, or the identifier isn''t a valid ID, the request fails with `404`.'
+      parameters:
+        - name: gatewayId
+          in: path
+          description: The ID of the AI Gateway.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The enforcement plugin installation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AICostEnforcementPlugin'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Blocking isn't turned on for the AI Gateway.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+      tags:
+        - enforcement-plugins
+    put:
+      operationId: upsert-cost-enforcement-plugin
+      summary: Turn on budget blocking for an AI Gateway
+      description: |-
+        Installs the latest enforcement plugin version on an AI Gateway, or reinstalls it, and returns the installation. While it is installed, the gateway answers `429` to the requests of callers whose enforced budgets have reached their limits. The request has no body.
+
+        - The plugin becomes a streaming custom policy named `ai-cost-budget-blocker` and a global policy that turns it on. The request creates or updates both through the AI Gateway API with the caller's credentials. The caller therefore needs the AI Gateways Admin role on the gateway. Turning blocking on copies the organization's budget rules to the gateway, so the caller also needs permission to edit budgets, which the AI Cost Management Admin role carries.
+        - Blocking uses the attribution plugin's tags, so the request first makes sure that the gateway has a version of that plugin that publishes them. A gateway without the attribution plugin gets it with no integrations, header mappings, prefixes, operator tags, or group patterns. An older version is updated and keeps its configuration. If the AI Gateway API then refuses or fails the enforcement plugin's write, the attribution plugin stays as this step left it. Its installation shows that result. The attribution plugin can't be removed while blocking is turned on.
+        - The enforcement plugin starts with the organization's current blocking rules, and AI Cost Management keeps them up to date from then on. The plugin's `sync_status` shows whether the gateway holds the current rules.
+        - Every request installs the latest version, so repeating the request updates an outdated installation.
+        - The plugin runs only on data planes that run AI Gateway 2.3 or later with `KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on`. If the gateway doesn't have the plugin yet, the request checks each data plane that the AI Gateway API lists. If one reports streaming off, or doesn't report the setting, the request fails with `409` and changes nothing. The response names those data planes. The API lists a data plane for 5 minutes after its last ping, so a data plane replaced in that time can still be named.
+        - If the request fails partway, repeating it finishes the installation.
+        - When the request starts, it checks the gateway for a custom policy or policy of this name that AI Cost Management didn't install. If it finds one, the request fails with `409` and changes nothing.
+        - If another change to the gateway's plugin is running, the request fails with `409` and changes nothing. A client can repeat the request once that change has finished.
+      parameters:
+        - name: gatewayId
+          in: path
+          description: The ID of the AI Gateway.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The installation after the reinstall.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AICostEnforcementPlugin'
+        '201':
+          description: The new installation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AICostEnforcementPlugin'
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: The organization has no AI Gateway with this ID.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+        '409':
+          description: |-
+            One of these holds:
+
+            - The gateway already has a custom policy or policy with this plugin's name or the attribution plugin's name, and AI Cost Management didn't install it.
+            - The gateway doesn't have the plugin yet, and a data plane runs with streaming off or doesn't report the setting.
+            - Another change to either plugin on the gateway is running.
+            - The AI Gateway API answered a change to the gateway's policies with `409`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+      tags:
+        - enforcement-plugins
+    delete:
+      operationId: delete-cost-enforcement-plugin
+      summary: Turn off budget blocking for an AI Gateway
+      description: |-
+        Removes the enforcement plugin from an AI Gateway: the global policy that turns it on, the custom policy that holds it, and the installation. The gateway stops refusing requests because of budgets.
+
+        The request removes the policies through the AI Gateway API with the caller's credentials. The caller therefore needs the AI Gateways Admin role on the gateway. A policy that is already gone counts as removed.
+
+        If blocking isn't turned on for the gateway, or the identifier isn't a valid ID, the request fails with `404`. This includes removing the plugin again. If another change to the gateway's plugin is running, the request fails with `409` and changes nothing. A client can repeat the request once that change has finished.
+      parameters:
+        - name: gatewayId
+          in: path
+          description: The ID of the AI Gateway.
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: The plugin was removed.
+        '401':
+          description: 'The request has no valid access token. The token is missing, malformed, or expired, or it fails another check, and the response doesn''t say which.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 'The access token is valid, but its principal lacks the permission this operation requires. For an operation on one resource, the response doesn''t reveal whether that resource exists.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Blocking isn't turned on for the AI Gateway.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+        '409':
+          description: 'Another change to the gateway''s plugin is running, or the AI Gateway API answered a change to the gateway''s policies with `409`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+      tags:
+        - enforcement-plugins
 components:
   parameters: {}
   schemas:
@@ -4588,9 +5635,9 @@ components:
       pattern: '^\d+(?:\.\d+)?$'
     AICostBudget:
       description: |-
-        A budget sets a spending limit, or declares an exemption from limits, for part of the organization's AI usage. `scope` selects the usage it covers.
+        A budget sets a spending limit for part of the organization's AI usage. `scope` selects the usage it covers.
 
-        `effect` tells the two kinds apart. A limit budget carries its settings in `limit`, `window`, and `posture`, and an exemption carries the period it covers in `validity`. The fields of the other kind are `null`.
+        `effect` tells a limit budget apart from a deprecated exemption. A limit budget carries its settings in `limit`, `window`, and `posture`, and an exemption carries the period it covers in `validity`. The fields of the other kind are `null`.
       discriminator:
         propertyName: effect
         mapping:
@@ -4643,8 +5690,9 @@ components:
             - filters
             - each
         priority:
-          description: 'The budget''s priority, from 1 (highest) to 100 (lowest). When an AI Gateway decides whether to block a request, only the matching budgets with the highest priority apply. A higher-priority limit or exemption therefore replaces lower-priority limits for the requests it covers. A client can filter and sort the budget list by priority.'
+          description: 'A number from 1 to 100 that the service stores and returns. Blocking ignores it: every matching `enforce` limit applies, and a budget''s overrides raise or lift its own limit. Deprecated: the field will be removed. A client can still filter and sort the budget list by it until then.'
           type: integer
+          deprecated: true
           maximum: 100
           minimum: 1
         created_by:
@@ -4700,6 +5748,7 @@ components:
           type: string
           enum:
             - null
+          deprecated: true
           nullable: true
         enforcement:
           $ref: '#/components/schemas/AICostBudgetEnforcement'
@@ -4969,7 +6018,7 @@ components:
           description: |-
             Whether the budget can block requests.
 
-            - `off`: the budget is `advisory`, or it is an exemption.
+            - `off`: the budget is `advisory`, or it is a deprecated exemption.
             - `not_enforced`: the budget is set to `enforce`, but it doesn't block. `reason` says why.
             - `blocking`: the budget has reached its limit, or with `each`, at least one derived budget has reached its limit. The service tells the gateways to refuse the requests that limit covers.
             - `armed`: the budget is enforced and blocks no one yet. It starts blocking once spend reaches its limit.
@@ -4987,7 +6036,7 @@ components:
 
             - `no_gateway`: the organization has budget blocking turned on for no AI Gateway.
             - `scope_not_evaluable`: the budget's window is longer than 12 months, or a gateway can't tell for any request that the budget covers it. The fields in `unread_fields` cause the second case.
-            - `outranked`: a higher-priority budget, named in `outranked_by`, could cover every caller, so this budget's rule could never apply.
+            - `outranked`: no longer reported. Blocking ignores budget priority, so no budget outranks another. The value will be removed with `priority`.
             - `rule_limit`: the budget has reached its limit, but the size limits on the gateway's rules leave no room for its rule.
             - `delivery_failed`: at least one gateway with blocking on isn't receiving new rules. The last check or update of its rules failed, a data plane rejected them, or the gateway no longer has the enforcement plugin's policy. Requests through that gateway that the current rules would refuse pass, while the other gateways keep blocking. A gateway that still has its policy keeps the rules it loaded last. A block it received before the failure can still refuse requests until its window ends. A gateway without its policy blocks nothing until a client turns blocking on for it again. The gateway's enforcement plugin names the error.
           type: string
@@ -5000,7 +6049,8 @@ components:
             - null
           nullable: true
         outranked_by:
-          description: 'The higher-priority budget that outranks this one when `reason` is `outranked`, and `null` otherwise.'
+          description: 'Always `null`. No budget outranks another, because blocking ignores budget priority. Deprecated: the member will be removed with `priority`.'
+          deprecated: true
           oneOf:
             - $ref: '#/components/schemas/AICostBudgetReference'
             - type: string
@@ -5043,7 +6093,7 @@ components:
       required:
         - id
     AICostExemptBudget:
-      description: 'An exemption declares that the usage in its scope is exempt from limits for a limited time. It sets no limit. The service stores and lists exemptions, but they change no balance or notification.'
+      description: 'An exemption names usage and a period. It sets no limit. The service stores and lists exemptions, but they change no block, balance, or notification. Deprecated: exemptions will be removed. An `unlimited` override with an end lifts one budget''s limit for a period.'
       type: object
       properties:
         id:
@@ -5086,8 +6136,9 @@ components:
             - filters
             - each
         priority:
-          description: 'The budget''s priority, from 1 (highest) to 100 (lowest). When an AI Gateway decides whether to block a request, only the matching budgets with the highest priority apply. A higher-priority limit or exemption therefore replaces lower-priority limits for the requests it covers. A client can filter and sort the budget list by priority.'
+          description: 'A number from 1 to 100 that the service stores and returns. Blocking ignores it: every matching `enforce` limit applies, and a budget''s overrides raise or lift its own limit. Deprecated: the field will be removed. A client can still filter and sort the budget list by it until then.'
           type: integer
+          deprecated: true
           maximum: 100
           minimum: 1
         created_by:
@@ -5126,8 +6177,9 @@ components:
             - null
           nullable: true
         validity:
-          description: 'The period the exemption covers, from `starts_at` until `ends_at`.'
+          description: 'The period the exemption covers, from `starts_at` until `ends_at`. Blocking ignores it. Deprecated: it will be removed with exemptions.'
           type: object
+          deprecated: true
           properties:
             starts_at:
               description: |-
@@ -5150,6 +6202,7 @@ components:
             - null
           nullable: true
           readOnly: true
+      deprecated: true
       required:
         - id
         - name
@@ -5239,6 +6292,1490 @@ components:
             - unlimited
       required:
         - effect
+    AICostBudgetOverride:
+      description: |-
+        An override changes one limit budget's limit for the requests it covers, while its validity holds. The budget keeps counting the same spend, and other budgets keep their limits.
+
+        `effect` tells the kinds apart, and selects the money field: `amount` for `add` and `limit` for `set`. The field the effect excludes is `null`.
+      discriminator:
+        propertyName: effect
+        mapping:
+          add: '#/components/schemas/AICostAddBudgetOverride'
+          set: '#/components/schemas/AICostSetBudgetOverride'
+          unlimited: '#/components/schemas/AICostUnlimitedBudgetOverride'
+      oneOf:
+        - $ref: '#/components/schemas/AICostAddBudgetOverride'
+        - $ref: '#/components/schemas/AICostSetBudgetOverride'
+        - $ref: '#/components/schemas/AICostUnlimitedBudgetOverride'
+    AICostAddBudgetOverride:
+      description: An override that adds an amount to its budget's limit.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        budget:
+          description: 'The limit budget the override changes, from the path of the request that created it. It never changes.'
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetReference'
+        scope:
+          description: The requests the override covers. A request must match both the budget's scope and the override's.
+          type: object
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+          required:
+            - filters
+        validity:
+          description: When the override applies.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideValidity'
+        reason:
+          description: 'The reason sent with the latest request that created, edited, or ended the override.'
+          type: string
+        labels:
+          description: Key-value metadata on the override. The override list can filter by label.
+          allOf:
+            - $ref: '#/components/schemas/Labels'
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it.'
+          allOf:
+            - $ref: '#/components/schemas/ManagedBy'
+        state:
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideState'
+          readOnly: true
+        cancelled_at:
+          description: 'When the end operation cancelled the override before it started, as an RFC 3339 timestamp in UTC, or `null`. A cancelled override keeps its planned `validity`.'
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        created_by:
+          description: 'The `id` of the user or system account that created the override, which the server records.'
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        effect:
+          description: Always `add` for an override that adds `amount` to the limit.
+          type: string
+          enum:
+            - add
+        amount:
+          description: 'The amount the override adds to the budget''s limit in each budget window. An addition whose validity spans several windows adds its full amount in each, and an unused amount never carries into the next window.'
+          type: object
+          additionalProperties: false
+          properties:
+            value:
+              description: 'The amount in major units of `currency`, as a canonical decimal string greater than zero, such as `100` or `0.5`: at most 9 fractional digits and no trailing fractional zeros.'
+              type: string
+              pattern: '^(?:[1-9]\d*(?:\.\d{0,8}[1-9])?|0\.\d{0,8}[1-9])$'
+            currency:
+              description: The currency of `value`.
+              allOf:
+                - $ref: '#/components/schemas/AICostCurrency'
+          required:
+            - value
+            - currency
+        limit:
+          description: 'Always `null`, because only a `set` override has a limit.'
+          type: string
+          enum:
+            - null
+          nullable: true
+      required:
+        - id
+        - budget
+        - scope
+        - validity
+        - reason
+        - labels
+        - managed_by
+        - state
+        - cancelled_at
+        - created_by
+        - created_at
+        - updated_at
+        - effect
+        - amount
+        - limit
+    AICostBudgetOverrideScopePredicate:
+      description: 'A condition on the subject, a group, or a team of a request. `op` selects one reference with `eq` or several with `in`.'
+      discriminator:
+        propertyName: op
+        mapping:
+          eq: '#/components/schemas/AICostBudgetOverrideScopeValuePredicate'
+          in: '#/components/schemas/AICostBudgetOverrideScopeValueListPredicate'
+      oneOf:
+        - $ref: '#/components/schemas/AICostBudgetOverrideScopeValuePredicate'
+        - $ref: '#/components/schemas/AICostBudgetOverrideScopeValueListPredicate'
+    AICostBudgetOverrideScopeValuePredicate:
+      description: 'A predicate that selects the requests of one subject, group, or team.'
+      type: object
+      properties:
+        field:
+          description: The field the predicate compares.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideScopeField'
+        op:
+          description: 'Always `eq`: the predicate matches one reference.'
+          type: string
+          enum:
+            - eq
+        value:
+          description: 'The reference to match, in the form `field` names, such as `principal/{uuid}`.'
+          type: string
+      additionalProperties: false
+      required:
+        - field
+        - op
+        - value
+    AICostBudgetOverrideScopeField:
+      description: |-
+        The field an override's scope predicate compares:
+
+        - `subject`: the request's subject, as `principal/{uuid}`, `consumer/{uuid}`, or `oidc/{sub}`.
+        - `group`: a group of the request, as `principal/{uuid}`, `consumer_group/{uuid}`, or `oidc/{group}`.
+        - `team`: a Kong Identity team of the request, as `principal/{uuid}`.
+      type: string
+      enum:
+        - subject
+        - group
+        - team
+    AICostBudgetOverrideScopeValueListPredicate:
+      description: 'A predicate that selects the requests of any of several subjects, groups, or teams of one kind.'
+      type: object
+      properties:
+        field:
+          description: The field the predicate compares.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideScopeField'
+        op:
+          description: 'Always `in`: the predicate matches any of the references.'
+          type: string
+          enum:
+            - in
+        value:
+          description: |-
+            The references to match, each in the form `field` names, such as `principal/{uuid}`.
+
+            1 to 100 references, each listed once.
+          type: array
+          items:
+            type: string
+          maxItems: 100
+          minItems: 1
+          uniqueItems: true
+      additionalProperties: false
+      required:
+        - field
+        - op
+        - value
+    AICostBudgetOverrideValidity:
+      description: 'When an override applies, from `starts_at` until `ends_at`.'
+      type: object
+      properties:
+        starts_at:
+          description: 'When the override starts to apply, in the form the request sent it, or the server''s write time when the create omitted it. An RFC 3339 date-time with `Z` or a numeric UTC offset, or a date-time with a UTC offset and an IANA time zone in brackets, such as `2027-01-01T00:00:00-08:00[America/Los_Angeles]`.'
+          type: string
+        ends_at:
+          description: 'When the override stops applying, in the same formats as `starts_at`, or `null` for a standing override. The end operation sets it to the write time when it ends an active override.'
+          type: string
+          nullable: true
+      required:
+        - starts_at
+        - ends_at
+    AICostBudgetOverrideState:
+      description: |-
+        Where an override stands at the time of the request. The service derives it from `validity` and `cancelled_at`:
+
+        - `scheduled`: `validity.starts_at` is still ahead, and the override isn't cancelled.
+        - `active`: the override applies, from `validity.starts_at` until `validity.ends_at`, or indefinitely when `ends_at` is `null`.
+        - `ended`: `validity.ends_at` has passed.
+        - `cancelled`: `cancelled_at` is set, and the override never applied.
+
+        The first of `cancelled`, `ended`, `active`, and `scheduled` that holds decides the state.
+      type: string
+      enum:
+        - scheduled
+        - active
+        - ended
+        - cancelled
+    AICostSetBudgetOverride:
+      description: An override that raises its budget's limit to a fixed limit.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        budget:
+          description: 'The limit budget the override changes, from the path of the request that created it. It never changes.'
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetReference'
+        scope:
+          description: The requests the override covers. A request must match both the budget's scope and the override's.
+          type: object
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+          required:
+            - filters
+        validity:
+          description: When the override applies.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideValidity'
+        reason:
+          description: 'The reason sent with the latest request that created, edited, or ended the override.'
+          type: string
+        labels:
+          description: Key-value metadata on the override. The override list can filter by label.
+          allOf:
+            - $ref: '#/components/schemas/Labels'
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it.'
+          allOf:
+            - $ref: '#/components/schemas/ManagedBy'
+        state:
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideState'
+          readOnly: true
+        cancelled_at:
+          description: 'When the end operation cancelled the override before it started, as an RFC 3339 timestamp in UTC, or `null`. A cancelled override keeps its planned `validity`.'
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        created_by:
+          description: 'The `id` of the user or system account that created the override, which the server records.'
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        effect:
+          description: Always `set` for an override that raises the budget's limit to `limit`.
+          type: string
+          enum:
+            - set
+        amount:
+          description: 'Always `null`, because only an `add` override has an amount.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        limit:
+          description: 'The limit the override raises the budget''s limit to in each budget window where it is higher. It stays fixed when the budget''s limit changes, and an `add` override that matches the same request still adds to it.'
+          type: object
+          additionalProperties: false
+          properties:
+            value:
+              description: 'The amount in major units of `currency`, as a canonical decimal string of zero or more, such as `1000` or `0`: at most 9 fractional digits and no trailing fractional zeros.'
+              type: string
+              pattern: '^(?:0|[1-9]\d*(?:\.\d{0,8}[1-9])?|0\.\d{0,8}[1-9])$'
+            currency:
+              description: The currency of `value`.
+              allOf:
+                - $ref: '#/components/schemas/AICostCurrency'
+          required:
+            - value
+            - currency
+      required:
+        - id
+        - budget
+        - scope
+        - validity
+        - reason
+        - labels
+        - managed_by
+        - state
+        - cancelled_at
+        - created_by
+        - created_at
+        - updated_at
+        - effect
+        - amount
+        - limit
+    AICostUnlimitedBudgetOverride:
+      description: An override that lifts its budget's limit.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        budget:
+          description: 'The limit budget the override changes, from the path of the request that created it. It never changes.'
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetReference'
+        scope:
+          description: The requests the override covers. A request must match both the budget's scope and the override's.
+          type: object
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+          required:
+            - filters
+        validity:
+          description: When the override applies.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideValidity'
+        reason:
+          description: 'The reason sent with the latest request that created, edited, or ended the override.'
+          type: string
+        labels:
+          description: Key-value metadata on the override. The override list can filter by label.
+          allOf:
+            - $ref: '#/components/schemas/Labels'
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it.'
+          allOf:
+            - $ref: '#/components/schemas/ManagedBy'
+        state:
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideState'
+          readOnly: true
+        cancelled_at:
+          description: 'When the end operation cancelled the override before it started, as an RFC 3339 timestamp in UTC, or `null`. A cancelled override keeps its planned `validity`.'
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        created_by:
+          description: 'The `id` of the user or system account that created the override, which the server records.'
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        effect:
+          description: Always `unlimited` for an override that lifts the budget's limit.
+          type: string
+          enum:
+            - unlimited
+        amount:
+          description: 'Always `null`, because only an `add` override has an amount.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        limit:
+          description: 'Always `null`, because only a `set` override has a limit.'
+          type: string
+          enum:
+            - null
+          nullable: true
+      required:
+        - id
+        - budget
+        - scope
+        - validity
+        - reason
+        - labels
+        - managed_by
+        - state
+        - cancelled_at
+        - created_by
+        - created_at
+        - updated_at
+        - effect
+        - amount
+        - limit
+    AICostBudgetEvent:
+      description: |-
+        A budget event records who changed a budget's limits, when, and why, or that its notification rule fired. `kind` tells the shapes apart and fixes which `trigger` values the event takes. Every member is rendered, as `null` where it doesn't apply to the kind.
+
+        Later releases add kinds, so a client skips a kind it doesn't know.
+      discriminator:
+        propertyName: kind
+        mapping:
+          override_created: '#/components/schemas/AICostBudgetOverrideCreatedEvent'
+          override_updated: '#/components/schemas/AICostBudgetOverrideUpdatedEvent'
+          override_ended: '#/components/schemas/AICostBudgetOverrideEndedEvent'
+          override_cancelled: '#/components/schemas/AICostBudgetOverrideCancelledEvent'
+          override_deleted: '#/components/schemas/AICostBudgetOverrideDeletedEvent'
+          override_started: '#/components/schemas/AICostBudgetOverrideStartedEvent'
+          override_expired: '#/components/schemas/AICostBudgetOverrideExpiredEvent'
+          budget_updated: '#/components/schemas/AICostBudgetUpdatedEvent'
+          threshold_crossed: '#/components/schemas/AICostBudgetThresholdCrossedEvent'
+      oneOf:
+        - $ref: '#/components/schemas/AICostBudgetOverrideCreatedEvent'
+        - $ref: '#/components/schemas/AICostBudgetOverrideUpdatedEvent'
+        - $ref: '#/components/schemas/AICostBudgetOverrideEndedEvent'
+        - $ref: '#/components/schemas/AICostBudgetOverrideCancelledEvent'
+        - $ref: '#/components/schemas/AICostBudgetOverrideDeletedEvent'
+        - $ref: '#/components/schemas/AICostBudgetOverrideStartedEvent'
+        - $ref: '#/components/schemas/AICostBudgetOverrideExpiredEvent'
+        - $ref: '#/components/schemas/AICostBudgetUpdatedEvent'
+        - $ref: '#/components/schemas/AICostBudgetThresholdCrossedEvent'
+    AICostBudgetOverrideCreatedEvent:
+      description: The creation of an override.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `override_created`.
+          type: string
+          enum:
+            - override_created
+        override:
+          description: The override the event records.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideReference'
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        trigger:
+          description: 'Always `manual`, an authenticated write.'
+          type: string
+          enum:
+            - manual
+        actor:
+          description: Who made the change.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventActor'
+        reason:
+          description: The reason sent with the change.
+          type: string
+        before:
+          description: 'Always `null`, because the override didn''t exist.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        after:
+          description: The override after the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - override
+        - notification_event
+        - trigger
+        - actor
+        - reason
+        - before
+        - after
+    AICostBudgetEventBudget:
+      description: The budget a budget event belongs to.
+      type: object
+      properties:
+        id:
+          description: The `id` of the budget.
+          type: string
+          format: uuid
+        name:
+          description: 'The budget''s name. An override event and a `budget_updated` event keep the name from the time of the event, so it stays readable after the budget is renamed or deleted.'
+          type: string
+      required:
+        - id
+        - name
+    AICostBudgetOverrideReference:
+      description: A reference to one of a budget's overrides by its `id`.
+      type: object
+      properties:
+        id:
+          description: The `id` of the override.
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+        - id
+    AICostBudgetEventActor:
+      description: Who made the change a budget event records.
+      type: object
+      properties:
+        id:
+          description: The `id` of the user or system account whose verified token made the change.
+          type: string
+          format: uuid
+      required:
+        - id
+    AICostBudgetOverrideSnapshot:
+      description: 'The members of an override that a change can affect, at one side of the change. `effect` selects the money field, as on the override.'
+      discriminator:
+        propertyName: effect
+        mapping:
+          add: '#/components/schemas/AICostAddBudgetOverrideSnapshot'
+          set: '#/components/schemas/AICostSetBudgetOverrideSnapshot'
+          unlimited: '#/components/schemas/AICostUnlimitedBudgetOverrideSnapshot'
+      oneOf:
+        - $ref: '#/components/schemas/AICostAddBudgetOverrideSnapshot'
+        - $ref: '#/components/schemas/AICostSetBudgetOverrideSnapshot'
+        - $ref: '#/components/schemas/AICostUnlimitedBudgetOverrideSnapshot'
+    AICostAddBudgetOverrideSnapshot:
+      description: An `add` override at one side of a change.
+      type: object
+      properties:
+        scope:
+          description: The requests the override covers. A request must match both the budget's scope and the override's.
+          type: object
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+          required:
+            - filters
+        validity:
+          description: When the override applies.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideValidity'
+        cancelled_at:
+          description: 'When the override was cancelled, or `null`.'
+          type: string
+          format: date-time
+          nullable: true
+        labels:
+          description: Key-value metadata on the override.
+          allOf:
+            - $ref: '#/components/schemas/Labels'
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it.'
+          allOf:
+            - $ref: '#/components/schemas/ManagedBy'
+        reason:
+          description: The override's reason.
+          type: string
+        effect:
+          description: Always `add` for an override that adds `amount` to the limit.
+          type: string
+          enum:
+            - add
+        amount:
+          description: 'The amount the override adds to the budget''s limit in each budget window. An addition whose validity spans several windows adds its full amount in each, and an unused amount never carries into the next window.'
+          type: object
+          additionalProperties: false
+          properties:
+            value:
+              description: 'The amount in major units of `currency`, as a canonical decimal string greater than zero, such as `100` or `0.5`: at most 9 fractional digits and no trailing fractional zeros.'
+              type: string
+              pattern: '^(?:[1-9]\d*(?:\.\d{0,8}[1-9])?|0\.\d{0,8}[1-9])$'
+            currency:
+              description: The currency of `value`.
+              allOf:
+                - $ref: '#/components/schemas/AICostCurrency'
+          required:
+            - value
+            - currency
+        limit:
+          description: 'Always `null`, because only a `set` override has a limit.'
+          type: string
+          enum:
+            - null
+          nullable: true
+      required:
+        - scope
+        - validity
+        - cancelled_at
+        - labels
+        - managed_by
+        - reason
+        - effect
+        - amount
+        - limit
+    AICostSetBudgetOverrideSnapshot:
+      description: A `set` override at one side of a change.
+      type: object
+      properties:
+        scope:
+          description: The requests the override covers. A request must match both the budget's scope and the override's.
+          type: object
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+          required:
+            - filters
+        validity:
+          description: When the override applies.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideValidity'
+        cancelled_at:
+          description: 'When the override was cancelled, or `null`.'
+          type: string
+          format: date-time
+          nullable: true
+        labels:
+          description: Key-value metadata on the override.
+          allOf:
+            - $ref: '#/components/schemas/Labels'
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it.'
+          allOf:
+            - $ref: '#/components/schemas/ManagedBy'
+        reason:
+          description: The override's reason.
+          type: string
+        effect:
+          description: Always `set` for an override that raises the budget's limit to `limit`.
+          type: string
+          enum:
+            - set
+        amount:
+          description: 'Always `null`, because only an `add` override has an amount.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        limit:
+          description: 'The limit the override raises the budget''s limit to in each budget window where it is higher. It stays fixed when the budget''s limit changes, and an `add` override that matches the same request still adds to it.'
+          type: object
+          additionalProperties: false
+          properties:
+            value:
+              description: 'The amount in major units of `currency`, as a canonical decimal string of zero or more, such as `1000` or `0`: at most 9 fractional digits and no trailing fractional zeros.'
+              type: string
+              pattern: '^(?:0|[1-9]\d*(?:\.\d{0,8}[1-9])?|0\.\d{0,8}[1-9])$'
+            currency:
+              description: The currency of `value`.
+              allOf:
+                - $ref: '#/components/schemas/AICostCurrency'
+          required:
+            - value
+            - currency
+      required:
+        - scope
+        - validity
+        - cancelled_at
+        - labels
+        - managed_by
+        - reason
+        - effect
+        - amount
+        - limit
+    AICostUnlimitedBudgetOverrideSnapshot:
+      description: An `unlimited` override at one side of a change.
+      type: object
+      properties:
+        scope:
+          description: The requests the override covers. A request must match both the budget's scope and the override's.
+          type: object
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+          required:
+            - filters
+        validity:
+          description: When the override applies.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideValidity'
+        cancelled_at:
+          description: 'When the override was cancelled, or `null`.'
+          type: string
+          format: date-time
+          nullable: true
+        labels:
+          description: Key-value metadata on the override.
+          allOf:
+            - $ref: '#/components/schemas/Labels'
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it.'
+          allOf:
+            - $ref: '#/components/schemas/ManagedBy'
+        reason:
+          description: The override's reason.
+          type: string
+        effect:
+          description: Always `unlimited` for an override that lifts the budget's limit.
+          type: string
+          enum:
+            - unlimited
+        amount:
+          description: 'Always `null`, because only an `add` override has an amount.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        limit:
+          description: 'Always `null`, because only a `set` override has a limit.'
+          type: string
+          enum:
+            - null
+          nullable: true
+      required:
+        - scope
+        - validity
+        - cancelled_at
+        - labels
+        - managed_by
+        - reason
+        - effect
+        - amount
+        - limit
+    AICostBudgetOverrideUpdatedEvent:
+      description: A `PUT` or `PATCH` that changed an override.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `override_updated`.
+          type: string
+          enum:
+            - override_updated
+        override:
+          description: The override the event records.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideReference'
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        trigger:
+          description: 'Always `manual`, an authenticated write.'
+          type: string
+          enum:
+            - manual
+        actor:
+          description: Who made the change.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventActor'
+        reason:
+          description: The reason sent with the change.
+          type: string
+        before:
+          description: The override before the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        after:
+          description: The override after the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - override
+        - notification_event
+        - trigger
+        - actor
+        - reason
+        - before
+        - after
+    AICostBudgetOverrideEndedEvent:
+      description: The stop of an active override. `trigger` tells what stopped it.
+      discriminator:
+        propertyName: trigger
+        mapping:
+          manual: '#/components/schemas/AICostBudgetOverrideEndedEventByEndOperation'
+          budget_redefined: '#/components/schemas/AICostBudgetOverrideEndedEventByBudgetReplacement'
+      oneOf:
+        - $ref: '#/components/schemas/AICostBudgetOverrideEndedEventByEndOperation'
+        - $ref: '#/components/schemas/AICostBudgetOverrideEndedEventByBudgetReplacement'
+    AICostBudgetOverrideEndedEventByEndOperation:
+      description: The stop of an active override by the end operation.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `override_ended`.
+          type: string
+          enum:
+            - override_ended
+        override:
+          description: The override the event records.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideReference'
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        actor:
+          description: Who made the change.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventActor'
+        before:
+          description: The override before the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        after:
+          description: The override after the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        trigger:
+          description: 'Always `manual`, the end operation.'
+          type: string
+          enum:
+            - manual
+        reason:
+          description: The reason sent with the change.
+          type: string
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - override
+        - notification_event
+        - actor
+        - before
+        - after
+        - trigger
+        - reason
+    AICostBudgetOverrideEndedEventByBudgetReplacement:
+      description: The stop of an active override by a budget replacement.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `override_ended`.
+          type: string
+          enum:
+            - override_ended
+        override:
+          description: The override the event records.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideReference'
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        actor:
+          description: Who made the change.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventActor'
+        before:
+          description: The override before the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        after:
+          description: The override after the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        trigger:
+          description: 'Always `budget_redefined`, a budget replacement that changed what the override is measured against.'
+          type: string
+          enum:
+            - budget_redefined
+        reason:
+          description: 'Always `null`, because the budget operations take no reason.'
+          type: string
+          enum:
+            - null
+          nullable: true
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - override
+        - notification_event
+        - actor
+        - before
+        - after
+        - trigger
+        - reason
+    AICostBudgetOverrideCancelledEvent:
+      description: The cancellation of a scheduled override. `trigger` tells what stopped it.
+      discriminator:
+        propertyName: trigger
+        mapping:
+          manual: '#/components/schemas/AICostBudgetOverrideCancelledEventByEndOperation'
+          budget_redefined: '#/components/schemas/AICostBudgetOverrideCancelledEventByBudgetReplacement'
+      oneOf:
+        - $ref: '#/components/schemas/AICostBudgetOverrideCancelledEventByEndOperation'
+        - $ref: '#/components/schemas/AICostBudgetOverrideCancelledEventByBudgetReplacement'
+    AICostBudgetOverrideCancelledEventByEndOperation:
+      description: The cancellation of a scheduled override by the end operation.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `override_cancelled`.
+          type: string
+          enum:
+            - override_cancelled
+        override:
+          description: The override the event records.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideReference'
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        actor:
+          description: Who made the change.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventActor'
+        before:
+          description: The override before the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        after:
+          description: The override after the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        trigger:
+          description: 'Always `manual`, the end operation.'
+          type: string
+          enum:
+            - manual
+        reason:
+          description: The reason sent with the change.
+          type: string
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - override
+        - notification_event
+        - actor
+        - before
+        - after
+        - trigger
+        - reason
+    AICostBudgetOverrideCancelledEventByBudgetReplacement:
+      description: The cancellation of a scheduled override by a budget replacement.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `override_cancelled`.
+          type: string
+          enum:
+            - override_cancelled
+        override:
+          description: The override the event records.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideReference'
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        actor:
+          description: Who made the change.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventActor'
+        before:
+          description: The override before the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        after:
+          description: The override after the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        trigger:
+          description: 'Always `budget_redefined`, a budget replacement that changed what the override is measured against.'
+          type: string
+          enum:
+            - budget_redefined
+        reason:
+          description: 'Always `null`, because the budget operations take no reason.'
+          type: string
+          enum:
+            - null
+          nullable: true
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - override
+        - notification_event
+        - actor
+        - before
+        - after
+        - trigger
+        - reason
+    AICostBudgetOverrideDeletedEvent:
+      description: The removal of an override by a `DELETE` or the deletion of its budget.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `override_deleted`.
+          type: string
+          enum:
+            - override_deleted
+        override:
+          description: The override the event records.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideReference'
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        trigger:
+          description: '`manual` for a `DELETE`, or `budget_deleted` for the deletion of the budget.'
+          type: string
+          enum:
+            - manual
+            - budget_deleted
+        actor:
+          description: Who made the change.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventActor'
+        reason:
+          description: 'Always `null`, because neither deletion takes a reason.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        before:
+          description: The override before the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        after:
+          description: 'Always `null`, because the override no longer exists.'
+          type: string
+          enum:
+            - null
+          nullable: true
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - override
+        - notification_event
+        - trigger
+        - actor
+        - reason
+        - before
+        - after
+    AICostBudgetOverrideStartedEvent:
+      description: A scheduled override's `validity.starts_at` passing.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `override_started`.
+          type: string
+          enum:
+            - override_started
+        override:
+          description: The override the event records.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideReference'
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        trigger:
+          description: 'Always `schedule`, a validity bound passing.'
+          type: string
+          enum:
+            - schedule
+        actor:
+          description: 'Always `null`, because a validity bound passing has no actor.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        reason:
+          description: 'The override''s reason, from the write that set the validity bound.'
+          type: string
+        before:
+          description: The override before the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        after:
+          description: 'The override after the event, equal to `before`, because only time passed.'
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - override
+        - notification_event
+        - trigger
+        - actor
+        - reason
+        - before
+        - after
+    AICostBudgetOverrideExpiredEvent:
+      description: An active override's `validity.ends_at` passing.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `override_expired`.
+          type: string
+          enum:
+            - override_expired
+        override:
+          description: The override the event records.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideReference'
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        trigger:
+          description: 'Always `schedule`, a validity bound passing.'
+          type: string
+          enum:
+            - schedule
+        actor:
+          description: 'Always `null`, because a validity bound passing has no actor.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        reason:
+          description: 'The override''s reason, from the write that set the validity bound.'
+          type: string
+        before:
+          description: The override before the event.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+        after:
+          description: 'The override after the event, equal to `before`, because only time passed.'
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideSnapshot'
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - override
+        - notification_event
+        - trigger
+        - actor
+        - reason
+        - before
+        - after
+    AICostBudgetUpdatedEvent:
+      description: 'A replacement of a limit budget that changed its `limit`, `scope`, or `window`.'
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `budget_updated` for a budget replacement.
+          type: string
+          enum:
+            - budget_updated
+        trigger:
+          description: 'Always `manual`, an authenticated write.'
+          type: string
+          enum:
+            - manual
+        override:
+          description: 'Always `null`, because the event records no override.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        notification_event:
+          description: 'Always `null`, because only a `threshold_crossed` event has a notification event.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        actor:
+          description: Who replaced the budget.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventActor'
+        reason:
+          description: 'Always `null`, because the budget operations take no reason.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        before:
+          description: The budget before the replacement.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudgetSnapshot'
+        after:
+          description: The budget after the replacement.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudgetSnapshot'
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - trigger
+        - override
+        - notification_event
+        - actor
+        - reason
+        - before
+        - after
+    AICostBudgetEventBudgetSnapshot:
+      description: 'The members of a limit budget that a `budget_updated` event records, at one side of the replacement.'
+      type: object
+      properties:
+        limit:
+          description: The budget's spending limit for each budget window.
+          allOf:
+            - $ref: '#/components/schemas/AICostMoney'
+        scope:
+          description: The usage the budget covers.
+          type: object
+          properties:
+            filters:
+              description: The filters that select the usage the budget counts. Usage must match every filter. An empty list covers all of the organization's usage.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetScopeFilter'
+              x-max-depth: 5
+            each:
+              description: |-
+                The field that splits the budget. With `each`, the limit applies separately to every value of that field, such as each subject. Each value gets its own derived budget, and usage without a value for the field belongs to none of them.
+
+                A fixed usage field or `tags.<key>`. `null` for a pooled budget, whose limit applies to all its usage together, and always `null` on an exemption.
+              oneOf:
+                - $ref: '#/components/schemas/AICostBudgetScopeField'
+                - type: string
+                  pattern: '^tags\.[a-z0-9._-]{1,128}$'
+                - type: string
+                  nullable: true
+                  enum:
+                    - null
+          required:
+            - filters
+            - each
+        window:
+          description: The budget window.
+          type: object
+          additionalProperties: false
+          properties:
+            type:
+              description: 'The kind of budget window. Always `fixed`: windows of length `interval` follow each other, aligned to `anchored_at`.'
+              type: string
+              enum:
+                - fixed
+            interval:
+              description: 'The length of each budget window, as an ISO 8601 duration such as `P1M` for a month or `P1D` for a day.'
+              type: string
+            anchored_at:
+              description: |-
+                A time when a budget window starts. Windows start a whole number of intervals before or after it. The intervals count in the local time of the anchor's time zone, so calendar units such as months stay aligned to the calendar. A window that would start on a day its month doesn't have, such as the 31st, starts on the month's last day.
+
+                A date-time with a UTC offset and an IANA time zone in brackets, such as `2026-01-01T00:00:00+01:00[Europe/Budapest]`.
+              type: string
+          required:
+            - type
+            - interval
+            - anchored_at
+      required:
+        - limit
+        - scope
+        - window
+    AICostBudgetThresholdCrossedEvent:
+      description: A firing of a budget's notification rule. Its `id` is the notification event's.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        occurred_at:
+          description: 'When the change took effect, as an RFC 3339 timestamp in UTC: the write time, the validity bound that passed, or the firing''s `fired_at`.'
+          type: string
+          format: date-time
+        budget:
+          description: The budget the event belongs to.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventBudget'
+        kind:
+          description: Always `threshold_crossed` for a firing of the budget's notification rule.
+          type: string
+          enum:
+            - threshold_crossed
+        trigger:
+          description: 'Always `threshold`, a notification rule firing.'
+          type: string
+          enum:
+            - threshold
+        override:
+          description: 'Always `null`, because the event records no override.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        notification_event:
+          description: 'The notification event of the firing: a reference by default, or the full threshold event when the request sends `expand=notification_event`.'
+          oneOf:
+            - $ref: '#/components/schemas/AICostNotificationThresholdEvent'
+            - $ref: '#/components/schemas/AICostNotificationEventReference'
+        actor:
+          description: 'Always `null`, because a firing has no actor.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        reason:
+          description: 'Always `null`, because a firing has no reason.'
+          type: string
+          enum:
+            - null
+          nullable: true
+        before:
+          description: Always `null` for a firing.
+          type: string
+          enum:
+            - null
+          nullable: true
+        after:
+          description: Always `null` for a firing.
+          type: string
+          enum:
+            - null
+          nullable: true
+      required:
+        - id
+        - occurred_at
+        - budget
+        - kind
+        - trigger
+        - override
+        - notification_event
+        - actor
+        - reason
+        - before
+        - after
     AICostNotificationThresholdEvent:
       description: |-
         A threshold event is one firing of a budget's notification rule. A firing is a recorded threshold crossing: the record that spend in a budget window reached one of the rule's thresholds.
@@ -5469,12 +8006,11 @@ components:
         - `mailbox_publish_failed`: handing the email to Konnect's email service failed for a reason other than a timeout.
         - `hub_publish_failed`: publishing the event to Konnect Notification Hub failed for a reason other than a timeout.
         - `hub_payload_invalid`: the service couldn't build a valid Konnect Notification Hub event from the alert, so it didn't publish one.
-        - `hub_disabled`: Konnect webhooks are turned off for the organization, so the event wasn't published. The delivery retries.
         - `transport_error`: the attempt ended without an answer. The request to Slack failed at the network level, a Slack, email, or Notification Hub attempt timed out, or sending failed unexpectedly.
         - `attempts_exhausted`: every attempt ended in a temporary error, so the service stopped retrying.
         - `window_ended`: the delivery was still waiting when its budget window ended. The service no longer assigns this reason, so only older deliveries carry it.
 
-        A delivery fails at once on a permanent error. A temporary error makes the service retry: `transport_error`, `mailbox_publish_failed`, `hub_publish_failed`, `hub_disabled`, `slack_http_429`, or `slack_http_<status>` with a `5xx` status. A delivery therefore never ends with one of those reasons. It ends with `attempts_exhausted` instead. A channel test isn't retried, so its `error` is the reason its single attempt failed, temporary or not.
+        A delivery fails at once on a permanent error. A temporary error makes the service retry: `transport_error`, `mailbox_publish_failed`, `hub_publish_failed`, `slack_http_429`, or `slack_http_<status>` with a `5xx` status. A delivery therefore never ends with one of those reasons. It ends with `attempts_exhausted` instead. A channel test isn't retried, so its `error` is the reason its single attempt failed, temporary or not.
       anyOf:
         - type: string
           enum:
@@ -5493,7 +8029,6 @@ components:
             - email_render_failed
             - hub_publish_failed
             - hub_payload_invalid
-            - hub_disabled
             - transport_error
             - attempts_exhausted
             - window_ended
@@ -5649,6 +8184,17 @@ components:
         - email_render_failed
         - transport_error
         - attempts_exhausted
+    AICostNotificationEventReference:
+      description: A reference to a notification event by its `id`.
+      type: object
+      properties:
+        id:
+          description: The `id` of the notification event.
+          type: string
+          format: uuid
+      additionalProperties: false
+      required:
+        - id
     AICostNotificationRule:
       type: object
       properties:
@@ -6651,6 +9197,56 @@ components:
       additionalProperties: false
       required:
         - name
+    AICostEnforcementPlugin:
+      description: 'The enforcement plugin installed on one AI Gateway. While it is installed, the gateway refuses the requests of callers whose enforced budgets have reached their limits.'
+      type: object
+      properties:
+        gateway_id:
+          description: The ID of the AI Gateway that blocking is turned on for.
+          type: string
+          format: uuid
+        version:
+          description: The enforcement plugin version installed on the gateway.
+          type: string
+        latest_version:
+          description: 'The newest enforcement plugin version. When it differs from `version`, a `PUT` installs it.'
+          type: string
+        written_at:
+          description: 'When AI Cost Management last updated the organization''s blocking rules on the gateway, or `null` if it never has.'
+          type: string
+          format: date-time
+          nullable: true
+        last_error:
+          description: 'Why the service''s last check or update of the gateway''s blocking rules failed, or `null` when it succeeded.'
+          type: string
+          nullable: true
+        sync_status:
+          description: |-
+            Whether the gateway holds the organization's current blocking rules:
+
+            - `in_sync`: at the service's last check or update, the gateway held the current rules.
+            - `pending`: at the last check or update, the gateway held an earlier rule set. A later update brings the current one.
+            - `failing`: the last check or update failed, or the gateway no longer had the plugin's policy. `last_error` says why. The gateway receives no new rules until an update succeeds.
+            - `rejected`: a data plane rejected the configuration and kept its previous one.
+          type: string
+          enum:
+            - pending
+            - in_sync
+            - failing
+            - rejected
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+      required:
+        - gateway_id
+        - version
+        - latest_version
+        - written_at
+        - last_error
+        - sync_status
+        - created_at
+        - updated_at
     AICostArrivalFieldEqualsFilter:
       description: Matches a value equal to the given one.
       type: object
@@ -6715,6 +9311,134 @@ components:
       required:
         - neq
       title: AICostBudgetEffectFieldNEQFilter
+    AICostBudgetEventKindFieldEqualsFilter:
+      description: Matches a value equal to the given one.
+      type: object
+      properties:
+        eq:
+          description: The value to match.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventKind'
+      additionalProperties: false
+      required:
+        - eq
+      title: AICostBudgetEventKindFieldEqualsFilter
+    AICostBudgetEventKindFieldFilter:
+      description: 'Filters a field by its value with `eq`, `neq`, or `oeq`. Accepts `override_created`, `override_updated`, `override_ended`, `override_cancelled`, `override_deleted`, `override_started`, `override_expired`, `budget_updated`, and `threshold_crossed`. A bare value means `eq`.'
+      oneOf:
+        - $ref: '#/components/schemas/AICostBudgetEventKind'
+        - $ref: '#/components/schemas/AICostBudgetEventKindFieldEqualsFilter'
+        - $ref: '#/components/schemas/AICostBudgetEventKindFieldNEQFilter'
+        - $ref: '#/components/schemas/StringFieldOEQFilter'
+      title: AICostBudgetEventKindFieldFilter
+    AICostBudgetEventKindFieldNEQFilter:
+      description: Matches a value other than the given one.
+      type: object
+      properties:
+        neq:
+          description: The value to exclude.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventKind'
+      additionalProperties: false
+      required:
+        - neq
+      title: AICostBudgetEventKindFieldNEQFilter
+    AICostBudgetEventTriggerFieldEqualsFilter:
+      description: Matches a value equal to the given one.
+      type: object
+      properties:
+        eq:
+          description: The value to match.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventTrigger'
+      additionalProperties: false
+      required:
+        - eq
+      title: AICostBudgetEventTriggerFieldEqualsFilter
+    AICostBudgetEventTriggerFieldFilter:
+      description: 'Filters a field by its value with `eq`, `neq`, or `oeq`. Accepts `manual`, `schedule`, `budget_redefined`, `budget_deleted`, and `threshold`. A bare value means `eq`.'
+      oneOf:
+        - $ref: '#/components/schemas/AICostBudgetEventTrigger'
+        - $ref: '#/components/schemas/AICostBudgetEventTriggerFieldEqualsFilter'
+        - $ref: '#/components/schemas/AICostBudgetEventTriggerFieldNEQFilter'
+        - $ref: '#/components/schemas/StringFieldOEQFilter'
+      title: AICostBudgetEventTriggerFieldFilter
+    AICostBudgetEventTriggerFieldNEQFilter:
+      description: Matches a value other than the given one.
+      type: object
+      properties:
+        neq:
+          description: The value to exclude.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetEventTrigger'
+      additionalProperties: false
+      required:
+        - neq
+      title: AICostBudgetEventTriggerFieldNEQFilter
+    AICostBudgetOverrideEffectFieldEqualsFilter:
+      description: Matches a value equal to the given one.
+      type: object
+      properties:
+        eq:
+          description: The value to match.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideEffect'
+      additionalProperties: false
+      required:
+        - eq
+      title: AICostBudgetOverrideEffectFieldEqualsFilter
+    AICostBudgetOverrideEffectFieldFilter:
+      description: 'Filters a field by its value with `eq`, `neq`, or `oeq`. Accepts `add`, `set`, and `unlimited`. A bare value means `eq`.'
+      oneOf:
+        - $ref: '#/components/schemas/AICostBudgetOverrideEffect'
+        - $ref: '#/components/schemas/AICostBudgetOverrideEffectFieldEqualsFilter'
+        - $ref: '#/components/schemas/AICostBudgetOverrideEffectFieldNEQFilter'
+        - $ref: '#/components/schemas/StringFieldOEQFilter'
+      title: AICostBudgetOverrideEffectFieldFilter
+    AICostBudgetOverrideEffectFieldNEQFilter:
+      description: Matches a value other than the given one.
+      type: object
+      properties:
+        neq:
+          description: The value to exclude.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideEffect'
+      additionalProperties: false
+      required:
+        - neq
+      title: AICostBudgetOverrideEffectFieldNEQFilter
+    AICostBudgetOverrideStateFieldEqualsFilter:
+      description: Matches a value equal to the given one.
+      type: object
+      properties:
+        eq:
+          description: The value to match.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideState'
+      additionalProperties: false
+      required:
+        - eq
+      title: AICostBudgetOverrideStateFieldEqualsFilter
+    AICostBudgetOverrideStateFieldFilter:
+      description: 'Filters a field by its value with `eq`, `neq`, or `oeq`. Accepts `scheduled`, `active`, `ended`, and `cancelled`. A bare value means `eq`.'
+      oneOf:
+        - $ref: '#/components/schemas/AICostBudgetOverrideState'
+        - $ref: '#/components/schemas/AICostBudgetOverrideStateFieldEqualsFilter'
+        - $ref: '#/components/schemas/AICostBudgetOverrideStateFieldNEQFilter'
+        - $ref: '#/components/schemas/StringFieldOEQFilter'
+      title: AICostBudgetOverrideStateFieldFilter
+    AICostBudgetOverrideStateFieldNEQFilter:
+      description: Matches a value other than the given one.
+      type: object
+      properties:
+        neq:
+          description: The value to exclude.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideState'
+      additionalProperties: false
+      required:
+        - neq
+      title: AICostBudgetOverrideStateFieldNEQFilter
     AICostBudgetPostureFieldEqualsFilter:
       description: Matches a value equal to the given one.
       type: object
@@ -7253,6 +9977,83 @@ components:
       required:
         - lt
       title: AICostReportedCostFieldLTFilter
+    AICostAddBudgetOverrideInput:
+      description: 'The body of a request that creates or replaces an override that adds to its budget''s limit. A `limit` member fails with `400`, even as `null`.'
+      type: object
+      properties:
+        effect:
+          description: Always `add` for an override that adds `amount` to the limit.
+          type: string
+          enum:
+            - add
+        amount:
+          description: 'The amount the override adds to the budget''s limit in each budget window. An addition whose validity spans several windows adds its full amount in each, and an unused amount never carries into the next window.'
+          type: object
+          additionalProperties: false
+          properties:
+            value:
+              description: |-
+                The amount to add in major units of `currency`, as a decimal string such as `100` or `0.5`.
+
+                Greater than zero, with at most 26 integer digits, at most 9 fractional digits, and no sign, exponent, or leading zeros. The service removes trailing fractional zeros, so `12.50` is stored and returned as `12.5`.
+              type: string
+              pattern: '^(?:[1-9]\d{0,25}(?:\.\d{1,9})?|0\.(?:[1-9]\d{0,8}|0[1-9]\d{0,7}|00[1-9]\d{0,6}|000[1-9]\d{0,5}|0000[1-9]\d{0,4}|00000[1-9]\d{0,3}|000000[1-9]\d{0,2}|0000000[1-9]\d{0,1}|00000000[1-9]\d{0,0}))$'
+            currency:
+              description: The currency of `value`.
+              allOf:
+                - $ref: '#/components/schemas/AICostCurrency'
+          required:
+            - value
+            - currency
+        scope:
+          description: |-
+            The requests the override covers. A request must match both the budget's scope and the override's.
+
+            Send `{"filters": []}` for everyone in the budget.
+          type: object
+          additionalProperties: false
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+              maxItems: 1
+          required:
+            - filters
+        validity:
+          description: When the override applies.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideValidityInput'
+        reason:
+          description: |-
+            Why the change is made. The service records it as the override's `reason` and on the change's budget event. It may repeat an earlier reason.
+
+            1 to 1,000 characters, at least one of them not whitespace.
+          type: string
+          maxLength: 1000
+          minLength: 1
+          pattern: \S
+        labels:
+          description: 'Key-value metadata on the override. The override list can filter by label. An omitted value resets to `{}`.'
+          default: {}
+          allOf:
+            - $ref: '#/components/schemas/Labels'
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it. An omitted value on replacement resets to `{}`.'
+          default: {}
+          allOf:
+            - $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+      required:
+        - effect
+        - amount
+        - scope
+        - validity
+        - reason
     AICostAttributionPluginConfiguration:
       description: 'The configuration of an attribution plugin installation, and the tool that manages it. Header mappings follow tag capture''s rules, so a credential header isn''t accepted, and `headers` and `prefixes` hold at most 32 entries together.'
       type: object
@@ -7376,20 +10177,105 @@ components:
         scope.team:
           $ref: '#/components/schemas/AICostReferenceFieldFilter'
       additionalProperties: false
+    AICostBudgetBlockFilterParameters:
+      description: |-
+        Filters on the blocks' budgets. Every filter must match, and a bare value means `eq`.
+
+        - `budget.id`: `eq`, `neq`, and `oeq`.
+
+        Any other filter key fails with `400`. UUIDs compare case-insensitively.
+      type: object
+      properties:
+        budget.id:
+          $ref: '#/components/schemas/UuidFieldFilter'
+      additionalProperties: false
     AICostBudgetEffect:
-      description: 'The kind of budget: `limit` sets a spending limit, and `exempt` declares a time-limited exemption that sets no limit.'
+      description: 'The kind of budget: `limit` sets a spending limit, and `exempt` declares a time-limited exemption that sets no limit. Exemptions are deprecated: blocking ignores them, and `exempt` will be removed.'
       type: string
       enum:
         - limit
         - exempt
+    AICostBudgetEventFilterParameters:
+      description: |-
+        Filters on the budget events' fields. Every filter must match, and a bare value means `eq`.
+
+        - `occurred_at`: `eq`, `gt`, `gte`, `lt`, and `lte`.
+        - `kind`, `trigger`, `budget.id`, `override.id`, and `actor.id`: `eq`, `neq`, and `oeq`. A filter on `override.id` returns only override events, and one on `actor.id` returns no `threshold_crossed` events.
+        - `budget.name`: `eq`, `neq`, `oeq`, `contains`, and `ocontains`.
+        - `notification_event.deliveries.status` and `notification_event.deliveries.channel.id`: `eq`, `neq`, and `oeq`. Either returns only `threshold_crossed` events, with at least one matching delivery, and the two together must match the same delivery.
+
+        Any other filter key fails with `400`. UUIDs compare case-insensitively, `eq`, `neq`, and `oeq` compare other strings case-sensitively, and `contains` and `ocontains` ignore case.
+      type: object
+      properties:
+        occurred_at:
+          $ref: '#/components/schemas/DateTimeFieldFilter'
+        kind:
+          $ref: '#/components/schemas/AICostBudgetEventKindFieldFilter'
+        trigger:
+          $ref: '#/components/schemas/AICostBudgetEventTriggerFieldFilter'
+        budget.id:
+          $ref: '#/components/schemas/UuidFieldFilter'
+        budget.name:
+          $ref: '#/components/schemas/StringFieldFilter'
+        override.id:
+          $ref: '#/components/schemas/UuidFieldFilter'
+        actor.id:
+          $ref: '#/components/schemas/UuidFieldFilter'
+        notification_event.deliveries.status:
+          $ref: '#/components/schemas/AICostNotificationDeliveryStatusFieldFilter'
+        notification_event.deliveries.channel.id:
+          $ref: '#/components/schemas/UuidFieldFilter'
+      additionalProperties: false
+    AICostBudgetEventKind:
+      description: |-
+        What a budget event records:
+
+        - `override_created`: an override was created.
+        - `override_updated`: a `PUT` or `PATCH` changed an override.
+        - `override_ended`: the end operation or a budget replacement stopped an active override.
+        - `override_cancelled`: the end operation or a budget replacement cancelled a scheduled override.
+        - `override_deleted`: a `DELETE` or the deletion of its budget removed an override.
+        - `override_started`: a scheduled override's `validity.starts_at` passed.
+        - `override_expired`: an active override's `validity.ends_at` passed.
+        - `budget_updated`: a replacement changed a limit budget's `limit`, `scope`, or `window`.
+        - `threshold_crossed`: a budget's notification rule recorded a firing.
+
+        Later releases add kinds, so a client skips a kind it doesn't know.
+      type: string
+      enum:
+        - override_created
+        - override_updated
+        - override_ended
+        - override_cancelled
+        - override_deleted
+        - override_started
+        - override_expired
+        - budget_updated
+        - threshold_crossed
+    AICostBudgetEventTrigger:
+      description: |-
+        What caused a budget event:
+
+        - `manual`: an authenticated write from the console or the API.
+        - `schedule`: a validity bound of an override passed.
+        - `budget_redefined`: a budget replacement changed what the budget's overrides are measured against, which stopped them.
+        - `budget_deleted`: the deletion of the budget removed its overrides.
+        - `threshold`: a notification rule recorded a firing.
+      type: string
+      enum:
+        - manual
+        - schedule
+        - budget_redefined
+        - budget_deleted
+        - threshold
     AICostBudgetFilterParameters:
       description: |-
         Filters on the budgets' fields. Every filter must match, and a bare value means `eq`.
 
         - `name`: `eq`, `neq`, `oeq`, `contains`, and `ocontains`.
-        - `effect` and `posture`: `eq`, `neq`, and `oeq`.
-        - `priority`: `eq`, `gt`, `gte`, `lt`, and `lte`.
-        - `live_override_count`: the operators of `priority`. An exemption has no count, so it never matches.
+        - `effect` and `posture`: `eq`, `neq`, and `oeq`. The `exempt` value of `effect` is deprecated and will be removed.
+        - `priority`: `eq`, `gt`, `gte`, `lt`, and `lte`. Deprecated with the `priority` field, and removed with it.
+        - `live_override_count`: `eq`, `gt`, `gte`, `lt`, and `lte`. An exemption has no count, so it never matches.
         - `labels.<key>`: the value of the label `<key>`, with the operators of `name` plus `exists` and `nexists`. A bare key with no value matches budgets that have the label.
         - `managed_by.<key>`: the value of the `managed_by` key `<key>`, such as `filter[managed_by.tool]=terraform-provider-konnect`, with the operators of `labels.<key>`. A bare key with no value matches budgets that have the key.
         - `scope.subject`, `scope.group`, and `scope.team`: `eq` and `oeq`, with complete typed references. A subject is `principal/{uuid}`, `consumer/{uuid}`, or `oidc/{sub}`. A group is `principal/{uuid}`, `consumer_group/{uuid}`, or `oidc/{group}`. A team is `principal/{uuid}`. `{uuid}` is never the nil UUID. A Kong Identity group goes under `scope.group`, and a Kong Identity team under `scope.team`. A budget matches in either case:
@@ -7419,6 +10305,191 @@ components:
           $ref: '#/components/schemas/AICostReferenceFieldFilter'
       additionalProperties:
         $ref: '#/components/schemas/AICostMapKeyFieldFilter'
+    AICostBudgetOverrideEffect:
+      description: |-
+        How an override changes its budget's limit for the requests it matches:
+
+        - `add`: adds `amount` to the budget's limit. The addition follows changes to the budget's limit.
+        - `set`: raises the budget's limit to `limit` when `limit` is higher. It stays fixed when the budget's limit changes.
+        - `unlimited`: lifts the budget's limit. Spend still counts toward the budget.
+
+        An override never lowers its budget's limit. When several overrides match a request, a matching `unlimited` lifts the limit. Otherwise the limit is the highest of the budget's limit and the matching `set` limits, and every matching `add` adds its amount once.
+      type: string
+      enum:
+        - add
+        - set
+        - unlimited
+    AICostBudgetOverrideEndInput:
+      description: The body of a request that ends an active override or cancels a scheduled one.
+      type: object
+      properties:
+        reason:
+          description: |-
+            Why the change is made. The service records it as the override's `reason` and on the change's budget event. It may repeat an earlier reason.
+
+            1 to 1,000 characters, at least one of them not whitespace.
+          type: string
+          maxLength: 1000
+          minLength: 1
+          pattern: \S
+      additionalProperties: false
+      required:
+        - reason
+    AICostBudgetOverrideFilterParameters:
+      description: |-
+        Filters on the overrides' fields. Every filter must match, and a bare value means `eq`.
+
+        - `state` and `effect`: `eq`, `neq`, and `oeq`.
+        - `scope.subject`, `scope.group`, and `scope.team`: `eq` and `oeq`, with complete typed references, such as `principal/{uuid}`. An override matches only when its `scope.filters` names a listed reference, so a filter for one person leaves out the overrides that cover everyone in the budget. `oeq` can't list a reference that contains a comma.
+        - `labels.<key>`: the value of the label `<key>`, with `eq`, `neq`, `oeq`, `contains`, `ocontains`, `exists`, and `nexists`. A bare key with no value matches overrides that have the label.
+        - `managed_by.<key>`: the value of the `managed_by` key `<key>`, with the operators of `labels.<key>`. A bare key with no value matches overrides that have the key.
+
+        Any other filter key fails with `400`. `eq`, `neq`, and `oeq` compare strings case-sensitively, and `contains` and `ocontains` ignore case.
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/AICostBudgetOverrideStateFieldFilter'
+        effect:
+          $ref: '#/components/schemas/AICostBudgetOverrideEffectFieldFilter'
+        scope.subject:
+          $ref: '#/components/schemas/AICostReferenceFieldFilter'
+        scope.group:
+          $ref: '#/components/schemas/AICostReferenceFieldFilter'
+        scope.team:
+          $ref: '#/components/schemas/AICostReferenceFieldFilter'
+      additionalProperties:
+        $ref: '#/components/schemas/AICostMapKeyFieldFilter'
+    AICostBudgetOverridePatch:
+      description: |-
+        A JSON Merge Patch of an override. An omitted member keeps its stored value, a nested object merges member by member, and an array replaces the stored one whole.
+
+        The service validates the merged override against the rules of a replacement body, so it fails with `400` when the result is incomplete or invalid. `reason` is required, so an empty patch fails with `400`. The merged override must hold exactly the money field its `effect` takes: a patch that changes `effect` sends `null` for the old effect's money field and a complete value for the new one's.
+      type: object
+      properties:
+        scope:
+          description: 'The requests the override covers. A request must match both the budget''s scope and the override''s. An omitted `filters` keeps the stored list, and a sent one replaces it whole.'
+          type: object
+          additionalProperties: false
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+              maxItems: 1
+        effect:
+          $ref: '#/components/schemas/AICostBudgetOverrideEffect'
+        amount:
+          description: |-
+            The amount the override adds to the budget's limit in each budget window. An addition whose validity spans several windows adds its full amount in each, and an unused amount never carries into the next window.
+
+            The patch merges `value` and `currency` into the stored amount, and `null` clears it. The result must hold `amount` only when its `effect` is `add`.
+          type: object
+          additionalProperties: false
+          nullable: true
+          properties:
+            value:
+              description: |-
+                The amount to add in major units of `currency`, as a decimal string such as `100` or `0.5`.
+
+                Greater than zero, with at most 26 integer digits, at most 9 fractional digits, and no sign, exponent, or leading zeros. The service removes trailing fractional zeros, so `12.50` is stored and returned as `12.5`.
+              type: string
+              pattern: '^(?:[1-9]\d{0,25}(?:\.\d{1,9})?|0\.(?:[1-9]\d{0,8}|0[1-9]\d{0,7}|00[1-9]\d{0,6}|000[1-9]\d{0,5}|0000[1-9]\d{0,4}|00000[1-9]\d{0,3}|000000[1-9]\d{0,2}|0000000[1-9]\d{0,1}|00000000[1-9]\d{0,0}))$'
+            currency:
+              description: The currency of `value`.
+              allOf:
+                - $ref: '#/components/schemas/AICostCurrency'
+        limit:
+          description: |-
+            The limit the override raises the budget's limit to in each budget window where it is higher. It stays fixed when the budget's limit changes, and an `add` override that matches the same request still adds to it.
+
+            The patch merges `value` and `currency` into the stored limit, and `null` clears it. The result must hold `limit` only when its `effect` is `set`.
+          type: object
+          additionalProperties: false
+          nullable: true
+          properties:
+            value:
+              description: |-
+                The limit in major units of `currency`, as a decimal string such as `1000` or `0.5`.
+
+                Greater than zero, with at most 26 integer digits, at most 9 fractional digits, and no sign, exponent, or leading zeros. The service removes trailing fractional zeros, so `12.50` is stored and returned as `12.5`.
+              type: string
+              pattern: '^(?:[1-9]\d{0,25}(?:\.\d{1,9})?|0\.(?:[1-9]\d{0,8}|0[1-9]\d{0,7}|00[1-9]\d{0,6}|000[1-9]\d{0,5}|0000[1-9]\d{0,4}|00000[1-9]\d{0,3}|000000[1-9]\d{0,2}|0000000[1-9]\d{0,1}|00000000[1-9]\d{0,0}))$'
+            currency:
+              description: The currency of `value`.
+              allOf:
+                - $ref: '#/components/schemas/AICostCurrency'
+        validity:
+          description: When the override applies. The patch merges it member by member.
+          type: object
+          additionalProperties: false
+          properties:
+            starts_at:
+              description: |-
+                When the override starts to apply. An omitted value keeps the stored start, and a start that has passed can't change.
+
+                An RFC 3339 date-time with `Z` or a numeric UTC offset, or a date-time with a UTC offset and an IANA time zone in brackets, such as `2027-01-01T00:00:00-08:00[America/Los_Angeles]`. A time more precise than a millisecond, or later than the year 2200 in UTC, fails with `400`. Must not be earlier than the write time.
+              type: string
+            ends_at:
+              description: |-
+                When the override stops applying. `null` makes it a standing override, and an omitted value keeps the stored end.
+
+                An RFC 3339 date-time with `Z` or a numeric UTC offset, or a date-time with a UTC offset and an IANA time zone in brackets, such as `2027-01-01T00:00:00-08:00[America/Los_Angeles]`. A time more precise than a millisecond, or later than the year 2200 in UTC, fails with `400`. A time must be later than `starts_at` and the write time.
+              type: string
+              nullable: true
+        reason:
+          description: |-
+            Why the change is made. The service records it as the override's `reason` and on the change's budget event. It may repeat an earlier reason.
+
+            1 to 1,000 characters, at least one of them not whitespace.
+          type: string
+          maxLength: 1000
+          minLength: 1
+          pattern: \S
+        labels:
+          description: 'Key-value metadata on the override. The patch merges it per key, and a key set to `null` is removed.'
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 63
+            pattern: '^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$'
+            nullable: true
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it. The patch merges it per key, and a key set to `null` is removed.'
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 127
+            pattern: '^[^\s\p{Cc}\p{Cs}]+$'
+            nullable: true
+      additionalProperties: false
+      required:
+        - reason
+    AICostBudgetOverrideValidityInput:
+      description: When an override applies. Editing the budget's window leaves it unchanged.
+      type: object
+      properties:
+        starts_at:
+          description: |-
+            When the override starts to apply. On create, an omitted start means the server's write time, and a future start schedules the override. On replacement, an omitted start keeps the stored one, and a start that has passed can't change.
+
+            An RFC 3339 date-time with `Z` or a numeric UTC offset, or a date-time with a UTC offset and an IANA time zone in brackets, such as `2027-01-01T00:00:00-08:00[America/Los_Angeles]`. A time more precise than a millisecond, or later than the year 2200 in UTC, fails with `400`. Must not be earlier than the write time, unless a replacement sends the stored start.
+          type: string
+        ends_at:
+          description: |-
+            When the override stops applying, or `null` for a standing override that applies until someone ends it.
+
+            An RFC 3339 date-time with `Z` or a numeric UTC offset, or a date-time with a UTC offset and an IANA time zone in brackets, such as `2027-01-01T00:00:00-08:00[America/Los_Angeles]`. A time more precise than a millisecond, or later than the year 2200 in UTC, fails with `400`. Required, even when `null`. A time must be later than both `starts_at` and the write time.
+          type: string
+          nullable: true
+      additionalProperties: false
+      required:
+        - ends_at
     AICostBudgetScopeExistsPredicateInput:
       description: A predicate that matches usage with any value for a field.
       type: object
@@ -7646,7 +10717,7 @@ components:
         - type
         - email
     AICostExemptBudgetInput:
-      description: The body of a request that creates or replaces an exemption.
+      description: The body of a request that creates or replaces a deprecated exemption.
       type: object
       properties:
         name:
@@ -7668,11 +10739,12 @@ components:
             - $ref: '#/components/schemas/ManagedBy'
         priority:
           description: |-
-            The budget's priority, from 1 (highest) to 100 (lowest). When an AI Gateway decides whether to block a request, only the matching budgets with the highest priority apply. A higher-priority limit or exemption therefore replaces lower-priority limits for the requests it covers. A client can filter and sort the budget list by priority.
+            A number from 1 to 100 that the service stores and returns. Blocking ignores it: every matching `enforce` limit applies, and a budget's overrides raise or lift its own limit. Deprecated: the field will be removed.
 
-            Defaults to `100`.
+            Defaults to `100`. A person's own budget must keep `100`, and any other value fails with `400`.
           type: integer
           default: 100
+          deprecated: true
           maximum: 100
           minimum: 1
         scope:
@@ -7717,7 +10789,7 @@ components:
             - filters
         effect:
           description: |-
-            Always `exempt` for an exemption, which carries the period it covers in `validity`.
+            Always `exempt` for an exemption, which carries the period it covers in `validity`. The service stores an exemption, but blocking, balances, and notifications ignore it. Deprecated: exemptions will be removed. An `unlimited` override with an end lifts one budget's limit for a period.
 
             A replacement can't change it.
 
@@ -7731,9 +10803,10 @@ components:
           enum:
             - exempt
         validity:
-          description: 'The period the exemption covers, from `starts_at` until `ends_at`.'
+          description: 'The period the exemption covers, from `starts_at` until `ends_at`. Blocking ignores it. Deprecated: it will be removed with exemptions.'
           type: object
           additionalProperties: false
+          deprecated: true
           properties:
             starts_at:
               description: |-
@@ -7751,6 +10824,7 @@ components:
           required:
             - ends_at
       additionalProperties: false
+      deprecated: true
       required:
         - name
         - scope
@@ -8230,11 +11304,12 @@ components:
             - $ref: '#/components/schemas/ManagedBy'
         priority:
           description: |-
-            The budget's priority, from 1 (highest) to 100 (lowest). When an AI Gateway decides whether to block a request, only the matching budgets with the highest priority apply. A higher-priority limit or exemption therefore replaces lower-priority limits for the requests it covers. A client can filter and sort the budget list by priority.
+            A number from 1 to 100 that the service stores and returns. Blocking ignores it: every matching `enforce` limit applies, and a budget's overrides raise or lift its own limit. Deprecated: the field will be removed.
 
-            Defaults to `100`.
+            Defaults to `100`. A person's own budget must keep `100`, and any other value fails with `400`.
           type: integer
           default: 100
+          deprecated: true
           maximum: 100
           minimum: 1
         scope:
@@ -8337,11 +11412,6 @@ components:
         posture:
           description: |-
             What the budget does when spend reaches the limit. `advisory`, the default, lets spend continue past it. `enforce` refuses the requests the budget covers at the AI Gateways that have budget blocking turned on. The budget's `enforcement` says whether `enforce` applies.
-
-            A request that sets `enforce` fails with `400`, unless one of these holds:
-
-            - The organization has budget blocking turned on.
-            - The request replaces a budget whose stored posture is already `enforce`.
 
             With `enforce`, the window must be at most 12 months.
           type: string
@@ -8503,6 +11573,83 @@ components:
         - principal
         - consumer
         - oidc
+    AICostSetBudgetOverrideInput:
+      description: 'The body of a request that creates or replaces an override that raises the limit to a fixed limit. An `amount` member fails with `400`, even as `null`.'
+      type: object
+      properties:
+        effect:
+          description: Always `set` for an override that raises the budget's limit to `limit`.
+          type: string
+          enum:
+            - set
+        limit:
+          description: 'The limit the override raises the budget''s limit to in each budget window where it is higher. It stays fixed when the budget''s limit changes, and an `add` override that matches the same request still adds to it.'
+          type: object
+          additionalProperties: false
+          properties:
+            value:
+              description: |-
+                The limit in major units of `currency`, as a decimal string such as `1000` or `0.5`.
+
+                Greater than zero, with at most 26 integer digits, at most 9 fractional digits, and no sign, exponent, or leading zeros. The service removes trailing fractional zeros, so `12.50` is stored and returned as `12.5`.
+              type: string
+              pattern: '^(?:[1-9]\d{0,25}(?:\.\d{1,9})?|0\.(?:[1-9]\d{0,8}|0[1-9]\d{0,7}|00[1-9]\d{0,6}|000[1-9]\d{0,5}|0000[1-9]\d{0,4}|00000[1-9]\d{0,3}|000000[1-9]\d{0,2}|0000000[1-9]\d{0,1}|00000000[1-9]\d{0,0}))$'
+            currency:
+              description: The currency of `value`.
+              allOf:
+                - $ref: '#/components/schemas/AICostCurrency'
+          required:
+            - value
+            - currency
+        scope:
+          description: |-
+            The requests the override covers. A request must match both the budget's scope and the override's.
+
+            Send `{"filters": []}` for everyone in the budget.
+          type: object
+          additionalProperties: false
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+              maxItems: 1
+          required:
+            - filters
+        validity:
+          description: When the override applies.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideValidityInput'
+        reason:
+          description: |-
+            Why the change is made. The service records it as the override's `reason` and on the change's budget event. It may repeat an earlier reason.
+
+            1 to 1,000 characters, at least one of them not whitespace.
+          type: string
+          maxLength: 1000
+          minLength: 1
+          pattern: \S
+        labels:
+          description: 'Key-value metadata on the override. The override list can filter by label. An omitted value resets to `{}`.'
+          default: {}
+          allOf:
+            - $ref: '#/components/schemas/Labels'
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it. An omitted value on replacement resets to `{}`.'
+          default: {}
+          allOf:
+            - $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+      required:
+        - effect
+        - limit
+        - scope
+        - validity
+        - reason
     AICostSlackNotificationChannelInput:
       description: The body of a request that creates a Slack channel.
       type: object
@@ -8801,6 +11948,63 @@ components:
           maxItems: 10
           minItems: 1
       additionalProperties: false
+    AICostUnlimitedBudgetOverrideInput:
+      description: 'The body of a request that creates or replaces an override that lifts its budget''s limit. An `amount` or `limit` member fails with `400`, even as `null`.'
+      type: object
+      properties:
+        effect:
+          description: Always `unlimited` for an override that lifts the budget's limit.
+          type: string
+          enum:
+            - unlimited
+        scope:
+          description: |-
+            The requests the override covers. A request must match both the budget's scope and the override's.
+
+            Send `{"filters": []}` for everyone in the budget.
+          type: object
+          additionalProperties: false
+          properties:
+            filters:
+              description: |-
+                The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.
+
+                At most 1 predicate.
+              type: array
+              items:
+                $ref: '#/components/schemas/AICostBudgetOverrideScopePredicate'
+              maxItems: 1
+          required:
+            - filters
+        validity:
+          description: When the override applies.
+          allOf:
+            - $ref: '#/components/schemas/AICostBudgetOverrideValidityInput'
+        reason:
+          description: |-
+            Why the change is made. The service records it as the override's `reason` and on the change's budget event. It may repeat an earlier reason.
+
+            1 to 1,000 characters, at least one of them not whitespace.
+          type: string
+          maxLength: 1000
+          minLength: 1
+          pattern: \S
+        labels:
+          description: 'Key-value metadata on the override. The override list can filter by label. An omitted value resets to `{}`.'
+          default: {}
+          allOf:
+            - $ref: '#/components/schemas/Labels'
+        managed_by:
+          description: 'Identifies the tool that manages this resource, such as `{"tool": "terraform-provider-konnect"}`. The service stores the value and never acts on it. An omitted value on replacement resets to `{}`.'
+          default: {}
+          allOf:
+            - $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+      required:
+        - effect
+        - scope
+        - validity
+        - reason
     AICostUsageEventArrival:
       description: 'Whether an event arrived late. An event is `late` when it reached the service more than 1 hour after its `time`, and `on_time` otherwise.'
       type: string
@@ -9801,13 +13005,15 @@ tags:
   - name: usage-events
     description: 'Usage events record each call to an AI model. These operations report and list the events, total them, forecast the month''s spend, and list the values seen in each field.'
   - name: budgets
-    description: 'Budgets set spending limits, or exemptions from them, for parts of the organization''s usage. These operations manage budgets and their notification rules, and read balances, firings, and notification events.'
+    description: 'Budgets set spending limits for parts of the organization''s usage. These operations manage budgets and their notification rules, and read balances, firings, and notification events.'
   - name: notification-channels
     description: 'Notification channels deliver budget alerts to a list of email addresses, a Slack incoming webhook, or a Konnect Notification Hub destination. These operations manage the channels and send test messages.'
   - name: exports
     description: 'Exports copy the organization''s cost and usage data into files to download. These operations manage one-time exports and export schedules, and download the files.'
   - name: attribution-plugins
     description: 'The attribution plugin turns request headers and identity claims into cost tags on an AI Gateway. These operations install, update, and remove it per AI Gateway, and list the installations.'
+  - name: enforcement-plugins
+    description: 'The enforcement plugin makes an AI Gateway refuse the requests of enforced budgets that have reached their limits. These operations turn blocking on and off per AI Gateway, and list the installations.'
 security:
   - systemAccountAccessToken: []
   - personalAccessToken: []
