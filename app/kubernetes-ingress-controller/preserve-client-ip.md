@@ -50,7 +50,8 @@ config:
 {% endkong_config_table %}
 <!--vale on-->
 
-{:.info} > With `real_ip_header=proxy_protocol`, set `trusted_ips` to the addresses that {{site.base_gateway}} sees on the TCP connection, such as your load balancer or node IPs. {{site.base_gateway}} only uses the client address from the PROXY header when the connection comes from one of these addresses.
+{:.info}
+> With `real_ip_header=proxy_protocol`, set `trusted_ips` to the addresses that {{site.base_gateway}} sees on the TCP connection, such as your load balancer or node IPs. {{site.base_gateway}} only uses the client address from the PROXY header when the connection comes from one of these addresses.
 
 For example:
 
