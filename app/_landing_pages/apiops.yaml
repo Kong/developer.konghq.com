@@ -1,7 +1,7 @@
 metadata:
   title: APIOps
   content_type: landing_page
-  description: Build an APIOps pipeline for {{site.base_gateway}}, from the OpenAPI spec in Git to production.
+  description: Build an APIOps pipeline for {{site.base_gateway}}, from the OpenAPI spec in Git to production, and choose the Kong tools for each stage.
   products:
     - gateway
     - insomnia
@@ -10,6 +10,8 @@ metadata:
     - deck
     - kongctl
     - inso-cli
+    - terraform
+    - operator
   works_on:
     - on-prem
     - konnect
@@ -35,6 +37,13 @@ rows:
             A pipeline checks each change and deploys it, so nobody has to edit a production gateway manually.
 
             Git holds the configuration you want running, which also gives you a rollback path: revert the commit, and the pipeline reconciles the gateway to the earlier configuration.
+
+            Without automation, teams often have to choose between shipping fast and reviewing every change for quality and security.
+            APIOps removes that trade-off:
+
+            * **Faster delivery**: API teams find problems while they design the spec, not after a platform team reviews it, and deployments repeat the same steps every time.
+            * **Consistent quality**: Every API is checked against the same design rules and the same gateway policy, in every environment.
+            * **Ownership that scales**: The platform team encodes its standards as rules and required plugins once, instead of reviewing each API manually, and API teams deliver changes on their own.
 
   - header:
       type: h2
@@ -73,6 +82,61 @@ rows:
                   click C "#deploy-and-promote"
                   click D "#publish-to-dev-portal"
                   click E "#operate-the-gateway"
+
+  - header:
+      type: h2
+      text: Choose your tools
+      description: |
+        Each of the Kong tools for APIOps addresses a different stage, and a typical pipeline uses several of them together.
+    columns:
+      - blocks:
+        - type: table
+          config:
+            columns:
+              - title: Tool
+                key: tool
+              - title: Stages
+                key: stages
+              - title: Use it to
+                key: use
+              - title: Choose it when
+                key: when
+            rows:
+              - tool: "[{{site.insomnia}}](/insomnia/)"
+                stages: Design, test
+                use: Write the spec, lint it while you write, and write request tests. Git Sync stores all three in your repository.
+                when: You want designers to see rule violations before they open a pull request, or you want request tests next to the spec.
+              - tool: "[Inso CLI](/inso-cli/)"
+                stages: Check, test
+                use: Run {{site.insomnia}} linting and request collections in CI, and write the test results as JSON.
+                when: Your tests are in {{site.insomnia}} collections and you want CI to run them on every change.
+              - tool: "[decK](/deck/)"
+                stages: Check, deploy, operate
+                use: Convert the spec to {{site.base_gateway}} configuration, add platform plugins and environment values, lint and validate the result, then diff and sync it.
+                when: Your pipeline deploys {{site.base_gateway}} configuration, to a {{site.konnect_short_name}} control plane or to self-managed {{site.base_gateway}} in traditional or hybrid mode.
+              - tool: "[kongctl](/kongctl/)"
+                stages: Check, deploy, publish
+                use: Manage {{site.konnect_short_name}} resources declaratively, such as APIs, API versions, {{site.dev_portal}}s, and publications. It can also run decK for each control plane.
+                when: You use {{site.konnect_short_name}} and want your API catalog and {{site.dev_portal}} in Git, or one plan that deploys both platform and Gateway changes.
+              - tool: "[Terraform](/terraform/)"
+                stages: Deploy, publish
+                use: Manage {{site.konnect_short_name}} or {{site.base_gateway}} configuration with the Kong Terraform providers.
+                when: Your organization already reviews and approves infrastructure changes as Terraform plans, and your teams are used to writing Terraform configuration.
+              - tool: "[{{site.operator_product_name}}](/operator/)"
+                stages: Deploy
+                use: Configure {{site.base_gateway}} with Kubernetes resources, on its own or connected to {{site.konnect_short_name}}.
+                when: Your gateways run on Kubernetes and you already deliver Kubernetes resources from Git.
+        - type: text
+          config: |
+            You only choose between tools at a few points:
+
+            * **Linting the spec in CI**: kongctl, decK, and Inso CLI can all lint a spec against the same ruleset. Use the one your pipeline already installs. See [Lint every spec against one ruleset](#lint-every-spec-against-one-ruleset).
+            * **Deploying Gateway configuration**: Use decK, or let kongctl run decK if kongctl already manages your {{site.konnect_short_name}} resources. Use Terraform or {{site.operator_product_name}} instead if your organization already delivers infrastructure that way. See [Deploy and promote](#deploy-and-promote).
+            * **Publishing to {{site.dev_portal}}**: Use kongctl, Terraform, or the {{site.konnect_short_name}} API. See [Publish to {{site.dev_portal}}](#publish-to-dev-portal).
+
+            Whichever tools you pick, manage each entity with only one of them.
+            When two tools manage the same entity, each one undoes the other's changes the next time it runs.
+            `deck gateway sync` without select tags also deletes entities that another tool created.
 
   - header:
       type: h2
@@ -138,35 +202,51 @@ rows:
       text: Decide where gateway policy lives
       description: |
         A spec describes your API to the people who call it.
-        {{site.base_gateway}} also needs configuration those callers never see, like the upstream host and the plugins on each Route.
-        You can put that configuration in the spec as `x-kong-*` extensions, or keep it in decK files that the pipeline applies after it converts the spec.
-    column_count: 2
+        {{site.base_gateway}} also needs the internal configuration, like the backend host and the plugins on each Route to implement authentication, rate limiting, logging, and so on.
+        You can put that configuration in two places: the spec, as `x-kong-*` extensions, or in decK files that the pipeline applies after it converts the spec. The following table describes the differences between the two approaches.
     columns:
       - blocks:
+        - type: table
+          config:
+            columns:
+              - title: "Configuration"
+                key: criteria
+              - title: Policy in the spec
+                key: spec
+              - title: Policy in decK files
+                key: deck
+            rows:
+              - criteria: "**How it works**"
+                spec: "[`deck file openapi2kong`](/deck/file/openapi2kong/) reads `x-kong-plugin-*` extensions and adds those plugins to the Service, a path, or a single operation."
+                deck: The pipeline converts the spec, then runs `deck file` commands that add plugins and change values in the generated configuration.
+              - criteria: "**Who edits it**"
+                spec: The API team, because it writes the spec.
+                deck: Any team you choose, because the files are separate from the spec. Give shared policy to the platform team, so that it can change a plugin for every API without editing each spec.
+              - criteria: "**Who can see it**"
+                spec: Anyone you share the spec with, including customers, because the policy travels with the spec.
+                deck: Only people who can read the decK files.
+              - criteria: "**Who owns it**"
+                spec: Each API team has to add the extension to its own spec. If a team forgets, its API goes live without the plugin.
+                deck: "The plugin is added to every API, whatever the spec contains. Set `overwrite: true` so that the platform's configuration wins over a plugin that a spec also sets."
+              - criteria: "**Use it for**"
+                spec: |
+                  Settings that differ for each operation and that only the API team knows, for example:
+
+                  * The [OpenID Connect scopes](/deck/file/openapi2kong/#configuring-openid-connect-scopes) an operation requires, with `x-kong-security-openid-connect`.
+                  * [Request validation](/deck/file/openapi2kong/#dynamic-request-validator-plugin-configuration): with `x-kong-plugin-request-validator` and no schema, openapi2kong copies each operation's schema from the spec into the plugin.
+                deck: |
+                  Settings that are the same for every API, or that change between environments, for example:
+
+                  * An authentication or rate limiting plugin on every Service, with [`deck file add-plugins`](/deck/file/manipulation/plugins/).
+                  * The production upstream host, with [`deck file patch`](/deck/file/manipulation/patch/).
+                  * A path prefix or a host for each team's Routes, with [`deck file namespace`](/deck/file/manipulation/namespace/).
         - type: text
           config: |
-            ### Policy in the spec
+            The openapi2kong docs recommend keeping plugins out of the spec, except for OpenID Connect scopes and request validation.
+            Put everything else in decK files.
 
-            [`deck file openapi2kong`](/deck/file/openapi2kong/) reads `x-kong-plugin-*` extensions and adds those plugins to the Service, a path, or a single operation.
-            The API team gets to keep policy next to the operations it applies to.
-            But the policy travels with the spec, and anyone you share the spec with, including customers, sees the plugin configuration too.
-
-            For that reason, the openapi2kong docs recommend keeping plugins out of the spec, with two exceptions.
-            [OpenID Connect scopes](/deck/file/openapi2kong/#configuring-openid-connect-scopes) can go on each operation, since the API team knows which scopes its paths need.
-            Request validation can also be generated from the spec itself.
-      - blocks:
-        - type: text
-          config: |
-            ### Policy in decK files
-
-            Platform policy and per-environment values can live in decK files that the pipeline applies after conversion, and the platform team can own those files.
-            Required plugins then don't depend on every team remembering to add them to its spec.
-
-            * [`deck file add-plugins`](/deck/file/manipulation/plugins/) adds plugins, for example a rate limit on every Service.
-            * [`deck file patch`](/deck/file/manipulation/patch/) sets values for each environment, for example the production upstream host.
-            * [`deck file namespace`](/deck/file/manipulation/namespace/) adds a path prefix or a host to every Route.
-              To keep teams' Routes from colliding, give each team its own prefix, or its own host with `--host <team-host> --clear-hosts`.
-              Without `--clear-hosts`, `--host` adds to the hosts a Route already has, so two teams can still share a host.
+            If you use `deck file namespace` to keep teams' Routes from colliding, give each team its own path prefix, or its own host with `--host <team-host> --clear-hosts`.
+            Without `--clear-hosts`, `--host` adds to the hosts a Route already has, so two teams can still share a host.
   - columns:
       - blocks:
         - type: text
@@ -358,6 +438,7 @@ rows:
 
             Inso CLI runs the tests in your collection, so your coverage depends on what you write.
             If writing after-response scripts is the bottleneck, a coding agent can draft them.
+            To check every endpoint without writing a test for each one, add an OpenAPI contract-testing tool that generates requests from the spec to the same CI step, and send its results to the same dashboard.
 
             ### Report results
 
