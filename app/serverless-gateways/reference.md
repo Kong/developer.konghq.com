@@ -286,18 +286,37 @@ This section applies to both Serverless {{site.base_gateway}} and Serverless {{s
 {% endnavtab %}
 {% navtab "API" %}
 <!--vale on-->
-Register the domain by sending a `POST` request to the [`/cloud-gateways/custom-domains` endpoint](/api/konnect/cloud-gateways/v2/#/operations/create-custom-domains). Set `control_plane_id` to the ID of your Serverless Gateway:
+Register the domain by sending a `POST` request to the [`/cloud-gateways/custom-domains` endpoint](/api/konnect/cloud-gateways/v2/#/operations/create-custom-domains). Set `control_plane_id` to the ID of your Serverless Gateway, and set `type` to match the kind of gateway: `api` for {{site.base_gateway}} or `ai` for {{site.ai_gateway}}.
+
+For a Serverless {{site.base_gateway}}:
 <!--vale off-->
 {% konnect_api_request %}
 url: /v2/cloud-gateways/custom-domains
 method: POST
-region: us
+region: global
 status_code: 201
 body:
   control_plane_id: $CONTROL_PLANE_ID
   control_plane_geo: us
   domain: my.example.com
   kind: serverless.v1
+  type: api
+{% endkonnect_api_request %}
+<!--vale on-->
+
+For a Serverless {{site.ai_gateway}}:
+<!--vale off-->
+{% konnect_api_request %}
+url: /v2/cloud-gateways/custom-domains
+method: POST
+region: global
+status_code: 201
+body:
+  control_plane_id: $CONTROL_PLANE_ID
+  control_plane_geo: us
+  domain: my.example.com
+  kind: serverless.v1
+  type: ai
 {% endkonnect_api_request %}
 <!--vale on-->
 
