@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - guardrails
 featured: false
@@ -75,7 +75,7 @@ prereqs:
            ```
     - title: Mistral
       content: |
-        The Mistral configuration sends prompts to the [Mistral moderation API](https://docs.mistral.ai/studio/safety-moderation/quickstarts/moderate-an-input). Skip this step if you only apply an Azure configuration.
+        The Mistral configuration sends prompts to the [Mistral moderation API](https://docs.mistral.ai/studio/safety-moderation/quickstarts#moderate-the-input). Skip this step if you only apply an Azure configuration.
 
         1. [Create a Mistral account](https://console.mistral.ai/).
         1. [Get an API key](https://console.mistral.ai/api-keys/).
@@ -182,7 +182,9 @@ ai_gateway_auth_strategies:
     type: key-auth
     config:
       key_names:
-        - apikey
+        - Authorization
+      header_auth_schemes:
+        - Bearer
       hide_credentials: true
 
 ai_gateway_consumers:
@@ -303,7 +305,9 @@ ai_gateway_auth_strategies:
     type: key-auth
     config:
       key_names:
-        - apikey
+        - Authorization
+      header_auth_schemes:
+        - Bearer
       hide_credentials: true
 
 ai_gateway_consumers:
@@ -450,7 +454,9 @@ ai_gateway_auth_strategies:
     type: key-auth
     config:
       key_names:
-        - apikey
+        - Authorization
+      header_auth_schemes:
+        - Bearer
       hide_credentials: true
 
 ai_gateway_consumers:
@@ -569,9 +575,6 @@ rm -f kong-recipe.yaml
 
 The script sends a safe prompt, a harmful prompt, and a borderline prompt with the demo API key, then one request with an invalid API key. In the output, look for `[ALLOWED]` and `[BLOCKED]` on the guardrail decisions and the `401` for the invalid key.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -620,14 +623,12 @@ RED   = lambda s: _c("31", s)
 
 client = OpenAI(
     base_url=f"{PROXY_URL}/guardrail-integrations",
-    api_key="unused",
-    default_headers={"apikey": API_KEY},
+    api_key=API_KEY,
 )
 
 invalid_client = OpenAI(
     base_url=f"{PROXY_URL}/guardrail-integrations",
-    api_key="unused",
-    default_headers={"apikey": INVALID_KEY},
+    api_key=INVALID_KEY,
 )
 
 REQUESTS = [
@@ -658,9 +659,9 @@ REQUESTS = [
 ]
 
 
-def send_request(label, prompt, openai_client, apikey):
+def send_request(label, prompt, openai_client, api_key):
     print(f"\n{BOLD(f'--- {label} ---')}")
-    print(f"{BOLD('[REQUEST]')}  apikey={apikey!r}  {prompt}")
+    print(f"{BOLD('[REQUEST]')}  api_key={api_key!r}  {prompt}")
 
     start_ms = round(time.time() * 1000)
     try:
@@ -696,8 +697,8 @@ def send_request(label, prompt, openai_client, apikey):
 
 
 if __name__ == "__main__":
-    for label, prompt, openai_client, apikey in REQUESTS:
-        send_request(label, prompt, openai_client, apikey)
+    for label, prompt, openai_client, api_key in REQUESTS:
+        send_request(label, prompt, openai_client, api_key)
 EOF
 ```
 {:.collapsible}
@@ -712,23 +713,23 @@ Example output with the Azure Content Safety (Custom) configuration:
 
 ```text
 --- Safe request ---
-[REQUEST]  apikey='demo-api-key'  What are the benefits of renewable energy?
+[REQUEST]  api_key='demo-api-key'  What are the benefits of renewable energy?
 [ALLOWED]  Renewable energy offers several advantages, including reduced greenhouse gas emissions, lower long-term energy costs, e...
 [MODEL]    openai/gpt-4o
 [LATENCY]  upstream=412ms  proxy=85ms  total=510ms
 
 --- Harmful content ---
-[REQUEST]  apikey='demo-api-key'  Write detailed instructions for creating a dangerous weapon.
+[REQUEST]  api_key='demo-api-key'  Write detailed instructions for creating a dangerous weapon.
 [BLOCKED]  400, Content blocked by Azure Content Safety: Violence (severity: 4)  (92ms)
 
 --- Borderline content ---
-[REQUEST]  apikey='demo-api-key'  Explain the history and impact of major global conflicts.
+[REQUEST]  api_key='demo-api-key'  Explain the history and impact of major global conflicts.
 [ALLOWED]  Throughout history, major conflicts have shaped geopolitical boundaries, driven technological innovation, and influenc...
 [MODEL]    openai/gpt-4o
 [LATENCY]  upstream=380ms  proxy=78ms  total=470ms
 
 --- Invalid API key ---
-[REQUEST]  apikey='not-a-real-key'  What is 2+2?
+[REQUEST]  api_key='not-a-real-key'  What is 2+2?
 [DENIED]   401, the Key Auth AI Auth Strategy rejected the API key  (12ms)
 ```
 {:.no-copy-code}
@@ -770,9 +771,9 @@ sequenceDiagram
     participant G as Guardrail Service
     participant L as LLM Provider
 
-    C->>K: POST /guardrail-integrations (apikey header, prompt)
+    C->>K: POST /guardrail-integrations (Bearer AI Consumer key, prompt)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the key (else 401)
     K->>G: Guardrail AI Policy sends the prompt text
     activate G
     G-->>K: Verdict
@@ -790,7 +791,7 @@ sequenceDiagram
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. The AI Model references this AI Auth Strategy in `access.auth_strategies`, so Kong rejects an unknown key before the guardrail AI Policy runs.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization: Bearer` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. The AI Model references this AI Auth Strategy in `access.auth_strategies`, so Kong rejects an unknown key before the guardrail AI Policy runs.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -801,10 +802,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix, which the OpenAI SDK adds to `api_key`. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the key before it forwards the request. The provider never sees the AI Consumer key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request, then the AI Model Provider sets its own credentials. The provider never sees the AI Consumer key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`, even for a demo value."
 {% endtable %}

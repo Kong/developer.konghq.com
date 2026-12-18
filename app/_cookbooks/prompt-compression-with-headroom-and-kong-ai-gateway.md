@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.2'
+  ai-gateway: '2.4'
 categories:
   - cost-optimization
 featured: true
@@ -211,7 +211,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: headroom-consumer
@@ -351,9 +353,6 @@ In each step, the script sends the same messages to `/uncompressed` and then to 
 
 In the output, compare the `input tokens` of the two endpoints and the `Answer from /compressed` with the `Expected` line.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -411,12 +410,11 @@ def bold(text):
 
 def ask(endpoint, messages, session_id, api_key=API_KEY):
     """Send the messages to /uncompressed or /compressed. Returns the response and Kong's latency."""
-    # Kong reads the AI Consumer key from the apikey header and adds the OpenAI API key from
-    # the AI Model Provider. The SDK requires an api_key value, but Kong never uses it.
+    # The SDK sends api_key as Authorization: Bearer. Kong reads the AI Consumer key from it,
+    # removes it, and adds the OpenAI API key from the AI Model Provider.
     client = OpenAI(
         base_url=f"{PROXY_URL}/{endpoint}",
-        api_key="unused",
-        default_headers={"apikey": api_key},
+        api_key=api_key,
     )
     raw = client.chat.completions.with_raw_response.create(
         model=endpoint,  # the AI Model's name, which matches its path
@@ -500,7 +498,7 @@ run_step("Step 3: new conversation with one short question", question, f"demo-{u
 # Step 4: the short question with an API key that no AI Consumer has.
 bad_key = "not-a-real-key"
 print(f"\n{bold('Step 4: request to /compressed with an invalid API key')}")
-print(f"  Trying apikey={bad_key!r}")
+print(f"  Trying api_key={bad_key!r}")
 try:
     ask("compressed", question, f"demo-{uuid.uuid4().hex[:8]}", api_key=bad_key)
     print(f"  {color('31;1', '[ALLOWED]')} Kong accepted the invalid key")
@@ -543,7 +541,7 @@ Step 3: new conversation with one short question
   Answer from /compressed: A tool call returns the tool's output or response data to the agent for further processing or decision-making.
 
 Step 4: request to /compressed with an invalid API key
-  Trying apikey='not-a-real-key'
+  Trying api_key='not-a-real-key'
   [BLOCKED] 401
 ```
 {:.no-copy-code}
@@ -591,13 +589,13 @@ sequenceDiagram
     participant H as Headroom
     participant O as OpenAI
 
-    A->>K: POST /compressed/chat/completions (apikey, x-session-id, model compressed)
+    A->>K: POST /compressed/chat/completions (Bearer AI Consumer key, x-session-id, model compressed)
     activate K
     K->>H: AI Prompt Compressor Policy sends POST /v1/compress (messages, session ID, proxy token)
     activate H
     H-->>K: Compressed messages (else 500 while stop_on_error is true)
     deactivate H
-    K->>K: Key Auth AI Auth Strategy accepts the apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy accepts the key (else 401)
     K->>O: Compressed messages with the OpenAI key
     activate O
     O-->>K: Completion and token usage
@@ -605,9 +603,9 @@ sequenceDiagram
     K-->>A: OpenAI-format response
     deactivate K
 
-    A->>K: POST /uncompressed/chat/completions (apikey, model uncompressed)
+    A->>K: POST /uncompressed/chat/completions (Bearer AI Consumer key, model uncompressed)
     activate K
-    K->>K: Key Auth AI Auth Strategy accepts the apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy accepts the key (else 401)
     K->>O: Original messages with the OpenAI key
     activate O
     O-->>K: Completion and token usage
@@ -621,7 +619,7 @@ In a test on runtime 2.2.0, Kong also sent requests with an invalid or missing k
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. Both AI Models reference this AI Auth Strategy in `access.auth_strategies`, so one key works for both endpoints.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. Both AI Models reference this AI Auth Strategy in `access.auth_strategies`, so one key works for both endpoints.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -632,10 +630,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix, which the OpenAI SDK adds to `api_key`. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the key before it forwards the request. OpenAI never sees the AI Consumer key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request, and the AI Model Provider sets its own credentials, so OpenAI never sees the AI Consumer key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`, even for a demo value."
 {% endtable %}

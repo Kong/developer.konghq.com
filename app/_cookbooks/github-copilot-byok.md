@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - llm
   - access-control
@@ -126,8 +126,8 @@ rows:
     solution: "The Key Auth AI Auth Strategy maps each key to an AI Consumer. {{site.konnect_short_name}} shows tokens and cost for each AI Consumer, and the cookbook's dashboard groups them by developer."
   - problem: "Nothing limits how many tokens one developer spends. Agent sessions with large workspace context use up the budget fast."
     solution: "The AI Rate Limiting Advanced Policy gives each AI Consumer a token budget and returns `429` when the budget runs out."
-  - problem: "VS Code sends the key as `Authorization: Bearer`, and the request body can carry parameters that a model doesn't support, for example `temperature` for the newest OpenAI models."
-    solution: "A global Pre-Function Policy copies the Bearer token to the `apikey` header before authentication and removes `temperature` from the request body."
+  - problem: "The request body can carry parameters that a model doesn't support, for example `temperature` for the newest OpenAI models."
+    solution: "A global Pre-Function Policy removes `temperature` from the request body."
   - problem: "Each developer's `chatLanguageModels.json` names the upstream model, so changing the model means editing every developer's settings."
     solution: "The AI Model answers to an alias. You change the upstream model in Kong, and developers keep the same model ID in VS Code."
 {% endtable %}
@@ -199,7 +199,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: copilot-developer-alice
@@ -235,11 +237,6 @@ ai_gateway_policies:
     access:
     - |
       local cjson = require "cjson.safe"
-
-      local auth = kong.request.get_header("Authorization")
-      if auth and string.sub(string.lower(auth), 1, 7) == "bearer " then
-        ngx.req.set_header("apikey", string.sub(auth, 8))
-      end
 
       local body = kong.request.get_raw_body()
       if body then
@@ -350,7 +347,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: copilot-developer-alice
@@ -386,11 +385,6 @@ ai_gateway_policies:
     access:
     - |
       local cjson = require "cjson.safe"
-
-      local auth = kong.request.get_header("Authorization")
-      if auth and string.sub(string.lower(auth), 1, 7) == "bearer " then
-        ngx.req.set_header("apikey", string.sub(auth, 8))
-      end
 
       local body = kong.request.get_raw_body()
       if body then
@@ -500,7 +494,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: copilot-developer-alice
@@ -536,11 +532,6 @@ ai_gateway_policies:
     access:
     - |
       local cjson = require "cjson.safe"
-
-      local auth = kong.request.get_header("Authorization")
-      if auth and string.sub(string.lower(auth), 1, 7) == "bearer " then
-        ngx.req.set_header("apikey", string.sub(auth, 8))
-      end
 
       local body = kong.request.get_raw_body()
       if body then
@@ -933,7 +924,7 @@ Explain what an API gateway does in one sentence.
 ```
 {:.no-copy-code}
 
-The answer streams into the Chat view. Kong copied the Bearer token to `apikey`, authenticated Alice's AI Consumer, matched the `kong-copilot` alias, and sent the request upstream with the provider credentials. If Copilot shows a `401` error, the key didn't reach Kong. Update the API key from the gear icon next to the **Kong** provider in the Language Models editor, and paste the key again.
+The answer streams into the Chat view. Kong read the key from the Bearer token, authenticated Alice's AI Consumer, matched the `kong-copilot` alias, and sent the request upstream with the provider credentials. If Copilot shows a `401` error, the key didn't reach Kong. Update the API key from the gear icon next to the **Kong** provider in the Language Models editor, and paste the key again.
 
 ### Hit the model alias boundary
 
@@ -966,7 +957,7 @@ rows:
   - behavior: "Per-developer authentication"
     evidence: "Copilot answers with Alice's key and with Bob's key. Neither developer holds the provider key."
   - behavior: "Bearer token accepted"
-    evidence: "VS Code sends `Authorization: Bearer`, and the Key Auth AI Auth Strategy still authenticates the request, because the global Pre-Function Policy copied the token to `apikey` first."
+    evidence: "VS Code sends `Authorization: Bearer`, and the Key Auth AI Auth Strategy reads the key after the `Bearer ` prefix and authenticates the request."
   - behavior: "Model alias"
     evidence: "Requests with `id: kong-copilot` succeed. Another `id` gets an error before any provider call."
   - behavior: "Token budget"
@@ -979,7 +970,7 @@ To review the created entities and per-consumer usage, open the `github-copilot-
 
 ## How it works
 
-VS Code sends each chat or agent request to Kong with the developer's key as a Bearer token. A global Pre-Function Policy copies the token to the `apikey` header, the Key Auth AI Auth Strategy identifies the AI Consumer, the AI Model matches the alias, the AI Rate Limiting Advanced Policy checks the developer's token budget, and Kong forwards the request with the provider credentials.
+VS Code sends each chat or agent request to Kong with the developer's key as a Bearer token. A global Pre-Function Policy removes `temperature` from the request body, the Key Auth AI Auth Strategy reads the key from the Bearer token and identifies the AI Consumer, the AI Model matches the alias, the AI Rate Limiting Advanced Policy checks the developer's token budget, and Kong forwards the request with the provider credentials.
 
 <!-- vale off -->
 {% mermaid %}
@@ -990,7 +981,7 @@ sequenceDiagram
 
     VS->>K: POST /github-copilot/chat/completions (Authorization Bearer key, model kong-copilot)
     activate K
-    K->>K: Global Pre-Function Policy copies the Bearer token to apikey and removes temperature
+    K->>K: Global Pre-Function Policy removes temperature
     K->>K: Key Auth AI Auth Strategy identifies the AI Consumer (else 401)
     K->>K: AI Model matches the alias in the model field
     K->>K: AI Rate Limiting Advanced Policy checks the token budget (else 429)
@@ -1005,7 +996,7 @@ sequenceDiagram
 
 ### Pre-Function Policy
 
-The Pre-Function Policy runs Lua code from its `config.access` list in the access phase. It's global, because a global Pre-Function Policy runs before authentication, while one listed on the AI Model runs after it ([sandboxing](/ai-gateway/sandboxing/)). The Key Auth AI Auth Strategy reads the `apikey` header, so the header must exist before authentication runs.
+The Pre-Function Policy runs Lua code from its `config.access` list in the access phase. It's global, so it applies to each request on the {{site.ai_gateway}} ([sandboxing](/ai-gateway/sandboxing/)).
 
 The following settings configure the Pre-Function Policy:
 
@@ -1017,18 +1008,16 @@ columns:
     key: purpose
 rows:
   - setting: "`global: true`"
-    purpose: "Runs the policy for each request on the {{site.ai_gateway}}, before authentication. If one {{site.ai_gateway}} has several global Pre-Function Policies, only the one with the highest ID takes effect."
-  - setting: "`ngx.req.set_header(\"apikey\", ...)`"
-    purpose: "Copies the token from an `Authorization: Bearer` header into the `apikey` header that the Key Auth AI Auth Strategy reads."
+    purpose: "Runs the policy for each request on the {{site.ai_gateway}}. If one {{site.ai_gateway}} has several global Pre-Function Policies, only the one with the highest ID takes effect."
   - setting: "`kong.service.request.set_raw_body(...)`"
     purpose: "Removes `temperature` from the JSON body, so the provider uses its default. The newest OpenAI models expect Chat Completions requests without `temperature` ([OpenAI migration guide](https://developers.openai.com/api/docs/guides/latest-model)). This cookbook hasn't confirmed against a live {{site.ai_gateway}} that the AI Model forwards the changed body."
 {% endtable %}
 
-The policy uses only functions and modules that the Lua sandbox allows (`cjson.safe`, `ngx.req.set_header`, `kong.request.get_raw_body`, and `kong.service.request.set_raw_body`).
+The policy uses only functions and modules that the Lua sandbox allows (`cjson.safe`, `kong.request.get_raw_body`, and `kong.service.request.set_raw_body`).
 
 ### Key Auth AI Auth Strategy and AI Consumers
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy matches the `apikey` header to an AI Consumer credential and rejects unknown keys with `401` before any provider call. The AI Consumer is the identity that the rate limit and analytics use.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy matches the key in the `Authorization` header to an AI Consumer credential and rejects unknown keys with `401` before any provider call. The AI Consumer is the identity that the rate limit and analytics use.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumers:
 
@@ -1039,10 +1028,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "The header that Kong reads the key from. The Pre-Function Policy fills it from the Bearer token."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the `apikey` header before it forwards the request, so the provider never sees a developer's key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request, and the AI Model Provider then sets its own credentials, so the provider never sees a developer's key."
   - setting: "`ai_gateway_consumers[].credentials`"
     purpose: "One AI Consumer for each developer, with an `api-key` credential. The `api_key` field is write-only, so it reads `COPILOT_KEY_ALICE` and `COPILOT_KEY_BOB` with `!secret`."
 {% endtable %}
@@ -1148,8 +1139,6 @@ columns:
 rows:
   - variation: "Switch the upstream model"
     how: "Change `CHAT_MODEL` and re-apply the configuration from [Apply the Kong configuration](#apply-the-kong-configuration). Developers keep the `kong-copilot` model ID in VS Code."
-  - variation: "Send the apikey header from VS Code"
-    how: "Add `\"requestHeaders\": {\"apikey\": \"${apiKey}\"}` to the model in `chatLanguageModels.json`. VS Code then sends the key in `apikey` instead of `Authorization` ([custom authentication headers](https://code.visualstudio.com/docs/agent-customization/language-models#_custom-endpoint-configuration-reference)), and the Pre-Function Policy only removes `temperature`."
   - variation: "Change the token budget"
     how: "Change `limits` in the AI Rate Limiting Advanced Policy, for example `limits: [{limit: 5000000, window_size: 2592000}]` for 5 million tokens a month. Add several `limits` entries to set a burst limit and a sustained limit in the same policy."
   - variation: "Share rate limit counters"

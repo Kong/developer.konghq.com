@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - llm
   - access-control
@@ -161,7 +161,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     key_in_header: true
     key_in_query: false
     key_in_body: false
@@ -270,9 +272,6 @@ rm -f kong-recipe.yaml
 
 The script sends a chat request with `model: mistral-chat`, the same request streamed, an embeddings request with `model: mistral-embeddings`, and one chat request with an invalid API key. In the output, look for the upstream model on each `[ROUTED TO]` line, the chunk count on the `[STREAMED]` line, and the `401` for the invalid key.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -338,11 +337,10 @@ def RED(s: str) -> str:
 
 
 def make_client(api_key: str) -> OpenAI:
-    """Kong reads the apikey header; the OpenAI SDK reserves api_key for Authorization."""
+    """The OpenAI SDK sends api_key as Authorization: Bearer, which Kong reads."""
     return OpenAI(
         base_url=f"{PROXY_URL}/mistral",
-        api_key="unused",
-        default_headers={"apikey": api_key},
+        api_key=api_key,
     )
 
 
@@ -430,7 +428,7 @@ def main() -> None:
 
     bad_key = "not-a-real-key"
     section("4. Revoked or unknown key. Kong rejects before calling Mistral")
-    print(f"{DIM(f'attempting with apikey={bad_key!r}')}")
+    print(f"{DIM(f'attempting with api_key={bad_key!r}')}")
     chat(make_client(bad_key), "In one sentence, what is an API gateway?")
 
     section("Done.")
@@ -485,7 +483,7 @@ Example output:
 ======================================================================
 4. Revoked or unknown key. Kong rejects before calling Mistral
 ======================================================================
-attempting with apikey='not-a-real-key'
+attempting with api_key='not-a-real-key'
 
 [REQUEST] model='mistral-chat' prompt='In one sentence, what is an API gateway?'
 [BLOCKED] 401 Error code: 401 - Unauthorized  (6ms)
@@ -532,9 +530,9 @@ sequenceDiagram
     participant K as Kong AI Gateway
     participant M as Mistral API
 
-    C->>K: POST /mistral/chat/completions (apikey header, model mistral-chat)
+    C->>K: POST /mistral/chat/completions (Bearer AI Consumer key, model mistral-chat)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the key (else 401)
     K->>K: AI Model resolves mistral-chat to CHAT_MODEL
     K->>M: Request with the Mistral key
     activate M
@@ -547,7 +545,7 @@ sequenceDiagram
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. Both AI Models reference the same Key Auth AI Auth Strategy, which matches the `apikey` header to an AI Consumer credential and rejects unknown keys with `401`. The AI Consumer `rag-service` is the identity that analytics use. Each application gets its own AI Consumer, and deleting its credential revokes only that application.
+Authentication is an AI Auth Strategy, not an AI Policy. Both AI Models reference the same Key Auth AI Auth Strategy, which matches the Bearer token in the `Authorization` header to an AI Consumer credential and rejects unknown keys with `401`. The AI Consumer `rag-service` is the identity that analytics use. Each application gets its own AI Consumer, and deleting its credential revokes only that application.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -558,12 +556,14 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
+  - setting: "`key_names: [Authorization]`"
     purpose: "The header that Kong reads the key from."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix, which the OpenAI SDK adds to `api_key`. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`key_in_header: true`, `key_in_query: false`, `key_in_body: false`"
     purpose: "Kong reads the key only from the header, so keys don't end up in URLs or request bodies."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the `apikey` header before it forwards the request, so Mistral never sees the AI Consumer key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request, and the AI Model Provider sets its own credentials, so Mistral never sees the AI Consumer key."
   - setting: "`ai_gateway_consumers[].credentials`"
     purpose: "The AI Consumer's `api-key` credential. The `api_key` field is write-only, so it reads `CONSUMER_API_KEY` with `!secret`."
 {% endtable %}

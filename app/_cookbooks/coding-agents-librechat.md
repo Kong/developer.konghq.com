@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - agents
   - llm
@@ -98,8 +98,8 @@ rows:
     solution: "The Key Auth AI Auth Strategy maps each key to an AI Consumer, so {{site.konnect_short_name}} analytics show usage for LibreChat separately from other tools."
   - problem: "Each deployment chooses its own models, and rate limits and logging have to be configured for each tool."
     solution: "The AI Model accepts only the model in `CHAT_MODEL`, and AI Policies on the {{site.ai_gateway}} apply to every tool that uses it."
-  - problem: "LibreChat's OpenAI-compatible client sends its key as `Authorization: Bearer`, while the gateway reads its client keys from another header."
-    solution: "A global Pre-Function Policy copies the Bearer token into the `apikey` header that the Key Auth AI Auth Strategy reads."
+  - problem: "LibreChat's OpenAI-compatible client sends its key as `Authorization: Bearer`, so a gateway that reads client keys from a custom header rejects it."
+    solution: "The Key Auth AI Auth Strategy reads the AI Consumer key from the `Authorization` header after the `Bearer ` prefix."
 {% endtable %}
 
 ## Try it out
@@ -108,7 +108,7 @@ Apply the configuration, send requests with and without the AI Consumer key, the
 
 ### Apply the Kong configuration
 
-The configuration creates an AI Model Provider with your OpenAI key, a Key Auth AI Auth Strategy, an AI Consumer with an API key, a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy that copies the Bearer token into the `apikey` header, and an AI Model at `/coding-agents`. A kongctl namespace scopes every resource, so you can remove this configuration without affecting anything else on the same {{site.ai_gateway}}. See the [kongctl documentation](/kongctl/) for more on namespaces.
+The configuration creates an AI Model Provider with your OpenAI key, a Key Auth AI Auth Strategy that reads a Bearer token, an AI Consumer with an API key, and an AI Model at `/coding-agents`. A kongctl namespace scopes every resource, so you can remove this configuration without affecting anything else on the same {{site.ai_gateway}}. See the [kongctl documentation](/kongctl/) for more on namespaces.
 
 Adopt the quickstart {{site.ai_gateway}} into a kongctl namespace so that kongctl can manage it. Adoption adds the `KONGCTL-namespace` label to the {{site.ai_gateway}}:
 
@@ -152,7 +152,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: coding-agents-consumer
@@ -166,20 +168,6 @@ ai_gateway_consumers:
     display_name: coding-agents demo API key
     type: api-key
     api_key: !secret {source: !env 'CONSUMER_API_KEY'}
-ai_gateway_policies:
-- ref: coding-agents-bearer-to-apikey
-  ai_gateway: !lookup {id: !env 'AI_GATEWAY_ID'}
-  name: coding-agents-bearer-to-apikey
-  display_name: coding-agents Bearer to apikey
-  type: pre-function
-  global: true
-  config:
-    rewrite:
-    - |
-      local auth = kong.request.get_header("Authorization")
-      if auth and string.sub(string.lower(auth), 1, 7) == "bearer " then
-        ngx.req.set_header("apikey", string.sub(auth, 8))
-      end
 ai_gateway_models:
 - ref: coding-agents-openai
   ai_gateway: !lookup {id: !env 'AI_GATEWAY_ID'}
@@ -360,7 +348,7 @@ columns:
     key: evidence
 rows:
   - behavior: "AI Consumer authentication with a Bearer token"
-    evidence: "The request with `Authorization: Bearer` and the AI Consumer key succeeds. The Pre-Function Policy copied the key into `apikey`, where the Key Auth AI Auth Strategy reads it."
+    evidence: "The request with `Authorization: Bearer` and the AI Consumer key succeeds. The Key Auth AI Auth Strategy reads the key after the `Bearer ` prefix."
   - behavior: "Authentication before any upstream call"
     evidence: "The request without a key gets `401`. Kong never contacted OpenAI."
   - behavior: "LibreChat chats through Kong"
@@ -373,7 +361,7 @@ To review the created entities, and per-consumer usage, open the `coding-agents-
 
 ## How it works
 
-The LibreChat server sends each chat request to the custom endpoint's base URL on the data plane. Kong copies the Bearer token into `apikey`, authenticates the AI Consumer, checks the model name, and sends the request to OpenAI with the organization's key.
+The LibreChat server sends each chat request to the custom endpoint's base URL on the data plane. Kong reads the Bearer token, authenticates the AI Consumer, checks the model name, and sends the request to OpenAI with the organization's key.
 
 <!-- vale off -->
 {% mermaid %}
@@ -386,8 +374,7 @@ sequenceDiagram
     U->>LC: Chat message
     LC->>K: POST /coding-agents/chat/completions (Authorization: Bearer key)
     activate K
-    K->>K: Global Pre-Function Policy copies the Bearer token to apikey
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the Bearer token (else 401)
     K->>K: AI Model matches the model name to CHAT_MODEL
     K->>O: Request with the organization's OpenAI key
     activate O
@@ -424,28 +411,9 @@ rows:
     purpose: "Maps `host.docker.internal` to your machine, so the LibreChat container reaches the data plane on port `8000`."
 {% endtable %}
 
-### Pre-Function Policy
-
-The Key Auth AI Auth Strategy compares the whole value of the header that it reads, so it can't match a key that has a `Bearer ` prefix. The Pre-Function Policy runs Lua code that copies the token into the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to an AI Model runs after it.
-
-The following settings configure the Pre-Function Policy:
-
-{% table %}
-columns:
-  - title: Setting
-    key: setting
-  - title: Purpose
-    key: purpose
-rows:
-  - setting: "`global: true`"
-    purpose: "Applies the policy to every request on the {{site.ai_gateway}}, before the Key Auth AI Auth Strategy runs. Each AI Model that you add to this {{site.ai_gateway}} also accepts Bearer tokens."
-  - setting: "`config.rewrite`"
-    purpose: "Runs the Lua code in the rewrite phase. The code reads `Authorization`, checks for a `Bearer ` prefix in any letter case, and sets `apikey` to the rest of the value. Requests without a Bearer token stay unchanged and fail authentication with `401`."
-{% endtable %}
-
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. LibreChat sends one key for all of its users, so each LibreChat user maps to the same AI Consumer.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization` header and matches it against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. LibreChat sends one key for all of its users, so each LibreChat user maps to the same AI Consumer.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -456,10 +424,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header, which the Pre-Function Policy sets."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the AI Consumer key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix. The scheme match ignores case. Requests without a key fail authentication with `401`. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the key before it forwards the request. The AI Model Provider also replaces `Authorization`, so OpenAI never sees the AI Consumer key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request. The AI Model Provider then sets its own `Authorization` header, so OpenAI never sees the AI Consumer key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`."
 {% endtable %}
@@ -526,7 +496,7 @@ rows:
   - variation: "Add per-consumer token budgets"
     how: "Attach the [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) Policy to give each AI Consumer a token budget."
   - variation: "Connect other tools"
-    how: "The [Open WebUI](/cookbooks/coding-agents-open-webui/), [OpenCode](/cookbooks/coding-agents-opencode/), and [Qwen Code](/cookbooks/coding-agents-qwen-code/) cookbooks use the same OpenAI-format AI Model and Pre-Function Policy."
+    how: "The [Open WebUI](/cookbooks/coding-agents-open-webui/), [OpenCode](/cookbooks/coding-agents-opencode/), and [Qwen Code](/cookbooks/coding-agents-qwen-code/) cookbooks use the same OpenAI-format AI Model and Key Auth AI Auth Strategy."
 {% endtable %}
 
 ## Cleanup

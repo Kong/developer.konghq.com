@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.2'
+  ai-gateway: '2.4'
 categories:
   - agents
   - llm
@@ -97,8 +97,8 @@ rows:
     solution: "The Key Auth AI Auth Strategy maps each key to an AI Consumer and rejects unknown keys with `401` before any upstream call. Deleting the AI Consumer credential revokes one developer."
   - problem: "Codex speaks only the Responses API. OpenAI's [gateway compatibility requirements](https://learn.chatgpt.com/docs/enterprise/gateway-compatibility) say that a working Chat Completions endpoint doesn't establish Responses compatibility, and that the gateway must stream events without buffering or changing them."
     solution: "The AI Model uses the `passthrough` format, so Kong forwards `POST /v1/responses` and the streamed events to OpenAI and back unchanged."
-  - problem: "Codex sends its API key as `Authorization: Bearer`, but a key-based gateway reads the key from a named header."
-    solution: "A global Pre-Function Policy moves the Bearer token to the `apikey` header that the Key Auth AI Auth Strategy reads."
+  - problem: "Codex sends its API key as `Authorization: Bearer`, so a gateway that reads the key from a custom header rejects it."
+    solution: "The Key Auth AI Auth Strategy reads the AI Consumer key from the `Authorization` header after the `Bearer ` prefix."
 {% endtable %}
 
 ## Try it out
@@ -107,7 +107,7 @@ Apply the configuration, connect Codex CLI to Kong, then send requests with and 
 
 ### Apply the Kong configuration
 
-The configuration creates an AI Model Provider with your OpenAI API key, a Key Auth AI Auth Strategy, an AI Consumer with an API key, a global Pre-Function Policy that moves a Bearer token to the `apikey` header, and a passthrough AI Model on `/coding-agents-responses`. A kongctl namespace scopes every resource, so you can remove this configuration without affecting anything else on the same {{site.ai_gateway}}. See the [kongctl documentation](/kongctl/) for more on namespaces.
+The configuration creates an AI Model Provider with your OpenAI API key, a Key Auth AI Auth Strategy that reads a Bearer token, an AI Consumer with an API key, and a passthrough AI Model on `/coding-agents-responses`. A kongctl namespace scopes every resource, so you can remove this configuration without affecting anything else on the same {{site.ai_gateway}}. See the [kongctl documentation](/kongctl/) for more on namespaces.
 
 Adopt the quickstart {{site.ai_gateway}} into a kongctl namespace so that kongctl can manage it. Adoption adds the `KONGCTL-namespace` label to the {{site.ai_gateway}}:
 
@@ -150,7 +150,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: coding-agents-consumer
@@ -164,20 +166,6 @@ ai_gateway_consumers:
     display_name: coding-agents demo API key
     type: api-key
     api_key: !secret {source: !env 'CONSUMER_API_KEY'}
-ai_gateway_policies:
-- ref: coding-agents-bearer-to-apikey
-  ai_gateway: !lookup {id: !env 'AI_GATEWAY_ID'}
-  name: coding-agents-bearer-to-apikey
-  display_name: coding-agents Bearer to apikey
-  type: pre-function
-  global: true
-  config:
-    rewrite:
-    - |
-      local auth = kong.request.get_header("Authorization")
-      if auth and string.sub(string.lower(auth), 1, 7) == "bearer " then
-        ngx.req.set_header("apikey", string.sub(auth, 8))
-      end
 ai_gateway_models:
 - ref: coding-agents-openai-responses
   ai_gateway: !lookup {id: !env 'AI_GATEWAY_ID'}
@@ -338,7 +326,7 @@ rows:
   - behavior: "Kong holds the OpenAI API key"
     evidence: "The request with only the AI Consumer key gets a Responses API response from OpenAI. No OpenAI key is set on the client."
   - behavior: "Bearer token authentication"
-    evidence: "The request with `Authorization: Bearer` succeeds, because the Pre-Function Policy moves the token to the `apikey` header."
+    evidence: "The request with `Authorization: Bearer` succeeds, because the Key Auth AI Auth Strategy reads the key after the `Bearer ` prefix."
   - behavior: "AI Consumer authentication"
     evidence: "The request without a key returns `401`, and OpenAI never receives it."
   - behavior: "Codex works through Kong"
@@ -349,7 +337,7 @@ To review the created entities and per-consumer usage, open the `coding-agents-c
 
 ## How it works
 
-Codex sends Responses API requests to Kong with the AI Consumer key as a Bearer token. Kong moves the token to the `apikey` header, validates the key, replaces the `Authorization` header with the organization's OpenAI API key, and forwards the request and the streamed events without changing them.
+Codex sends Responses API requests to Kong with the AI Consumer key as a Bearer token. Kong reads the key after the `Bearer ` prefix, validates it, replaces the `Authorization` header with the organization's OpenAI API key, and forwards the request and the streamed events without changing them.
 
 <!-- vale off -->
 {% mermaid %}
@@ -360,9 +348,8 @@ sequenceDiagram
 
     CX->>K: POST /coding-agents-responses/v1/responses (Authorization: Bearer AI Consumer key)
     activate K
-    K->>K: Pre-Function Policy copies the Bearer token to apikey
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
-    K->>K: Remove apikey and set Authorization to the OpenAI API key
+    K->>K: Key Auth AI Auth Strategy validates the Bearer token (else 401)
+    K->>K: Remove the AI Consumer key and set Authorization to the OpenAI API key
     K->>O: POST /v1/responses (body unchanged)
     activate O
     O-->>K: Streamed Responses API events
@@ -372,30 +359,9 @@ sequenceDiagram
 {% endmermaid %}
 <!-- vale on -->
 
-### Pre-Function Policy
-
-The Key Auth AI Auth Strategy compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The [Pre-Function](/ai-gateway/policies/pre-function/) Policy runs Lua that copies the Bearer token to the `apikey` header. The policy is global, because a policy attached to an AI Model runs after authentication, while a global Pre-Function Policy runs before it ([Scopes and authentication](/ai-gateway/entities/ai-policy/#scopes-and-authentication)).
-
-The following settings configure the Pre-Function Policy:
-
-{% table %}
-columns:
-  - title: Setting
-    key: setting
-  - title: Purpose
-    key: purpose
-rows:
-  - setting: "`global: true`"
-    purpose: "The policy applies to each request on the {{site.ai_gateway}} and runs before the Key Auth AI Auth Strategy."
-  - setting: "`config.rewrite`"
-    purpose: "The Lua runs in the `rewrite` phase, before authentication."
-  - setting: "`ngx.req.set_header(\"apikey\", ...)`"
-    purpose: "Copies the token after the `Bearer ` prefix to the `apikey` header. The prefix check ignores case. The Lua leaves `Authorization` in place, and the AI Model Provider replaces it before the request goes upstream."
-{% endtable %}
-
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header that the Pre-Function Policy fills and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the AI Consumer key from the `Authorization` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -406,10 +372,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the AI Consumer key from the `apikey` header. Clients that can send a custom header can send `apikey` directly."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the AI Consumer key from the `Authorization` header, where Codex sends it."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the `apikey` header before it forwards the request."
+    purpose: "Kong removes the `Authorization` header before it forwards the request. The AI Model Provider then sets its own `Authorization` header, so OpenAI only gets the organization's key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`."
 {% endtable %}
@@ -430,7 +398,7 @@ columns:
     key: purpose
 rows:
   - setting: "`config.auth.headers` (AI Model Provider)"
-    purpose: "Kong sets the `Authorization` header to `OPENAI_TOKEN` on each upstream request, which replaces the AI Consumer key that Codex sent."
+    purpose: "Kong sets the `Authorization` header to `OPENAI_TOKEN` on each upstream request."
   - setting: "`formats: [{type: passthrough}]`"
     purpose: "Kong forwards bodies without translation. The `passthrough` format can't be combined with other formats and requires {{site.ai_gateway}} 2.2 or later. The AI Model has no model selector, so the `model` that Codex sends reaches OpenAI unchanged. AI Policies that read or change prompt content, for example guardrails, don't work with it."
   - setting: "`config.route.paths` and `strip_path: true`"
@@ -465,8 +433,6 @@ columns:
 rows:
   - variation: "Issue one AI Consumer for each developer"
     how: "Add an AI Consumer with its own credential for each developer, so that usage and revocation are per person. Distribute each key through your secrets tooling. OpenAI's [Roll out a gateway](https://learn.chatgpt.com/docs/enterprise/roll-out-a-gateway) guide covers distributing the Codex configuration."
-  - variation: "Send the key in the apikey header"
-    how: "Replace `env_key` with `env_http_headers = { \"apikey\" = \"CODEX_API_KEY\" }` in the profile ([custom authentication header](https://learn.chatgpt.com/docs/enterprise/connect-to-a-gateway)). Codex then sends the key in the header that the Key Auth AI Auth Strategy reads, and you can remove the Pre-Function Policy."
   - variation: "Restrict the exposed API"
     how: "Remove `GET` from `config.route.methods`, or set `upstream_url` to `https://api.openai.com/v1/responses` so that Kong sends every request to that endpoint and ignores the client's path. See [Upstream paths](/ai-gateway/passthrough/#upstream-paths)."
   - variation: "Connect Chat Completions tools"
