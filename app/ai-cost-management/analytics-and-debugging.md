@@ -273,8 +273,8 @@ The names differ when the provider resolves an alias.
 For example, a request routed to `gpt-4o-mini` can have the served model `gpt-4o-mini-2024-07-18`.
 With Azure OpenAI, `model` can be the name of your deployment.
 
-If the provider doesn't report a model, `served_model` is the same as `model` or is missing.
-If {{site.ai_gateway}} reports no routed model, `model` holds the served model.
+If the provider doesn't report a model, the event leaves out `served_model` rather than repeating `model`.
+If {{site.ai_gateway}} doesn't report a routed model, `model` holds the served model.
 
 The **Usage event** panel shows **Served model** when it differs from the model.
 You can't filter or group by `served_model`.
