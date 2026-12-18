@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where new gauge series evicted existing metrics when the shared dictionary was full.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed `kong_ai_llm_tokens_total` never reporting token counts for non-text-generation\nAI categories (image, video, realtime, and audio transcription generation), because it only read the\nlegacy `prompt_tokens`/`prompt_tokens_details` analytics log fields instead of falling back to the\n`input_tokens`/`input_tokens_details` fields those categories are logged under.",

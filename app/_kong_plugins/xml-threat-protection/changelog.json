@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added the `scan_multipart_parts` option. When it is `true`,\nthe plugin validates each part of a `multipart/*` request body that matches\n`checked_content_types`, including the parts that have no name and the parts of nested\nmultipart bodies. The plugin returns `400` for a multipart body that it cannot parse safely.\nThe default is `false`.",
+      "type": "feature",
+      "scope": "Plugin"
+    }
+  ],
   "3.12.0.0": [
     {
       "message": "Fixed an issue where requests without a body were blocked.",

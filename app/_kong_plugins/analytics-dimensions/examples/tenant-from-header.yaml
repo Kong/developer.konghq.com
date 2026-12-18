@@ -1,0 +1,29 @@
+description: 'Add a tenant ID from the X-Tenant-Id request header.'
+
+extended_description: |
+  Add a tenant ID from the `X-Tenant-Id` request header.
+  Each analytics event gets the `analytics.tenant-id` field.
+
+  The expression reads the header in lowercase, with `_` in place of `-`.
+  The client sets this header, so don't use it for chargeback.
+
+title: 'Add a tenant ID from a request header'
+
+weight: 800
+
+targets:
+  - global
+
+config:
+  dimensions:
+    - name: tenant-id
+      value: http.headers.x_tenant_id
+
+min_version:
+  gateway: '3.17'
+
+tools:
+  - deck
+  - konnect-api
+  - kic
+  - terraform

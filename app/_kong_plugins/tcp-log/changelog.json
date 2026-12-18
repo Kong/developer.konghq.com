@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "The plugin now uses the shared queue library, like `http-log`. It\nadds configurable capacity, batching, retry, and concurrency controls. A slow\nor unavailable log server no longer causes unbounded Data Plane memory growth.",
+      "type": "feature",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed the race condition where the balancer `tries` array gets cleared before the asynchronous timer thread can safely encode it.",

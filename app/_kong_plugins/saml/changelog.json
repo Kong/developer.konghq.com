@@ -1,4 +1,16 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added the `require_audience_restriction` configuration option.\nWhen enabled, the plugin rejects an assertion that has no\n`AudienceRestriction`, or one with no `Audience` values. By default, the\nplugin only logs a warning for these assertions. The plugin always rejects\nan audience that does not match the configured `issuer`.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin did not enforce the SAML\nassertion's audience restriction. The plugin now rejects assertions\nwhose audience does not match the configured `issuer`.\n**Note:** the stricter validation can break existing logins if `Audience`\nvalue is not an exact match for `issuer`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed an unreachable code path that prevented the plugin from falling\nback to validating the `samlp:Response`-level signature when the `saml:Assertion`\nwas not individually signed. With `validate_assertion_signature` enabled, an\nunsigned assertion inside a signed Response is now accepted (and a Response with\nno valid signature on either the assertion or the root is rejected), so IdPs that\nsign the Response envelope rather than the assertion no longer require signature\nvalidation to be turned off. Relates to the Response-level fallback described in\nCVE-2026-14917.",

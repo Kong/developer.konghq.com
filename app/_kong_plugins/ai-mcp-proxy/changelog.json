@@ -1,4 +1,16 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where path traversal could be done with embedded dot segments in tool path parameters.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where arrays of RPC messages were not blocked in passthrough-listener mode,\nwhich is out of the MCP specification and causes unexpected behavior in MCP plugins.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed an issue where the ACL decision cache has collision.",

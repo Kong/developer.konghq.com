@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where an SNI list build failure aborted the TLS handshake. The handshake now completes without a client certificate request.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.5": [
     {
       "message": "Fixed an issue where an SNI list build failure aborted the TLS handshake. The handshake now completes without a client certificate request.",

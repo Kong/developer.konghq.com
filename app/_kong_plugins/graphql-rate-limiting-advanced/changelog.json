@@ -1,4 +1,41 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added a `custom_key` config field\nthat overrides the computed rate-limiting key. Both `custom_key` and\n`limit` can now be driven by a CEL expression.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `pass_all_downstream_headers` forwarded stale `Content-Length`, `Content-Encoding`, and `Transfer-Encoding` headers, breaking schema introspection.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a query cost of\n`NaN` disabled rate limiting for a key. A very large numeric argument, for\nexample `1e400`, becomes `inf`. A cost decoration that multiplies `inf` by\n`0` gives `NaN`. The plugin then added `NaN` to the window counter, so the\ncounter never exceeded the limit again, and `max_cost` also stopped to\nreject the query. The plugin now charges 1 unit for such a query.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin\novercharged each query. The old formula added `0.01` to the cost before it\napplied `score_factor`, so the extra charge scaled with that factor:\n`score_factor: 1` added 1 unit, `score_factor: 1000` added 10. A query now\nconsumes `ceil(cost * score_factor)` units, with a minimum of 1, and\n`max_cost` accepts a query whose cost is equal to `max_cost`. Queries now\nconsume less quota, so requests that the plugin rejected before can pass.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `kong migrations finish` could fail when a plugin configuration has no `redis` object in the database.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where rate limiting failed after a Redis password rotation until Kong Gateway restarted.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.1": [
     {
       "message": "Fixed an issue where `pass_all_downstream_headers` forwarded stale `Content-Length`, `Content-Encoding`, and `Transfer-Encoding` headers, breaking schema introspection.",

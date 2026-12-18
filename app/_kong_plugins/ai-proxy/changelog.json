@@ -1,4 +1,36 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where Anthropic-format streaming requests to OpenAI-compatible providers did not report token usage. The gateway now asks the upstream for its usage chunk on the caller's behalf, except for an Azure OpenAI target whose api-version predates 2024-09-01, which rejects the field.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where downloading a non-JSONL file through the `llm/v1/files` content endpoint with `logging.log_statistics` enabled truncated the response body, because the batch usage parser aborted the body filter partway through the download.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the LLM cost was always 0 when `input_cost` or `output_cost` was set to 0.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed quadratic\nmemory allocation when decoding an AWS Bedrock response stream\n(`application/vnd.amazon.eventstream`). `Stream:next_utf_8` built its result\none byte at a time, so an N-byte message body allocated about N^2/2 bytes:\na 48 KiB body allocated 1.1 GiB. A large streamed event could make a single\nworker allocate gigabytes in under a second, block the other requests on\nthat worker, and keep the memory resident, which could push a data plane\nnode into an out-of-memory kill. The decoder now runs in one linear pass and\nreturns the same bytes.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed Vertex AI embeddings failing for Gemini-native models such as `gemini-embedding-2`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Reduced memory allocation when decoding AWS Bedrock response streams by parsing binary EventStream data directly instead of using an intermediate hex representation.",
+      "type": "performance",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed an issue where Gemini streaming analytics could over-report token usage. Gemini repeats its usage metadata on every stream chunk as a running request-level total, but the counts were summed across chunks instead of replaced, multiplying the reported usage by the number of chunks. Reasoning tokens were affected the most, because Gemini reports them in full on the first chunk and does not change them afterwards. A chunk that carried no usage metadata also reset the recorded output token count to zero.",

@@ -17,7 +17,7 @@ jobs:
     strategy:
       matrix:
         gateway:
-          - '3.16'
+          - '3.17'
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
@@ -52,7 +52,7 @@ jobs:
           GATEWAY_VERSION: ${{ matrix.gateway }}
           TESTS_SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          DEBUG=tests:*,debug npm run run-tests
+          DEBUG=tests:* npm run run-tests
 
       - name: Publish Test Report
         uses: './.github/reusable-steps/publish-test-report'

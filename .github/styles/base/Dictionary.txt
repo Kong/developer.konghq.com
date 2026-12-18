@@ -85,6 +85,8 @@ backreference
 backreferences
 baseten
 Bingbot
+CNSA
+HelloRetryRequest
 wget
 meshtrust
 sectionName
@@ -670,6 +672,7 @@ Pgmoon
 Postgres
 PostgreSQL
 PowerShell
+pqc
 preferred_name
 premade
 preinstall

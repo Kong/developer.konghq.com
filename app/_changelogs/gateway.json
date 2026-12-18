@@ -32162,5 +32162,1698 @@
         "scope": "Default"
       }
     ]
+  },
+  "3.17.0.0": {
+    "kong-aigw": [
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where the v0.3 extended card and the REST push-notification-config endpoints were not detected, so they now record A2A statistics.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where the v0.3 cancelled task state and the v1.0 push-notification-config create were recorded as unknown, which lost their canonical names.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where an agent's REST error response crashed the response filter, so you now receive the upstream problem details instead of a reset connection.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where empty arrays in agent cards were re-encoded as empty objects, which failed strict A2A SDK schema validation.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where a JSON-RPC endpoint whose path ended with `/extendedAgentCard` had its advertised endpoint URL truncated.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where the agent card rewrite collapsed every interface url to one endpoint and dropped the gateway route prefix, so you now get a reachable url for each binding.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed an issue where path traversal could be done with embedded dot segments in tool path parameters.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Added prompt cache control mappings across OpenAI, Anthropic, and Amazon Bedrock chat formats.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where targets kept using expired credentials after a vault rotated the secrets referenced in their `auth` until the configuration was reloaded.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where xAI reasoning tokens were not folded when visible completion tokens exceeded reasoning tokens.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where a native route that rewrote the request\nbody re-encoded it in a member order that changed between workers and restarts,\ncausing upstream prompt cache misses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where OpenAI Responses API (`/v1/responses`) cache-write tokens were billed at a single rate instead of the rate for their prompt-cache TTL.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Databricks reasoning was dropped when the upstream returned it as `reasoning_content` instead of content parts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Gemini 3 models rejected OpenAI-format requests with tool-call history because the converted function calls had no thought signature.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Gemini image generation misattributed modality tokens and omitted cache usage in responses and AI logs.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where gen_ai.request.max_tokens attribute was missing from OpenTelemetry spans.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where a Cohere stream on an `llm/v1/completions` route emitted `chat.completion.chunk` frames into a `text_completion` stream, so strict OpenAI SDK clients rejected the stream.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where `model_alias` routing ignored the `model` query parameter on `realtime/generation` WebSocket requests and fell back to the `<default>` target pool.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where the `gen_ai.system_instructions` OpenTelemetry span attribute contained the system prompt even when `logging.log_payloads` was disabled.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where the final usage frame of an OpenAI-format stream lacked `id`, `object`, `created`, `model`, and `choices`, so strict OpenAI SDK clients rejected it.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where anthropic-format tool call conversion dropped parallel tool calls, emitted non-object tool_use input, and dropped text alongside tool results.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Bedrock streams leaked raw event-stream bytes into Anthropic responses across HTTP chunks.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where empty, null, or malformed tool call arguments produced a missing or invalid tool input in Anthropic and Bedrock requests instead of `{}`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Gemini Vertex failover requests did not use cached GCP authentication. They now return 503 when the cached token is unavailable or expired.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Anthropic-compatible streaming providers like Baseten reporting prompt usage only in `message_delta` lost prompt and cached tokens.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where an Anthropic `thinking` block (`adaptive`, `enabled`, or\n`disabled`) was always converted into a `reasoning_effort` request parameter and forwarded to the\ntarget model, even when that model did not support reasoning. OpenAI, Mistral, and Cohere targets\nwithout reasoning support now have the gateway-derived value omitted, while an explicit\n`reasoning_effort` sent by the client is still forwarded as before.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where unsigned thinking blocks from open-weight Anthropic-compatible models were stripped from replayed request history, causing models to re-reason every turn.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Bedrock streaming through\n`invoke-with-response-stream` reported no cache read/write token counts on\n`bedrock`-format responses and no per-TTL cache-write breakdown, which billed\ncached tokens at the full input rate.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where the consistent-hashing balancer routed requests with the same hash_on_header value to different targets when multiple workers were running.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where a request body the gateway rebuilt was\nre-encoded in a member order that changed between workers and restarts, causing upstream\nprompt cache misses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where request bodies were re-encoded\nwith a non-deterministic JSON key order; content-neutral transforms now\nforward the client's original request bytes.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where `temperature`, `top_p`, `top_k` and `seed` were sent to Claude models that reject them, so your requests to those models no longer fail.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**: Fixed an issue where Anthropic-format streaming requests to OpenAI-compatible providers did not report token usage. The gateway now asks the upstream for its usage chunk on the caller's behalf, except for an Azure OpenAI target whose api-version predates 2024-09-01, which rejects the field.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**: Fixed an issue where downloading a non-JSONL file through the `llm/v1/files` content endpoint with `logging.log_statistics` enabled truncated the response body, because the batch usage parser aborted the body filter partway through the download.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy** and **ai-proxy-advanced**: Fixed an issue where the LLM cost was always 0 when `input_cost` or `output_cost` was set to 0.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-rate-limiting-advanced**: Added the standard `Retry-After` header to\npolicy rate-limit 429 responses when `hide_client_headers` is disabled.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-rate-limiting-advanced**: Fixed a false mismatch error. The plugin logged the error when two plugins shared a `namespace` and had identical counter syncing settings. The plugin now also logs a mismatch when plugins in one `namespace` use different `decrease_by_fractions_in_redis` values. Such plugins write counters under different Redis keys, so they do not share one counter.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-rate-limiting-advanced**: Fixed missing denial headers for model/provider\nfilter policies by emitting Reset and Retry-After only on final denial after\nbalancer retries were exhausted and omitting them from successful fallback\nresponses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**Analytics**: splunk reports now carry `ai_a2a_reqs` and `ai_total_reqs` fields, counting A2A requests and all AI Gateway traffic (inference, MCP, and A2A) respectively.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where Konnect analytics attributed LLM usage and costs to the wrong requests after an analytics WebSocket reconnect.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Improved memory use for large JSON request bodies by keeping the client bytes instead of encoding the parsed body again. **ai-proxy** has the same change.",
+        "type": "performance",
+        "scope": "Plugin"
+      }
+    ],
+    "kong-ee": [
+      {
+        "message": "Custom nginx templates that define the Kong proxy server block must be updated. Templates that use `include 'nginx-kong.conf';` need no change. In `location /` and `location = /kong_buffered_http`, replace `proxy_pass` with `kong_pass $upstream_scheme kong_upstream $upstream_uri version=$proxy_http_version;` and remove `$kong_proxy_mode`. In `location /`, define the `$proxy_buffering`, `$proxy_request_buffering` and `$proxy_http_version` variables, use the first two in the `proxy_buffering` and `proxy_request_buffering` directives, and add the `grpc_*` directives next to the `proxy_*` ones. Remove the `@grpc`, `@unbuffered*`, `@websocket` and `@server_sent_events` locations. Refer to the default template for an example. With an outdated template, gRPC services and routes with buffering turned off fail. Injected `proxy_buffering` and `proxy_request_buffering` values do not apply to proxied requests. Use the `response_buffering` and `request_buffering` route fields instead.",
+        "type": "Breaking Change",
+        "scope": "Core"
+      },
+      {
+        "message": "nginx 1.31.8 parses the `CONNECT` request line in authority form only, for\nexample `CONNECT host:port HTTP/1.1`. It rejects the other forms in the\nparser. Kong now answers `400` instead of `405` when a client sends `CONNECT`\nwith a path, for example `CONNECT / HTTP/1.1`. Kong answers `405` to a\n`CONNECT` request in authority form, because Kong does not configure an HTTP\ntunnel.",
+        "type": "Breaking Change",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped brotli to 1.2.1.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped kong-pgmoon from 2.3.5.0 to 2.3.6.0, which adds PostgreSQL 17\ndirect SSL negotiation.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped libexpat to 2.11.0.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped libyaml to 0.2.7.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped lua-protobuf to 0.6.0. The grpc-gateway and grpc-web plugins now accept proto3 `optional` fields in `.proto` files.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped lua-resty-azure from 1.11.0 to 1.12.0.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped lua-resty-jq from 0.2.0 to 0.2.2.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped lua-resty-lmdb to 1.7.2 (includes LMDB library bump from 0.9.35 to 1.0.3).",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped lua-resty-simdjson 1.4.0 (updates simdjson to 5.1.1).",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped `lua-resty-websocket` from `0.5.0` to `0.5.1`.\n\n   1. Fixed an issue where missing response header was not properly handled.\n   2. Fixed an issue where literal IPv6 address was not correctly handled.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped `luasocket` from `3.0rc1` to `kong-luasocket=3.0rc1-4`.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped lyaml to 6.2.10.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped lz4 to 1.11.1.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped multipart from 0.5.12 to 0.6.0. The new version reads part names that contain a colon, reads quoted and mixed-case boundary parameters, and ignores text before the first delimiter and after the closing delimiter.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped OpenResty from 1.29.2.5 to 1.31.9.1, disabling nginx's\nnative upstream keepalive pool for Kong balancer compatibility.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped OpenSSL to 3.5.9.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped PCRE2 to 10.49.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped rusty (resty-cli) to 0.6.0.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped snappy to 1.3.1.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped Solace from 0.2.0 to 0.3.0 (updates Solace client from 7.33.2.3 to 10.0.0).",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Stopped publishing FIPS 140-2 packages and images for Kong Gateway.\nUsers must migrate to `kong-enterprise-edition-fips-140-3` and\n`*-fips-140-3` image tags.",
+        "type": "deprecation",
+        "scope": "Core"
+      },
+      {
+        "message": "Added an optional `alpn_protos` argument to the cosocket `tcpsock:sslhandshake()` method in the http subsystem. It sets the ALPN protocol list in the TLS ClientHello.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "Added configuration risk detection (`config_risk_detection`, on by default). Kong checks `kong.conf` and entities against risk rules, and never changes how it behaves. `kong check`, logs, the Admin API, Prometheus, and Event Hooks report the findings, also for data planes.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "Added internal config sync statistics to the Status API for hybrid mode control planes and data planes.",
+        "type": "feature",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Added `kong.client.add_verified_token()` and `kong.client.get_verified_tokens()` to the PDK, so plugins can share the validated tokens of a request by source and type. `kong.client.set_token()` now accepts an optional introspection table, and `kong.client.get_jwt_token_payload()` returns the token claims merged with it.",
+        "type": "feature",
+        "scope": "PDK"
+      },
+      {
+        "message": "Added post-quantum TLS when `fips` is off. `ssl_curves` and `proxy_ssl_curves`\nset the groups of each direction. `ssl_cipher_suite = cnsa2` gives the CNSA 2.0\nstrict mode and `cnsa2-transitional` the CNSA 2.0 transition mode.\n`GET /pqc-status` reports the effective state.",
+        "type": "feature",
+        "scope": "Configuration"
+      },
+      {
+        "message": "Added support for dynamically toggling the `proxy_buffering` and `proxy_request_buffering` nginx directives via a `$variable` value, allowing request and response buffering to be controlled per request from Lua.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "Added support for proxying to an upstream over HTTP/2. Set the new `http_version` field of a service to `2`, or call `kong.service.request.set_http_version(\"2\")` from a plugin in the `access` phase. Kong negotiates HTTP/2 through ALPN with `https` upstreams, and with `http` upstreams it uses HTTP/2 with prior knowledge, which the upstream must accept. Requests that upgrade to WebSocket keep using HTTP/1.1, since HTTP/2 has no upgrade mechanism. Unlike a connection closed before the response, an HTTP/2 upstream that resets the stream before responding is not retried, as nginx treats the reset as an invalid response.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "Added the `access_token` and `tokens` variables to dynamic plugin fields and conditional plugin expressions. They expose the claims of the validated tokens of the request, for example `access_token.claims.sub`.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "Added the `classification` field attribute to the schema. A field declares\nthe tier `public`, `internal` or `confidential` with the constants in\n`typedefs.classification`. A tier on a record, array, set or map also\napplies to its sub-fields, elements and values. Every configuration,\ncredential and deprecated shorthand field of the bundled plugins, except\nthe AI plugins, now declares a tier. Custom plugins can use the same\nattribute. The attribute does not change gateway behavior. A data plane\nof an earlier version rejects a streamed custom plugin schema that uses\nthe attribute. Upgrade all data planes first, or set the attribute only\nwhen `typedefs.classification` exists.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "Added the `cluster_tracks` option to `kong.conf`. A data plane uses it to declare an ordered list of configuration track names. The data plane sends the list to the control plane when it connects.",
+        "type": "feature",
+        "scope": "Configuration"
+      },
+      {
+        "message": "Added the `KONG_CONF_WATCH_PATH` environment variable to the Docker images. When you set it, Kong starts with the named `kong.conf` file. Kong also runs `kong reload` when the file changes.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "Added the `kurl.lua` troubleshooting script. Users can run it with `kong runner` to send an HTTP or HTTPS request from a Kong node.",
+        "type": "feature",
+        "scope": "CLI Command"
+      },
+      {
+        "message": "Added the `pg_ssl_negotiation` and `pg_ro_ssl_negotiation` configuration options. Set them to `direct` to use PostgreSQL 17 direct TLS negotiation, which lets proxies that route TLS by SNI forward the database connection.",
+        "type": "feature",
+        "scope": "Configuration"
+      },
+      {
+        "message": "Added the `request_id_header` configuration option. When set, Kong uses the value of that request header as the request ID of proxy requests, instead of a generated one. Kong uses the same value in access logs, error logs, OpenTelemetry traces and logs, `kong.request.get_id()` and the `X-Kong-Request-Id` headers. Kong generates the ID when the header is missing or its value is not valid. A valid value has 4 to 256 characters. Kong uses the header only when the client that connects to Kong is in `trusted_ips`. The option is off by default.",
+        "type": "feature",
+        "scope": "Configuration"
+      },
+      {
+        "message": "Added the request ID suffix to HTTP proxy debug logs. Debug records from `kong.log` and `ngx.log` now carry the same `request_id` value as the `info` and higher records of the same request.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Added A2A v1.0 wire-format support alongside v0.3.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: now rewrites the URL for all `supportedInterfaces` in the agent card.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-custom-guardrail**: Added the `log_blocked_content` field to allow logging prompts and responses blocked by the guardrail, and updated the `continue_on_detection` description to mention that block data is visible via Kong logs.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-guardrails**: Added a `rejection_mode` configuration field (`none`, `stealth`, `verbose`) to control how blocked requests and responses are communicated to the client.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-guardrails**: Added a shared `continue_on_detection` field to all guardrails to allow for non-blocking guardrail triggers.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**analytics-dimensions**: Added the `analytics-dimensions` plugin. Users declare up to 10 custom\ndimensions in `config.dimensions`. Each dimension has a `name` and a CEL `value` expression that\nuses the plugin condition variables. Konnect analytics events carry each value as\n`analytics.<name>` in the custom fields. Custom fields that other plugins set with the\n`analytics.` prefix are no longer sent to Konnect analytics.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**CLI**: Added a `--drain` flag to `kong quit`. The flag marks the node as\ndraining, so that `/status/ready` returns 503 before the wait period starts.\nA load balancer then stops sending new requests while the node finishes the\nin-flight ones. Distroless images have no shell, so a Kubernetes preStop\nhook cannot chain `kong drain` and `kong quit` in one command.",
+        "type": "feature",
+        "scope": "CLI Command"
+      },
+      {
+        "message": "**datakit**: Added error handling and retry to the `call` node. A new\n`continue_on_error` attribute lets a flow continue past a failed call\ninstead of erroring the whole plan, and a new `retry` attribute retries\na failed call. A new `error` output reports why the call failed; a flow\ndefines what counts as a failure for a response with a downstream `jq`\nnode.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**datakit**: Added the `kong.ctx.access_token` and `kong.ctx.tokens` properties. A `property` node reads the whole object or a single value of the validated tokens of the request, for example `kong.ctx.access_token.claims.sub`.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**forward-proxy**: Added the `keepalive_idle_timeout` and `keepalive_pool_size` config options. They control how long the plugin keeps an upstream connection in the connection pool, and how many connections the pool holds. Set `keepalive_idle_timeout` to `0` to stop connection reuse. Use these options when a component on the path to the upstream server drops idle connections without a TCP close, because the plugin cannot detect such a connection before it sends the request.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Added `response_code`, `content_type`, and `cache_control` configuration options to control which upstream responses the plugin caches.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-rate-limiting-advanced**: Added a `custom_key` config field\nthat overrides the computed rate-limiting key. Both `custom_key` and\n`limit` can now be driven by a CEL expression.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**hmac-signature-validator**: Added the `hmac-signature-validator` plugin. It verifies an HMAC signature of the request body, such as a webhook signature in a custom header, without authenticating a Consumer.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**json-threat-protection**: Added the `scan_multipart_parts` option. When it is `true`,\nthe plugin validates each JSON part of a `multipart/*` request body, including the parts\nthat have no name and the parts of nested multipart bodies. The plugin returns `400` for a\nmultipart body that it cannot parse safely, in every enforcement mode. The default is `false`.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**jwe**: Added support for the RSA-OAEP-256, RSA-OAEP-384, RSA-OAEP-512 key management algorithms in JWE.",
+        "type": "feature",
+        "scope": "PDK"
+      },
+      {
+        "message": "**jwe-decrypt**: Added a `strict_key_check` config option (default `false`). When `true`, the plugin rejects requests if the JWE header algorithm doesn't match the JWK algorithm, or when an RSA key used with `RSA-OAEP` or `RSA-OAEP-256` is smaller than 2048 bits.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**kafka-upstream**, **confluent**: Added `producer_idempotent`. When it is on, a retry of a produce request does not store a message twice. Added `producer_transactional`, `producer_transactional_id_prefix` and `producer_transaction_timeout`. When a request has `topics_query_arg`, the plugin writes to all its topics in one Kafka transaction. Transactions work only in sync mode (`producer_async` set to `false`). Requests of one plugin instance in one worker run one after the other. To read only committed messages, set `isolation.level=read_committed` in the configuration of the Kafka consumer.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**key-auth**, **basic-auth**, **openid-connect**, **konnect-application-auth**, **ace**: The Kong Identity principal cache now revalidates each cached credential in the background during about the last quarter of its TTL. The cached value keeps serving while Kong Identity is briefly unavailable, and requests still fail closed once the TTL expires. A transient failure writes a short negative entry that paces the retries to one call to Kong Identity per key per interval. A definitive rejection clears the cached value and rejects requests for the server's negative TTL.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**key-auth**, **basic-auth**, **openid-connect**: Added `config.principals_cache` to share the Kong Identity principal cache between gateway nodes through Redis. `key-auth` and `basic-auth` plugins take a Redis connection in `principals_cache.redis`. `openid-connect` uses its existing `config.redis` when `principals_cache.strategy` is `redis`. `principals_cache.pepper` is the secret key for the HMAC-SHA256 that names the shared entries; it is required when the shared tier uses Redis.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**kong-circuit-breaker**: Added the kong-circuit-breaker plugin, which stops\nrequests to an upstream when failures (`policy_circuit`) or slow\nresponses (`latency_circuit`) reach a count or percentage limit.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Konnect analytics now propagates a `custom` string key/value map on the request\npayload (`RequestMetadata.custom`). Plugins can populate it with\n`kong.log.set_serialize_value(\"custom.<key>\", \"<value>\")`.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "**Konnect Only**. **Analytics**: Added the W3C trace context headers (`traceparent`, `tracestate`) and the groups of the authenticated Kong Identity principal (`id` and `type`, as `principal.groups`) to the request payload.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "**Konnect Only**. **Debugger**: Increased max body size from 128KB to 1MB for debugger payload capture feature.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "**metering-and-billing**: Added a `subject_advanced` config field that\noverrides the billing subject with a literal value or CEL expression.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**metering-and-billing**: Added the `use_cluster_proxy` field. When it is enabled on a data plane\nwith `cluster_use_proxy` on, the plugin sends events through the `http://` `proxy_server`, so\nevents can reach Konnect from networks that only allow egress through a forward proxy. An\n`https://` `proxy_server` is not supported yet. The plugin then fails closed: it sends no events\nwhile `use_cluster_proxy` is on.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Added `credential_claims` to support mapping virtual credentials from multiple claim paths, while retaining and supporting the existing `credential_claim` as a shorthand configuration.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Added `principals.actors` to resolve the entities that act on behalf of the user, such as an AI agent, as Kong Identity principals. Read them with the new `kong.client.get_actors()` PDK method or the `actors` field in log plugins. The feature is off by default.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Added `principals.jit.all_claims` and `principals.jit.claims` to share token claims with the Kong Identity principal lookup. `all_claims` sends every verified token claim. `claims` sends only the named claims. Kong Identity maps the claims through the trusted IdP's JIT mapping. This mapping provisions or updates the principal just in time. Kong Identity owns that setting. By default the lookup carries only the principal claim (e.g. `sub`).",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Added the `token_exchange.subject_token_issuers[].deny_on_mismatch` config option. When set to `true`, Kong denies a bearer token whose issuer matches but whose `conditions` do not match, instead of passing it through unexchanged. Kong also logs this when it happens.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Added the validated access, ID, refresh, subject and actor tokens, with their claims, to the request context. Other plugins read them with `kong.client.get_verified_tokens()`. Claims of an introspected access token are available with `kong.client.get_jwt_token_payload()`.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Added a `metrics.enable_credential_attribute` config option.\nWhen enabled, the `kong.auth.credential.id` attribute is added to the `http.server.request.count`,\n`http.server.request.size`, `http.server.response.size`, `gen_ai.client.token.usage` and `kong.gen_ai.llm.cost` metrics\nwhen an authenticated credential is available. The new `opentelemetry_metrics_credential_attr_limit` configuration property\nsets the maximum number of distinct attribute values for each worker.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Added the `client_certificate` config option, so users can present a certificate entity as the mTLS client certificate when an OTLP endpoint uses HTTPS.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "`pg_host` and `pg_ro_host` now accept a comma-separated list of hosts. With more than one host in `pg_host`, Kong connects to the read-write primary and finds the new primary without a reload when the primary moves.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "Plugin conditions (and CEL-based ACL rules) can now reference `principal.groups` and `principal.type`. The first is the list of groups for the authenticated principal. The second is the principal kind, `group` or `principal`.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "Plugin conditions (and CEL-based ACL rules) can now reference `actors`. It is the ordered list of the entities that act on behalf of the authenticated principal, such as an AI agent. The first item is the entity that makes the call. The value is `null` when the request has no actor.",
+        "type": "feature",
+        "scope": "Core"
+      },
+      {
+        "message": "**rate-limiting-advanced**: added the `missing_identifier_behavior` config option. It controls what the plugin does when `identifier` cannot resolve a value for a request. Set it to `ip` (default) to fall back to the client IP address, `reject` to respond with `403 Forbidden`, `skip` to let the  request through uncounted, or `fixed_key` to count the request under one shared, fixed key.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**, **service-protection**, **ace**: When more than one rate-limiting plugin instance participates in a single request, a denial by any one instance now rolls back counters that other instances already incremented (subject to each instance's own `disable_penalty` setting), and `RateLimit-*`/`X-RateLimit-*` response headers reflect the most-restrictive instance. Single-instance deployments are unaffected.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**, **service-protection**: `disable_penalty` now applies to `window_type = \"fixed\"`, not only `\"sliding\"`.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**: The Admin API `/consumer_groups/:consumer_groups/overrides/plugins/:plugins` now accepts a rate-limiting-advanced clone's own name, not just the literal `rate-limiting-advanced`.",
+        "type": "feature",
+        "scope": "Admin API"
+      },
+      {
+        "message": "**rate-limiting-advanced**: The plugin can now be cloned so multiple independently-configured instances -- e.g. rate limiting by different identifiers, with different thresholds -- can run in the same request. Each clone gets its own independently emittable/subscribable `rate-limit-exceeded` event hook.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**response-ratelimiting**: Added a `custom_key` config field that\noverrides the computed rate-limiting key with a literal value or CEL\nexpression.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**saml**: Added the `require_audience_restriction` configuration option.\nWhen enabled, the plugin rejects an assertion that has no\n`AudienceRestriction`, or one with no `Audience` values. By default, the\nplugin only logs a warning for these assertions. The plugin always rejects\nan audience that does not match the configured `issuer`.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**tcp-log**: The plugin now uses the shared queue library, like `http-log`. It\nadds configurable capacity, batching, retry, and concurrency controls. A slow\nor unavailable log server no longer causes unbounded Data Plane memory growth.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**xml-threat-protection**: Added the `scan_multipart_parts` option. When it is `true`,\nthe plugin validates each part of a `multipart/*` request body that matches\n`checked_content_types`, including the parts that have no name and the parts of nested\nmultipart bodies. The plugin returns `400` for a multipart body that it cannot parse safely.\nThe default is `false`.",
+        "type": "feature",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**acl**: Fixed an issue where an anonymous consumer without groups got a 403 response instead of a 401 response when `include_consumer_groups` was enabled.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Added a primary key to the `basicauth_brute_force_locks`,\n`basicauth_brute_force_metrics`, `clustering_sync_delta`, `event_hooks`,\n`license_data`, `license_llm_data`, `partials`, `plugins_partials`, and\n`ws_migrations_backup` tables.\nTools that need a primary key on every table, such as PostgreSQL logical\nreplication, now work with these tables.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Added the `authenticated_consumer_consistency` option to `kong.conf`, which logs or rejects a request whose stacked authentication plugins resolve different Consumers. Default is `off`.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "**ai-guardrails**: Fixed an issue where embeddings requests that used a string array in `input` were not inspected, or failed with HTTP 500.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed an issue where arrays of RPC messages were not blocked in passthrough-listener mode,\nwhich is out of the MCP specification and causes unexpected behavior in MCP plugins.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**AI Plugins**: Fixed an issue that when AI plugins were using AWS authentication with temporary credentials from environment variables, the session token was not correctly picked up.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Anthropic streaming finish reasons are not mapped in OpenAI to Anthropic conversion.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where unsafe model names could construct upstream AI provider paths.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where unsafe batch id could cause upstream AI provider path traversal.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where unsafe model name in native format adaptors could cause upstream AI provider path traversal.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Gemini chat requests rejected OpenAI `input_audio` and `video_url` content parts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed Gemini service-account auth probing `metadata.google.internal` when a service account JSON was configured.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed reuse of an expired Azure managed-identity token causing intermittent upstream 401s.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**, **ai-semantic-cache**: Fixed quadratic\nmemory allocation when decoding an AWS Bedrock response stream\n(`application/vnd.amazon.eventstream`). `Stream:next_utf_8` built its result\none byte at a time, so an N-byte message body allocated about N^2/2 bytes:\na 48 KiB body allocated 1.1 GiB. A large streamed event could make a single\nworker allocate gigabytes in under a second, block the other requests on\nthat worker, and keep the memory resident, which could push a data plane\nnode into an out-of-memory kill. The decoder now runs in one linear pass and\nreturns the same bytes.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**: Fixed Vertex AI embeddings failing for Gemini-native models such as `gemini-embedding-2`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-request-transformer**: Fixed an issue where unsafe model name could cause upstream AI provider path traversal.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-semantic-cache**: Fixed an issue where the plugin cached a request with an `Authorization` header when `cache_control` was enabled. The plugin read a wrong nginx variable, so it never found the header.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-semantic-cache**: Fixed OpenAI Responses API (`llm/v1/responses`) support: cache hits returned a malformed stream that clients rejected with `stream closed before response.completed`, and different prompts could collapse to the same cache entry. Responses answers are now captured and replayed in the Responses wire format, and the prompt is embedded as plain text instead of the JSON `input_text` envelope.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-123007.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-123633.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-123640.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Applied upstream nginx security patches for CVE-2026-118899.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**Balancer**: Fixed an issue where a plugin could not override the upstream\ntarget when the Gateway Service `host` was a literal IP address. The balancer\nkept the IP that it derived from the Service, so the request went to the\nService host and the override was silently lost. This affected\n`kong.service.set_target` and every plugin that replaces\n`ngx.ctx.balancer_data.host`, for example `route-transformer-advanced` and\n`canary`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**Balancer**: Fixed the `sticky-sessions` algorithm when a target becomes\nunhealthy. A request that carried the cookie of the unhealthy target removed\nthe healthy target from the balancer heap. New clients then got a 503\nresponse, and requests that carried the healthy target's cookie got a 500\nresponse. Each 500 also leaked one connection count. The heap now stays\nconsistent, and the request fails over to the healthy target.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**basic-auth**: `brute_force_protection` is now enforced for principal-based\n(Kong Identity) authentication, matching the existing behavior for local\ncredentials.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**basic-auth**: `brute_force_protection` now rate-limits each `Proxy-Authorization` and `Authorization` credential independently.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**basic-auth**: The plugin now clears client-supplied consumer identity headers, including `X-Authenticated-Groups`, on every authenticated request. It also clears them when `principals.error_on_miss: false` tolerates a missing credential.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**canary**: Fixed an issue where each configuration change kept the memory of the old plugin configuration with a hash-based canary.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**datakit**: Fixed an issue where a JSON object body from the `service_request` or `call` node reached the upstream with a member order that changed per worker process and after each restart. Datakit now writes the members in a sorted order, so the same body always sends the same bytes. This keeps the request prefix stable for LLM prompt caching.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**datakit**: Fixed an issue where `xml_to_json` elements flipped between array and object shape by occurrence count. Added `force_array_paths` (default `[]`) to keep a chosen path always an array.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**datakit**: Fixed high memory use and long `configure()` times in the `datakit` plugin. Each plugins iterator rebuild compiled the jq filter again for every `jq` node of every plugin instance. Now the nodes of one worker share one compiled jq state for each filter text.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**degraphql**: Fixed an issue where DeGraphQL route changes applied to only one worker process, and a failed route load left the router with a partial set of routes.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**degraphql**: Fixed an issue where the plugin router did not refresh after an incremental sync update on a Data Plane, leaving routes stale until the next full config push.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Fixed a Kong worker abort that could happen when the Admin API received a certificate entity whose private key is encrypted and no passphrase is supplied. Such requests now fail with a schema violation instead of closing the connection.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Fixed a migration that failed with \"column healthchecks# does not exist\" on\nEDB Postgres Advanced Server in Oracle-compatible mode. The migration wrote\nthe JSONB `#>` and `#>>` operators without a leading space, and the server\nread `healthchecks#` as a column name. The migration now separates the column\nfrom the operator with a space.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a data plane retried failed configuration syncs too frequently. Retries are now spaced out, so a data plane no longer overwhelms a slow or busy control plane.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where a data plane that was interrupted during a configuration sync could stop receiving configuration updates until it was restarted. The data plane now recovers automatically.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where a DB-less node looked for CA certificate references only\nin the default workspace. The node kept a stale CA store for plugins and\nservices in other workspaces.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a DB-less node did not find the plugins that\nreference a changed CA certificate. The node kept a stale CA store\nuntil the next full reconfigure.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a declarative config load silently dropped a nested entity that failed validation, for example a plugin that set both a deprecated field and its replacement to different values. Kong now rejects the configuration and reports the error against the entity. A declarative file that relied on the dropped entity now fails to load.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a failed Kong Identity authentication was always cached for 60 seconds, even when the directory configured a longer `negative_ttl_secs`. Kong Gateway now honors the directory's value as-is, and uses 60 seconds only when the directory gives none.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a malformed JSON document could corrupt the shared JSON\ndecoder of a worker. Later requests that decoded valid JSON on the same worker\nthen failed until the node restarted. The JWT plugin returned\n`Bad token; invalid JWT payload` for known-good tokens.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a Postgres connection whose setup statements timed out was returned to the pool, causing subsequent queries on that connection to fail with an internal server error.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a request could fail with `502 Bad Gateway` and\n`upstream prematurely closed connection` when the upstream closed a pooled\nkeepalive connection that Kong reused. Kong now sends the request again once,\nalso when the Gateway Service sets `retries` to `0`. Every further closed\npooled connection counts as a normal failed try.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where a Service with an IPv6 literal `host` failed to proxy with an invalid port error.\nKong now adds brackets to an IPv6 address only where it writes a host, for example in the `Host` header.\nThe address fields now always hold the bare address, also for a host name that resolves to an AAAA record and for an Upstream target with an IPv6 address.\nFor these peers, `tries[].ip` in log records, `net.peer.ip` in tracing spans, and `balancer_data.ip` no longer contain brackets.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where AI proxy plugins rejected `output_cost: 0` in schema validation, preventing users from configuring models that have no output token cost.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where an admin whose only role anchoring was in another\nworkspace was hidden from its own home: GET /{home}/admins/:id returned\n404, leaving no reachable context for the register-URL mint. An admin\nis now always resolvable in the workspace where its record lives.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Fixed an issue where an error in a log-phase or ws-close plugin skipped the remaining plugins and the request cleanup.\nKong now logs the error and continues.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where an invalid value for `pg_ro_oauth_grant_type`,\n`pg_ro_oauth_token_endpoint_auth_method`, or `pg_ro_ssl_version` caused an\ninternal `concat` error instead of a message with the accepted values.",
+        "type": "bugfix",
+        "scope": "Configuration"
+      },
+      {
+        "message": "Fixed an issue where an update to a Route or to an ACE operation could be ignored, so requests were matched with stale criteria. A failed incremental rebuild now falls back to a full rebuild.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where an upstream keepalive connection could be reused for a request that it did not match. Kong Gateway now does not pool upstream connections for schemes that it does not recognize.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where `dnf upgrade kong-enterprise-edition` could not resolve an\nupgrade on RPM systems. The FIPS packages declared an unversioned\n`Obsoletes: kong-enterprise-edition`, so an installed non-FIPS package had two\nmutually conflicting successors and dnf reported \"cannot install the best update\ncandidate\". The RPM packages now obsolete the other Enterprise variants only\nbelow the version being built. This also keeps\n`dnf install kong-enterprise-edition-fips` on the FIPS artifact. Debian and\nAlpine packages do not change.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where failed `kong.balancer` tracing spans did not include the failure reason.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where hybrid data planes stopped configuration retries after a\ncertificate verification failure during control plane rotation. Retries now use\ncycling backoff; Konnect data planes keep stopping retries.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where Kong Gateway in DB-less mode could fail to detect configuration changes during reconfiguration, leaving the router or plugins iterator stale.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where `kong.log.serialize()` returned the `upstream_status` field as a number when a plugin buffered the response body, and as a string when it did not, except with the `forward-proxy` plugin, which returned a number. Added the `upstream_status_type` option to control the type. The default value `legacy` keeps the current behavior. Setting it to `integer` returns a number for buffered and non-buffered requests, and on a retry reports the status of the last try. When no status code exists, `integer` omits the field. Setting it to `string` always returns a string.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where `kong.service.request.set_body()` doesn't process boundary with `=` character.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where Kong tiny clustering payload sizes were logged for every message. It now only logs when the payload size exceeds `30%` of the configured `cluster_max_payload` limit.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where logging plugins failed to log an HTTP/2 request that nginx rejected while it read the headers, for example a request without the `:scheme` header.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where memory use of the process performing fallback config exports (`cluster_fallback_config_export`) grew with each export.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where Nginx variables could retain stale request header values after plugins updated or cleared the headers.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where plugin server processes were left running after the\nworker managing them was killed, allowing unused processes to accumulate and\nincrease memory usage.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where PostgreSQL database or OAuth connections failed during startup with IPv6. IPv6-only `pg_host` hostnames require `AAAA` in `dns_order` (legacy) or `resolver_family` (new client).",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where RBAC self-protection checks were not applied consistently in the Admin API.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Fixed an issue where sync validation rejected valid configurations when a referenced entity was in a non-default workspace.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the Admin API accepted any text as the `endpoint` of an RBAC role permission, the Admin API now returns a 400 error unless the `endpoint` is `*` or a valid URL path, and stores a percent-encoded `endpoint` in decoded form, for example `/consumers/café`.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Fixed an issue where the Admin API endpoint `POST /event-hooks/:event_hooks/test` always returned HTTP 500 and did not run the event hook.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Fixed an issue where the consumer groups of an anonymous consumer stayed on the request after a later authentication plugin bound a different Consumer. `kong.client.authenticate()` now derives the groups of the new Consumer and replaces the old ones, so `acl` with `include_consumer_groups` uses the groups of the last authenticated Consumer. A binding made without a credential, such as `authenticate(consumer)`, or without a Consumer, such as `authenticate(nil, credential)`, can be replaced. A custom plugin that must keep its groups can set them with `set_authenticated_consumer_groups` in its default `write` mode.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where the control plane returned HTTP 500 when users created or updated an entity that contained `$$` in a value while `incremental_sync` was enabled.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the control plane sent incremental sync v2 notifications to a data plane that had fallen back to legacy sync v1, logging a misleading error.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the control plane could fail to update a data plane's status if that data plane reconnected or disconnected while the update was in progress.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the Data Plane router rebuild could falsely abort with a concurrent-change error when the router spanned more than one page, leaving routes stale until the next config push.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where the distroless Docker images stopped Kong with a fast shutdown. Queued log entries and in-flight requests were lost when the container stopped.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where the expressions router could return inconsistent results for routes matching `net.dst.port` when requests used different `Host` header ports.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where the pool of plugin iterator tables kept old plugin\nconfigurations in memory after a configuration change.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where the pool of balancer data tables kept old balancers\nand upstreams in memory after a configuration change. A request also no\nlonger uses the failover settings of an earlier ai-proxy-advanced request.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where the `SameSite` attribute of the `Set-Cookie` header was incorrectly set to `Same-Site` by session-affinity (sticky-session) balancing.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where the `/status/ready` API responded with HTTP `500` or `200` instead of `503` when some workers failed in initialization.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where updating a partial (for example, rotating a Redis password) did not take effect for plugins linked to it until `kong reload`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an SQL injection in the LLM usage counters. A model name that came from a client request was written into the `license_llm_data` table without escaping. The counters now escape every value before they run the statement.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed debug session uploads and Konnect identity requests on data planes with an `https://`\n`proxy_server`. They failed because the HTTP client cannot connect through that proxy. They now fail\nwith an error and do not bypass the proxy, and they use the proxy only on data planes.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed issues where upstream lookup failures interrupted balancer initialization and incomplete rebuilds left stale targets after a configuration rollback.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed routing and plugin selection caused by a target fragment. `kong.request.get_path()`, `get_raw_path()`, `get_path_with_query()`, `X-Forwarded-Path` omit it. Clients must send '%23', not '#'.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed the internal latency of HTTPS requests that open a new connection. Kong charged the TLS handshake time to its own internal latency. The first request on a connection then reported a much larger `kong_internal` latency than `X-Kong-Proxy-Latency`. Kong now charges that time to the client latency, as it already did for Debugger sessions. This affects `latencies.kong_internal` in the log serializer, the API requests view in Konnect, and the `kong_internal_latency_ms` and `kong.latency.internal` metrics.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed the `X-Forwarded-Path` header to hold a normalized and percent-escaped\npath. The gateway now removes dot segments and escapes unsafe bytes, such\nas CR and LF, before it sends the header to the upstream service.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where the plugin returned an upstream connection to the pool after it could not forward the whole response.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where response-phase plugins and the PDK could not read the response that this plugin proxies. Set the new `allow_response_buffering` option to `true` to enable the fix. The option only takes effect when the route needs the response body.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where streams arrived in large batches. The plugin now flushes each chunk of `text/event-stream`, and of chunked responses when `response_buffering` is `false`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**forward-proxy**: Fixed an issue where a 101 response pooled the switched upstream connection, so a later request to the same upstream could fail. The connection is now closed after a 101.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "`GET /admins/:admin?generate_register_url=true` now requires permission to\ncreate admins and full ownership of the target's roles before returning a\nregistration token and URL. Previously any caller with read access on\n`/admins*` could read the registration JWT of an invited admin and use it\nto set the account password on the unauthenticated `/admins/register`\nendpoint.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed an issue where the plugin's cache key could collide, causing cache entries to be shared across different requests.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed an issue where the plugin's cache key did not include the request's Host header, causing responses to be shared across different hosts on the same route.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed an issue where the plugin's cache key did not include the authenticated consumer, so cache entries could be shared across different consumers.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed an issue where the plugin cached GraphQL mutations. An identical mutation request reached the upstream only once per `cache_ttl`. Later callers received the first caller's response instead of running their own mutation. The plugin also stops caching a request with a GraphQL document that it cannot parse. It also stops caching a JSON body that has no `query` string. It also stops caching a request body larger than 64 KB.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed an issue where the plugin cached responses that should not have been cached.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-proxy-cache-advanced**: Fixed an issue where responses to authenticated requests could be incorrectly cached and served to other callers.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-rate-limiting-advanced**: Fixed an issue where `pass_all_downstream_headers` forwarded stale `Content-Length`, `Content-Encoding`, and `Transfer-Encoding` headers, breaking schema introspection.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-rate-limiting-advanced**: Fixed an issue where a query cost of\n`NaN` disabled rate limiting for a key. A very large numeric argument, for\nexample `1e400`, becomes `inf`. A cost decoration that multiplies `inf` by\n`0` gives `NaN`. The plugin then added `NaN` to the window counter, so the\ncounter never exceeded the limit again, and `max_cost` also stopped to\nreject the query. The plugin now charges 1 unit for such a query.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-rate-limiting-advanced**: Fixed an issue where the plugin\novercharged each query. The old formula added `0.01` to the cost before it\napplied `score_factor`, so the extra charge scaled with that factor:\n`score_factor: 1` added 1 unit, `score_factor: 1000` added 10. A query now\nconsumes `ceil(cost * score_factor)` units, with a minimum of 1, and\n`max_cost` accepts a query whose cost is equal to `max_cost`. Queries now\nconsume less quota, so requests that the plugin rejected before can pass.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**graphql-rate-limiting-advanced**: Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**json-threat-protection**: Fixed an issue where the plugin returned the\ngeneric \"Bad request\" message instead of \"Invalid JSON.\" for a request body\nthat is not valid JSON.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**json-threat-protection**: Fixed an issue where a data plane older than 3.14 rejected the whole configuration pushed by a 3.14 or newer control plane when the plugin used the default `allow_non_json_requests` value.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**jwe-decrypt**: Fixed an issue where an invalid `alg` or `enc` value in the JWE header caused a 500 error. It now returns a 403 error, and a missing `alg` value now returns a 400 error instead.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**kafka-consume**, **kafka-log**, **kafka-upstream**, **confluent**, **confluent-consume**: Fixed an issue where the Kafka broker connection ignored its configured socket timeout and used a large hardcoded value instead, so a stalled connection could tie up a worker for a long time.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**kafka-log**, **kafka-upstream**: Fixed an issue where the plugin created a\nnew Kafka producer for each message when `security.certificate_id`\nreferenced a certificate with vault references.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**kafka-upstream**: Fixed an issue where when the broker was down and topic metadata was not cached, asynchronous mode returned 200 and dropped messages instead of returning 503.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**kafka-upstream**, **kafka-log**, **confluent**: Fixed an issue where the error for a failed topic metadata fetch had no reason, for example a rejected SASL login. The error now includes the error of each broker. Before, only a separate log line showed the reason.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**kafka-upstream**, **kafka-log**, **kafka-consume**, **confluent**, **confluent-consume**: Fixed an issue where each configuration change kept the memory of the old schema registry configuration.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**key-auth**: The plugin now clears client-supplied consumer identity headers, including `X-Authenticated-Groups`, on every authenticated request. It also clears them when `principals.error_on_miss: false` tolerates a missing credential.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**Keyring**: Fixed an issue where the keyring Admin API endpoints failed to reject requests when the keyring is disabled. All keyring endpoints now return a `keyring not enabled` error.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "**Konnect Only**. **Debugger**: Fixed an issue where CPU profiling samples could carry a truncated stack trace and an incorrect sample count, producing incorrect flamegraphs.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**Konnect Only**. **Debugger**: Fixed an issue where spans from a plugin in the body_filter phase were linked\nto the wrong plugin span after the first response chunk.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**ldap-auth-advanced**: Fixed a cache key collision in the LDAP\nAuthentication Advanced plugin. The credential cache key did not include\nthe TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`). The cosocket\nconnection pools are also separated by the same settings, because a pooled\nTLS connection established without certificate verification could\notherwise be reused by a verifying instance, which skips the handshake\nand with it the certificate check.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ldap-auth**: Fixed a cache key collision in the LDAP Authentication plugin.\nThe credential cache key did not include the TLS settings (`ldaps`,\n`start_tls`, `verify_ldap_host`). The cosocket connection pools are also\nseparated by the same settings, because a pooled TLS connection established\nwithout certificate verification could otherwise be reused by a verifying\ninstance, which skips the handshake and with it the certificate check.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**mocking**: Fixed an issue where missing or wildcard `Accept` headers only matched JSON responses. They now match any response media type declared in the API specification.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**mtls-auth**: Fixed an issue where a missing CA certificate aborted the TLS handshake. The handshake now completes without a client certificate request until the CA exists.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**mtls-auth**: Fixed an issue where a missing CA certificate stopped the build\nof the CA DN list. The gateway requested no client certificate, also for SNIs\nthat did not use that CA certificate. The plugin now skips the missing CA\ncertificate and uses the remaining ones.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**mtls-auth**: Fixed an issue where the CA DN list sent with `send_ca_dn` did\nnot follow changes to CA certificates. A CA certificate created after the\nplugin never reached the list, so the client did not send its certificate.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**mtls-auth**: The plugin now sets `X-Authenticated-Groups` from the certificate when `authenticated_group_by` is set. It also clears client-supplied consumer identity headers on requests with `skip_consumer_lookup` enabled.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Mutating an admin (identity PATCH/DELETE, workspace moves, register-token\nminting) is now only accepted in the workspace where the admin's record\nlives. Previously a single-workspace admin could change a global\nsuper-admin's email or mint their registration token through their own\nworkspace and take over the account. Plain reads are unchanged. Mutations\non an admin whose record lives in another workspace must use that\nworkspace's prefixed path; unprefixed mutations now return 404.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "**oas-validation**: Fixed an issue where the plugin failed to detect the parameter type when the parameter schema used anyOf, oneOf, allOf, or an array of types, so valid query and header parameter values were rejected with HTTP 400.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**oas-validation**: Fixed an issue where requests failed with a 500 error when the API specification contained a recursive schema in components, even if the request did not reference that schema.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**oas-validation**: Fixed an issue where each change of the API specification kept the old parsed specification and its validators in memory.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**oas-validation**: Fixed an issue where OpenAPI 3.1.x parameter patterns using ECMA-262 `\\uXXXX` Unicode escapes failed to match correctly, because PCRE does not support that escape syntax.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**oauth2-introspection**: Fixed an issue where the credential ID could expose sensitive information.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**oauth2-introspection**: Fixed an issue where a request that fell back to the anonymous consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opa**: Fixed an issue where Kong Gateway did not send an SNI to the OPA server. It now sends `opa_host` as the SNI when that is a hostname; with `ssl_verify = true`, the certificate must include `opa_host`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opa**: Fixed an issue where the control plane did not push `ws`/`wss` OPA plugin\nconfiguration to 3.14.0.19+ and 3.15.0.9+ data planes, which also support WebSocket\nfor the OPA plugin.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "**openid-connect**: Fixed a bug where enabling `resolve_distributed_claims` caused requests to fail with a 500 error instead of resolving the claim.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where a request that fell back to the anonymous consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where the control plane removed the `bearer_token_header_name` field for 3.14.0.19+ data planes, the control plane now keeps this field.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where DPoP proof validation accepted a private key in the `jwk` header and failed on an unsupported key type.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where a callback with an invalid JARM response returned a 500 error; the plugin now rejects such callbacks with a 401 authentication failure.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where an invalid JSON response from the JWKS discovery endpoint caused an unhandled error instead of a proper error message.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where plugin with no_proxy configured still sent a malformed absolute-form request to the IdP.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where user info requests always failed when the issuer was `https://www.paypal.com`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where a key from the previous JWKS could replace the current key with the same `x5t` during key rotation.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where the schema of `konnect-application-auth` depended on the plugin load order.\nThe `principals` field of `openid-connect` and of the `konnect-application-auth` OpenID Connect strategy now defaults to `null` instead of a record with default values.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where claim headers added to upstream requests remained unavailable to later plugins after an earlier read returned no value.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed an issue where `principals.actors` with the `act_chain` source ignored the `act.iss` claim of each delegation level and always queried Kong Identity with the token issuer. Kong now uses a verified `act.iss` as the issuer of that actor lookup. A level with no `act.iss` keeps the token issuer. Actor claims from userinfo responses, and from an ID token that the plugin did not verify, keep the token issuer.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: Fixed `proof_of_possession_mtls: optional` to verify only tokens with the certificate hash claim. Cert-bound tokens now require a valid cert, others are not mTLS-verified.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**openid-connect**: The plugin now sets or clears the `X-Credential-Identifier` and `X-Consumer-Groups` request headers the same way as the other consumer identity headers. It also clears `X-Anonymous-Consumer` and `X-Authenticated-Groups` if applicable.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where a plugin instance with `metrics.endpoint` exported the metrics of all workspaces. When the new `kong.conf` option `opentelemetry_metrics_workspace_isolation` is `on` (default `off`), the instance now exports only the metrics of its own workspace.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where a WebSocket handshake that never opened a connection drove `kong.websocket.server.active_connections` negative, reported a false duration and was not counted.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where multi-valued HTTP headers in access logs were exported as numbered attributes instead of an array, which caused Elasticsearch mapping conflicts and dropped records.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where `queue.max_bytes` logged an error on every request. Kong now logs this once and warns at configuration time that the option has no effect.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where the metrics export could become too large to be accepted by the OTLP receiver (`http: request body too large`) when there were many metric series.\nAdded the `metrics.max_export_batch_size` configuration field, which splits the metrics into multiple export requests of up to that many data points each. If it is not set, the `OTEL_METRIC_EXPORT_MAX_BATCH_SIZE` environment variable is used, and if that is not set either, all metrics are exported in one request, as before.\nA failed metrics export request is now retried only until the next push, which exports newer metrics; a request that could not be exported by then is discarded.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where the `kong.shared_dict.size` metric reused the same datapoint timestamp across exports, causing monitoring systems to treat the series as stale.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where the trace header pointed to a span that was never exported when a plugin such as `aws-lambda` ended the request before the balancer ran.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where the description of `kong.websocket.handshake.error.count` was ambiguous. It now states that the metric counts only protocol validation failures.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where the plugin removed existing metric\nseries when the `otel_metrics` shared dictionary was full. The plugin now\ndrops the new series and keeps the existing ones.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where unchanged metrics kept stale timestamps, which caused Prometheus remote write requests to reject metrics batches.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "`PATCH /admins/:admin` no longer accepts the `status` field, and identity\nfields (`username`, `custom_id`, `email`, `rbac_token_enabled`) of a\nmore-privileged admin can no longer be changed by a delegated caller.\n`DELETE /admins/:admin` and `PATCH /admins/:admin/workspaces/:workspace`\nare subject to the same check. Previously a delegated writer on `/admins*`\ncould re-open an existing admin's registration flow and take over the\naccount.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "**prometheus**: Fixed an issue where new gauge series evicted existing metrics when the shared dictionary was full.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache-advanced**: Fixed an issue where the plugin could generate the same cache key for different requests, causing Kong to serve a cached response meant for a different request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache-advanced**: Fixed an issue where the plugin's cache key did not include the request's hostname, causing Kong to serve a cached response meant for a different hostname.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache-advanced**: Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache-advanced**: Fixed an issue where responses to authenticated requests could be incorrectly cached and served to a caller without valid credentials.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache**: Fixed an issue where the plugin generated the same cache key for different requests. Kong then served a cached response meant for a different request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache**: Fixed an issue where the plugin's cache key did not include the request's hostname, causing Kong to serve a cached response meant for a different hostname.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache**: Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache**: Fixed an issue where responses to authenticated requests could be incorrectly cached and served to other callers.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**, **ai-rate-limiting-advanced**, **graphql-rate-limiting-advanced**, **proxy-cache-advanced**: Fixed an issue where `kong migrations finish` could fail when a plugin configuration has no `redis` object in the database.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**: Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**rate-limiting-advanced**, **service-protection**, **ai-rate-limiting-advanced**, **graphql-rate-limiting-advanced**, **ace**: Fixed an issue where rate limiting failed after a Redis password rotation until Kong Gateway restarted.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**RBAC**: Fixed an issue where a temporary database outage during an RBAC\nuser's group lookup cached a wrong value, breaking every later Admin API\nrequest from that user.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Registering an invited admin via `POST /admins/register` now correctly sets\nthe admin status to `APPROVED`. Previously the status update used reversed\nDAO arguments and silently left the admin in `INVITED` state.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Removed the Developer Portal API PATCH method on\n`/applications/:applications/application_instances/:application_instances`.\nThe endpoint now returns 405.",
+        "type": "bugfix",
+        "scope": "Portal"
+      },
+      {
+        "message": "**request-callout**: Fixed an issue where the plugin could generate the same cache key for different requests, causing Kong to serve a cached response meant for a different request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**request-callout**: Fixed an issue where the plugin's cache key did not vary by all of the callout request's headers, causing Kong to serve the wrong cached response.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**request-callout**: Fixed an issue where an upstream failure could be misattributed\nto a `custom` template error. This happened when the plugin's `error_response_msg`\ntemplate also failed to render.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**response-ratelimiting**: Fixed an issue where the local policy stored counters in the `kong_rate_limiting_counters` shared dict without a TTL. The per-second key never expired, so the dict filled up and evicted still-valid long-period counters, which caused the limit to under-enforce. Each counter key now expires after its period.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**response-transformer-advanced**: Fixed an issue where `allow.json` body filtering was skipped for response status codes not listed in `remove.if_status`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**route-transformer-advanced**: Fixed an issue where each configuration change kept the memory of the old plugin configuration when `path` was set.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**saml**: Fixed an issue where the plugin did not enforce the SAML\nassertion's audience restriction. The plugin now rejects assertions\nwhose audience does not match the configured `issuer`.\n**Note:** the stricter validation can break existing logins if `Audience`\nvalue is not an exact match for `issuer`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**service-protection**: Fixed an issue where a longer fixed window was incorrectly marked as exhausted if a shorter window denied a request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "The `/admins/:admin/roles` and `/rbac/users/:user/roles` endpoints now\nverify that the caller holds every role they assign to or remove from\nanother principal (callers with full access may delegate any role). A\ndelegated writer on `/admins*` can no longer grant roles such as\n`super-admin` to another admin, which previously allowed a low-privileged\nidentity admin to escalate to full Admin API control.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "**tls-handshake-modifier**: Fixed an issue where an SNI list build failure aborted the TLS handshake. The handshake now completes without a client certificate request.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**vault-auth**: Fixed an issue where credentials remained usable after being rotated, revoked, or reassigned to another consumer on Vault KV v2 mounts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**Vaults**: Fixed an issue where a secret that Kong Gateway resolved during startup expired from the secrets cache before its TTL.\nThe secret could then drop out of rotation and keep its old value.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**zipkin**: Fixed an issue where each configuration change kept the memory of the old plugin configuration.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**, **ai-semantic-cache**: Reduced memory allocation when decoding AWS Bedrock response streams by parsing binary EventStream data directly instead of using an intermediate hex representation.",
+        "type": "performance",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**Clustering**: Lower the data plane's peak memory use when applying a large full sync by writing the config to the shadow database in bounded chunks instead of one transaction held until the end.",
+        "type": "performance",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Improved control plane memory use per data plane by sending sync v1 config in chunks. The new `cluster_v1_config_send_chunk_size` defaults to `262144` (256KB); set it to `0` to disable chunking.",
+        "type": "performance",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Improved performance for certificates and CA certificates with vault\nreferences. Kong now parses such a certificate again only when a referenced\nsecret changes. Kong also builds the CA trust store again only when a\nreferenced secret changes.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved performance when `untrusted_lua` is set to `sandbox`. Previously, Kong rebuilt the Lua environment, including a module reload, on every compile of a sandboxed function.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the incremental sync full sync performance on the control plane by\nskipping the per-certificate SNI lookups when paging certificates.",
+        "type": "performance",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Improved the JIT compilation of DNS queries by removing varargs from the\nDNS instrumentation wrapper.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the JIT compilation of `kong.log` calls by not passing the log\narguments to the observability logs hook when the hook is disabled.",
+        "type": "performance",
+        "scope": "PDK"
+      },
+      {
+        "message": "Improved the JIT compilation of TCP socket calls by removing varargs from\nthe socket instrumentation wrappers.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the memory usage and the startup time of DB-less nodes and hybrid\nmode data planes by building each plugin schema once for the declarative\nconfiguration. This saves about 8 MB of memory in each worker and about one\nsecond of startup time when all bundled plugins are enabled.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the memory use of each worker by about 5 MB by loading the\ndefault Portal files only when Kong creates them for a workspace.",
+        "type": "performance",
+        "scope": "Portal"
+      },
+      {
+        "message": "Improved the memory use of each worker by about 6 MB by releasing the\nfield schemas that the startup validation creates.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of bundled plugins by removing a per-call license\ncheck from each plugin phase. Kong already checks the license when it builds\nthe router and the plugins iterator.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of `kong.response.exit` and `kong.response.error`\nby not formatting the debug log message when debug logging is disabled.",
+        "type": "performance",
+        "scope": "PDK"
+      },
+      {
+        "message": "Improved the performance of `kong.response.exit` and `kong.response.send`\nby not creating a new hook wrapper each time a plugin reads these functions.",
+        "type": "performance",
+        "scope": "PDK"
+      },
+      {
+        "message": "Improved the performance of log calls and other dynamic hooks by skipping\nthe request context lookup for hook groups that no request enabled.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of plugins without vault references by not\nchecking their configuration for references on each request.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of proxied requests and responses without a\n`Connection` header by skipping the hop-by-hop header parsing.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of proxied requests by building the name of the\nupstream keepalive connection pool with less work on each request.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of proxied requests to plain-text upstreams by\nnot looking up the upstream TLS key-exchange group, which such upstreams do\nnot have.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of proxied requests by calling the request debug\ncheck directly instead of through a dynamic hook.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of proxied requests by building the values of the\n`Via` headers once instead of on each request.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of proxied requests by skipping the regular\nexpression engine when URI path escaping finds nothing to escape.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of request path normalization and escaping by\nreplacing regular expressions with a byte scan, and by skipping dot\nsegment removal for paths with a dot only inside a segment.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of requests without an active debug session by\nnot allocating the span lookup table on each request.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Improved the performance of the rewrite phase by reading the\n`worker_consistency` setting once instead of on each request.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Kong no longer redirects requests internally to proxy gRPC services, WebSocket services, server-sent events from the Kafka, Confluent and Solace consume plugins, or routes with request or response buffering turned off. These requests now run Kong's request phases once instead of twice, and `nginx_location_*` directives apply to them as they do to other proxied requests.",
+        "type": "performance",
+        "scope": "Core"
+      },
+      {
+        "message": "Reduced the memory use of the declarative config validation. The field\nschema copies now share the built plugin subschemas and do not copy them.",
+        "type": "performance",
+        "scope": "Core"
+      }
+    ],
+    "kong-manager-ee": [
+      {
+        "message": "Added a PQC (Post-Quantum Cryptography) status column to the data plane node list.",
+        "type": "feature",
+        "scope": "Default"
+      },
+      {
+        "message": "Added support for cloning the Rate Limiting Advanced plugin.",
+        "type": "feature",
+        "scope": "Default"
+      },
+      {
+        "message": "Added support for configuring the upstream HTTP version in the service form.",
+        "type": "feature",
+        "scope": "Default"
+      },
+      {
+        "message": "Updated Kong Manager with a new visual design and added support for System, Light, and Dark color schemes.",
+        "type": "feature",
+        "scope": "Default"
+      }
+    ]
   }
 }
