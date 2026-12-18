@@ -133,18 +133,20 @@ A credential moves through the following stages, depending on the action a user 
 
 ## Credential enrollment
 
-Credential enrollment is a one-time process where a user grants {{site.identity}} permission to act on their behalf with a third-party service. 
-During enrollment, Token Vault creates the credential for the first time.
+During enrollment, a user authorizes access to their account with a third-party service.
+For per-user OAuth credentials, your organization shares the provider configuration, but each user enrolls separately for each provider.
 
-When you configure a provider (for example, GitHub), Token Vault registers it as a service it knows how to talk to. It doesn't mean any user has actually authorized anything yet, since there are still no credentials to hand back for Token Vault. The enrollment process follows these steps:
+If you [set up Credential Manager](/identity/token-vault/#set-up-credential-manager), users can [connect their accounts](/how-to/manage-token-vault-connections/) before an agent calls a tool.
+If a user hasn't connected an account yet, the first request that needs its credential prompts the user to enroll.
 
-1. When a request comes in from the agent, {{site.ai_gateway}} returns an enrollment URL. The URL is valid for 10 minutes and opens the third-party service's OAuth consent screen. The screen lists exactly the scopes the provider requested (for example, `repo` on GitHub).
-1. When the user approves, the third-party service redirects back to the {{site.ai_gateway}}'s `/_vault/callback` endpoint and sends an authorization code. The `token-vault-callback-handler` policy serves this endpoint.
-1. Token Vault exchanges the authorization code for the third-party service's access token and refresh token. This exchange happens only between Token Vault and the third-party service, not through the agent.
-1. {{site.ai_gateway}} encrypts the token with your directory's public vault key. Token Vault stores the encrypted token for that user and provider.
-
-Enrollment happens once per user and per provider, not per organization.
-If a second user wants to use GitHub with an agent, they need to go through enrollment, and get their own credentials stored in Token Vault. What is shared across the organization is the provider configuration (Client ID, scopes, endpoints).
+1. The user clicks **Connect** in Credential Manager or opens the enrollment URL that {{site.ai_gateway}} returns to the agent.
+   The enrollment URL is valid for 10 minutes.
+1. If you enabled enrollment protection, only the user who requested the enrollment link can complete enrollment.
+1. The user reviews the requested permissions, such as `repo` on GitHub, and authorizes access.
+1. The provider redirects the user to the gateway's `/_vault/callback` endpoint with an authorization code.
+   The `token-vault-callback-handler` policy serves this endpoint.
+1. {{site.ai_gateway}} exchanges the code directly with the provider for an access token and, if available, a refresh token.
+1. {{site.ai_gateway}} encrypts the credential, and Token Vault stores it for that user and provider.
 
 For providers that support dynamic client registration (DCR), such as `atlassian-rovo`, you don't need to create an app in the provider's console: {{site.ai_gateway}} registers the OAuth client with the provider at first use.
 
