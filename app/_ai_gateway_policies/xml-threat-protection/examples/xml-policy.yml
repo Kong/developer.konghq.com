@@ -1,7 +1,7 @@
 description: Configure the XML Threat Protection policy to catch XML requests that exceed configured limits.
 
 extended_description: |
-  Configure the XML Threat Protection policy to catch XML requests that exceed configured limits.
+  Configure the XML Threat Protection policy to catch XML requests that exceed the limits you have defined.
   The policy rejects requests with a content type other than `application/xml`, unless you list the type in `config.allowed_content_types`.
 
 title: 'Limit XML complexity and attribute sizes'
