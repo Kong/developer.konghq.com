@@ -208,6 +208,8 @@ rows:
                   url: "/dev-portal/mcp-servers/"
                 - text: "Enable an MCP server for your {{site.dev_portal}}"
                   url: "/dev-portal/mcp-servers/#generate-an-mcp-server-from-dev-portal"
+                - text: Enable an AI agent for your {{site.dev_portal}}
+                  url: "/dev-portal/portal-agent/"
 
   - header:
       type: h2
