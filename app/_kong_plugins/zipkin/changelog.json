@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where each configuration change kept the memory of the old plugin configuration.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.8.0.0": [
     {
       "message": "remove redundant deprecation warnings",

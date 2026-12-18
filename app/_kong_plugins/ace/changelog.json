@@ -1,4 +1,28 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "The Kong Identity principal cache now revalidates each cached credential in the background during about the last quarter of its TTL. The cached value keeps serving while Kong Identity is briefly unavailable, and requests still fail closed once the TTL expires. A transient failure writes a short negative entry that paces the retries to one call to Kong Identity per key per interval. A definitive rejection clears the cached value and rejects requests for the server's negative TTL.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "When more than one rate-limiting plugin instance participates in a single request, a denial by any one instance now rolls back counters that other instances already incremented (subject to each instance's own `disable_penalty` setting), and `RateLimit-*`/`X-RateLimit-*` response headers reflect the most-restrictive instance. Single-instance deployments are unaffected.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where rate limiting failed after a Redis password rotation until Kong Gateway restarted.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.16.0.5": [
+    {
+      "message": "Fixed an issue where rate limiting failed after a Redis password rotation until Kong Gateway restarted.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.15.0.0": [
     {
       "message": "**ace** Added Kong Identity principal fetching after authentication, enabling consumer and consumer group mapping from the Konnect identity service.",

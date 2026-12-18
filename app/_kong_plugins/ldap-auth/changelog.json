@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed a cache key collision in the LDAP Authentication plugin.\nThe credential cache key did not include the TLS settings (`ldaps`,\n`start_tls`, `verify_ldap_host`). The cosocket connection pools are also\nseparated by the same settings, because a pooled TLS connection established\nwithout certificate verification could otherwise be reused by a verifying\ninstance, which skips the handshake and with it the certificate check.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.4": [
     {
       "message": "Fixed CVE-2026-128967 by separating the credential cache and connection pools by the TLS settings (`ldaps`, `start_tls`, `verify_ldap_host`), preventing cached credentials and pooled connections from being reused across plugin configurations with different TLS settings.",
