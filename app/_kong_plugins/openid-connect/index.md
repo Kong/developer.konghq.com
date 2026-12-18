@@ -607,8 +607,7 @@ Nonces stop a client from creating proofs in advance.
 To require a nonce in each DPoP proof, set [`config.dpop_use_nonce`](/plugins/openid-connect/reference/#schema--config-dpop-use-nonce) to `true`.
 
 When a proof doesn't contain a nonce, {{site.base_gateway}} rejects the request with a `401` response and `error="use_dpop_nonce"` in the `WWW-Authenticate` header.
-The `DPoP-Nonce` response header contains a new nonce.
-The client must send the request again with a new proof that contains this nonce.
+The client must send the request again with a new proof that contains the nonce from the `DPoP-Nonce` response header.
 Every `401` response for a failed DPoP check contains a new nonce in the `DPoP-Nonce` header.
 A nonce is valid for [`config.dpop_proof_lifetime`](/plugins/openid-connect/reference/#schema--config-dpop-proof-lifetime) seconds.
 When a nonce has less than 60 seconds left, a successful response also contains a new nonce.
