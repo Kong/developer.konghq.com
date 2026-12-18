@@ -320,7 +320,7 @@ body:
 {% endkonnect_api_request %}
 <!--vale on-->
 
-Save the CNAME values from the response, then use them in [Domain registrar configuration](#domain-registrar-configuration). After you create the DNS records, send a `GET` request to the [`/cloud-gateways/custom-domains/{customDomainId}/online-status` endpoint](/api/konnect/cloud-gateways/v2/#/operations/get-custom-domain-online-status) to check that {{site.konnect_short_name}} can verify them.
+Derive the CNAME values from the FQDN of your Serverless Gateway's proxy URL, or check them in the {{site.konnect_short_name}} UI.
 <!--vale off-->
 {% endnavtab %}
 {% endnavtabs %}
