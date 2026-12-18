@@ -200,7 +200,7 @@ An {{site.ai_gateway}} instance is its own top-level resource in {{site.konnect_
 
 ## Deployment topologies
 
-{{site.ai_gateway}} supports two deployment topologies:
+The following deployment topologies are available:
 
 {% table %}
 columns:
@@ -221,15 +221,20 @@ rows:
     cp: "Not used"
     dataplane: "Self-managed {{site.base_gateway}} 3.x"
     config: "`deck ai sync` or {{site.operator_product_name}}"
+  - topology: "[Dedicated Cloud](/dedicated-cloud-gateways/reference/#ai-gateway-2-0-on-dedicated-cloud-gateways)"
+    cp: "Managed by {{site.konnect_short_name}}"
+    dataplane: "Hosted by Kong in a network you configure"
+    config: "{{site.konnect_short_name}} UI or API"
+  - topology: "[Serverless](/serverless-gateways/reference/#serverless-ai-gateway)"
+    cp: "Managed by {{site.konnect_short_name}}"
+    dataplane: "Hosted by Kong, without a network to configure"
+    config: "{{site.konnect_short_name}} UI or API"
 {% endtable %}
 
-Most of this page describes the {{site.konnect_short_name}} hybrid topology.
 
 ### {{site.konnect_short_name}} hybrid
 
-In the {{site.konnect_short_name}} hybrid topology, configuration originates in the {{site.konnect_short_name}} control plane and is distributed to data plane nodes from there.
-
-Data plane nodes are stateless and run in your own infrastructure. Size the pool to your traffic and availability needs:
+In a hybrid deployment, data plane nodes are stateless and run in your own infrastructure. Size the pool to your traffic and availability needs:
 
 - **Single node**: one node per environment. Suitable for development, testing, or low-volume workloads.
 - **Multi-node pool**: multiple nodes behind a load balancer, all serving the same configuration. Nodes run active-active with no leader, so you scale out and handle failover by adding or removing nodes. Run pools across availability zones or regions for locality and resilience.
