@@ -102,7 +102,7 @@ rows:
               - title: Choose it when
                 key: when
             rows:
-              - tool: "[{{site.insomnia}}](/insomnia/)"
+              - tool: "API design software (like [{{site.insomnia}}](/insomnia/))"
                 stages: Design, test
                 use: Write the spec, lint it while you write, and write request tests. Git Sync stores all three in your repository.
                 when: You want designers to see rule violations before they open a pull request, or you want request tests next to the spec.
@@ -128,7 +128,7 @@ rows:
                 when: Your gateways run on Kubernetes and you already deliver Kubernetes resources from Git.
         - type: text
           config: |
-            You only choose between tools at a few points:
+            You only choose between alternative tools at a few points:
 
             * **Linting the spec in CI**: kongctl, decK, and Inso CLI can all lint a spec against the same ruleset. Use the one your pipeline already installs. See [Lint every spec against one ruleset](#lint-every-spec-against-one-ruleset).
             * **Deploying Gateway configuration**: Use decK, or let kongctl run decK if kongctl already manages your {{site.konnect_short_name}} resources. Use Terraform or {{site.operator_product_name}} instead if your organization already delivers infrastructure that way. See [Deploy and promote](#deploy-and-promote).
@@ -143,26 +143,43 @@ rows:
       text: Lint every spec against one ruleset
       description: |
         Your pipeline reads the spec file straight from Git, so teams can design in whatever tool they like: one team in {{site.insomnia}}, another in SwaggerHub or a text editor.
-        What keeps their specs consistent is a shared ruleset, a file of Spectral rules that encodes your API guidelines.
+        What keeps their specs consistent is a shared ruleset, a file of [Spectral](https://docs.stoplight.io/docs/spectral/e5b9616d6d50c-rulesets) rules that encodes your API guidelines.
     columns:
       - blocks:
         - type: text
           config: |
             kongctl, decK, and Inso CLI can all lint a spec file against that ruleset.
             Each one exits with a non-zero code when it finds an error, which means any of them can block a pull request.
-            kongctl and decK also let you choose the failing severity with `--fail-severity`:
-
-            ```bash
-            kongctl lint -f openapi.yaml -r ruleset.yaml --fail-severity error
-            deck file lint -s openapi.yaml --fail-severity error ruleset.yaml
-            inso lint spec ./openapi.yaml --ruleset ruleset.yaml
-            ```
-
             Pick one of them for CI, whichever your pipeline already installs for its other steps.
+        - type: tabs
+          tab_group: apiops-lint
+          config:
+            - title: kongctl
+              content: |
+                ```bash
+                kongctl lint -f openapi.yaml -r ruleset.yaml --fail-severity error
+                ```
 
-            Build your shared rules from the built-in functions, because neither kongctl nor {{site.insomnia}} supports custom functions in rulesets.
-            kongctl's Spectral support is also partial, so test the ruleset in every tool that runs it before teams depend on it.
-            If your designers work in {{site.insomnia}}, give it the same ruleset, and they'll see errors while they write the spec instead of after they open a pull request.
+                `--fail-severity` sets the lowest severity that fails the command.
+            - title: decK
+              content: |
+                ```bash
+                deck file lint -s openapi.yaml --fail-severity error ruleset.yaml
+                ```
+
+                `--fail-severity` sets the lowest severity that fails the command.
+            - title: Inso CLI
+              content: |
+                ```bash
+                inso lint spec ./openapi.yaml --ruleset ruleset.yaml
+                ```
+        - type: text
+          config: |
+            Limitations to consider:
+            * **Neither kongctl nor {{site.insomnia}} supports custom functions in rulesets:** Build your shared rules from the built-in functions.
+            * **kongctl's Spectral support is partial:** Test the ruleset in every tool that runs it before teams depend on it.
+            
+            If your designers work in {{site.insomnia}}, [give it the same ruleset](/how-to/add-custom-linting-rules/#upload-the-ruleset-file), and they'll see errors while they write the spec instead of after they open a pull request.
   - column_count: 3
     columns:
       - blocks:
@@ -199,7 +216,7 @@ rows:
 
   - header:
       type: h2
-      text: Decide where gateway policy lives
+      text: Decide where the gateway policy lives
       description: |
         A spec describes your API to the people who call it.
         {{site.base_gateway}} also needs the internal configuration, like the backend host and the plugins on each Route to implement authentication, rate limiting, logging, and so on.
@@ -213,7 +230,7 @@ rows:
                 key: criteria
               - title: Policy in the spec
                 key: spec
-              - title: Policy in decK files
+              - title: 'Policy in decK files {% include badge.html text="Recommended" css_class="ml-1" %}'
                 key: deck
             rows:
               - criteria: "**How it works**"
@@ -242,11 +259,9 @@ rows:
                   * A path prefix or a host for each team's Routes, with [`deck file namespace`](/deck/file/manipulation/namespace/).
         - type: text
           config: |
-            The openapi2kong docs recommend keeping plugins out of the spec, except for OpenID Connect scopes and request validation.
-            Put everything else in decK files.
-
-            If you use `deck file namespace` to keep teams' Routes from colliding, give each team its own path prefix, or its own host with `--host <team-host> --clear-hosts`.
-            Without `--clear-hosts`, `--host` adds to the hosts a Route already has, so two teams can still share a host.
+            The [openapi2kong docs](/deck/file/openapi2kong/#adding-plugins) recommend:
+            * Keeping plugins out of the spec and putting everything else in decK files.
+            * Using the spec only for OpenID Connect scopes and request validation.
   - columns:
       - blocks:
         - type: text
@@ -254,16 +269,17 @@ rows:
             ### Plugin conflicts between the spec and platform files
 
             {:.warning}
-            > `deck file add-plugins` does not replace a plugin that is already on an entity, and it does not warn you when it skips one.
-            > If a team's spec sets `rate-limiting` to 100 requests a minute and a platform file adds `rate-limiting` at 10, the spec's 100 wins.
+            > If a team's spec already sets a plugin, `deck file add-plugins` skips it, without telling you.
+            > For example, if a spec sets `rate-limiting` to 100 requests a minute and a platform file adds `rate-limiting` at 10, the Service is deployed with the spec's 100.
 
-            For any plugin the platform must control, set `overwrite: true` in the platform file.
-            The following file replaces the `rate-limiting` plugin on every Service, whatever the spec set there:
+            To make the platform's configuration win, set `overwrite: true` in the platform file.
+            Select Routes as well as Services, because a spec can also set the plugin on a single path or operation:
 
             ```yaml
             add-plugins:
               - selectors:
                   - $..services[*]
+                  - $..routes[*]
                 overwrite: true
                 plugins:
                   - name: rate-limiting
@@ -271,91 +287,53 @@ rows:
                       minute: 10
             ```
 
-            `overwrite: true` applies to the entities your selectors match.
-            A spec can also attach a plugin to a Route through a path-level or operation-level extension, and those Route plugins stay unless you select Routes too.
-            A Route-level plugin also [takes precedence](/gateway/entities/plugin/#plugin-precedence) over the same plugin on its Service, so the spec's Route limit wins at runtime.
-            For a plugin the platform must control, select Routes as well as Services, or add a lint rule that fails when a spec sets that plugin.
-
-            [`deck file merge`](/deck/file/merge/) won't catch conflicts like this either.
-            It concatenates top-level arrays and takes the last value for top-level scalars, but it doesn't check the schema or the relationships between entities.
-            Make [`deck file validate`](/deck/file/validate/) the last step before you deploy, because it runs offline and does check those relationships.
-            The following output is what it prints when a plugin points at a Route that doesn't exist, which is what happens when another team renames a Route your plugin depends on:
-
-            ```
-            Error: building state: route does-not-exist for plugin rate-limiting: entity not found
-            ```
-            {:.no-copy-code}
-
-            Offline validation needs a self-contained file.
-            A platform file that uses `default_lookup_tags` refers to entities in other teams' files, and `deck file validate` rejects it.
-            Validate that kind of file with [`deck gateway validate`](/deck/gateway/validate/) against the target control plane, in a job that has credentials.
-
-            For the whole sequence in order, from `openapi2kong` through `validate`, see the [decK APIOps pipeline](/deck/apiops/#kongair-s-approach-to-deploying-deck).
+            For the full sequence of decK commands, see the [decK APIOps pipeline](/deck/apiops/#kongair-s-approach-to-deploying-deck).
 
   - header:
       type: h2
       text: Share a gateway between teams
       description: |
-        `deck gateway sync` makes the gateway match its input file, and deletes anything the file doesn't contain.
-        With one file for the whole gateway, that's exactly what you want.
-        Once several teams deploy to the same control plane, though, either each team syncs only its own entities, or the platform team syncs one combined file.
+        When several teams deploy to the same control plane, they need to avoid two problems: one team's sync deleting another team's entities, and two teams' Routes matching the same requests.
     columns:
       - blocks:
         - type: text
           config: |
+            ### Keep teams from deleting each other's entities
+
             {:.warning}
-            > If a team runs `deck gateway sync` without select tags, decK deletes every entity the team's file does not contain, including other teams' Services and Routes.
+            > `deck gateway sync` deletes every entity that isn't in its input file.
+            > If a team syncs without select tags, decK deletes the other teams' Services and Routes.
+
+            Choose one of the following approaches:
         - type: tabs
           tab_group: apiops-teams
           config:
             - title: Each team syncs its own file
               content: |
-                Each team's file sets `_info.select_tags` and puts the same tag on every entity.
-                decK then reads and changes only the entities with that tag, so one team's sync can't touch another team's Routes.
-                Platform files get a tag of their own.
-                When a platform plugin needs to attach to a team's Service, the file uses `default_lookup_tags` to find it:
-
-                ```yaml
-                _format_version: "3.0"
-                _info:
-                  select_tags:
-                    - plugins-rate-limit
-                  default_lookup_tags:
-                    services:
-                      - team-a
-                plugins:
-                  - name: rate-limiting
-                    service: users
-                    config:
-                      minute: 10
-                ```
-
-                This file manages the plugin tagged `plugins-rate-limit`, and it looks up the `users` Service among the entities tagged `team-a`.
-
-                `deck file openapi2kong --select-tag team-a` puts the tag on every entity, but it doesn't add `_info.select_tags` to the file.
-                Add `_info.select_tags` to the generated file with `deck file patch` before you sync:
+                Give each team its own tag, such as `team-a`.
+                When a team generates and syncs its file with that tag, decK only creates, updates, or deletes entities tagged `team-a`, and leaves the other teams' entities alone:
 
                 ```bash
-                deck file patch -s kong.yaml -o kong-tagged.yaml \
-                  --selector '$' --value '_info:{"select_tags":["team-a"]}'
+                deck file openapi2kong --spec openapi.yaml --select-tag team-a -o kong.yaml
+                deck gateway sync kong.yaml --select-tag team-a
                 ```
 
-                decK manages only the entities that carry every select tag you list.
-                It also can't sync part of a single file.
-                Split your configuration into files along the same lines as your tags.
-                If kongctl runs decK for you, pass `--select-tag` in `_deck.flags` as well, because kongctl doesn't add it for you.
-                The [federated configuration example](/deck/apiops/federated-configuration/) walks through a full set of team and platform files.
+                For a full set of team and platform files, see [Federated configuration with decK](/deck/apiops/federated-configuration/).
             - title: The platform syncs one file
               content: |
                 The platform team merges every team's generated file into one and syncs it in a single step.
-                Teams still own their specs, but nothing reaches the gateway until the platform team has reviewed the combined result.
+                Nothing reaches the gateway until the platform team has reviewed the combined result.
 
-                The [{{site.konnect_short_name}} Reference Platform](/konnect-reference-platform/patterns/#keep-environments-on-one-default-branch) uses both models.
-                In development, each service syncs only its own tagged configuration, and in production the platform team reviews and syncs all the production decK files together, as one reconciliation unit.
+                The [{{site.konnect_short_name}} Reference Platform](/konnect-reference-platform/patterns/#keep-environments-on-one-default-branch) uses both approaches: each team syncs its own file in development, and the platform team syncs one file in production.
         - type: text
           config: |
-            Select tags limit what a sync changes, but they don't stop a pipeline from syncing a file with someone else's tag.
-            To control who can deploy where, give each pipeline an identity whose roles cover only its own control plane, using [teams and roles](/konnect-platform/teams-and-roles/) in {{site.konnect_short_name}} or [RBAC](/gateway/entities/rbac/) in {{site.base_gateway}}.
+            ### Avoid Route collisions
+
+            If two teams' specs both define `/orders`, {{site.base_gateway}} sends those requests to only one of the two Services.
+            Use [`deck file namespace`](/deck/file/manipulation/namespace/) to give each team's Routes a unique path prefix or host:
+
+            * `deck file namespace --path-prefix=/billing` turns `/orders` into `/billing/orders`. decK strips the prefix before the request reaches the backend.
+            * `deck file namespace --host billing.api.example.com --clear-hosts` makes the Routes match only that host. Without `--clear-hosts`, the Routes also keep any host they already had, and can still collide.
 
   - header:
       type: h2
