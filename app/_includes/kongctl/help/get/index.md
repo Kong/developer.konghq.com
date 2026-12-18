@@ -44,6 +44,7 @@ Available Commands:
   networks       List or get Konnect Cloud Gateway networks
   organization   Get current organization information
   pat            List or get Konnect personal access tokens
+  policies       Inspect Konnect access policies
   portal         List or get Konnect portals
   profile        Manage kongctl profiles
   regions        List available Konnect regions

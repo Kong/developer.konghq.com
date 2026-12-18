@@ -110,6 +110,12 @@ List or get {{site.konnect_short_name}} personal access tokens.
 
 {% include_cached /kongctl/help/get/konnect/pat.md %}
 
+### kongctl get konnect policies
+
+Inspect {{site.konnect_short_name}} access policies.
+
+{% include_cached /kongctl/help/get/konnect/policies.md %}
+
 ### kongctl get konnect portal
 
 List or get {{site.konnect_short_name}} portals.

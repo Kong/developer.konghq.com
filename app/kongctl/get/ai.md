@@ -17,6 +17,8 @@ breadcrumbs:
 related_resources:
   - text: kongctl get commands
     url: /kongctl/get/
+  - text: kongctl adopt ai
+    url: /kongctl/adopt/ai/
   - text: kongctl list ai
     url: /kongctl/list/ai/
 ---

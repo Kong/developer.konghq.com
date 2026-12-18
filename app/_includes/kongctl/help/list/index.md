@@ -32,6 +32,7 @@ Available Commands:
   identity       Manage Kong Identity resources
   konnect        Manage Konnect resources
   organization   Get current organization information
+  policies       Inspect Konnect access policies
   portal         List or get Konnect portals
   profile        Manage kongctl profiles
   themes         List available color themes
