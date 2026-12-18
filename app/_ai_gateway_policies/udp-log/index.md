@@ -104,7 +104,7 @@ Set [`enabled`](/ai-gateway/policies/udp-log/reference/#schema--config-log-sanit
 {{site.ai_gateway}} ignores the other `log_sanitization` settings while `enabled` is `false`.
 Redacted values appear as `********`.
 
-When you enable sanitization, {{site.ai_gateway}} also redacts API key headers such as `x-api-key`.
+When you enable sanitization, {{site.ai_gateway}} redacts Authorization, API key, and consumer identifier headers by default.
 {{site.ai_gateway}} leaves other headers, such as `Cookie`, unchanged.
 You can extend what {{site.ai_gateway}} redacts:
 
