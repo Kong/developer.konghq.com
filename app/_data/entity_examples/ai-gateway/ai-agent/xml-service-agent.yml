@@ -1,0 +1,12 @@
+display_name: XML Service Agent
+name: xml-service-agent
+type: http
+policies: []
+config:
+  url: https://xml-service.internal.kongair.com
+  route:
+    paths:
+      - /xml-service
+  logging:
+    payloads: false
+    max_payload_size: 1048576

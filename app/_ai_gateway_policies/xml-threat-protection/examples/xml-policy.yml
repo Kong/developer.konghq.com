@@ -1,0 +1,30 @@
+description: Configure the XML Threat Protection policy to catch XML requests that exceed configured limits.
+
+extended_description: |
+  Configure the XML Threat Protection policy to catch XML requests that exceed configured limits.
+  The policy rejects requests with a content type other than `application/xml`, unless you list the type in `config.allowed_content_types`.
+
+title: 'Limit XML complexity and attribute sizes'
+
+weight: 900
+
+name: xml-policy
+display_name: Limit XML complexity and attribute sizes
+type: xml-threat-protection
+
+scopes:
+  - ai-agent
+
+attach:
+  ai-agent: xml-service-agent
+
+config:
+  max_depth: 50
+  localname: 512
+  prefix: 512
+  namespaceuri: 1024
+
+tools:
+  - konnect-api
+  - terraform
+  - kongctl
