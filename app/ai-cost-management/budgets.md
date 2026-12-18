@@ -178,13 +178,13 @@ A scope allows at most 15 conditions in total, nested at most 4 groups deep.
 The `model` field holds the [model that {{site.ai_gateway}} routed the request to](/ai-cost-management/analytics-and-debugging/#routed-and-served-models), which can differ from the version that the provider reports.
 Use the model name set on the target, for example `gpt-4o-mini` instead of `gpt-4o-mini-2024-07-18`.
 
-Until December 17, 2026, `model` held the name that the provider reported.
-If you created a budget with a model filter or a per-model limit before then, check the following:
+`model` used to hold the name that the provider reported.
+If you created a budget with a model filter or a per-model limit before that changed, check the following:
 
 * **`eq` and `in` filters**: A filter on a provider-reported name misses new usage that was routed under another name. Use `in` with both names to count earlier and new usage.
 * **`neq` and `nin` filters**: A filter that excludes a provider-reported name no longer excludes new usage that was routed under another name. Use `nin` with both names.
 * **`contains` and `ocontains` filters**: A filter on part of a provider-reported name, such as its date, can stop matching.
-* **Individual limits split by model**: In the budget window that includes December 17, 2026, one model can have two derived budgets, one for each name. Each has its own limit.
+* **Individual limits split by model**: In the budget window that includes the change, one model can have two derived budgets, one for each name. Each has its own limit.
 
 ### Pooled and individual limits
 
