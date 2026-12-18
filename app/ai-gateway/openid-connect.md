@@ -1086,7 +1086,8 @@ When a nonce has less than 60 seconds left, a successful response also contains 
 It signs each nonce with the private key in [`config.client_jwk`](/plugins/openid-connect/reference/#schema--config-client-jwk), and accepts a nonce only if the same key verifies it.
 If `config.client_jwk` isn't set, {{site.ai_gateway}} uses a default key:
 * In traditional mode with a database, all nodes share the default key that is stored in the database.
-* In DB-less and hybrid mode, each node generates its own default key in memory when it starts.
+* In hybrid mode with a self-managed control plane, data plane nodes get the default key from the control plane, so they all share it.
+* In DB-less mode, each node generates its own default key in memory when it starts.
   A nonce from one node fails on all other nodes with `error="invalid_dpop_proof"`.
   All nonces from a node also become invalid when the node restarts.
 

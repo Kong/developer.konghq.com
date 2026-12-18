@@ -616,12 +616,13 @@ When a nonce has less than 60 seconds left, a successful response also contains 
 It signs each nonce with the private key in [`config.client_jwk`](/plugins/openid-connect/reference/#schema--config-client-jwk), and accepts a nonce only if the same key verifies it.
 If `config.client_jwk` isn't set, {{site.base_gateway}} uses a default key:
 * In traditional mode with a database, all nodes share the default key that is stored in the database.
-* In DB-less and hybrid mode, each node generates its own default key in memory when it starts.
+* In hybrid mode with a self-managed control plane, data plane nodes get the default key from the control plane, so they all share it.
+* In DB-less mode, each node generates its own default key in memory when it starts.
   A nonce from one node fails on all other nodes with `error="invalid_dpop_proof"`.
   All nonces from a node also become invalid when the node restarts.
 
 {:.warning}
-> If you enable `config.dpop_use_nonce` and run more than one data plane node in DB-less or hybrid mode, for example behind a load balancer or in {{site.konnect_short_name}}, set `config.client_jwk` to the same private JWK on every node.
+> If you enable `config.dpop_use_nonce` and run more than one data plane node in DB-less mode or in {{site.konnect_short_name}}, for example behind a load balancer, set `config.client_jwk` to the same private JWK on every node.
 > If you set more than one [`config.client_id`](/plugins/openid-connect/reference/#schema--config-client-id), set the same key at each position in `config.client_jwk`.
 > {{site.base_gateway}} uses the key at the same position as the `client_id` that it uses for the request.
 
