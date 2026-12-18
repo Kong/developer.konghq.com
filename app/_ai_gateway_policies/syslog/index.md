@@ -35,7 +35,7 @@ The Policy writes request and response logs for your [AI Models](/ai-gateway/ent
 You can also scope it to an [AI Consumer](/ai-gateway/entities/ai-consumer/) or [AI Consumer Group](/ai-gateway/entities/ai-consumer-group/) to log only their requests.
 
 {:.info}
-> **Note:** The Policy writes to the syslog daemon on the data plane host, so the daemon must be running there. Configure the daemon to accept messages at the severity that you set in [`config.log_level`](/ai-gateway/policies/syslog/reference/#schema--config-log-level).
+> **Note:** The syslog daemon must run on the data plane host and accept messages at the severity that you set in [`config.log_level`](/ai-gateway/policies/syslog/reference/#schema--config-log-level).
 
 ## Set the severity and facility
 
@@ -46,7 +46,7 @@ The Policy sets the severity of each log entry based on the response status code
 * [`config.server_errors_severity`](/ai-gateway/policies/syslog/reference/#schema--config-server-errors-severity) applies to `5xx` responses.
 
 [`config.log_level`](/ai-gateway/policies/syslog/reference/#schema--config-log-level) sets the least severe level that the Policy logs.
-For example, with `log_level` set to `warning`, the Policy doesn't log an entry assigned `info`, and it logs entries assigned `warning` or `err`.
+For example, when `log_level` is `warning`, the Policy logs entries with a severity of `warning` or more severe.
 
 [`config.facility`](/ai-gateway/policies/syslog/reference/#schema--config-facility) tags every entry with a syslog facility, so the daemon can route entries to different destinations.
 
@@ -60,9 +60,9 @@ For example, with `log_level` set to `warning`, the Policy doesn't log an entry 
 
 ## Log LLM payloads
 
-The Syslog Policy logs token usage, cost, and latency for each request.
-To also log the full request and response bodies, enable `config.logging.payloads` on the AI Model.
-See [Logging and observability](/ai-gateway/entities/ai-model/#logging-and-observability).
+For an AI Model, the Syslog Policy logs token usage, cost, and latency.
+To also log the full request and response bodies, enable `config.logging.payloads` on the AI Model or AI MCP Server.
+For AI Models, see [Logging and observability](/ai-gateway/entities/ai-model/#logging-and-observability).
 
 {:.warning}
 > **Important:** Request and response bodies can contain sensitive data. Enable payload logging together with [log redaction](#redact-sensitive-data).
@@ -72,7 +72,7 @@ See [Logging and observability](/ai-gateway/entities/ai-model/#logging-and-obser
 Use [`config.log_sanitization`](/ai-gateway/policies/syslog/reference/#schema--config-log-sanitization) to redact sensitive values from log entries.
 JSONPath expressions in `body_json_paths` apply to each payload separately, so `$.messages[*].content` redacts request messages and leaves the response untouched.
 
-Body redaction has an effect only when payload logging is enabled on the AI Model.
+Body redaction has an effect only when payload logging is enabled on the AI Model or AI MCP Server.
 
 For a configuration that redacts a header and matching values, see [Redact sensitive data](/ai-gateway/policies/syslog/examples/redact-sensitive-data/).
 
@@ -92,19 +92,17 @@ columns:
     key: entity
   - title: Log key
     key: key
-  - title: Contents
-    key: contents
 rows:
   - entity: AI Model
     key: "`ai.proxy`"
-    contents: "`usage`, `meta`, and `tried_targets`. Also `payload.request` and `payload.response` when payload logging is enabled on the AI Model."
   - entity: AI MCP Server
     key: "`ai.mcp`"
-    contents: "`rpc` (the method, ID, latency, and response body size of each JSON-RPC call), `mcp_server_id`, and `mcp_session_id`."
   - entity: AI Agent
     key: "`ai.a2a`"
-    contents: "`rpc` (the method, binding, ID, latency, and response body size of each JSON-RPC call) and `agent_id`."
 {% endtable %}
+
+For the fields in each object, see [{{site.ai_gateway}} logs](/ai-gateway/ai-logs/#ai-gateway-policy-logs).
+When payload logging is enabled on the AI Model, `ai.proxy` also contains `payload.request` and `payload.response`.
 
 Use these keys in `custom_fields_by_lua` with dotted syntax to remove or override a field.
 
@@ -119,19 +117,12 @@ The Lua code runs in the log phase, so only [PDK](/gateway/pdk/reference/) metho
 
 ## Scopes
 
-The Syslog AI Policy supports the following scopes:
-
-* [AI Model](/ai-gateway/entities/ai-model/)
-* [AI MCP Server](/ai-gateway/entities/ai-mcp-server/)
-* [AI Agent](/ai-gateway/entities/ai-agent/)
-* [AI Consumer](/ai-gateway/entities/ai-consumer/)
-* [AI Consumer Group](/ai-gateway/entities/ai-consumer-group/)
-* Global
-
 Use global scope to ship all {{site.ai_gateway}} traffic to syslog.
 The data plane logs every request that it processes, including requests to AI Models without an attached Policy, so expect a higher log volume.
-Attach the Policy to an AI Model, AI Agent, or AI MCP Server to log one entity, or to an AI Consumer or AI Consumer Group to log one caller.
+Attach the Policy to an AI Model, AI Agent, or AI MCP Server to log one entity.
+Attach it to an AI Consumer or AI Consumer Group to log one caller.
 The Consumer scopes only log requests that the data plane has authenticated as that caller.
-Only one Syslog Policy applies to a request. When you attach the Policy to an entity and also apply one globally, the Policy attached to the entity applies to that entity's requests.
+Only one Syslog Policy applies to a request.
+When you attach the Policy to an entity and also apply one globally, the Policy attached to the entity applies to that entity's requests.
 
 For details about how scopes work, see [AI Policy scopes](/ai-gateway/entities/ai-policy/#ai-policy-scopes).

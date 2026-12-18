@@ -3,7 +3,6 @@ description: 'Stop the Syslog Policy from logging LLM request bodies.'
 extended_description: |
   Stop the Syslog Policy from logging LLM request bodies.
   The Lua code in `custom_fields_by_lua` removes the `ai.proxy.payload.request` field from log entries, and the response body stays in the log.
-  This applies to requests to AI Models with payload logging enabled.
   Use this to log responses without logging the prompts behind them.
 
 title: Remove LLM request payloads from logs
