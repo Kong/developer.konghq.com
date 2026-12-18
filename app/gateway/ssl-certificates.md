@@ -198,7 +198,7 @@ If a Service or plugin has verification turned off while `tls_certificate_verify
 
 When certificate verification is enforced, a configuration with verification turned off has the following effects:
 
-* In traditional mode, existing Services and plugins still load, but the Admin API rejects updates to them until verification is turned on. {{site.base_gateway}} can fail to start if a `kong.conf` connection has verification turned off, for example `pg_ssl_verify = off`.
+* In traditional mode, existing Services and plugins still load, but the Admin API rejects updates to them until verification is turned on. {{site.base_gateway}} can fail to start if verification is turned off for a connection configured in `kong.conf`, for example `pg_ssl_verify = off`.
 * In DB-less mode, {{site.base_gateway}} fails to start if the declarative configuration contains a Service or plugin with verification turned off.
 * In hybrid mode, the data plane checks each configuration it receives against its own `tls_certificate_verify` setting. If the configuration has a Service or plugin with verification turned off, the data plane rejects it and logs an error.
 
