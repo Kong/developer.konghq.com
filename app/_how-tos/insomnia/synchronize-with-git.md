@@ -119,6 +119,9 @@ related_resources:
 If your Git repository already contains Insomnia content, you will be prompted to import the content to your project. You can also create the Git Sync project now and add a repository later. 
 
 {:.info}
+> {% new_in 13.6 %} If your Enterprise administrator made Git Sync projects discoverable, {{ site.insomnia }} can share your new project with the organization, and projects that other members shared appear greyed out in the sidebar. For more information, see [Discoverable Git Sync projects](/insomnia/storage/#discoverable-git-sync-projects).
+
+{:.info}
 > If the repository contains legacy Insomnia content prior to 11.0, Insomnia will convert this content to the new format introduced in newer versions.
 
 ## Commit and push the content to your repository
