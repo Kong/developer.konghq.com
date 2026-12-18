@@ -31,7 +31,7 @@ tools:
 tldr:
   q: How do I let only one group of {{site.identity}} principals call an AI Model?
   a: |
-    Put the principals in a {{site.identity}} group, then create an `allow` access rule (ACL) that anchors the group to the AI Model's upstream model name.
+    Put the principals in a {{site.identity}} group, then create an `allow` access rule (ACL) that anchors the group to the AI Model.
     Turn on the [Access Policy Engine](/ai-gateway/access-policy-engine/) for the control plane, and map the callers' credentials to {{site.identity}} principals with an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/#principal-mapping).
     Requests from principals in the group are proxied to the model. Requests from every other principal are rejected with a `403`.
 
