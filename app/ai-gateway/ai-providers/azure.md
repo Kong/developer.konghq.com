@@ -49,6 +49,8 @@ faqs:
 
 ## Configure {{ provider.name }}
 
+Microsoft offers Azure OpenAI models as part of Microsoft Foundry (formerly Azure AI Foundry), where you deploy and manage them. For the models available, see [Foundry Models sold by Azure](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure) in the Microsoft documentation.
+
 To use {{ provider.name }} with {{site.ai_gateway}}, configure a new [AI Model Provider](/ai-gateway/entities/ai-model-provider/). You can then access supported [AI Models](/ai-gateway/entities/ai-model/) from  {{ provider.name }}.
 
 Here's a minimal configuration for chat completions:
