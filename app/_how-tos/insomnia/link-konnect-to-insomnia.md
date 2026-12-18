@@ -55,9 +55,8 @@ tldr:
 
 1. In {{ site.insomnia }}, switch to the **Kong API Gateway** organization.
 1. In the sidebar, click **Configure**.
-1. Connect with one of the following methods:
-   * {% new_in 13.6 %} **Connect with OAuth**: Click **Sign in & Sync** and sign in to {{ site.konnect_short_name }} in your browser.
-   * **Connect with Kong API Gateway Personal Access Token**: In **Personal Access Token**, paste your {{ site.konnect_short_name }} PAT and click **Connect & Sync**.
+1. {% new_in 13.6 %} Connect with OAuth: Click **Sign in & Sync** and sign in to {{ site.konnect_short_name }} in your browser.
+  
 
 In your workspace, {{ site.insomnia }} now displays the {{ site.konnect_short_name }} tab. Open the tab and click **Sync**. After syncing, {{ site.insomnia }} displays your {{site.base_gateway}} Services under the {{ site.konnect_short_name }}.
 
