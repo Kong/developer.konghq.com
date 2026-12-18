@@ -67,10 +67,10 @@ We recommend setting each limit close to the largest legitimate payload your cli
 By default, the Policy rejects XML documents that contain a Document Type Definition (DTD).
 Set [`config.allow_dtd`](/ai-gateway/policies/xml-threat-protection/reference/#schema--config-allow-dtd) to `true` only when your clients need to send a DTD.
 
-If you allow a DTD, also set `config.entity`, `config.entityname`, and `config.entityproperty`.
+If you allow a DTD, also set [`config.entity`](/ai-gateway/policies/xml-threat-protection/reference/#schema--config-entity), [`config.entityname`](/ai-gateway/policies/xml-threat-protection/reference/#schema--config-entityname), and [`config.entityproperty`](/ai-gateway/policies/xml-threat-protection/reference/#schema--config-entityproperty).
 
 To protect against Billion Laughs attacks, which expand a small payload into a much larger one, set [`config.bla_threshold`](/ai-gateway/policies/xml-threat-protection/reference/#schema--config-bla-threshold) and [`config.bla_max_amplification`](/ai-gateway/policies/xml-threat-protection/reference/#schema--config-bla-max-amplification).
-The threshold must be greater than `1024`.
+The threshold must be at least `1024`.
 
 ## Scopes
 
