@@ -62,9 +62,9 @@ To update a custom template:
 
 Refer to the default template for an example.
 
-With an outdated template, gRPC services and routes with buffering turned off fail.
+If the template is outdated, gRPC services and routes with buffering turned off fail.
 Injected `proxy_buffering` and `proxy_request_buffering` values do not apply to proxied requests.
-Use the `response_buffering` and `request_buffering` route fields instead.
+Use the [`response_buffering`](/gateway/entities/route/#schema-route-response-buffering) and [`request_buffering`](/gateway/entities/route/#schema-route-request-buffering) route fields instead.
 
 #### Status codes for CONNECT requests
 
