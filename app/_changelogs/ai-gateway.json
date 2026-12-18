@@ -4439,5 +4439,34 @@
         "scope": "Core"
       }
     ]
+  },
+  "2.4.1": {
+    "kong-aigw": [
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where OpenAI Responses `web_search` usage undercounted multi-query tool calls.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**: Fixed an issue where Gemini and Vertex\nrejected a tool schema with a union type in its parameters. The gateway now\nconverts a type array to one type plus `nullable` or to an `anyOf` list, and\nconverts `anyOf` and `oneOf` to the Gemini forms. The gateway drops `allOf`.\nThe gateway also sends integer and number `enum` values as strings.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**: Fixed an issue where a plugin or custom policy with a `response` handler that runs after the AI plugins did not run on streamed requests. Kong now buffers the upstream response for these plugins.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-rate-limiting-advanced**: Fixed an issue where an upgrade from a version before 2.4.0 reset the usage of the policy counters. The plugin now adds the usage of the legacy counters to the new counter of each limit, also for the calendar windows that the legacy versions kept in UTC. With the `redis` and `cluster` strategies, a change to the order of the policies after the upgrade keeps each policy on its own legacy usage. A legacy counter held all limits of a policy with the same window size, so the plugin adds that mixed usage to each of these limits. Such a limit can be reached earlier than expected until the current window ends.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**opentelemetry**: Fixed an issue where AI metrics were not exported in Konnect mode when `ai-sanitizer`, `ai-request-transformer`, `ai-response-transformer`, or `ai-llm-as-judge` was enabled.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ]
   }
 }
