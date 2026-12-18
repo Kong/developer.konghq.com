@@ -314,10 +314,13 @@ From then on, the gateway's usage includes the OIDC groups of each request's bea
 
 Disabling blocking lifts every block on that gateway at once, and leaves the attribution plugin installed.
 
-To check whether a gateway has the current blocking rules, look at the badge next to **Budget blocking** in the gateway's row, or [get the gateway's enforcement plugin](/api/konnect/ai-cost-management/v1/#/operations/get-cost-enforcement-plugin) and read its `sync_status`:
-* `in_sync`: The gateway has the current rules.
-* `pending`: The gateway has earlier rules, and the next update brings the current ones.
+To check whether {{site.konnect_short_name}} holds the current blocking rules for a gateway, look at the badge next to **Budget blocking** in the gateway's row, or [get the gateway's enforcement plugin](/api/konnect/ai-cost-management/v1/#/operations/get-cost-enforcement-plugin) and read its `sync_status`:
+* `in_sync`: The gateway's configuration in {{site.konnect_short_name}} holds the current rules.
+* `pending`: The gateway's configuration holds earlier rules, and the next update brings the current ones.
 * `failing`: The last update failed, and `last_error` says why. The gateway gets no new rules until an update succeeds.
+
+The status describes the configuration in {{site.konnect_short_name}}, not each data plane.
+A data plane applies the rules after it receives the configuration, and a data plane earlier than {{site.ai_gateway}} 2.4 lets every request through even when the status is `in_sync`.
 
 To list every gateway with blocking enabled, use the [`/v1/ai-cost-management/enforcement-plugins` endpoint](/api/konnect/ai-cost-management/v1/#/operations/list-cost-enforcement-plugins).
 
