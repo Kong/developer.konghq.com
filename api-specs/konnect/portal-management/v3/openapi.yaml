@@ -1,13 +1,13 @@
 openapi: 3.0.3
 info:
   title: Portal Management V3
-  version: 3.23.2
+  version: 3.24.0
   description: The management API for Portals
   contact:
     name: Kong
     url: 'https://konghq.com'
-  x-oas-source: kong/platform-api@94a40a6faf77ed922cee31854e9fd64011357e2e
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/94a40a6faf77ed922cee31854e9fd64011357e2e'
+  x-oas-source: kong/platform-api@7404edc2fc211b209db83473463f55885b8cb14b
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/7404edc2fc211b209db83473463f55885b8cb14b'
 servers:
   - url: 'https://us.api.konghq.com/v3'
     description: United-States Production region
@@ -4477,6 +4477,8 @@ components:
     UpdateApplicationRequest:
       type: object
       properties:
+        labels:
+          $ref: '#/components/schemas/LabelsUpdate'
         owner:
           $ref: '#/components/schemas/ApplicationOwner'
       additionalProperties: false
@@ -4716,7 +4718,7 @@ components:
           type: string
           nullable: true
         labels:
-          $ref: '#/components/schemas/LabelsUpdate'
+          $ref: '#/components/schemas/Labels'
         client_id:
           description: The ID used to linked the portal application to an Identity Provider application.
           type: string
@@ -4797,7 +4799,7 @@ components:
           required:
             - id
         labels:
-          $ref: '#/components/schemas/LabelsUpdate'
+          $ref: '#/components/schemas/Labels'
         registration_count:
           description: The number of API registrations that are associated with the application. Registrations of any status are included in the count.
           type: number
@@ -6457,6 +6459,8 @@ components:
           $ref: '#/components/schemas/StringFieldFilter'
         team_id:
           $ref: '#/components/schemas/UuidFieldFilter'
+        labels:
+          $ref: '#/components/schemas/LabelsFieldFilter'
       title: Application Filter Parameters
     StringFieldEqualsFilter:
       description: Filters on the given string field value by exact match.
@@ -7806,6 +7810,17 @@ components:
           gt: '2022-03-30T07:20:50Z'
         datetime_field_6:
           gte: '2022-03-30T07:20:50Z'
+    LabelsFieldFilter:
+      allOf:
+        - title: LabelsFieldFilter
+          description: |
+            Filters on the resource's `labels` field. Filters must use dot-notation to identify
+            the label key that will be used to filter the results. For example:
+              - `filter[labels.owner]`
+              - `filter[labels.owner][neq]=kong`
+              - `filter[labels.env]=dev`
+              - `filter[labels.env][ocontains]=dev,test`
+        - $ref: '#/components/schemas/StringFieldFilter'
     AuthMethods:
       type: array
       items:
