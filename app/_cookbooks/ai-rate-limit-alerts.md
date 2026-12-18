@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - cost-optimization
   - observability
@@ -178,7 +178,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: ai-rate-limit-alerts-consumer
@@ -340,9 +342,6 @@ rm -f kong-recipe.yaml
 
 The script sends `hi` chat requests with `max_tokens=1` until the 50-token window is empty, and prints the remaining tokens from the rate limit headers of each response. After the `429`, it checks the webhook.site inbox for the alert, then sends one request with an invalid API key. In the output, look for the `[THRESHOLD]` line, the `[BLOCKED] 429` line, and the `[WEBHOOK]` line.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -449,8 +448,7 @@ def webhook_count(token: str) -> int:
 def make_client(api_key: str) -> OpenAI:
     return OpenAI(
         base_url=f"{PROXY_URL}/ai-rate-limit-alerts",
-        api_key="unused",
-        default_headers={"apikey": api_key},
+        api_key=api_key,
     )
 
 
@@ -516,7 +514,7 @@ def main() -> int:
 
     bad_key = "not-a-real-key"
     print(f"\n{BOLD('[REQUEST]')} invalid API key")
-    print(f"  Trying apikey={bad_key!r}")
+    print(f"  Trying api_key={bad_key!r}")
     try:
         chat(make_client(bad_key))
         print(f"  {RED('[ALLOWED]')} Kong accepted the invalid key")
@@ -572,7 +570,7 @@ Example output:
 [WEBHOOK] inbox grew 0 -> 1
 
 [REQUEST] invalid API key
-  Trying apikey='not-a-real-key'
+  Trying api_key='not-a-real-key'
   [BLOCKED] 401
 
 [OK] early alert fired before the 429
@@ -629,7 +627,7 @@ sequenceDiagram
     participant O as OpenAI
     participant W as Webhook
 
-    C->>K: POST /ai-rate-limit-alerts/chat/completions (apikey, model chat)
+    C->>K: POST /ai-rate-limit-alerts/chat/completions (Bearer AI Consumer key, model chat)
     activate K
     K->>K: Key Auth AI Auth Strategy identifies the AI Consumer (else 401)
     K->>K: AI Rate Limiting Advanced Policy checks the token window (else 429)
@@ -646,7 +644,7 @@ sequenceDiagram
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use, and the Post-Function Policy puts its name in the alert.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization: Bearer` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use, and the Post-Function Policy puts its name in the alert.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -657,10 +655,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix, which the OpenAI SDK adds to `api_key`. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the key before it forwards the request. OpenAI never sees the AI Consumer key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request, then the AI Model Provider sets its own credentials. OpenAI never sees the AI Consumer key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`, even for a demo value."
 {% endtable %}

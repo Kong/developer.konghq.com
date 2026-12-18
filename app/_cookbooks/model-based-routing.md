@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - llm
   - cost-optimization
@@ -184,7 +184,9 @@ ai_gateway_auth_strategies:
     type: key-auth
     config:
       key_names:
-        - apikey
+        - Authorization
+      header_auth_schemes:
+        - Bearer
       hide_credentials: false
 
 ai_gateway_consumers:
@@ -246,7 +248,7 @@ ai_gateway_policies:
         - name: EXTRACT_AUTH
           type: jq
           input: request.headers
-          jq: '{apikey: (.apikey // .Apikey // .APIKey)}'
+          jq: '{Authorization: (.authorization // .Authorization)}'
 
         - name: CALL_MODEL_SELECTOR
           type: call
@@ -469,9 +471,6 @@ rm -f kong-recipe.yaml
 
 The script sends a simple prompt and a complex prompt to `/chat`, then sends one request with an invalid API key. In the output, look for the upstream model on each `[ROUTED TO]` line and the `401` for the invalid key.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -521,11 +520,10 @@ RED   = lambda s: _c("31", s)
 
 
 def make_client(api_key: str) -> OpenAI:
-    """Construct an OpenAI client that sends the given API key in the apikey header."""
+    """Construct an OpenAI client that sends the given API key as a Bearer token."""
     return OpenAI(
         base_url=f"{PROXY_URL}/chat",
-        api_key="unused",  # required by the SDK; Kong reads the apikey header instead
-        default_headers={"apikey": api_key},
+        api_key=api_key,
     )
 
 
@@ -572,7 +570,7 @@ def main() -> None:
 
     section("3. Invalid API key. Kong rejects before any classification or upstream call")
     bad_key = "not-a-real-key"
-    print(f"\nTrying apikey={bad_key!r}")
+    print(f"\nTrying api_key={bad_key!r}")
     bad_client = make_client(bad_key)
     call(bad_client, "simple", SIMPLE_PROMPT)
 
@@ -619,7 +617,7 @@ Example output:
 3. Invalid API key. Kong rejects before any classification or upstream call
 ======================================================================
 
-Trying apikey='not-a-real-key'
+Trying api_key='not-a-real-key'
 
 [REQUEST] simple: "Hi there! What's 2 + 2?"
 [BLOCKED] 401 Error code: 401 - Unauthorized  (28ms)
@@ -666,9 +664,9 @@ sequenceDiagram
     participant T as Tier AI Model
     participant L as OpenAI or AWS Bedrock
 
-    C->>K: POST /chat (apikey, messages)
+    C->>K: POST /chat (Bearer AI Consumer key, messages)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the key (else 401)
     K->>S: Datakit call to /model-selection
     activate S
     S-->>K: fast or smart
@@ -690,7 +688,7 @@ Kong selects the AI Model for a request before any AI Policy runs, so a policy c
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. All four AI Models reference this AI Auth Strategy in `access.auth_strategies`, so the Datakit Policy forwards the client's key on each internal call.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization` header and matches it against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. All four AI Models reference this AI Auth Strategy in `access.auth_strategies`, so the Datakit Policy forwards the client's key on each internal call.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -701,10 +699,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: false`"
-    purpose: "Kong keeps the `apikey` header on the request, because the Datakit Policy reads it and forwards it on the internal calls. With `true`, Kong removes the key before the Datakit Policy runs, and the internal calls fail with `401`. The upstream providers also receive the `apikey` header, but each AI Model Provider replaces the `Authorization` header with its own credentials."
+    purpose: "Kong keeps the `Authorization` header on the request, because the Datakit Policy reads it and forwards it on the internal calls. With `true`, Kong removes the key before the Datakit Policy runs, and the internal calls fail with `401`. On the internal calls, each AI Model Provider replaces the `Authorization` header with its own credentials, so the upstream providers never see the AI Consumer key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`, even for a demo value."
 {% endtable %}
@@ -750,7 +750,7 @@ rows:
   - setting: "`CLASSIFIER_BODY`, `FAST_BODY`, `SMART_BODY`"
     purpose: "`jq` nodes that build each internal request body: the client's `messages` array and the alias of the AI Model to call (`classifier`, `fast`, or `smart`). A node's result is read by the node's name, for example `FAST_BODY`."
   - setting: "`EXTRACT_AUTH`"
-    purpose: "A `jq` node that copies the `apikey` header from the request headers, so the internal calls authenticate as the same AI Consumer."
+    purpose: "A `jq` node that copies the `Authorization` header, with its `Bearer ` prefix, from the request headers, so the internal calls authenticate as the same AI Consumer."
   - setting: "`CALL_MODEL_SELECTOR`"
     purpose: "A `call` node that sends `CLASSIFIER_BODY` and the key to `/model-selection/chat/completions`."
   - setting: "`EXTRACT_TIER`, `IS_SMART`"

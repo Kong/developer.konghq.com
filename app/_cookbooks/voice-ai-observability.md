@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - observability
   - llm
@@ -255,7 +255,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: voice-ai-observability-consumer
@@ -452,7 +454,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: voice-ai-observability-consumer
@@ -649,7 +653,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: voice-ai-observability-consumer
@@ -849,7 +855,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: voice-ai-observability-consumer
@@ -1047,7 +1055,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: voice-ai-observability-consumer
@@ -1248,7 +1258,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: voice-ai-observability-consumer
@@ -1406,9 +1418,6 @@ rm -f kong-recipe.yaml
 
 The script first sends one request with an invalid API key. It then synthesizes the audio of three questions directly with OpenAI, without Kong and without tracing, to stand in for a microphone. For each question, it opens a `voice-turn` span and runs the three hops through Kong. In the output, look for the `401` for the invalid key, the timing of each hop, and the trace ID and Session ID to open in Langfuse.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -1416,7 +1425,7 @@ cat <<'EOF' > demo.py
 """Voice AI pipeline observability demo for Kong AI Gateway.
 
 Shows four things:
-  1. A request with an invalid apikey gets 401 from Kong before any provider call.
+  1. A request with an invalid API key gets 401 from Kong before any provider call.
   2. Each conversational turn runs three hops through Kong: speech-to-text (STT),
      the LLM, and text-to-speech (TTS), each on its own AI Model.
   3. Each turn opens a `voice-turn` parent span. Each hop sends a W3C traceparent
@@ -1505,29 +1514,26 @@ HTTPXClientInstrumentor().instrument()
 
 
 # ---------------------------------------------------------------------------
-# Kong-pointed clients (key-auth via apikey header in default_headers)
+# Kong-pointed clients (key-auth via the SDK's Authorization: Bearer header)
 # ---------------------------------------------------------------------------
 #
-# The OpenAI SDK reserves api_key for the Authorization: Bearer header. Kong
-# replaces that header server-side with the real provider credential, so we
-# pass the recipe's key-auth credential through default_headers instead.
+# The OpenAI SDK sends api_key as Authorization: Bearer. Kong reads the
+# recipe's key-auth credential from it, then replaces the header with the
+# real provider credential.
 
 stt_client = OpenAI(
     base_url=f"{PROXY_URL}/voice-ai-observability/stt",
-    api_key="placeholder",
-    default_headers={"apikey": CONSUMER_API_KEY},
+    api_key=CONSUMER_API_KEY,
 )
 
 llm_client = OpenAI(
     base_url=f"{PROXY_URL}/voice-ai-observability/llm",
-    api_key="placeholder",
-    default_headers={"apikey": CONSUMER_API_KEY},
+    api_key=CONSUMER_API_KEY,
 )
 
 tts_client = OpenAI(
     base_url=f"{PROXY_URL}/voice-ai-observability/tts",
-    api_key="placeholder",
-    default_headers={"apikey": CONSUMER_API_KEY},
+    api_key=CONSUMER_API_KEY,
 )
 
 
@@ -1582,11 +1588,10 @@ def check_auth_boundary():
     pollute Langfuse with an unauthenticated outlier.
     """
     bad_key = "wrong-key"
-    print(f"  {DIM(f'Attempting request with apikey={bad_key!r}...')}")
+    print(f"  {DIM(f'Attempting request with api_key={bad_key!r}...')}")
     bad_client = OpenAI(
         base_url=f"{PROXY_URL}/voice-ai-observability/llm",
-        api_key="placeholder",
-        default_headers={"apikey": bad_key},
+        api_key=bad_key,
     )
     token = otel_context.attach(
         otel_context.set_value("suppress_instrumentation", True)
@@ -1788,7 +1793,7 @@ Chat Model:  gpt-4o
 Session ID:  voice-demo-7f3a2c1b9e8d
 
 Checking key-auth boundary...
-  Attempting request with apikey='wrong-key'...
+  Attempting request with api_key='wrong-key'...
   [AUTH] expected reject -> 401 Error code: 401 - Unauthorized
 
 Synthesizing question audio (out of band, not traced)...
@@ -1894,16 +1899,16 @@ sequenceDiagram
     participant P as Providers
     participant Lf as Langfuse
 
-    V->>K: POST /voice-ai-observability/stt (apikey, traceparent, audio)
+    V->>K: POST /voice-ai-observability/stt (Bearer AI Consumer key, traceparent, audio)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the key (else 401)
     K->>P: Transcription request to OpenAI whisper-1
     activate P
     P-->>K: Transcript
     deactivate P
     K-->>V: Transcript
     deactivate K
-    V->>K: POST /voice-ai-observability/llm (apikey, traceparent, messages)
+    V->>K: POST /voice-ai-observability/llm (Bearer AI Consumer key, traceparent, messages)
     activate K
     K->>P: Chat request in the LLM provider's native format
     activate P
@@ -1911,7 +1916,7 @@ sequenceDiagram
     deactivate P
     K-->>V: OpenAI-format response
     deactivate K
-    V->>K: POST /voice-ai-observability/tts (apikey, traceparent, text)
+    V->>K: POST /voice-ai-observability/tts (Bearer AI Consumer key, traceparent, text)
     activate K
     K->>P: Speech request to OpenAI tts-1
     activate P
@@ -1928,7 +1933,7 @@ The demo opens a `voice-turn` span before the first hop and sets `langfuse.sessi
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. All three AI Models reference this AI Auth Strategy in `access.auth_strategies`, so one key works for every hop.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. All three AI Models reference this AI Auth Strategy in `access.auth_strategies`, so one key works for every hop.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -1939,10 +1944,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix, which the OpenAI SDK adds to `api_key`. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the key before it forwards the request. The providers never see the AI Consumer key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request, and the AI Model Provider sets its own credentials, so the providers never see the AI Consumer key."
   - setting: "`name: voice-ai-observability-consumer` (AI Consumer)"
     purpose: "The identity of the voice agent. For several agents or tenants, create one AI Consumer for each."
   - setting: "`credentials[].api_key`"

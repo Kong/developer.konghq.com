@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - llm-routing
   - cost-optimization
@@ -165,7 +165,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: false
 ai_gateway_consumers:
 - ref: custom-llm-routing-consumer
@@ -202,7 +204,7 @@ ai_gateway_policies:
     - name: EXTRACT_AUTH
       type: jq
       input: request.headers
-      jq: '{apikey: (.apikey // .Apikey // .APIKey)}'
+      jq: '{Authorization: (.authorization // .Authorization)}'
     - name: ESTIMATE_TIER
       type: jq
       input: request.body
@@ -384,9 +386,6 @@ rm -f kong-recipe.yaml
 
 The script sends `hi` and a prompt of 400 characters, both with `model: auto`, then one request with an invalid API key. In the output, look for the `tier` and `upstream model` on each `[ROUTED TO]` line, and for the `[BLOCKED] 401` line.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -444,11 +443,10 @@ def RED(s: str) -> str:
 
 
 def make_client(api_key: str) -> OpenAI:
-    """Construct an OpenAI client that sends the given API key in the apikey header."""
+    """Construct an OpenAI client that sends the given API key as a Bearer token."""
     return OpenAI(
         base_url=f"{PROXY_URL}/custom-llm-routing",
-        api_key="unused",
-        default_headers={"apikey": api_key},
+        api_key=api_key,
     )
 
 
@@ -497,7 +495,7 @@ def call(client: OpenAI, label: str, content: str) -> None:
 def call_invalid_key() -> None:
     """Send one request with a key that no AI Consumer has."""
     bad_key = "not-a-real-key"
-    print(f"\nTrying apikey={bad_key!r}")
+    print(f"\nTrying api_key={bad_key!r}")
     try:
         send(make_client(bad_key), "hi")
     except APIStatusError as e:
@@ -569,7 +567,7 @@ Example output:
 3. Invalid API key. Kong rejects before any upstream call
 ======================================================================
 
-Trying apikey='not-a-real-key'
+Trying api_key='not-a-real-key'
 [BLOCKED] 401
 
 ======================================================================
@@ -611,13 +609,13 @@ sequenceDiagram
     participant T as Small or large AI Model
     participant O as OpenAI
 
-    C->>K: POST /custom-llm-routing (apikey, model auto)
+    C->>K: POST /custom-llm-routing (Bearer AI Consumer key, model auto)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the key (else 401)
     K->>K: Datakit Policy estimates tokens and picks small or large
     K->>T: Datakit call to /custom-llm-routing-small or /custom-llm-routing-large
     activate T
-    T->>T: Key Auth AI Auth Strategy validates the forwarded apikey (else 401)
+    T->>T: Key Auth AI Auth Strategy validates the forwarded key (else 401)
     T->>O: Request with the AI Model Provider's credentials
     activate O
     O-->>T: Completion
@@ -633,7 +631,7 @@ Kong selects the AI Model for a request before any AI Policy runs, so a policy t
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. All three AI Models reference this AI Auth Strategy in `access.auth_strategies`, so the Datakit Policy forwards the client's key on each internal call.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization` header and matches it against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. All three AI Models reference this AI Auth Strategy in `access.auth_strategies`, so the Datakit Policy forwards the client's key on each internal call.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -644,10 +642,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: false`"
-    purpose: "Kong keeps the `apikey` header on the request, because the Datakit Policy reads it and forwards it on the internal calls. With `true`, Kong removes the key before the Datakit Policy runs, and the internal calls fail with `401`. OpenAI also receives the `apikey` header, but the AI Model Provider replaces the `Authorization` header with its own credentials."
+    purpose: "Kong keeps the `Authorization` header on the request, because the Datakit Policy reads it and forwards it on the internal calls. With `true`, Kong removes the key before the Datakit Policy runs, and the internal calls fail with `401`. On the internal calls, the AI Model Provider replaces the `Authorization` header with its own credentials, so OpenAI never sees the AI Consumer key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`, even for a demo value."
 {% endtable %}
@@ -670,7 +670,7 @@ rows:
   - setting: "`EXTRACT_PROMPT`, `BODY_SMALL`, `BODY_LARGE`"
     purpose: "`jq` nodes that build each internal request body: the client's `messages` array and the name of the AI Model to call. The internal AI Models have no `config.route.model`, so each one accepts only its own name in `model`. The other fields of the client request, for example `temperature` or `max_tokens`, aren't forwarded."
   - setting: "`EXTRACT_AUTH`"
-    purpose: "A `jq` node that copies the `apikey` header from the request headers, so the internal calls authenticate as the same AI Consumer."
+    purpose: "A `jq` node that copies the `Authorization` header, with its `Bearer ` prefix, from the request headers, so the internal calls authenticate as the same AI Consumer."
   - setting: "`ESTIMATE_TIER`"
     purpose: "A `jq` node that counts the characters in each message's `content`: the string, or the `text` of each part when `content` is an array. It estimates tokens as `ceil(characters / 4)`, with a minimum of 1, and picks `large` at 80 estimated tokens or more. jq's [`length`](https://jqlang.org/manual/#length) counts Unicode code points, not bytes. The estimate isn't a tokenizer count. For exact counts, use a tokenizer such as OpenAI's [tiktoken](https://github.com/openai/tiktoken)."
   - setting: "`BUILD_DIAG_HEADERS`"

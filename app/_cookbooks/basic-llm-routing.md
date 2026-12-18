@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - llm
   - llm-routing
@@ -223,7 +223,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: basic-llm-routing-consumer
@@ -355,7 +357,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: basic-llm-routing-consumer
@@ -488,7 +492,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: basic-llm-routing-consumer
@@ -624,7 +630,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: basic-llm-routing-consumer
@@ -759,7 +767,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: basic-llm-routing-consumer
@@ -899,7 +909,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: basic-llm-routing-consumer
@@ -1003,9 +1015,6 @@ rm -f kong-recipe.yaml
 
 The script sends the same prompt with `model: fast` and with `model: smart`, then sends one request with an invalid API key. In the output, look for the upstream model on each `[ROUTED TO]` line and the `401` for the invalid key.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -1016,7 +1025,7 @@ Shows three things:
   1. Two requests with the same prompt and different model aliases (fast, smart)
      reach different upstream models. The X-Kong-LLM-Model response header names
      the upstream model.
-  2. Kong authenticates each request with the apikey header.
+  2. Kong authenticates each request with the API key in the Authorization header.
   3. A request with an invalid key gets 401 from Kong before any upstream call.
 
 Expected output: one [ROUTED TO] line for each alias, with a different upstream
@@ -1047,11 +1056,10 @@ RED   = lambda s: _c("31", s)
 
 
 def make_client(api_key: str) -> OpenAI:
-    """Construct an OpenAI client that sends the given API key in the apikey header."""
+    """Construct an OpenAI client that sends the given API key as a Bearer token."""
     return OpenAI(
         base_url=f"{PROXY_URL}/basic-llm-routing",
-        api_key="unused",  # required by the SDK; Kong reads the apikey header instead
-        default_headers={"apikey": api_key},
+        api_key=api_key,
     )
 
 
@@ -1094,7 +1102,7 @@ def main() -> None:
 
     section("2. Invalid API key. Kong rejects before reaching the upstream provider")
     bad_key = "not-a-real-key"
-    print(f"\nTrying apikey={bad_key!r}")
+    print(f"\nTrying api_key={bad_key!r}")
     bad_client = make_client(bad_key)
     call(bad_client, "fast")
 
@@ -1137,7 +1145,7 @@ Example output with the OpenAI tab's models:
 2. Invalid API key. Kong rejects before reaching the upstream provider
 ======================================================================
 
-Trying apikey='not-a-real-key'
+Trying api_key='not-a-real-key'
 
 [REQUEST] model='fast' prompt='What is the capital of France?'
 [BLOCKED] 401 Error code: 401 - Unauthorized  (30ms)
@@ -1182,9 +1190,9 @@ sequenceDiagram
     participant K as Kong AI Gateway
     participant L as LLM Provider
 
-    C->>K: POST /basic-llm-routing (apikey header, model fast or smart)
+    C->>K: POST /basic-llm-routing (Bearer AI Consumer key, model fast or smart)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the key (else 401)
     K->>K: Select the AI Model that matches the model alias
     K->>K: AI Model Provider adds provider credentials
     K->>L: Request in the provider's native format
@@ -1198,7 +1206,7 @@ sequenceDiagram
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. Both AI Models reference this AI Auth Strategy in `access.auth_strategies`, so one key works for both aliases.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization: Bearer` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. Both AI Models reference this AI Auth Strategy in `access.auth_strategies`, so one key works for both aliases.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -1209,10 +1217,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix, which the OpenAI SDK adds to `api_key`. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the key before it forwards the request. The provider never sees the AI Consumer key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request, then the AI Model Provider sets its own credentials. The provider never sees the AI Consumer key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`, even for a demo value."
 {% endtable %}
@@ -1292,7 +1302,7 @@ rows:
   - variation: "Swap models"
     how: "Change `CHAT_MODEL_1` or `CHAT_MODEL_2` and re-apply. Clients keep sending `fast` and `smart`. Keep each alias in the same model class, because a large change in model behavior affects every client of that alias."
   - variation: "Switch providers"
-    how: "Select a different provider tab in [Apply the Kong configuration](#apply-the-kong-configuration) and re-apply. Clients keep the same endpoint, `apikey` header, and aliases."
+    how: "Select a different provider tab in [Apply the Kong configuration](#apply-the-kong-configuration) and re-apply. Clients keep the same endpoint, API key, and aliases."
   - variation: "Allow anonymous requests"
     how: "Set `anonymous` on the Key Auth AI Auth Strategy to an AI Consumer ID. Kong then sends requests without a valid key through that AI Consumer, with its own restricted policies, instead of rejecting them with `401`. This suits public or free-tier endpoints. Run `kongctl explain ai_gateway_auth_strategies --extended` for all options."
   - variation: "Use a native provider format"
