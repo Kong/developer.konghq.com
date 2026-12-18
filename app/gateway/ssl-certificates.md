@@ -206,7 +206,7 @@ When certificate verification is enforced, a configuration with verification tur
 
 In hybrid mode, `tls_certificate_verify` doesn't affect the connection between the data plane and the control plane. The data plane always verifies the control plane's certificate. If a data plane needs to accept a configuration while you fix the affected Services and plugins, you can set `tls_certificate_verify = off` on that data plane. We recommend turning verification back on in each Service and plugin instead, so the data plane can keep enforcing it.
 
-Keep in mind that enabling certificate verification does not change how {{site.base_gateway}} validates certificates themselves. If you configure Services or system components (such as Postgres or Redis) with certificates that are invalid or self-signed without an appropriate trusted CA, {{site.base_gateway}} will be unable to establish those connections. This behavior is not new. However, enabling global enforcement may surface misconfigurations that were previously unnoticed.
+Keep in mind that enabling certificate verification does not change how {{site.base_gateway}} validates certificates themselves. If you configure Services or system components (for example, Postgres or Redis) with certificates that are invalid or self-signed without an appropriate trusted CA, {{site.base_gateway}} will be unable to establish those connections. This behavior is not new. However, enabling global enforcement may surface misconfigurations that were previously unnoticed.
 
 ## When certificates are loaded and reloaded
 
