@@ -31,7 +31,7 @@ tools:
 tldr:
   q: How do I let only one group of {{site.identity}} principals call an AI Model?
   a: |
-    Put the principals in a {{site.identity}} group, then create an `allow` access rule (ACL) that anchors the group to the AI Model's upstream model name.
+    Put the principals in a {{site.identity}} group, then create an `allow` access rule (ACL) that anchors the group to the AI Model.
     Turn on the [Access Policy Engine](/ai-gateway/access-policy-engine/) for the control plane, and map the callers' credentials to {{site.identity}} principals with an [AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/#principal-mapping).
     Requests from principals in the group are proxied to the model. Requests from every other principal are rejected with a `403`.
 
@@ -206,8 +206,7 @@ body:
 Create an access rule that allows the `employees` group to call `mistral-small-latest`.
 Access rules are called ACLs in the {{site.konnect_short_name}} API.
 
-The rule names the model that the provider serves, `mistral-small-latest`.
-You create the AI Model so that clients send that same name.
+The rule names the model that clients send, `mistral-small-latest`.
 
 The Access Policy Engine rejects every request unless an `allow` rule matches, so create the rule before you turn it on.
 
@@ -228,7 +227,7 @@ body:
   effect: allow
   resources:
     - type: Model
-      name: mistral-small-latest
+      model_id: mistral-small-latest
 extract_body:
   - name: 'id'
     variable: ACL_ID
@@ -305,9 +304,7 @@ body:
 ## Create an AI Model
 
 Create an [AI Model](/ai-gateway/entities/ai-model/) that uses the AI Auth Strategy to authenticate clients.
-Clients call the model as `mistral-small-latest`, and the target forwards the request to {{site.mistral}} under the same name.
-The Access Policy Engine requires the two names to match.
-If they differ, it can't tell which model a request serves, and it returns a `500` response.
+Clients call the model as `mistral-small-latest`, which is the name that the access rule matches.
 
 <!--vale off-->
 {% konnect_api_request %}
