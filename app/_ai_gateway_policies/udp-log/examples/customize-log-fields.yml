@@ -1,7 +1,9 @@
-description: Configure the UDP Log policy to remove a field from each log entry and add a field from a request header.
+description: Configure the UDP Log policy to drop the route field and add the team from a request header to each log entry, so your log collector can group entries by team and receive smaller datagrams.
 
 extended_description: |
-  Configure the UDP Log policy to remove the `route` field from each log entry and add a field from a request header.
+  Configure the UDP Log policy to drop the `route` field and add the team from a request header to each log entry, so your log collector can group entries by team and receive smaller datagrams.
+  The `route` field is an internal object that most log analysis doesn't need, and removing it shrinks each datagram.
+  The `team` field takes its value from the `x-team-id` request header, so you can filter and group entries by team without parsing request headers.
   Each key in `custom_fields_by_lua` is a field name, and each value is a Lua snippet that returns the field's value.
   A dot in a key creates a nested field.
   A backslash before the dot keeps it in a flat field name.
@@ -35,7 +37,7 @@ config:
   port: 9000
   custom_fields_by_lua:
     route: "return nil"
-    header: "return kong.request.get_header('h1')"
+    team: "return kong.request.get_header('x-team-id')"
 
 tools:
   - konnect-api
