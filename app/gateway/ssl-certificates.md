@@ -159,6 +159,8 @@ directives:
 
 [`tls_certificate_verify`](/gateway/configuration/#tls-certificate-verify) toggles enforcement of TLS server certificate verification. When it's enabled, Gateway Services and plugins can't override or disable certificate verification for upstream connections. It defaults to `on`.
 
+This feature is designed primarily for **highly federated environments**, where platform operators need to guarantee that all teams and users deploying configuration through {{site.base_gateway}} adhere to certificate-verification requirements.
+
 The following table shows where each verification setting is configured:
 
 <!--vale off-->
@@ -203,8 +205,6 @@ When certificate verification is enforced, a configuration with verification tur
 * In hybrid mode, the data plane checks each configuration it receives against its own `tls_certificate_verify` setting. If the configuration has a Service or plugin with verification turned off, the data plane rejects it and logs an error.
 
 In hybrid mode, `tls_certificate_verify` doesn't affect the connection between the data plane and the control plane. The data plane always verifies the control plane's certificate. If a data plane needs to accept a configuration while you fix the affected Services and plugins, you can set `tls_certificate_verify = off` on that data plane. We recommend turning verification back on in each Service and plugin instead, so the data plane can keep enforcing it.
-
-This feature is designed primarily for **highly federated environments**, where platform operators need to guarantee that all teams and users deploying configuration through {{site.base_gateway}} adhere to certificate-verification requirements.
 
 Keep in mind that enabling certificate verification does not change how {{site.base_gateway}} validates certificates themselves. If you configure Services or system components (such as Postgres or Redis) with certificates that are invalid or self-signed without an appropriate trusted CA, {{site.base_gateway}} will be unable to establish those connections. This behavior is not new. However, enabling global enforcement may surface misconfigurations that were previously unnoticed.
 
