@@ -89,7 +89,8 @@ For more information, see [Model cost management](/ai-gateway/model-cost-managem
 
 **AI Rate Limiting Advanced: Redis-backed calendar windows reset after upgrading to 2.4.0.**
 After upgrading from 2.3.2 to 2.4.0, some [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) policies that track a calendar-based window (for example, a monthly budget that resets on a fixed day) in Redis report 0% consumption, even though the window isn't due to reset.
-If you use a calendar-based window with Redis, record each consumer's budget consumption before you upgrade to 2.4.0, so you can restore it if the counter resets. 
+If you use a calendar-based window with Redis, record each consumer's budget consumption before you upgrade to 2.4.0, so you can restore it if the counter resets.
+The workaround is to upgrade to 2.4.1, which adds the usage of the legacy counters to the new counters when you upgrade.
 
 ### Deprecations in 2.4.0
 
