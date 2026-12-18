@@ -157,21 +157,56 @@ directives:
 
 ### Enforcing TLS verification globally {% new_in 3.14 %}
 
-By default, [`tls_certificate_verify`](/gateway/configuration/#tls_certificate_verify) is set to `true` to enforce global certificate verification when connecting to secure endpoints. 
-When this setting is enabled, configurations containing Services or plugins where `tls_verify` is set to `off` will fail to be inserted or updated. You will need to manually update each Service or plugin instance to resolve this error.
-
-{:.info}
-> In 3.13, `tls_certificate_verify` was set to `false` by default. If you are upgrading to 3.14, you may need to adjust your configuration. 
-See the [breakdown of each affected entity](/gateway/breaking-changes/#tls-certificate-verify-by-default) to learn more.
-
-When certificate verification is enforced:
-
-* **Traditional deployments** will fail to start if {{site.base_gateway}} detects insecure configurations. This happens when an upstream is configured to use a secure protocol (such as HTTPS) but certificate verification is disabled.
-* **Hybrid deployments** will fail to push such insecure configurations to Data Planes that start with this option enabled.
+[`tls_certificate_verify`](/gateway/configuration/#tls-certificate-verify) toggles enforcement of TLS server certificate verification. When it's enabled, Gateway Services and plugins can't override or disable certificate verification for upstream connections. It defaults to `on`.
 
 This feature is designed primarily for **highly federated environments**, where platform operators need to guarantee that all teams and users deploying configuration through {{site.base_gateway}} adhere to certificate-verification requirements.
 
-Keep in mind that enabling certificate verification does not change how {{site.base_gateway}} validates certificates themselves. If you configure Services or system components (such as Postgres or Redis) with certificates that are invalid or self-signed without an appropriate trusted CA, {{site.base_gateway}} will be unable to establish those connections. This behavior is not new. However, enabling global enforcement may surface misconfigurations that were previously unnoticed.
+The following table shows where each verification setting is configured:
+
+<!--vale off-->
+{% table %}
+columns:
+  - title: Setting
+    key: setting
+  - title: Where it's set
+    key: where
+  - title: What it controls
+    key: controls
+rows:
+  - setting: "`tls_certificate_verify`"
+    where: |
+      `kong.conf`, or the `KONG_TLS_CERTIFICATE_VERIFY` environment variable
+    controls: |
+      Enforces certificate verification across {{site.base_gateway}}. While it's `on`, the Service and plugin fields in this table can't be set to `false`.
+  - setting: "`tls_verify`"
+    where: |
+      [Gateway Service](/gateway/entities/service/)
+    controls: |
+      Verifies the upstream server's certificate for Services that use `https`, `tls`, `grpcs`, or `wss`.
+  - setting: |
+      A field in each plugin's configuration, for example `config.ssl_verify` in [OpenID Connect](/plugins/openid-connect/)
+    where: Plugin
+    controls: |
+      Verifies the certificate of the server the plugin connects to, such as an identity provider or Redis. Most plugins name this field `ssl_verify`, but some use `https_verify`, `verify_ldap_host`, or `ssl_validate_certificate`.
+{% endtable %}
+<!--vale on-->
+
+For every plugin field that `tls_certificate_verify` enforces, see [TLS certificate changes](/gateway/upgrade/lts-upgrade-310-314/#tls-certificate-changes) in the 3.10 to 3.14 upgrade guide.
+
+If a Service or plugin has verification turned off while `tls_certificate_verify` is on, {{site.base_gateway}} rejects it with an error like `global config option tls_certificate_verify is enabled, service-level TLS certificate verification cannot be disabled`. To fix it, set that Service's or plugin's verification field to `true`.
+
+{:.info}
+> In 3.13, `tls_certificate_verify` was `off` by default. If you're upgrading to 3.14, see the [breakdown of each affected entity](/gateway/breaking-changes/#tls-certificate-verify-by-default).
+
+When certificate verification is enforced, a configuration with verification turned off has the following effects:
+
+* In traditional mode, existing Services and plugins still load, but the Admin API rejects updates to them until verification is turned on. {{site.base_gateway}} can fail to start if verification is turned off for a connection configured in `kong.conf`, for example `pg_ssl_verify = off`.
+* In DB-less mode, {{site.base_gateway}} fails to start if the declarative configuration contains a Service or plugin with verification turned off.
+* In hybrid mode, the data plane checks each configuration it receives against its own `tls_certificate_verify` setting. If the configuration has a Service or plugin with verification turned off, the data plane rejects it and logs an error.
+
+In hybrid mode, `tls_certificate_verify` doesn't affect the connection between the data plane and the control plane. The data plane always verifies the control plane's certificate. If a data plane needs to accept a configuration while you fix the affected Services and plugins, you can set `tls_certificate_verify = off` on that data plane. We recommend turning verification back on in each Service and plugin instead, so the data plane can keep enforcing it.
+
+Keep in mind that enabling certificate verification does not change how {{site.base_gateway}} validates certificates themselves. If you configure Services or system components (for example, Postgres or Redis) with certificates that are invalid or self-signed without an appropriate trusted CA, {{site.base_gateway}} will be unable to establish those connections. This behavior is not new. However, enabling global enforcement may surface misconfigurations that were previously unnoticed.
 
 ## When certificates are loaded and reloaded
 
