@@ -611,7 +611,7 @@ The `DPoP-Nonce` response header contains a new nonce.
 The client must send the request again with a new proof that contains this nonce.
 Every `401` response for a failed DPoP check contains a new nonce in the `DPoP-Nonce` header.
 A nonce is valid for [`config.dpop_proof_lifetime`](/plugins/openid-connect/reference/#schema--config-dpop-proof-lifetime) seconds.
-When less than 60 seconds remain, a successful response also contains a new nonce.
+When a nonce has less than 60 seconds left, a successful response also contains a new nonce.
 
 {{site.base_gateway}} doesn't store nonces.
 It signs each nonce with the private key in [`config.client_jwk`](/plugins/openid-connect/reference/#schema--config-client-jwk), and accepts a nonce only if the same key verifies it.
@@ -622,9 +622,9 @@ If `config.client_jwk` isn't set, {{site.base_gateway}} uses a default key:
   All nonces from a node also become invalid when the node restarts.
 
 {:.warning}
-> If you enable `config.dpop_use_nonce` and run more than one DB-less or hybrid mode node, for example behind a load balancer or in {{site.konnect_short_name}}, set `config.client_jwk` to the same private JWK on every node.
+> If you enable `config.dpop_use_nonce` and run more than one data plane node in DB-less or hybrid mode, for example behind a load balancer or in {{site.konnect_short_name}}, set `config.client_jwk` to the same private JWK on every node.
 > If you set more than one [`config.client_id`](/plugins/openid-connect/reference/#schema--config-client-id), set the same key at each position in `config.client_jwk`.
-> {{site.base_gateway}} uses the key at the position of the client that it selects.
+> {{site.base_gateway}} uses the key at the same position as the `client_id` that it uses for the request.
 
 {{site.base_gateway}} also uses `config.client_jwk` for `private_key_jwt` client authentication, and you can use the same key for both purposes.
 If the plugin authenticates to the IdP with `private_key_jwt`, the IdP must have the public key.
