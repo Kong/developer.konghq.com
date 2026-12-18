@@ -29,13 +29,13 @@ faqs:
     a: No, configuration is handled automatically during the provisioning of the Serverless Gateway control plane.
   - q: Does Serverless Gateway support private networking?
     a: |
-        No, Serverless Gateways only support public networking. There are currently no capabilities for private networking between your data centers and hosted Kong data planes. For use cases where private networking is required, [Dedicated Cloud Gateways](/dedicated-cloud-gateways/) configured with AWS is a better choice.
+        No, Serverless Gateways only support public networking. There are no capabilities for private networking between your data centers and hosted Kong data planes. For use cases where private networking is required, [Dedicated Cloud Gateways](/dedicated-cloud-gateways/) configured with AWS is a better choice.
   - q: Does plugin functionality change with {{site.base_gateway}} Serverless Gateways?
     a: |
       * Any plugins that depend on a local agent will not work with Serverless Gateways.
       * Any plugins that depend on the Status API or on Admin API endpoints will not work with Serverless Gateways.
       * Any plugins or functionality that depend on AWS IAM AssumeRole will have to be configured differently. 
-  - q: My {{site.base_gateway}} serverless custom domain attachment failed, how do I troubleshoot it?
+  - q: My Serverless Gateway custom domain attachment failed, how do I troubleshoot it?
     a: |
       If your custom domain attachment fails, check if your domain has a Certificate Authority Authorization (CAA) record restricting certificate issuance. Serverless Gateways use Let's Encrypt CA to provision SSL/TLS certificates. If your CAA record doesn't include the required CA, certificate issuance will fail.
       You can resolve this issue by doing the following:
@@ -248,13 +248,18 @@ Create a hosted data plane by issuing a `PUT` request to the [Cloud Gateways API
 
 You can now proxy requests through your Serverless Gateway, and it will use the hosted data plane to process traffic.
 
-## How do I configure a custom domain for a {{site.base_gateway}} Serverless Gateway?
+## How do I configure a custom domain for a Serverless Gateway?
 
-{{site.konnect_short_name}} integrates domain name management and configuration with Serverless Gateways.
+This section applies to both Serverless {{site.base_gateway}} and Serverless {{site.ai_gateway}}. {{site.konnect_short_name}} integrates domain name management and configuration with Serverless Gateways, so the steps are the same for both.
 
 ### {{site.konnect_short_name}} configuration
 
-1. In {{site.konnect_short_name}}, navigate to **API Gateway** in the {{site.konnect_short_name}} sidebar.
+<!--vale off-->
+{% navtabs "serverless-custom-domain" %}
+{% navtab "{{site.base_gateway}} UI" %}
+<!--vale on-->
+1. In the {{site.konnect_short_name}} sidebar, click **API**.
+1. In the API sidebar, click **API Gateway**, then click **Control planes**.
 1. Click a control plane to open the **Overview** dashboard.
 1. Click **Connect**.
 1. In the **Connect** menu, save the URL from the **Public Edge DNS** field.
@@ -262,7 +267,44 @@ You can now proxy requests through your Serverless Gateway, and it will use the 
 1. Click **New Custom Domain**.
 1. Enter your domain name.
 
-    Save the value that appears under **CNAME**. 
+    Save the value that appears under **CNAME**.
+<!--vale off-->
+{% endnavtab %}
+{% navtab "{{site.ai_gateway}} UI" %}
+<!--vale on-->
+1. In the {{site.konnect_short_name}} sidebar, click **AI**.
+1. In the AI sidebar, click **Gateways**.
+1. Click your {{site.ai_gateway}} to open it.
+1. Click **Connect**.
+1. In the **Connect** menu, save the URL from the **Public Edge DNS** field.
+1. Navigate to **Custom Domains** in the sidebar.
+1. Click **New Custom Domain**.
+1. Enter your domain name.
+
+    Save the value that appears under **CNAME**.
+<!--vale off-->
+{% endnavtab %}
+{% navtab "API" %}
+<!--vale on-->
+Register the domain by sending a `POST` request to the [`/cloud-gateways/custom-domains` endpoint](/api/konnect/cloud-gateways/v2/#/operations/create-custom-domains). Set `control_plane_id` to the ID of your Serverless Gateway:
+<!--vale off-->
+{% konnect_api_request %}
+url: /v2/cloud-gateways/custom-domains
+method: POST
+region: us
+status_code: 201
+body:
+  control_plane_id: $CONTROL_PLANE_ID
+  control_plane_geo: us
+  domain: my.example.com
+  kind: serverless.v1
+{% endkonnect_api_request %}
+<!--vale on-->
+
+Save the CNAME values from the response, then use them in [Domain registrar configuration](#domain-registrar-configuration). After you create the DNS records, send a `GET` request to the [`/cloud-gateways/custom-domains/{customDomainId}/online-status` endpoint](/api/konnect/cloud-gateways/v2/#/operations/get-custom-domain-online-status) to check that {{site.konnect_short_name}} can verify them.
+<!--vale off-->
+{% endnavtab %}
+{% endnavtabs %}
 
 ### Domain registrar configuration
 
