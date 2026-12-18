@@ -1,0 +1,49 @@
+description: Configure the UDP Log policy to redact sensitive data from the request and response payloads in each log entry.
+
+extended_description: |
+  Configure the UDP Log policy to redact sensitive data from the request and response payloads in each log entry.
+  The `body_json_paths` setting redacts the content of every chat message, and `body_patterns` redacts every match of a regular expression.
+  Redacted values appear as `********`.
+  The policy applies these settings only when `enabled` is `true`.
+
+title: Redact sensitive data from logged payloads
+
+weight: 600
+
+min_version:
+  ai-gateway: '2.3'
+
+requirements:
+  - A UDP server that accepts datagrams from {{site.ai_gateway}}, such as a log collector.
+  - An existing [AI Model](/ai-gateway/entities/ai-model/) with payload logging enabled.
+
+variables:
+  udp_host:
+    description: The host name or IP address of the UDP server
+    value: $UDP_LOG_HOST
+
+name: udp-log-sanitize-payloads
+display_name: Redact sensitive data from logged payloads
+type: udp-log
+
+scopes:
+  - global
+  - ai-model
+
+attach:
+  ai-model: payload-logging-model
+
+config:
+  host: ${udp_host}
+  port: 9000
+  log_sanitization:
+    enabled: true
+    body_json_paths:
+      - "$.messages[*].content"
+    body_patterns:
+      - "SECRET-[0-9]+"
+
+tools:
+  - konnect-api
+  - terraform
+  - kongctl
