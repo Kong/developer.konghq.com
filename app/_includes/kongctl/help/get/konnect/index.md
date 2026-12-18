@@ -26,6 +26,7 @@ Available Commands:
   mesh           Manage Kong Mesh control plane resources
   organization   Get current organization information
   pat            List or get Konnect personal access tokens
+  policies       Inspect Konnect access policies
   portal         List or get Konnect portals
   regions        List available Konnect regions
   spat           List or get Konnect system account access tokens

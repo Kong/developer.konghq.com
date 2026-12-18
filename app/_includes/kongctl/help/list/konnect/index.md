@@ -22,6 +22,7 @@ Available Commands:
   gateway        Manage Konnect Kong Gateway resources
   identity       Manage Kong Identity resources
   organization   Get current organization information
+  policies       Inspect Konnect access policies
   portal         List or get Konnect portals
 
 

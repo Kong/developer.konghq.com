@@ -16,14 +16,20 @@ Examples:
   kongctl adopt dcr-provider my-dcr-provider --namespace team-alpha
   # Adopt an AI Gateway by display name
   kongctl adopt ai-gateway my-ai-gateway --namespace team-alpha
+  # Adopt an AI Cost Management budget and its notification rule
+  kongctl adopt ai cost-management budget "Monthly AI spend" --namespace finance
+  # Adopt an AI Cost Management notification channel
+  kongctl adopt ai cost-management notification-channel "Cost alerts" --namespace finance
   # Adopt an API explicitly via the konnect product
   kongctl adopt konnect api my-api --namespace team-alpha
 
 Available Commands:
+  ai            Adopt existing Konnect AI resources into namespace management
   ai-gateway    Adopt an existing Konnect AI Gateway into namespace management
   analytics     Adopt Konnect Analytics resources into namespace management
   api           Adopt an existing Konnect API into namespace management
   auth-strategy Adopt an existing Konnect auth strategy into namespace management
+  cloud-gateway Adopt an existing hosted AI Gateway configuration
   control-plane Adopt an existing Konnect control plane into namespace management
   dcr-provider  Adopt an existing Konnect DCR provider into namespace management
   event-gateway Adopt an existing Konnect Event Gateway Control Plane into namespace management
