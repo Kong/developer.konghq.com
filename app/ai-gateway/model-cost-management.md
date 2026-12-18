@@ -29,6 +29,8 @@ related_resources:
     url: /ai-gateway/
   - text: AI Model entity
     url: /ai-gateway/entities/ai-model/
+  - text: Sessions in {{site.konnect_short_name}}
+    url: /ai-management/conversation-capture/
   - text: AI Rate Limiting Advanced policy
     url: /ai-gateway/policies/ai-rate-limiting-advanced/
   - text: Price catalog and overrides
@@ -63,6 +65,12 @@ rows:
   - dimension: "Service tier"
     description: |
       Multiplies input and output rates together. A priority or fast tier raises the rate for lower latency; a flex tier lowers it. Because cache is priced from base input, the multiplier flows through to cache as well.
+  - dimension: "Region"
+    description: |
+      Multiplies input and output rates by a factor for the region that served the request. Available only for requests priced from the [price catalog](/ai-cost-management/price-catalog/#regional-pricing).
+  - dimension: "Batch API"
+    description: |
+      Prices each line of a downloaded batch output file at the batch rate, in place of the service tier. The batch factor is available only for requests priced from the [price catalog](/ai-cost-management/price-catalog/#batch-api-pricing).
 {% endtable %}
 <!--vale on-->
 
@@ -236,6 +244,8 @@ The calculation proceeds in four steps:
 {:.success}
 > Per-token rates are expressed per one million tokens, so the final figure divides accordingly. The result is the cost of the request.
 
+When a client downloads a batch output file, {{site.ai_gateway}} prices each line of the file with the same calculation, except for the service-tier multiplier: each line applies `context_window_factor` to its own input tokens and skips `service_tier_factor`. Target cost fields have no batch rate, so to bill batch usage at a discount, price the target from the [price catalog](/ai-cost-management/price-catalog/#batch-api-pricing) instead.
+
 ## Relationship to AI Rate Limiting Advanced
 
 When a target has cost fields, {{site.ai_gateway}} prices a request entirely within the [AI Model entity](/ai-gateway/entities/ai-model/): every field in [Model cost configuration](#model-cost-configuration) lives on a [target](/ai-gateway/entities/ai-model/#targets), not on any policy. [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) doesn't define any pricing fields of its own. It consumes the cost figure the AI Model already calculated for the request, and enforces a limit against it when a limit's strategy is set to `cost`.
@@ -256,3 +266,9 @@ rows:
 <!--vale on-->
 
 This split means changing a model's pricing (for example, updating `input_cost` after a provider rate change) never requires touching the AI Rate Limiting Advanced configuration, and changing a rate limit never requires touching the AI Model. The cost figure produced by the calculation in this page is reported by {{site.ai_gateway}} regardless of whether any rate-limiting policy is attached.
+
+## Investigate cost drivers
+
+The cost figure shows how much a model, consumer, or request cost.
+When spend rises unexpectedly, and your data planes connect to {{site.konnect_short_name}}, turn on [session capture](/ai-management/conversation-capture/) for the affected traffic.
+Captured prompts and responses show what is behind the cost, such as unusually long prompts or repeated retries.

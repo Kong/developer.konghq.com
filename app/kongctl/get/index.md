@@ -86,6 +86,9 @@ rows:
       [kongctl get pat](/kongctl/get/pat/)
     description: "Get {{site.konnect_short_name}} personal access tokens."
   - command: |
+      [kongctl get policies](/kongctl/get/policies/)
+    description: "Inspect {{site.konnect_short_name}} access policies."
+  - command: |
       [kongctl get portal](/kongctl/get/portal/)
     description: "Get Portal configuration."
   - command: |

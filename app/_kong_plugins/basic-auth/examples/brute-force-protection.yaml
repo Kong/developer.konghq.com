@@ -23,8 +23,6 @@ config:
 variables:
   redis_host:
     value: $REDIS_HOST
-  redis_password:
-    value: $REDIS_PASSWORD
 
 tools:
   - deck

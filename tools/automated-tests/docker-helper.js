@@ -1,11 +1,13 @@
 import debug from "debug";
 
 import {
-  parseExportAssignments,
+  parseAssignments,
   buildPersistCommand,
   base64EnvLine,
+  SUBSTITUTION,
 } from "./instructions/export-assignment.js";
 import { resolveEnvVars } from "./instructions/env-vars.js";
+import { skipEnvVariables } from "./instructions/skip-env-variables.js";
 import { withTimeout } from "./instructions/command-timeout.js";
 
 const debugCmd = debug("debug:request");
@@ -161,22 +163,39 @@ export async function executeCommand(container, cmd, displayCmd = cmd, timeoutMs
 // side of a pipeline fails the whole step instead of being masked by the
 // last command's exit code. Failures still report the original doc command,
 // not the guarded script. Commands that assign a variable from a command
-// substitution run in the throwaway exec, so the variable would evaporate
-// before the next step reads it. Wrap those so the value is persisted to
-// /env-vars.sh; the persistence contract lives in
+// substitution or from a plain literal run in the throwaway exec, so the
+// variable would evaporate before the next step reads it. Wrap those so the
+// value is persisted to /env-vars.sh; the persistence contract lives in
 // instructions/export-assignment.js (the guard line never matches the
 // assignment regex, so a failing assignment exits before anything is
-// persisted and its exit code propagates). Infra commands (runtime
-// setup/reset/cleanup, tests.yaml before/after) keep calling executeCommand
-// directly, so their behavior is unchanged.
-export async function executeDocCommand(container, cmd, exec = executeCommand) {
+// persisted and its exit code propagates). Detection reads the unguarded
+// command, because a literal assignment is only recognised on the first
+// line. A name the harness supplies itself is never persisted: executing a
+// doc block that exports a placeholder must not overwrite the real value.
+// Infra commands (runtime setup/reset/cleanup, tests.yaml before/after) keep
+// calling executeCommand directly, so their behavior is unchanged.
+export async function executeDocCommand(
+  container,
+  cmd,
+  {
+    exec = executeCommand,
+    skip = skipEnvVariables(),
+    requireNonEmpty = false,
+  } = {},
+) {
+  const assignments = parseAssignments(cmd).filter(({ name }) => !skip.has(name));
+  const names = assignments.map(({ name }) => name);
   const guarded = `set -eo pipefail\n${cmd}`;
-  const names = parseExportAssignments(guarded);
   if (names.length === 0) {
     return exec(container, guarded, cmd);
   }
+  const nonEmpty = requireNonEmpty
+    ? assignments
+        .filter(({ shape }) => shape === SUBSTITUTION)
+        .map(({ name }) => name)
+    : [];
   // Report failures against the original doc command, not the wrapped script.
-  return exec(container, buildPersistCommand(guarded, names), cmd);
+  return exec(container, buildPersistCommand(guarded, names, nonEmpty), cmd);
 }
 
 export async function stopContainer(container) {
@@ -255,6 +274,24 @@ export async function setEnvVariable(container, name, value) {
     });
   });
   return;
+}
+
+export async function truncateEnvVariables(container) {
+  const truncate = await container.exec({
+    Cmd: ["bash", "-c", ": > /env-vars.sh"],
+    AttachStdout: true,
+    AttachStderr: true,
+  });
+
+  await new Promise((resolve, reject) => {
+    truncate.start((err, stream) => {
+      if (err) return reject(err);
+      container.modem.demuxStream(stream, process.stdout, process.stderr);
+      stream.on("end", resolve);
+      stream.on("error", reject);
+      stream.resume();
+    });
+  });
 }
 
 // Marker separating the resolved environment from the raw /env-vars.sh content

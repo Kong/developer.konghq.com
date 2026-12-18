@@ -67,6 +67,7 @@ spec:
         http:
           requestTimeout: 30s' | kubectl apply -f -
 ```
+{: data-test-step="block" }
 
 
 ## Name destinations with MeshService
@@ -104,13 +105,20 @@ A producer policy reaches every caller of that destination, in any namespace.
              retryOn:
                - 5xx' | kubectl apply -f -
    ```
+   {: data-test-step="block" }
 
 1. Check that the control plane gave the policy the `producer` role:
 
-   ```sh
-   kubectl get meshretry check-in-api-retry -n kong-air-production \
-     -o jsonpath='{.metadata.labels.kuma\.io/policy-role}{"\n"}'
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl get meshretry check-in-api-retry -n kong-air-production \
+       -o jsonpath='{.metadata.labels.kuma\.io/policy-role}{"\n"}'
+   expected:
+     return_code: 0
+     message: producer
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
 1. Get the name of the policy on the global control plane.
    When the zone syncs a policy to the global control plane, the global control plane adds a hash suffix to its name:
@@ -121,14 +129,21 @@ A producer policy reaches every caller of that destination, in any namespace.
      --pat "$KONNECT_TOKEN" -r \
      --jq '.items[] | select(.name | startswith("check-in-api-retry")) | .name')
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Inspect the policy to see which proxies it reaches:
 
-   ```sh
-   kongctl inspect mesh meshretry "$RETRY_NAME" \
-     --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
-     --pat "$KONNECT_TOKEN" --mesh kong-air-mesh
-   ```
+   {% validation custom-command %}
+   command: |
+     kongctl inspect mesh meshretry "$RETRY_NAME" \
+       --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
+       --pat "$KONNECT_TOKEN" --mesh kong-air-mesh
+   expected:
+     return_code: 0
+     message: passenger-portal-v2
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The policy reaches every proxy that can call `check-in-api`, including the zone ingress and zone egress of `kong-air-mesh`.
    On each of these proxies, the retries apply only to requests sent to `check-in-api`:
@@ -159,6 +174,7 @@ Use [kongctl](/kongctl/) to ask the control plane instead.
      --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
      --pat "$KONNECT_TOKEN"
    ```
+   {: data-test-step="block" }
 
    Each Kong Air workload has its own `app` and `version` labels, and the control plane adds the `kuma.io/` labels.
    The command lists every proxy in the mesh, including the zone ingress and zone egress.
@@ -185,6 +201,7 @@ Use [kongctl](/kongctl/) to ask the control plane instead.
            http:
              requestTimeout: 5s' | kubectl apply -f -
    ```
+   {: data-test-step="block" }
 
 1. Get the names of both timeout policies on the global control plane:
 
@@ -198,14 +215,21 @@ Use [kongctl](/kongctl/) to ask the control plane instead.
      --pat "$KONNECT_TOKEN" -r \
      --jq '.items[] | select(.name | startswith("flight-control-timeout")) | .name')
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Inspect the zone-wide policy to see which proxies it selected:
 
-   ```sh
-   kongctl inspect mesh meshtimeout "$BASELINE_NAME" \
-     --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
-     --pat "$KONNECT_TOKEN" --mesh kong-air-mesh
-   ```
+   {% validation custom-command %}
+   command: |
+     kongctl inspect mesh meshtimeout "$BASELINE_NAME" \
+       --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
+       --pat "$KONNECT_TOKEN" --mesh kong-air-mesh
+   expected:
+     return_code: 0
+     message: passenger-portal-v2
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The zone-wide policy selected every proxy in `zone1`.
    A policy in the system namespace gets the `system` role, which reaches every proxy in the zone.
@@ -223,11 +247,17 @@ Use [kongctl](/kongctl/) to ask the control plane instead.
 
 1. Inspect the workload-scoped policy:
 
-   ```sh
-   kongctl inspect mesh meshtimeout "$FLIGHT_CONTROL_TIMEOUT_NAME" \
-     --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
-     --pat "$KONNECT_TOKEN" --mesh kong-air-mesh
-   ```
+   {% validation custom-command %}
+   command: |
+     kongctl inspect mesh meshtimeout "$FLIGHT_CONTROL_TIMEOUT_NAME" \
+       --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
+       --pat "$KONNECT_TOKEN" --mesh kong-air-mesh
+   expected:
+     return_code: 0
+     message: flight-control
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The workload-scoped policy selected only the proxy with a matching `app` label:
 

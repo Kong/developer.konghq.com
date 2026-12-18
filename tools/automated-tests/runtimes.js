@@ -1,7 +1,7 @@
 import debug from "debug";
 import fs from "fs/promises";
 import { load } from "js-yaml";
-import { executeCommand, fetchImage, setEnvVariable } from "./docker-helper.js";
+import { executeCommand, fetchImage, setEnvVariable, truncateEnvVariables } from "./docker-helper.js";
 import path from "path";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
@@ -16,6 +16,43 @@ const PASSTHROUGH_VARIABLES = [
   "KONNECT_EVENT_GATEWAY_MIN_VERSION",
   "KONNECT_AI_GATEWAY_MIN_VERSION",
 ];
+
+function testsVariables(runtimeConfig) {
+  return Object.entries(process.env)
+    .filter(([key]) => key.startsWith("TESTS_"))
+    .map(([key, value]) => [key.replace("TESTS_", ""), value])
+    .filter(
+      ([variable]) =>
+        runtimeConfig.deploymentModel === "konnect" || variable !== "KONNECT_TOKEN"
+    );
+}
+
+export function containerOnlyVariables(runtimeConfig) {
+  const names = new Set();
+  for (const [variable] of testsVariables(runtimeConfig)) {
+    names.add(variable);
+    names.add(`DECK_${variable}`);
+  }
+  return names;
+}
+
+const ENV_FILE_EXCLUDED = ["KONG_LICENSE_DATA", "KONG_EVENT_GATEWAY_LICENSE"];
+
+export function persistsToEnvFile(name, containerOnly) {
+  return !ENV_FILE_EXCLUDED.includes(name) && !containerOnly.has(name);
+}
+
+export function eventGatewayLicenseEnvironment(runtimeConfig) {
+  const { deploymentModel, product } = runtimeConfig;
+  if (product !== "operator" || !licenseRequired(deploymentModel)) {
+    return {};
+  }
+  const license = process.env.KONG_EVENT_GATEWAY_LICENSE;
+  if (!license) {
+    return {};
+  }
+  return { KONG_EVENT_GATEWAY_LICENSE: license };
+}
 
 async function konnectRegion() {
   const filePath = path.resolve(__dirname, "../../app/_data/konnect_api_request.yml");
@@ -84,17 +121,10 @@ export async function runtimeEnvironment(runtimeConfig) {
     }
   }
 
-  Object.entries(process.env)
-    .filter(([key]) => key.startsWith("TESTS"))
-    .forEach(([key, value]) => {
-      const variable = key.replace("TESTS_", "");
-
-      if (runtimeConfig.deploymentModel !== "konnect" && variable === "KONNECT_TOKEN") {
-        return;
-      }
-      environment[`DECK_${variable}`] = value;
-      environment[variable] = value;
-    });
+  for (const [variable, value] of testsVariables(runtimeConfig)) {
+    environment[`DECK_${variable}`] = value;
+    environment[variable] = value;
+  }
 
   if (version) {
     let versionConfig = runtimeConfig["versions"].find(
@@ -126,8 +156,24 @@ export async function runtimeEnvironment(runtimeConfig) {
   return environment;
 }
 
-export function licenseRequired(deploymentModel) {
-  return deploymentModel === "on-prem";
+// A self-managed Mesh control plane does not consume a Kong Gateway license,
+// so an on-prem Mesh run must start without KONG_LICENSE_DATA. Every other
+// on-prem product still fails fast when the license is absent.
+const LICENSE_EXEMPT_PRODUCTS = new Set(["mesh"]);
+
+export function licenseRequired(deploymentModel, product) {
+  if (deploymentModel !== "on-prem") {
+    return false;
+  }
+  return !(product && LICENSE_EXEMPT_PRODUCTS.has(product));
+}
+
+export function runRequiresLicense(deploymentModels, products) {
+  return deploymentModels.some((deploymentModel) =>
+    products.length === 0
+      ? licenseRequired(deploymentModel)
+      : products.some((product) => licenseRequired(deploymentModel, product)),
+  );
 }
 
 export async function setupRuntime(runtimeConfig, docker) {
@@ -136,27 +182,31 @@ export async function setupRuntime(runtimeConfig, docker) {
 
   const environment = await runtimeEnvironment(runtimeConfig);
   // On-prem gateways run under a Kong license; Konnect-managed data planes
-  // get their entitlement from Konnect.
-  if (licenseRequired(runtimeConfig.deploymentModel)) {
+  // get their entitlement from Konnect, and a self-managed Mesh control plane
+  // consumes none.
+  if (licenseRequired(runtimeConfig.deploymentModel, runtimeConfig.product)) {
     if (!process.env.KONG_LICENSE_DATA) {
       throw new Error("Missing env variable KONG_LICENSE_DATA");
     }
     environment["KONG_LICENSE_DATA"] = process.env.KONG_LICENSE_DATA;
   }
 
+  Object.assign(environment, eventGatewayLicenseEnvironment(runtimeConfig));
+
   if (runtimeConfig.version) {
     log(`Setting up ${deploymentModel}/${product} version: ${runtimeConfig.version}...`);
   } else {
     log(`Setting up ${deploymentModel}/${product}...`);
   }
-  const env = Object.entries(environment).map(
-    ([key, value]) => `${key}=${value}`
-  );
-
   const exportedRealmHostPath = path.resolve(
     __dirname,
     "./config/keycloak-realms"
   );
+  environment["REALM_PATH"] = exportedRealmHostPath;
+  const env = Object.entries(environment).map(
+    ([key, value]) => `${key}=${value}`
+  );
+
   const filesHostPath = path.resolve(__dirname, "../../app/_includes/_files");
 
   // The container talks to the host's Docker daemon over the bind-mounted
@@ -196,12 +246,12 @@ export async function setupRuntime(runtimeConfig, docker) {
   });
 
   await container.start();
+  await truncateEnvVariables(container);
 
-  await setEnvVariable(container, "REALM_PATH", exportedRealmHostPath);
-
-  for (const variable of env) {
-    const [name, value] = variable.split("=");
-    if (name === "KONG_LICENSE_DATA") {
+  const containerOnly = containerOnlyVariables(runtimeConfig);
+  containerOnly.add("REALM_PATH");
+  for (const [name, value] of Object.entries(environment)) {
+    if (!persistsToEnvFile(name, containerOnly)) {
       continue;
     }
     await setEnvVariable(container, name, value);
@@ -230,6 +280,7 @@ export async function cleanupRuntime(runtimeConfig, container) {
 
 export async function resetRuntime(runtimeConfig, container) {
   log("Resetting...");
+  await truncateEnvVariables(container);
   if (runtimeConfig.reset.commands) {
     for (const command of runtimeConfig.reset.commands) {
       await executeCommand(container, command);

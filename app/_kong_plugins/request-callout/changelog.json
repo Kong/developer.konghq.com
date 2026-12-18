@@ -40,6 +40,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.16.0.5": [
+    {
+      "message": "Fixed an issue where an upstream failure could be misattributed\nto a `custom` template error. This happened when the plugin's `error_response_msg`\ntemplate also failed to render.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.15.0.6": [
     {
       "message": "Fixed an issue where a callout that failed and then succeeded\non retry still returned the earlier failed response. The plugin now returns the\nresponse from the successful retry.",

@@ -142,6 +142,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.us-east-1.vpce-svc-0925688dce5416901
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.us-east-1.vpce-svc-0e1e19f64a3237a19
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.us-east-1.vpce-svc-0a701662e3ebe10b8
     dns: us.svc.konghq.com
@@ -176,6 +179,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.us-east-2.vpce-svc-05e1f7aec7fe36e70
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.us-east-2.vpce-svc-0c961984030b32e9c
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.us-east-2.vpce-svc-096fe7ba54ebc32db
     dns: us.svc.konghq.com
@@ -210,6 +216,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.us-west-2.vpce-svc-03d71f4a064877f2e
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.us-west-2.vpce-svc-0d114067070348335
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.us-west-2.vpce-svc-0d2994122fea007ca
     dns: us.svc.konghq.com
@@ -244,6 +253,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.eu-central-1.vpce-svc-0c43e67226a4aa910
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.eu-central-1.vpce-svc-039bd3c6b399468d8
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.eu-central-1.vpce-svc-01d3dd232e277feeb
     dns: us.svc.konghq.com
@@ -278,6 +290,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.eu-west-1.vpce-svc-02451d65748600af6
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.eu-west-1.vpce-svc-0c24414743b9bf8bf
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.eu-west-1.vpce-svc-01070d7c2137e0ee1
     dns: us.svc.konghq.com
@@ -312,6 +327,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.eu-west-2.vpce-svc-0646cf4c72df9e4fc
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.eu-west-2.vpce-svc-0dafec546efb51ffe
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.eu-west-2.vpce-svc-0c23345bb2ef7b298
     dns: us.svc.konghq.com
@@ -346,6 +364,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.ap-east-1.vpce-svc-0b4d34906c77a8e29
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.ap-east-1.vpce-svc-025cf54cdd3dc0e91
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.ap-east-1.vpce-svc-02c00c62584350b46
     dns: us.svc.konghq.com
@@ -380,6 +401,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.ap-southeast-1.vpce-svc-06ec4681cc9fde9c9
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.ap-southeast-1.vpce-svc-05858397668c6bef2
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.ap-southeast-1.vpce-svc-0eeaa22ed2d6268eb
     dns: us.svc.konghq.com
@@ -414,6 +438,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.ap-southeast-2.vpce-svc-0619b7120e5eb737b
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.ap-southeast-2.vpce-svc-0d7d83b8153f24efb
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.ap-southeast-2.vpce-svc-0600dd84f39e7b12a
     dns: us.svc.konghq.com
@@ -448,6 +475,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.ap-southeast-5.vpce-svc-06201b9261a0b5ede
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.ap-southeast-5.vpce-svc-07941b56b2fc3efb2
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.ap-southeast-5.vpce-svc-0e4625f78f9c14e45
     dns: us.svc.konghq.com
@@ -482,6 +512,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.ap-northeast-1.vpce-svc-08b4f9a82fe4dd518
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.ap-northeast-1.vpce-svc-0a856397d3d6e3c9e
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.ap-northeast-1.vpce-svc-087f56ff74f855a49
     dns: us.svc.konghq.com
@@ -516,6 +549,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.ap-northeast-2.vpce-svc-0000b04df0b4358dd
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.ap-northeast-2.vpce-svc-0d90252b8311a4da5
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.ap-northeast-2.vpce-svc-09a955c0f6ecfa69c
     dns: us.svc.konghq.com
@@ -550,6 +586,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.ap-northeast-3.vpce-svc-0c107ea8a747b0572
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.ap-northeast-3.vpce-svc-04286cc4e5fa52e43
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.ap-northeast-3.vpce-svc-07eed5d5d58364be2
     dns: us.svc.konghq.com
@@ -584,6 +623,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.mx-central-1.vpce-svc-0a5091ecb518b78d0
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.mx-central-1.vpce-svc-0a7b7bb1791b6d2cf
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.mx-central-1.vpce-svc-0a61ee0a8bc4c96c1
     dns: us.svc.konghq.com
@@ -618,6 +660,9 @@ rows:
   - geo: SG
     service: com.amazonaws.vpce.sa-east-1.vpce-svc-06d9ce06df0359015
     dns: sg.svc.konghq.com
+  - geo: UK
+    service: com.amazonaws.vpce.sa-east-1.vpce-svc-097e08121377f9205
+    dns: uk.svc.konghq.com
   - geo: US
     service: com.amazonaws.vpce.sa-east-1.vpce-svc-03a03c6884235efa7
     dns: us.svc.konghq.com

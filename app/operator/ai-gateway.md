@@ -49,11 +49,9 @@ related_resources:
 
 {{ site.operator_product_name }} manages {{ site.ai_gateway_name }} using a set of Kubernetes Custom Resource Definitions (CRDs). Each CRD maps to a concept in the {{ site.ai_gateway }} control plane; you declare the desired state in Kubernetes, and {{site.operator_product_name}} reconciles it with {{ site.konnect_short_name }}.
 
-{% include operator/rapid-release.md %}
-
 {{site.operator_product_name}} manages three distinct layers:
 
-- **Control plane**: You can either use `KonnectAIGateway` (which provisions and owns the {{ site.ai_gateway }} control plane in {{ site.konnect_short_name }}) or [`OnPremAIGateway` in tech preview](#on-prem-control-plane) (which provisions a {{site.ai_gateway}} 2.x on-prem). All other resources reference it as their parent.
+- **Control plane**: You can either use `KonnectAIGateway` (which provisions and owns the {{ site.ai_gateway }} control plane in {{ site.konnect_short_name }}) or [`OnPremAIGateway`](#on-prem-control-plane) (which provisions a {{site.ai_gateway}} 2.x on-prem). All other resources reference it as their parent.
 - **Configuration resources**: `AIGatewayModelProvider`, `AIGatewayModel`, `AIGatewayPolicy`, `AIGatewayAuthStrategy`, `AIGatewayConsumer`, `AIGatewayConsumerCredential`, `AIGatewayConsumerGroup`, and `AIGatewayAgent` declare what the gateway does: which LLM providers to connect to, which model routes to expose, what Policies to enforce, which authentication schemes to accept, and which clients may access it.
 - **Data plane**: `AIGatewayDataPlaneCertificate` and `AIGatewayDataPlane` run the traffic-handling binary inside your cluster. When you create an `AIGatewayDataPlane`, {{site.operator_product_name}} automatically provisions the mTLS certificate and registers it with the control plane.
 
@@ -73,7 +71,7 @@ rows:
   - resource: "`KonnectAIGateway`"
     api_group: "`konnect.konghq.com/v1alpha1`"
     purpose: Creates the {{ site.ai_gateway }} control plane in {{ site.konnect_short_name }}
-  - resource: "`OnPremAIGateway` (Tech Preview)"
+  - resource: "`OnPremAIGateway`"
     api_group: "`aigateway.konghq.com/v1alpha1`"
     purpose: "Runs the {{ site.ai_gateway }} 2.x control plane inside {{ site.operator_product_name }} and pushes configuration to its data planes, without {{ site.konnect_short_name }}"
   - resource: "`AIGatewayModelProvider`"
@@ -132,9 +130,7 @@ All configuration resources anchor to the `KonnectAIGateway` as their root via `
 
 With an on-premises control plane, every `spec.aiGatewayRef` above points at an `OnPremAIGateway` instead, and `AIGatewayDataPlane.spec.controlPlaneRef` uses `type: onpremNamespacedRef`. See [On-premises control plane](#on-prem-control-plane).
 
-## On-prem control plane
-
-{% include operator/ai-gateway-on-prem-tech-preview.md %}
+## On-prem control plane {% new_in 2.4 %}
 
 An `OnPremAIGateway` replaces the {{ site.konnect_short_name }}-hosted control plane with one that runs inside {{site.operator_product_name}}. It doesn't create a Deployment or Pods of its own. For each `OnPremAIGateway`, {{site.operator_product_name}} runs a control plane instance that:
 
@@ -271,9 +267,9 @@ rows:
 
 Configuration resources report a `Programmed` condition, as they do with {{site.konnect_short_name}}. Their `ID` and `ORGID` columns stay empty because they're never created in {{site.konnect_short_name}}.
 
-### Tech Preview limitations
+### Limitations
 
-The following behavior was observed with {{site.operator_product_name}} 2.4.0-rapid.3.0 and may change:
+An on-premises control plane has the following limitations:
 
 - **A single invalid resource marks the whole gateway as not ready.** For example, an `AIGatewayModelProvider` that references a missing Secret sets `ConfigurationTranslated=False` and `Ready=False` on the `OnPremAIGateway`. The invalid resource is left out, and the rest of the configuration is still pushed to the data planes, so traffic for other AI Models keeps working.
 - **Configuration is pushed, not pulled, so new data plane Pods depend on {{site.operator_product_name}}.** Running data plane Pods keep serving their last pushed configuration if {{site.operator_product_name}} becomes unavailable. A data plane Pod that starts while {{site.operator_product_name}} is unavailable has no configuration, isn't ready, and doesn't receive traffic until {{site.operator_product_name}} recovers and pushes configuration to it. To work around this issue, run more than one data plane replica, and avoid restarting data planes and {{site.operator_product_name}} at the same time.

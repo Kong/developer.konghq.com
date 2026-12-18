@@ -87,7 +87,7 @@ more information, see [MeshService](/mesh/meshservice/).
              command: ["sleep", "86400"]
    EOF
    ```
-   {:.collapsible}
+   {: data-test-step="block" .collapsible }
 
 1. Wait for the server and client to roll out:
 
@@ -95,3 +95,4 @@ more information, see [MeshService](/mesh/meshservice/).
    kubectl{{ kubectl_context }} -n kong-mesh-demo rollout status deployment/server --timeout=180s
    kubectl{{ kubectl_context }} -n kong-mesh-demo rollout status deployment/client --timeout=180s
    ```
+   {: data-test-step="block" }

@@ -36,7 +36,7 @@ variables:
     description: Your Noma Client Secret. Contact your Noma Technical Account Manager to receive this.
 
 config:
-  API_base: https://api.noma.security
+  API_base: ${api-base}
   monitor_mode: true
   application_id: ${app-id}
   client_id: ${client_id}

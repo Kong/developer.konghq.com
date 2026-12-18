@@ -4,3 +4,4 @@ The `zone2` cluster joins the Docker network of the `zone1` cluster, so start `z
 ```sh
 minikube start -p mesh-zone --driver=docker
 ```
+{: data-test-prereq="block" }

@@ -480,7 +480,7 @@ The left pane lists the tools that Kong returns for the `dev-api-key` AI Consume
 
 The admin AI Consumer Group gets each tool that the GitHub MCP server offers, including the write tools `issue_write`, `push_files`, `create_pull_request`, `merge_pull_request`, and `create_repository`.
 
-If a client calls a tool that its AI Consumer Group can't use, Kong rejects the `tools/call` request with `403 Forbidden` before it reaches GitHub ([ACL evaluation logic](/ai-gateway/entities/ai-mcp-server/#acl-evaluation-logic)).
+If a client calls a tool that its AI Consumer Group can't use, Kong rejects the `tools/call` request with `403 Forbidden` before it reaches GitHub ([ACL evaluation logic](/ai-gateway/mcp-servers/access-control/#acl-evaluation-logic)).
 
 ### Call {{site.konnect_short_name}} MCP through the token swap
 
@@ -675,7 +675,7 @@ rows:
 
 ### OpenID Connect AI Auth Strategy
 
-The OpenID Connect AI Auth Strategy validates the IdP token on the {{site.konnect_short_name}} route by calling your IdP's introspection endpoint. Because the AI MCP Server also sets `access.metadata`, {{site.ai_gateway}} adds the OAuth resource server behavior that MCP clients expect: it serves protected resource metadata and challenges requests that have no token ([Protected resource metadata](/ai-gateway/entities/ai-mcp-server/#protected-resource-metadata)).
+The OpenID Connect AI Auth Strategy validates the IdP token on the {{site.konnect_short_name}} route by calling your IdP's introspection endpoint. Because the AI MCP Server also sets `access.metadata`, {{site.ai_gateway}} adds the OAuth resource server behavior that MCP clients expect: it serves protected resource metadata and challenges requests that have no token ([Protected resource metadata](/ai-gateway/mcp-servers/access-control/#protected-resource-metadata)).
 
 The following settings configure the OpenID Connect AI Auth Strategy:
 

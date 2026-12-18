@@ -109,6 +109,7 @@ Add a Prometheus backend to `MeshMetric`, which makes each Kong Air sidecar expo
              tls:
                mode: Disabled' | kubectl apply -f -
    ```
+   {: data-test-step="block" }
 
 1. Restart the Kong Air workloads:
 
@@ -116,15 +117,21 @@ Add a Prometheus backend to `MeshMetric`, which makes each Kong Air sidecar expo
    kubectl rollout restart deployment -n kong-air-production
    kubectl rollout status deployment -n kong-air-production --timeout=120s
    ```
+   {: data-test-step="block" }
 
 1. Check the metrics endpoint of a `check-in-api` Pod:
 
-   ```bash
-   POD=$(kubectl get pod -n kong-air-production -l app=check-in-api -o jsonpath='{.items[0].metadata.name}')
-   POD_IP=$(kubectl get pod "$POD" -n kong-air-production -o jsonpath='{.status.podIP}')
-   kubectl exec -n kong-air-production "$POD" -c check-in-api -- \
-     wget -qO- http://$POD_IP:5670/metrics | head -10
-   ```
+   {% validation custom-command %}
+   command: |
+     POD=$(kubectl get pod -n kong-air-production -l app=check-in-api -o jsonpath='{.items[0].metadata.name}')
+     POD_IP=$(kubectl get pod "$POD" -n kong-air-production -o jsonpath='{.status.podIP}')
+     kubectl exec -n kong-air-production "$POD" -c check-in-api -- \
+       wget -qO- http://$POD_IP:5670/metrics | head -10
+   expected:
+     return_code: 0
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
 ## Update MeshAccessLog
 
@@ -179,15 +186,22 @@ Add a Prometheus backend to `MeshMetric`, which makes each Kong Air sidecar expo
                      - key: "duration_ms"
                        value: "%DURATION%"' | kubectl apply -f -
    ```
+   {: data-test-step="block" }
 
 1. Send a request from `passenger-portal` to `check-in-api`, then read the last line of the log.
    `MeshAccessLog` takes effect without a workload restart:
 
-   ```bash
-   kubectl exec -n kong-air-production deploy/passenger-portal -- \
-     wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   kubectl exec -n kong-air-production deploy/passenger-portal -c kuma-sidecar -- tail -n 1 /tmp/access.log
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/passenger-portal -- \
+       wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+     kubectl exec -n kong-air-production deploy/passenger-portal -c kuma-sidecar -- tail -n 1 /tmp/access.log
+   expected:
+     return_code: 0
+     message: '"status":403'
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The log line records the denied request:
 
@@ -241,6 +255,7 @@ Two Prometheus scrape jobs cover the whole mesh:
          - targets: ['kong-mesh-control-plane.{{site.mesh_namespace}}:5680']
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Upgrade the Prometheus release with the new values:
 
@@ -249,6 +264,7 @@ Two Prometheus scrape jobs cover the whole mesh:
      --namespace mesh-observability --reuse-values \
      -f values-prometheus.yaml
    ```
+   {: data-test-step="block" }
 
 ## Configure Grafana dashboards
 
@@ -302,6 +318,7 @@ rows:
            isDefault: true
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Install Grafana in the `mesh-observability` namespace:
 
@@ -310,6 +327,7 @@ rows:
      --namespace mesh-observability \
      -f values-grafana.yaml --wait
    ```
+   {: data-test-step="block" }
 
 1. Print the password of the Grafana `admin` user:
 
@@ -317,6 +335,7 @@ rows:
    kubectl get secret grafana -n mesh-observability \
      -o jsonpath='{.data.admin-password}' | base64 --decode; echo
    ```
+   {: data-test-step="block" }
 
 1. Forward the Grafana port to your machine:
 
@@ -324,6 +343,7 @@ rows:
    kubectl port-forward -n mesh-observability svc/grafana 3000:80 > /dev/null 2>&1 &
    export GRAFANA_PORT_FORWARD_PID=$!
    ```
+   {: data-test-step="block" }
 
    The port-forward runs in the background, so you can keep using the same terminal.
 
@@ -336,6 +356,7 @@ rows:
      curl -fsSLO "https://raw.githubusercontent.com/kumahq/kuma/master/dashboards/grafana/$d.json"
    done
    ```
+   {: data-test-step="block" }
 
 1. Open `http://localhost:3000` in your browser, and log in as `admin` with the password from the previous step.
 1. In the sidebar, click **Dashboards**.
@@ -350,10 +371,15 @@ rows:
 
 Check that Prometheus scrapes the proxies and the control plane:
 
-```sh
-kubectl exec -n mesh-observability deploy/prometheus-server -c prometheus-server -- \
-  promtool query instant http://localhost:9090 'count by (job) (up{job=~"kuma-.*"} == 1)'
-```
+{% validation custom-command %}
+command: |
+  kubectl exec -n mesh-observability deploy/prometheus-server -c prometheus-server -- \
+    promtool query instant http://localhost:9090 'count by (job) (up{job=~"kuma-.*"} == 1)'
+expected:
+  return_code: 0
+  message: '{job="kuma-dataplanes"} => 6'
+render_output: false
+{% endvalidation %}
 
 The output shows how many targets of each job are up:
 

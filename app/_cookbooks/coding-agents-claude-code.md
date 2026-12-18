@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.2'
+  ai-gateway: '2.4'
 categories:
   - agents
   - llm
@@ -151,7 +151,10 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
+    - Authorization
     - x-api-key
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: coding-agents-consumer
@@ -221,7 +224,7 @@ unset ANTHROPIC_AUTH_TOKEN
 These commands set the following values:
 
 * `ANTHROPIC_BASE_URL` sends Claude Code's requests to the AI Model. Claude Code adds `/v1/messages` to it.
-* `ANTHROPIC_API_KEY` holds the AI Consumer key. Claude Code sends it in the `x-api-key` header, which the Key Auth AI Auth Strategy reads.
+* `ANTHROPIC_API_KEY` holds the AI Consumer key. Claude Code sends it in the `x-api-key` header, which the Key Auth AI Auth Strategy reads. If you put the key in `ANTHROPIC_AUTH_TOKEN` instead, Claude Code sends it as `Authorization: Bearer`, which the Key Auth AI Auth Strategy also reads.
 * `unset ANTHROPIC_AUTH_TOKEN` makes sure that Claude Code sends the AI Consumer key. Claude Code uses `ANTHROPIC_AUTH_TOKEN` before `ANTHROPIC_API_KEY` when both are set ([authentication precedence](https://code.claude.com/docs/en/authentication#authentication-precedence)).
 
 In an interactive session, Claude Code asks once whether to use the API key. Approve it. In non-interactive mode (`-p`), Claude Code always uses the key.
@@ -321,7 +324,7 @@ To review the created entities and per-consumer usage, open the `coding-agents-c
 
 ## How it works
 
-Claude Code sends Messages API requests to Kong with the AI Consumer key in the `x-api-key` header. Kong validates the key, removes it, adds the organization's Anthropic API key, and forwards the request and the streamed response without changing them.
+Claude Code sends Messages API requests to Kong with the AI Consumer key in the `x-api-key` header, or as a Bearer token when the key is in `ANTHROPIC_AUTH_TOKEN`. Kong validates the key, removes it, adds the organization's Anthropic API key, and forwards the request and the streamed response without changing them.
 
 <!-- vale off -->
 {% mermaid %}
@@ -332,7 +335,7 @@ sequenceDiagram
 
     CC->>K: POST /coding-agents-anthropic/v1/messages (x-api-key: AI Consumer key)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates x-api-key (else 401)
+    K->>K: Key Auth AI Auth Strategy validates x-api-key or the Bearer token (else 401)
     K->>K: Remove the AI Consumer key and add the Anthropic API key
     K->>A: POST /v1/messages (body and anthropic-* headers unchanged)
     activate A
@@ -345,7 +348,7 @@ sequenceDiagram
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `x-api-key` header, which Claude Code fills from `ANTHROPIC_API_KEY`, and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `Authorization` header, which Claude Code fills from `ANTHROPIC_AUTH_TOKEN`, or the `x-api-key` header, which Claude Code fills from `ANTHROPIC_API_KEY`, and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -356,10 +359,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [x-api-key]`"
-    purpose: "Kong reads the AI Consumer key from the `x-api-key` header, the header that Claude Code uses for `ANTHROPIC_API_KEY`."
+  - setting: "`key_names: [Authorization, x-api-key]`"
+    purpose: "Kong reads the AI Consumer key from `Authorization` for `ANTHROPIC_AUTH_TOKEN`, or from `x-api-key` for `ANTHROPIC_API_KEY`."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix in the `Authorization` header. The scheme match ignores case. A value without the prefix, such as the `x-api-key` value, is used as it is. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes `x-api-key` before it forwards the request. The AI Model Provider then sets its own `x-api-key`, so Anthropic only gets the organization's key."
+    purpose: "Kong removes the header that held the key before it forwards the request. The AI Model Provider then sets its own `x-api-key` and removes `Authorization`, so Anthropic only gets the organization's key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`."
 {% endtable %}
@@ -386,7 +391,7 @@ rows:
   - setting: "`config.route.paths` and `strip_path: true`"
     purpose: "Kong matches the `/coding-agents-anthropic` prefix, removes it, and forwards the rest of the path, for example `/v1/messages`."
   - setting: "`config.route.methods: [POST, OPTIONS]`"
-    purpose: "Claude Code sends `POST` requests. Requests with other methods, for example `GET /v1/models`, don't match the AI Model."
+    purpose: "Claude Code sends `POST` requests. Requests with other methods, for example `GET /v1/models`, don't match the AI Model. Kong serves no [model list](/ai-gateway/model-list/) for a passthrough AI Model."
   - setting: "`config.route.protocols: [http, https]`"
     purpose: "Accepts HTTP, so Claude Code can call the local data plane at `http://localhost:8000`."
   - setting: "`targets[].config.upstream_url`"
@@ -423,12 +428,14 @@ rows:
     how: "Set [`allowedProviders`](https://code.claude.com/docs/en/settings-reference#allowedproviders) to `[\"customEndpoint\"]` and put `ANTHROPIC_BASE_URL` in the same managed settings file. Claude Code then refuses sessions that point anywhere else. See [Other LLM gateways](https://code.claude.com/docs/en/llm-gateway) for the required Claude Code version."
   - variation: "Restrict the exposed API"
     how: "Set `upstream_url` to a URL with a fixed path, for example `https://api.anthropic.com/v1/messages`, so that Kong sends every request to that endpoint and ignores the client's path. See [Upstream paths](/ai-gateway/passthrough/#upstream-paths). Claude Code also calls the optional `/v1/messages/count_tokens` endpoint, so test the change before you roll it out."
-  - variation: "Send the key as a Bearer token"
-    how: "If developers set `ANTHROPIC_AUTH_TOKEN`, Claude Code sends the key as `Authorization: Bearer`. Add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the token to a header in `key_names` and removes `Authorization`. The [Claude Desktop cookbook](/cookbooks/coding-agents-claude-desktop/) shows this pattern."
+  - variation: "Accept only the x-api-key header"
+    how: "If every developer sets `ANTHROPIC_API_KEY`, remove `Authorization` from `key_names` and remove `header_auth_schemes`. The AI Model and AI Model Provider don't change."
   - variation: "Add token budgets"
     how: "Attach the [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) Policy to give each AI Consumer a token budget. Kong reads token counts from passthrough responses for an `anthropic` target ([Token usage and cost](/ai-gateway/passthrough/#token-usage-and-cost))."
   - variation: "Route to Bedrock, Azure AI Foundry, or Vertex AI"
     how: "Use `formats: [{type: anthropic}]` instead of `passthrough`. Kong then parses Claude Code's requests and forwards them to each provider's Claude endpoint, and AI Policies that read prompts work. The [Claude Code SSO cookbook](/cookbooks/claude-code-sso/) uses this format."
+  - variation: "Show the gateway's models in the model picker"
+    how: "Use `formats: [{type: anthropic}]` instead of `passthrough`, and add one AI Model for each model ID with the ID in `config.route.model.values`. Kong then serves those IDs at `/coding-agents-anthropic/v1/models`, and Claude Code shows them in its model picker. Claude Code ignores IDs that don't contain `claude` or `anthropic` ([Model list](/ai-gateway/model-list/))."
   - variation: "Authenticate developers with Okta"
     how: "Replace the Key Auth AI Auth Strategy with an OpenID Connect AI Auth Strategy and an `apiKeyHelper` script. See the [Claude Code SSO cookbook](/cookbooks/claude-code-sso/)."
 {% endtable %}

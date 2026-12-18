@@ -21,7 +21,6 @@ min_version:
 
 prereqs:
   operator:
-    rapid: true
     controllers: [AIGATEWAYDATAPLANE]
     konnect:
       auth: true

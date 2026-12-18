@@ -40,6 +40,101 @@ async function writeHowTo(dir, name, frontmatter, body = "") {
   return file;
 }
 
+test("a mesh how-to is collected in product mode", async () => {
+  await inTempDir(async (dir) => {
+    const file = await writeHowTo(
+      dir,
+      "mesh-guide.md",
+      ["title: Mesh how-to", "products:", "  - mesh", "permalink: /mesh/how-to/test/"].join(
+        "\n",
+      ),
+    );
+
+    const urls = await testeableUrlsFromFiles(config, [file], {
+      productScope: "mesh",
+    });
+
+    assert.deepEqual(urls, ["http://localhost:8888/mesh/how-to/test/"]);
+  });
+});
+
+test("the full scan leaves a mesh how-to out", async (t) => {
+  await inTempDir(async (dir) => {
+    const file = await writeHowTo(
+      dir,
+      "mesh-guide.md",
+      ["title: Mesh how-to", "products:", "  - mesh", "permalink: /mesh/how-to/test/"].join(
+        "\n",
+      ),
+    );
+    const logged = [];
+    t.mock.method(console, "log", (message) => logged.push(message));
+
+    const urls = await testeableUrlsFromFiles(config, [file]);
+
+    assert.deepEqual(urls, []);
+    assert.equal(
+      logged.some((message) =>
+        message.includes("Products (mesh) include no testable product"),
+      ),
+      true,
+      "the skip must say why, so a missing annotation is not silent",
+    );
+    const manifest = await fs.readFile(path.join(dir, ".automated-tests"), "utf8");
+    assert.equal(manifest.trim(), "[]");
+  });
+});
+
+test("a mesh how-to tagged automated_tests=false is skipped in product mode", async () => {
+  await inTempDir(async (dir) => {
+    const file = await writeHowTo(
+      dir,
+      "mesh-skipped.md",
+      [
+        "title: Skipped mesh how-to",
+        "products:",
+        "  - mesh",
+        "automated_tests: false",
+        "permalink: /mesh/how-to/skipped/",
+      ].join("\n"),
+    );
+
+    const urls = await testeableUrlsFromFiles(config, [file], {
+      productScope: "mesh",
+    });
+
+    assert.deepEqual(urls, []);
+    const skipped = await fs.readFile(path.join(dir, ".automated-tests"), "utf8");
+    assert.match(skipped, /\/mesh\/how-to\/skipped\//);
+    assert.match(skipped, /automated_tests=false/);
+  });
+});
+
+test("a product-scoped run does not widen the full scan's product list", async () => {
+  await inTempDir(async (dir) => {
+    const gateway = await writeHowTo(
+      dir,
+      "gateway-guide.md",
+      ["title: Gateway how-to", "products:", "  - gateway", "permalink: /gateway/how-to/test/"].join(
+        "\n",
+      ),
+    );
+    const mesh = await writeHowTo(
+      dir,
+      "mesh-guide.md",
+      ["title: Mesh how-to", "products:", "  - mesh", "permalink: /mesh/how-to/test/"].join(
+        "\n",
+      ),
+    );
+
+    const urls = await testeableUrlsFromFiles(config, [gateway, mesh], {
+      productScope: "gateway",
+    });
+
+    assert.deepEqual(urls, ["http://localhost:8888/gateway/how-to/test/"]);
+  });
+});
+
 test("an operator how-to with no exclusion is testable", async () => {
   await inTempDir(async (dir) => {
     const file = await writeHowTo(

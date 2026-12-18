@@ -341,6 +341,27 @@
     ]
   },
   {
+    "id": "25ae16a5-819b-4657-8866-7b3548466544",
+    "title": "Kong Policies",
+    "latestVersion": {
+      "name": "v1",
+      "id": "f6c66612-f1e4-40cc-a4db-e84716cb7a4c"
+    },
+    "description": "Kong Policies API",
+    "documentCount": 0,
+    "versionCount": 1,
+    "versions": [
+      {
+        "id": "f6c66612-f1e4-40cc-a4db-e84716cb7a4c",
+        "created_at": "2026-12-01T15:09:42.682Z",
+        "updated_at": "2026-12-02T22:27:37.121Z",
+        "name": "v1",
+        "deprecated": false,
+        "registration_configs": []
+      }
+    ]
+  },
+  {
     "id": "be747e64-83cd-4b4c-b0bf-8ddb0a89528e",
     "title": "Konnect AI Catalog",
     "latestVersion": {
@@ -511,6 +532,27 @@
         "created_at": "2026-04-18T00:53:16.884Z",
         "updated_at": "2026-04-18T00:53:44.949Z",
         "name": "v3",
+        "deprecated": false,
+        "registration_configs": []
+      }
+    ]
+  },
+  {
+    "id": "23e48d32-710e-4b01-b124-26dcf5cb97a8",
+    "title": "Konnect bot detector",
+    "latestVersion": {
+      "name": "v1",
+      "id": "7e0968b9-613d-43d2-82cf-34c04de23fea"
+    },
+    "description": "Manages bot detection rules and settings for a control plane.",
+    "documentCount": 0,
+    "versionCount": 1,
+    "versions": [
+      {
+        "id": "7e0968b9-613d-43d2-82cf-34c04de23fea",
+        "created_at": "2026-12-08T15:08:23.330Z",
+        "updated_at": "2026-12-08T15:08:37.827Z",
+        "name": "v1",
         "deprecated": false,
         "registration_configs": []
       }

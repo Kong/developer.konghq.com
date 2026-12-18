@@ -105,7 +105,7 @@ Use AI Auth Strategies to:
 * Authenticate enterprise users through an existing identity provider (Okta, Azure AD, Google, or any OIDC-compliant IdP) without managing keys manually
 * Apply different authentication to different models, agents, or MCP servers. For example, API keys for internal automation and OIDC bearer tokens for user-facing applications.
 
-An AI Auth Strategy manages inbound authentication, which is distinct from the outbound credentials managed by an [AI Model Provider](/ai-gateway/entities/ai-model-provider/). When an AI Consumer calls an AI Model, AI Agent, or AI MCP Server, the AI Auth Strategy checks who they are. The AI Model then uses the AI Model Provider's credentials to forward the request upstream; an AI Agent proxies the now-authenticated request directly to its upstream agent; an AI MCP Server uses the resolved identity for [ACL tool control](/ai-gateway/entities/ai-mcp-server/#acl-tool-control) before forwarding MCP traffic.
+An AI Auth Strategy manages inbound authentication, which is distinct from the outbound credentials managed by an [AI Model Provider](/ai-gateway/entities/ai-model-provider/). When an AI Consumer calls an AI Model, AI Agent, or AI MCP Server, the AI Auth Strategy checks who they are. The AI Model then uses the AI Model Provider's credentials to forward the request upstream; an AI Agent proxies the now-authenticated request directly to its upstream agent; an AI MCP Server uses the resolved identity for [ACL tool control](/ai-gateway/mcp-servers/access-control/#acl-tool-control) before forwarding MCP traffic.
 
 The following diagram shows where authentication fits in the request pipeline:
 
@@ -134,7 +134,7 @@ flowchart LR
 Authentication behaves like any other Kong plugin: it runs after route selection, in the context of the matched route, but before the AI Model, AI Agent, or AI MCP Server is selected. This means unauthenticated requests never reach that selection step or its policy evaluation.
 
 {:.info}
-> This diagram shows the general `key-auth`/`openid-connect` check. For an AI MCP Server with [`access.metadata`](/ai-gateway/entities/ai-mcp-server/#protected-resource-metadata) set, token validation instead runs through a generated AI MCP OAuth2 configuration, which adds OAuth 2.1 resource-server checks (token audience validation, protected resource metadata serving) on top of this AI Auth Strategy.
+> This diagram shows the general `key-auth`/`openid-connect` check. For an AI MCP Server with [`access.metadata`](/ai-gateway/mcp-servers/access-control/#protected-resource-metadata) set, token validation instead runs through a generated AI MCP OAuth2 configuration, which adds OAuth 2.1 resource-server checks (token audience validation, protected resource metadata serving) on top of this AI Auth Strategy.
 
 ## Manage AI Auth Strategies
 
@@ -203,6 +203,15 @@ rows:
   - option: "`hide_credentials`"
     default: "`true`"
     description: "Strip the key from the request before forwarding upstream."
+  - option: "`header_auth_schemes`"
+    default: "None"
+    description: >-
+      When a header value starts with one of these schemes, such as `Bearer`, followed by a space, the rest of the value is the key.
+      The scheme match ignores case.
+      A header value without one of these schemes is used as it is.
+      Applies to headers only.
+      Requires {{site.ai_gateway}} 2.4 or later.
+      For example, set `config.key_names: [Authorization]` and `config.header_auth_schemes: [Bearer]` to read the key from `Authorization: Bearer <key>`.
 {% endtable %}
 
 ### OIDC token authentication
@@ -218,7 +227,9 @@ To map the token to an existing AI Consumer, set `config.consumer_claims` to an 
 `config.cache_tokens_salt` is required for `openid-connect` AI Auth Strategies. It's a string used to generate the cache key for token endpoint request caching; set it to any unique value for this provider instance.
 
 {:.warning}
-> All AI Models in the same {{site.ai_gateway}} that use OIDC authentication must reference the same `openid-connect` AI Auth Strategy. Using different OIDC providers across models in the same {{site.ai_gateway}} is not supported.
+> AI Models that use OIDC and have the same route match conditions must reference the same `openid-connect` AI Auth Strategy.
+> To use different `openid-connect` AI Auth Strategies on one base path, add a route rule, such as [`config.route.headers`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-route-headers).
+> For an example, see [Serve Claude subscriptions and company Claude models on one {{site.ai_gateway}} base URL](/ai-gateway/use-claude-subscriptions-with-ai-gateway/).
 
 ## Identity mapping
 
@@ -240,6 +251,9 @@ Both auth strategy types support `config.principals`.
 You can configure both AI Consumer and Principal on the same `openid-connect` auth strategy.
 `config.principals.match_consumer` (enabled by default when Principals are enabled) loads the AI Consumer linked to the matched Principal, overriding whatever `config.consumer_by` would otherwise have resolved.
 This lets you manage identity centrally in {{site.identity}}, by linking a Principal to an AI Consumer through a `control_plane_consumer` identity, while still getting {{site.ai_gateway}}-native AI Consumer features (AI Policies, `access.acls`, AI Consumer Groups) for that same caller.
+
+[Budget status](/ai-gateway/budget-status/) also needs Principal mapping.
+A caller that doesn't resolve to a Principal can't read its budgets and gets a `403` response.
 
 ## Assigning an AI Auth Strategy
 

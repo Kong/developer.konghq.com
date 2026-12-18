@@ -33,8 +33,8 @@ related_resources:
     url: /ai-gateway/policies/opentelemetry/
   - text: "{{site.base_gateway}} OpenTelemetry metrics reference"
     url: /gateway/otel-metrics/
-  - text: "{{site.base_gateway}} tracing guide"
-    url: /gateway/tracing/
+  - text: "{{site.ai_gateway}} tracing"
+    url: /ai-gateway/tracing/
   - text: "{{site.ai_gateway}} audit log reference"
     url: /ai-gateway/ai-audit-log-reference/
   - text: Model cost management

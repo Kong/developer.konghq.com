@@ -222,5 +222,17 @@
       "type": "bugfix",
       "scope": "Plugin"
     }
+  ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where an unrecognized Kafka error code during group coordinator lookup caused a runtime error instead of being logged.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the `ApiVersions` request was sent without the configured credentials. A broker that requires authentication on every connection closed the connection, and the plugin failed after a data plane cold start.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
   ]
 }

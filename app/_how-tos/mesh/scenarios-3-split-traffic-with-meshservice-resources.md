@@ -95,6 +95,7 @@ spec:
             name: nginx-passthrough' | kubectl apply -f -
 kubectl wait -n kong-air-production --for=condition=available --timeout=120s deployment/passenger-portal-v2
 ```
+{: data-test-step="block" }
 
 ## Define explicit MeshServices
 
@@ -132,12 +133,24 @@ A canary or blue-green rollout needs one destination for each version, so the ro
          targetPort: 8080
          appProtocol: http' | kubectl apply -f -
    ```
+   {: data-test-step="block" }
 
 1. Confirm that the control plane generated a `MeshService` for each versioned `Service`:
 
-   ```bash
-   kubectl get meshservices -n kong-air-production -o name
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl get meshservices -n kong-air-production -o name
+   expected:
+     return_code: 0
+     message: |-
+       meshservice.kuma.io/check-in-api
+       meshservice.kuma.io/flight-control
+       meshservice.kuma.io/passenger-portal
+       meshservice.kuma.io/passenger-portal-v1
+       meshservice.kuma.io/passenger-portal-v2
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    You should get the following result:
 
@@ -188,6 +201,7 @@ spec:
                 port: 8080
                 weight: 10 # 10% traffic to canary' | kubectl apply -f -
 ```
+{: data-test-step="block" }
 
 ## Authorize check-in-api to call passenger-portal
 
@@ -216,6 +230,7 @@ spec:
               type: Exact
               value: spiffe://kong-air-mesh.zone1.mesh.local/ns/kong-air-production/sa/check-in-api' | kubectl apply -f -
 ```
+{: data-test-step="block" }
 
 ## Validate
 
@@ -231,6 +246,7 @@ To find which version served each request, you match each hostname to the pods o
    echo "v1 pods: $V1_PODS"
    echo "v2 pods: $V2_PODS"
    ```
+   {: data-test-step="block" }
 
 1. Send 50 requests from `check-in-api` to the shared `passenger-portal` route.
    The script counts how many responses come from `v1` pods and how many from `v2` pods:
@@ -244,6 +260,7 @@ To find which version served each request, you match each hostname to the pods o
    done
    echo "v1=$v1 v2=$v2"
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Confirm that the counts are close to the configured 90/10 weights:
 

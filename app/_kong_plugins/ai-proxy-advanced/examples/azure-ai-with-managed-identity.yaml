@@ -43,9 +43,6 @@ variables:
   deployment:
     value: $AZURE_DEPLOYMENT_ID
     description: The ID of the Azure OpenAI deployment.
-  key:
-    value: $AZURE_OPENAI_API_KEY
-    description: The API key to use to connect to Azure OpenAI.
 
 tools:
   - deck

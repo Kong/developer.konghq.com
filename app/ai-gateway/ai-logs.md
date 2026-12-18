@@ -124,6 +124,8 @@ You may need to customize what {{site.ai_gateway}} logs. For instance, you may w
 
 These changes can be made to {{site.ai_gateway}}'s Nginx template and only affect the output of the Nginx access logs. This doesn't have any effect on {{site.ai_gateway}}'s [logging Policies](/ai-gateway/policies/?category=logging).
 
+To capture the prompts and responses that pass through {{site.ai_gateway}} instead, see [Sessions](/ai-management/conversation-capture/).
+
 Let's look at an example where you want to remove any instances of an email address from your {{site.ai_gateway}} logs. The email addresses may come through in different formats, for example `/servicename/v2/verify/alice@example.com` or `/v3/verify?alice@example.com`. To keep all of these formats from being added to the logs, you need to use a custom Nginx template.
 
 Make a copy of {{site.ai_gateway}}'s Nginx template, then edit it to add or remove the data you need. The following template shows an example configuration for removing email addresses from logs:
@@ -237,6 +239,10 @@ rows:
     description: |
       The service tier the provider reported for the request.
       The gateway logs this field only when the provider returns a service tier.
+  - property: "`ai.$POLICY_NAME.usage.billing_region`"
+    description: |
+      The billing region of the request that selects the [regional price](/ai-cost-management/price-catalog/#regional-pricing) of the model.
+      The gateway logs this field only when it can determine the request's region.
   - property: "`ai.$POLICY_NAME.usage.time_per_token`"
     description: |
       The average time to generate an output token, in milliseconds.
@@ -250,6 +256,13 @@ rows:
     description:  The unique identifier of the Policy.
   - property: "`ai.$POLICY_NAME.meta.model_id`"
     description:  The ID of the [AI Model](/ai-gateway/entities/ai-model/) entity that handled the request.
+  - property: "`ai.$POLICY_NAME.meta.batch_id`"
+    description: |
+      The ID of the batch for a request to an OpenAI-compatible batch API that returns a batch object.
+  - property: "`ai.$POLICY_NAME.meta.output_file_id`"
+    description: |
+      The ID of the batch's output file, when the provider returns one.
+      Downloads of a batch output file also log this field, so you can identify repeat downloads of the same file.
   - property: "`ai.$POLICY_NAME.meta.llm_latency`"
     description: |
       The time, in milliseconds, it took the LLM provider to generate the full response.

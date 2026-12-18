@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - observability
   - llm
@@ -176,8 +176,10 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
     - x-api-key
+    header_auth_schemes:
+    - Bearer
     key_in_header: true
     key_in_query: false
     hide_credentials: true
@@ -398,9 +400,6 @@ rm -f kong-recipe.yaml
 
 The script sends one request with an invalid API key, one request with a spoofed `x-user-id` header, and three chat turns. The spoofed request and the first two turns share one `x-correlation-id`. The third turn has none. Tracing doesn't change the HTTP responses, so the script prints only what the client sees. Phoenix shows the rest.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -408,7 +407,7 @@ cat <<'EOF' > demo.py
 """LLM tracing with Arize Phoenix demo for Kong AI Gateway.
 
 Shows four things:
-  1. A request with an invalid apikey gets 401 from Kong before any provider call.
+  1. A request with an invalid API key gets 401 from Kong before any provider call.
   2. A client-supplied x-user-id header is dropped by Kong, so Phoenix shows the
      AI Consumer (phoenix-client) as user.id instead.
   3. Two turns that share one x-correlation-id land in the same Phoenix Session.
@@ -454,21 +453,20 @@ MAGENTA = lambda s: _c("35", s)
 
 
 # ---------------------------------------------------------------------------
-# Kong-pointed client (key-auth via apikey header in default_headers)
+# Kong-pointed client (key-auth via the SDK's Authorization: Bearer header)
 # ---------------------------------------------------------------------------
 #
-# The OpenAI SDK reserves api_key for the Authorization: Bearer header. Kong
-# reads the recipe's key-auth credential from the apikey header instead, so
-# it's passed through default_headers. x-correlation-id is set per call
-# below so each turn can vary it.
+# The OpenAI SDK sends api_key as Authorization: Bearer, which the recipe's
+# key-auth reads. x-correlation-id is set per call below so each turn can
+# vary it.
 
 def make_client(correlation_id=None, api_key=CONSUMER_API_KEY):
-    headers = {"apikey": api_key}
+    headers = {}
     if correlation_id is not None:
         headers["x-correlation-id"] = correlation_id
     return OpenAI(
         base_url=f"{PROXY_URL}/llm-tracing-arize-phoenix",
-        api_key="placeholder",
+        api_key=api_key,
         default_headers=headers,
     )
 
@@ -484,7 +482,7 @@ def check_auth_boundary():
     unauthenticated caller never reaches OpenAI.
     """
     bad_key = "not-a-real-key"
-    print(f"  Trying apikey={bad_key!r}")
+    print(f"  Trying api_key={bad_key!r}")
     bad_client = make_client(api_key=bad_key)
     try:
         bad_client.chat.completions.create(
@@ -609,7 +607,7 @@ Chat Model:   gpt-4o-mini
 Session ID:   phoenix-demo-a1b2c3d4e5f6
 
 Checking key-auth boundary...
-  Trying apikey='not-a-real-key'
+  Trying api_key='not-a-real-key'
   [BLOCKED] 401 Error code: 401 - Unauthorized
 
 Checking that a client-supplied x-user-id is dropped...
@@ -679,9 +677,9 @@ sequenceDiagram
     participant L as OpenAI
     participant P as Arize Phoenix
 
-    C->>K: POST /llm-tracing-arize-phoenix (apikey, x-correlation-id)
+    C->>K: POST /llm-tracing-arize-phoenix (Bearer AI Consumer key, x-correlation-id)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the key (else 401)
     K->>K: Request Transformer Advanced Policy removes x-user-id
     K->>K: Post-Function Policy writes input attributes
     K->>L: Chat completion with the AI Model Provider's credentials
@@ -710,12 +708,14 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey, x-api-key]`"
-    purpose: "Kong reads the key from the `apikey` or `x-api-key` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization, x-api-key]`"
+    purpose: "Kong reads the key from the `Authorization` or `x-api-key` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix, which the OpenAI SDK adds to `api_key`. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`key_in_header: true`, `key_in_query: false`"
     purpose: "Kong accepts keys only in headers. Keys in a query string end up in access logs."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the key before it forwards the request, so OpenAI never sees the AI Consumer key."
+    purpose: "Kong removes the header that held the key before it forwards the request, and the AI Model Provider sets its own credentials, so OpenAI never sees the AI Consumer key."
   - setting: "`name: phoenix-client` (AI Consumer)"
     purpose: "The Post-Function Policy reads `kong.client.get_consumer().username` and writes it to `user.id`. The AI Consumer schema has `name` but no `username`. This cookbook hasn't confirmed that `username` returns the AI Consumer's `name` on a live {{site.ai_gateway}}."
   - setting: "`credentials[].api_key`"

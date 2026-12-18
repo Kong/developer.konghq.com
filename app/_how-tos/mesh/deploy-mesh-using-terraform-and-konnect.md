@@ -45,28 +45,31 @@ cleanup:
         ```sh
         kubectl delete namespace kong-mesh-demo
         ```
+        {: data-test-cleanup="block" }
     - title: Destroy the Terraform resources
       content: |
         Review the destroy plan:
 
         ```sh
-        terraform plan -destroy
+        terraform -chdir="$MESH_TERRAFORM_DIR" plan -destroy
         ```
+        {: data-test-cleanup="block" }
 
         Destroy every resource this guide created with Terraform: the traffic permission, the zone
         control plane and its namespace, the mesh and its identity, the global control plane, and
         the zone's system account:
 
         ```sh
-        terraform destroy
+        terraform -chdir="$MESH_TERRAFORM_DIR" destroy
         ```
+        {: data-test-cleanup="block" }
 
         Leave the Terraform working directory and delete it:
 
         ```sh
-        cd "$(dirname "$MESH_TERRAFORM_DIR")"
         rm -rf "$MESH_TERRAFORM_DIR"
         ```
+        {: data-test-cleanup="block" }
 min_version:
   mesh: '3.0'
 ---
@@ -75,13 +78,13 @@ This guide uses Terraform to create a {{site.mesh_product_name}} 3.x global cont
 
 ## Configure Terraform
 
-1. Create a working directory and change to it:
+1. Create a working directory:
 
    ```sh
    export MESH_TERRAFORM_DIR="$PWD/mesh-terraform"
    mkdir -p "$MESH_TERRAFORM_DIR"
-   cd "$MESH_TERRAFORM_DIR"
    ```
+   {: data-test-step="block" }
 
 1. Set the region and pass your {{site.konnect_short_name}} credentials to Terraform:
 
@@ -90,11 +93,12 @@ This guide uses Terraform to create a {{site.mesh_product_name}} 3.x global cont
    export TF_VAR_konnect_token="$KONNECT_TOKEN"
    export TF_VAR_region="$KONNECT_REGION"
    ```
+   {: data-test-step="block" }
 
 1. Create `providers.tf`, which declares the variables and configures every provider this guide uses:
 
    ```sh
-   cat <<'EOF' > providers.tf
+   cat <<'EOF' > "$MESH_TERRAFORM_DIR/providers.tf"
    terraform {
      required_providers {
        konnect-beta = {
@@ -146,6 +150,7 @@ This guide uses Terraform to create a {{site.mesh_product_name}} 3.x global cont
    }
    EOF
    ```
+   {: data-test-step="block" }
 
    Mesh resources are only available in the `konnect-beta` provider. The `konnect` provider manages
    the zone's system account.
@@ -153,8 +158,9 @@ This guide uses Terraform to create a {{site.mesh_product_name}} 3.x global cont
 1. Initialize the working directory:
 
    ```sh
-   terraform init
+   terraform -chdir="$MESH_TERRAFORM_DIR" init
    ```
+   {: data-test-step="block" }
 
 Protect Terraform state and don't commit credentials: the state holds the zone token. Keep this directory for later cleanup.
 
@@ -163,7 +169,7 @@ Protect Terraform state and don't commit credentials: the state holds the zone t
 1. Create `control-plane.tf`:
 
    ```sh
-   cat <<'EOF' > control-plane.tf
+   cat <<'EOF' > "$MESH_TERRAFORM_DIR/control-plane.tf"
    resource "konnect_mesh_control_plane" "demo" {
      provider    = konnect-beta
      name        = "example-cp"
@@ -176,6 +182,7 @@ Protect Terraform state and don't commit credentials: the state holds the zone t
    }
    EOF
    ```
+   {: data-test-step="block" }
 
    The [provider's control plane resource](https://registry.terraform.io/providers/kong/konnect-beta/0.22.0/docs/resources/mesh_control_plane)
    defaults to `v2`, so set `version = "v3"` explicitly.
@@ -183,20 +190,23 @@ Protect Terraform state and don't commit credentials: the state holds the zone t
 1. Review the plan:
 
    ```sh
-   terraform plan
+   terraform -chdir="$MESH_TERRAFORM_DIR" plan
    ```
+   {: data-test-step="block" }
 
 1. Apply the plan:
 
    ```sh
-   terraform apply
+   terraform -chdir="$MESH_TERRAFORM_DIR" apply
    ```
+   {: data-test-step="block" }
 
 1. Export the control plane ID from the Terraform output:
 
    ```sh
-   export CONTROL_PLANE_ID=$(terraform output -raw control_plane_id)
+   export CONTROL_PLANE_ID=$(terraform -chdir="$MESH_TERRAFORM_DIR" output -raw control_plane_id)
    ```
+   {: data-test-step="block" }
 
 ## Give the zone credentials to connect
 
@@ -207,11 +217,12 @@ The zone uses a system account access token with the `Connector` role on this co
    ```sh
    export TF_VAR_zone_token_expires_at=$(jq -nr 'now + 30*24*60*60 | todate')
    ```
+   {: data-test-step="block" }
 
 1. Create `zone-credentials.tf`:
 
    ```sh
-   cat <<'EOF' > zone-credentials.tf
+   cat <<'EOF' > "$MESH_TERRAFORM_DIR/zone-credentials.tf"
    variable "zone_token_expires_at" {
      type = string
    }
@@ -237,12 +248,14 @@ The zone uses a system account access token with the `Connector` role on this co
    }
    EOF
    ```
+   {: data-test-step="block" }
 
 1. Apply the configuration:
 
    ```sh
-   terraform apply
+   terraform -chdir="$MESH_TERRAFORM_DIR" apply
    ```
+   {: data-test-step="block" }
 
 ## Deploy the zone control plane
 
@@ -250,7 +263,7 @@ The zone uses a system account access token with the `Connector` role on this co
    with Helm:
 
    ```sh
-   cat <<'EOF' > zone.tf
+   cat <<'EOF' > "$MESH_TERRAFORM_DIR/zone.tf"
    resource "kubernetes_namespace_v1" "kong_mesh_system" {
      metadata {
        name = "kong-mesh-system"
@@ -295,6 +308,7 @@ The zone uses a system account access token with the `Connector` role on this co
    }
    EOF
    ```
+   {: data-test-step="block" }
 
    The zone reads its token from the `cp-token` Secret through `zoneToken`. This single-zone test
    doesn't need zone proxies; add [mesh-scoped zone proxies](/mesh/mesh-scoped-zone-proxies/) when
@@ -304,8 +318,9 @@ The zone uses a system account access token with the `Connector` role on this co
    can take a few minutes:
 
    ```sh
-   terraform apply
+   terraform -chdir="$MESH_TERRAFORM_DIR" apply
    ```
+   {: data-test-step="block" }
 
 ## Verify the zone connection
 
@@ -317,7 +332,7 @@ The zone uses a system account access token with the `Connector` role on this co
    global control plane:
 
    ```sh
-   cat <<'EOF' > mesh.tf
+   cat <<'EOF' > "$MESH_TERRAFORM_DIR/mesh.tf"
    resource "konnect_mesh" "demo" {
      provider = konnect-beta
      cp_id    = konnect_mesh_control_plane.demo.id
@@ -353,6 +368,7 @@ The zone uses a system account access token with the `Connector` role on this co
    }
    EOF
    ```
+   {: data-test-step="block" }
 
    [`MeshIdentity`](/mesh/policies/meshidentity/) issues certificates and publishes their CA in
    `MeshTrust`. This example accepts a generated self-signed CA for the demo; review your
@@ -361,8 +377,9 @@ The zone uses a system account access token with the `Connector` role on this co
 1. Apply the configuration:
 
    ```sh
-   terraform apply
+   terraform -chdir="$MESH_TERRAFORM_DIR" apply
    ```
+   {: data-test-step="block" }
 
 1. Wait for the identity to be ready and for the trust to be generated:
 
@@ -374,19 +391,21 @@ The zone uses a system account access token with the `Connector` role on this co
      --control-plane-id "$CONTROL_PLANE_ID" --region "$KONNECT_REGION" \
      --pat "$KONNECT_TOKEN"
    ```
+   {: data-test-step="block" }
 
 1. Confirm that the new mesh has synced to the Kubernetes zone:
 
    ```sh
    kubectl get mesh konnect-demo
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Create `traffic-permission.tf`, which applies a
    [`MeshTrafficPermission`](/mesh/policies/meshtrafficpermission/) to the zone to allow the
    `client` ServiceAccount to call the `server` workload:
 
    ```sh
-   cat <<'EOF' > traffic-permission.tf
+   cat <<'EOF' > "$MESH_TERRAFORM_DIR/traffic-permission.tf"
    resource "kubernetes_manifest" "client_to_server" {
      manifest = {
        apiVersion = "kuma.io/v1alpha1"
@@ -427,6 +446,7 @@ The zone uses a system account access token with the `Connector` role on this co
    }
    EOF
    ```
+   {: data-test-step="block" }
 
    `kubernetes_manifest` reads the `MeshTrafficPermission` CRD from the cluster when Terraform
    plans, so it can only be applied once the zone control plane from [Deploy the zone control plane](#deploy-the-zone-control-plane) has
@@ -435,8 +455,9 @@ The zone uses a system account access token with the `Connector` role on this co
 1. Apply the configuration:
 
    ```sh
-   terraform apply
+   terraform -chdir="$MESH_TERRAFORM_DIR" apply
    ```
+   {: data-test-step="block" }
 
 ## Deploy the test applications
 

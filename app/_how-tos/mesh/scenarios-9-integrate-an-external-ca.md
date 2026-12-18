@@ -230,6 +230,7 @@ In production, back the `Issuer` with your corporate CA instead.
    kubectl wait --for=condition=ready certificate/kong-air-certmanager-ca \
      -n {{site.mesh_namespace}} --timeout=30s
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 1. Store the issuer's CA certificate in a {{site.mesh_product_name}} Secret.
    The extension uses this certificate to build a `MeshTrust`, so the other proxies in the mesh trust certificates from this issuer:
@@ -252,6 +253,7 @@ In production, back the `Issuer` with your corporate CA instead.
    $(echo "$CA_PEM" | sed 's/^/    /')
    EOF
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 ## Move flight-control to the external CA
 
@@ -286,6 +288,7 @@ The new trust domain changes the SPIFFE ID of `flight-control`, and the switch t
                  value: spiffe://kong-air-mesh.zone1.mesh.local/ns/kong-air-production/sa/flight-control
    EOF
    ```
+   {: data-test-step="block" }
 
    {:.warning}
    > Before you move workloads to a new trust domain, find every `MeshTrafficPermission` that references their SPIFFE IDs.
@@ -329,15 +332,22 @@ The new trust domain changes the SPIFFE ID of `flight-control`, and the switch t
                name: kong-air-certmanager-trust
    EOF
    ```
+   {: data-test-step="block" }
 
    The selector has two `matchLabels`, so it's more specific than the mesh-wide `kong-air-identity`, and it issues the certificates of `flight-control`.
 
 1. Confirm that `flight-control` gets its certificate from `kong-air-certmanager-identity` and not from the mesh-wide `kong-air-identity`:
 
-   ```sh
-   FLIGHT_POD=$(kubectl get pod -n kong-air-production -l app=flight-control -o jsonpath='{.items[0].metadata.name}')
-   kubectl get dataplaneinsight "$FLIGHT_POD" -n kong-air-production -o jsonpath='{.status.mTLS.issuedBackend}{"\n"}'
-   ```
+   {% validation custom-command %}
+   command: |
+     FLIGHT_POD=$(kubectl get pod -n kong-air-production -l app=flight-control -o jsonpath='{.items[0].metadata.name}')
+     kubectl get dataplaneinsight "$FLIGHT_POD" -n kong-air-production -o jsonpath='{.status.mTLS.issuedBackend}{"\n"}'
+   expected:
+     return_code: 0
+     message: kri_mid_kong-air-mesh_zone1_kong-mesh-system_kong-air-certmanager-identity_
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    Expected output:
 
@@ -370,16 +380,25 @@ The new trust domain changes the SPIFFE ID of `flight-control`, and the switch t
                  value: spiffe://internal.kongair.com/ns/kong-air-production/sa/flight-control
    EOF
    ```
+   {: data-test-step="block" }
 
 ## Validate
 
 1. Confirm that the `kong-air-certmanager-identity` `MeshTrust` contains your CA.
    The extension creates this `MeshTrust` from the `caCert` Secret:
 
-   ```sh
-   kubectl get meshtrust kong-air-certmanager-identity -n {{site.mesh_namespace}} \
-     -o jsonpath='{.spec.caBundles[0].pem.value}' | openssl x509 -noout -subject -issuer
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl get meshtrust kong-air-certmanager-identity -n {{site.mesh_namespace}} \
+       -o jsonpath='{.spec.caBundles[0].pem.value}' | openssl x509 -noout -subject -issuer
+   expected:
+     return_code: 0
+     message: |-
+       subject=CN=kong-air-certmanager-ca
+       issuer=CN=kong-air-certmanager-ca
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The output matches the `kong-air-certmanager-ca` certificate that the `Issuer` uses.
    This confirms that the mesh trusts your external CA:
@@ -392,9 +411,15 @@ The new trust domain changes the SPIFFE ID of `flight-control`, and the switch t
 
 1. Check that the `flight-control` `MeshService` lists the new trust domain:
 
-   ```sh
-   kubectl get meshservice flight-control -n kong-air-production -o yaml
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl get meshservice flight-control -n kong-air-production -o yaml
+   expected:
+     return_code: 0
+     message: spiffe://internal.kongair.com/ns/kong-air-production/sa/flight-control
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The control plane lists the identities that it computed for the service under `spec.identities`:
 
@@ -413,10 +438,16 @@ The new trust domain changes the SPIFFE ID of `flight-control`, and the switch t
 
 1. Send a request from `flight-control` to `check-in-api`:
 
-   ```sh
-   kubectl exec -n kong-air-production deploy/flight-control -- \
-     wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
-   ```
+   {% validation custom-command %}
+   command: |
+     kubectl exec -n kong-air-production deploy/flight-control -- \
+       wget -q -T 5 -O- http://check-in-api.kong-air-production.svc.cluster.local:8080/
+   expected:
+     return_code: 0
+     message: check-in-api
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    The response is the name of the `check-in-api` Pod that served the request.
    The `MeshTrafficPermission` now allows only the SPIFFE ID from your external CA, so the request succeeds only because `check-in-api` accepts the certificate that cert-manager signed.

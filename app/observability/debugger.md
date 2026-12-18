@@ -13,6 +13,7 @@ search_aliases:
 products:
     - observability
     - konnect
+    - ai-gateway
 works_on:
     - konnect
 
@@ -28,6 +29,8 @@ tags:
 related_resources:
   - text: Debugger spans
     url: /observability/debugger-spans/
+  - text: Sessions in {{site.konnect_short_name}}
+    url: /ai-management/conversation-capture/
   - text: Configure CMEK in {{site.konnect_short_name}}
     url: /konnect-platform/cmek/
   - text: "{{site.base_gateway}} tracing reference"
@@ -44,6 +47,9 @@ related_resources:
 * **Find CPU-intensive functions:** Use [CPU profiling](#profile-cpu-usage) to see which functions or custom plugins consume the most CPU time.
 
 {{site.konnect_product_name}}'s Debugger provides exclusive, in-depth insights not available through third-party telemetry tools. The detailed traces captured during a live session are unique to Kong and offer unparalleled visibility into system behavior.
+
+You can also use Debugger for {{site.ai_gateway}} traffic.
+In [AI Management](/ai-management/), click **Observability** > **Debugger** in the sidebar.
 
 ## Best practices
 
@@ -408,7 +414,7 @@ For details on defining sampling rules, see [Sampling rules](#sampling-rules).
 
 Sampling rules help you capture only relevant traffic. Requests that match the defined criteria are included in the session. There are two types:
 
-* Basic sampling rules: Filter by Route or Service.
+* Basic sampling rules: Filter by Route or Service. In AI Management, filter by Model or Provider.
 * Advanced sampling rules: Use expressions for fine-grained filtering.
 
 For example, to capture all requests with a 503 response:

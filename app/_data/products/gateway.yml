@@ -800,7 +800,7 @@ releases:
               - 3.2
               - Confluent Cloud
   - release: "3.10"
-    ee-version: "3.10.0.22"
+    ee-version: "3.10.0.23"
     lts: true
     eol: 2028-03-31
     distributions:
@@ -1422,8 +1422,9 @@ releases:
               - Confluent Cloud
 
   - release: "3.13"
-    ee-version: "3.13.0.14"
+    ee-version: "3.13.0.15"
     eol: 2026-12-18
+    sunset: true
     distributions:
       - amazonlinux2:
           package: true
@@ -1633,7 +1634,7 @@ releases:
 
   - release: "3.14"
     lts: true
-    ee-version: "3.14.0.20"
+    ee-version: "3.14.0.21"
     eol: 2029-04-07
     distributions:
       - amazonlinux2:
@@ -1846,7 +1847,7 @@ releases:
               - Confluent Cloud
 
   - release: "3.15"
-    ee-version: "3.15.0.10"
+    ee-version: "3.15.0.11"
     eol: 2027-07-02
     distributions:
       - amazonlinux2023:
@@ -2047,7 +2048,7 @@ releases:
               - Confluent Cloud
 
   - release: "3.16"
-    ee-version: "3.16.0.4"
+    ee-version: "3.16.0.5"
     eol: 2027-09-15
     distributions:
       - amazonlinux2023:

@@ -18,6 +18,18 @@
       "scope": "Plugin"
     }
   ],
+  "3.16.0.5": [
+    {
+      "message": "Fixed an issue where the credential ID could expose sensitive information.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a request that fell back to the anonymous consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.15.0.5": [
     {
       "message": "Fixed an authentication bypass where a revoked or\nexpired token stayed authorized indefinitely instead of being rejected. An\nauthoritative `active:false` result is now also cached briefly (5 seconds).",
@@ -28,6 +40,13 @@
   "3.15.0.9": [
     {
       "message": "Fixed an issue where the credential ID could expose sensitive information.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.15.0.11": [
+    {
+      "message": "Fixed an issue where a request that fell back to the anonymous Consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
       "type": "bugfix",
       "scope": "Plugin"
     }
@@ -53,9 +72,23 @@
       "scope": "Plugin"
     }
   ],
+  "3.14.0.21": [
+    {
+      "message": "Fixed an issue where a request that fell back to the anonymous consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.13.0.10": [
     {
       "message": "Fixed an authentication bypass where a revoked or\nexpired token stayed authorized indefinitely instead of being rejected. An\nauthoritative `active:false` result is now also cached briefly (5 seconds).",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.13.0.15": [
+    {
+      "message": "Fixed an issue where the credential ID could expose sensitive information.",
       "type": "bugfix",
       "scope": "Plugin"
     }
@@ -101,6 +134,13 @@
     },
     {
       "message": "Fixed an authentication bypass where a revoked or\nexpired token stayed authorized indefinitely instead of being rejected. An\nauthoritative `active:false` result is now also cached briefly (5 seconds).",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where the credential ID could expose sensitive information.",
       "type": "bugfix",
       "scope": "Plugin"
     }

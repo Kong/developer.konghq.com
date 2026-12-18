@@ -43,6 +43,7 @@ kongctl create mesh dataplane-token \
   --workload kv \
   --valid-for 24h > "$KONG_MESH_DEMO_DIR/token-kv"
 ```
+{: data-test-step="block" }
 
 ## Start the container
 
@@ -58,12 +59,14 @@ kongctl create mesh dataplane-token \
      --volume "$KONG_MESH_DEMO_DIR:/demo" \
      ghcr.io/kumahq/kuma-counter-demo:debian-slim
    ```
+   {: data-test-step="block" }
 
 1. Check that the store is listening on port `5050`:
 
    ```sh
    docker logs kong-mesh-demo-kv
    ```
+   {: data-test-step="block" }
 
    You should get the following response:
 
@@ -79,6 +82,7 @@ Run the setup script created in the [install step](/mesh/get-started/universal/i
 ```sh
 docker exec kong-mesh-demo-kv sh /demo/setup-sidecar.sh
 ```
+{: data-test-step="block" }
 
 ## Set the zone name
 
@@ -90,6 +94,7 @@ docker exec kong-mesh-demo-kv \
     --header 'Content-Type: application/json' \
     --data '{"value":"local-demo-zone"}'
 ```
+{: data-test-step="block" }
 
 ## Install the transparent proxy
 
@@ -108,6 +113,7 @@ docker exec --privileged kong-mesh-demo-kv \
   kumactl install transparent-proxy \
     --config /demo/transparent-proxy.yaml
 ```
+{: data-test-step="block" }
 
 The last line of the output should be:
 
@@ -134,6 +140,7 @@ docker exec --detach kong-mesh-demo-kv sh -c '
     --transparent-proxy-config /demo/transparent-proxy.yaml \
     > /demo/logs-kv.log 2>&1'
 ```
+{: data-test-step="block" }
 
 {:.warning}
 > `--skip-verify` skips TLS verification of the control plane certificate. It is here because the
@@ -149,19 +156,26 @@ In this example:
 ## Check that the sidecar is connected
 
 1. Check that the `kv` data plane appears in the control plane:
+
    ```sh
    kongctl get mesh dataplanes \
      --control-plane-url "$KONG_MESH_CP" \
      --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
    ```
+   {: data-test-step="block" }
 
 1. Check that the `kv` data plane is online:
 
-   ```sh
-   kongctl inspect mesh dataplanes \
-     --control-plane-url "$KONG_MESH_CP" \
-     --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
-   ```
+   {% validation custom-command %}
+   command: |
+     kongctl inspect mesh dataplanes \
+       --control-plane-url "$KONG_MESH_CP" \
+       --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
+   expected:
+     return_code: 0
+   render_output: false
+   indent: 3
+   {% endvalidation %}
 
    If `kv` doesn't appear, check `$KONG_MESH_DEMO_DIR/logs-kv.log` for the reason.
 
@@ -176,6 +190,7 @@ The control plane generates a `MeshService` from the `kuma.io/workload: kv` labe
      --control-plane-url "$KONG_MESH_CP" \
      --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
    ```
+   {: data-test-step="block" }
 
 1. Check the generated configuration:
 
@@ -184,6 +199,7 @@ The control plane generates a `MeshService` from the `kuma.io/workload: kv` labe
      --control-plane-url "$KONG_MESH_CP" \
      --control-plane-token "$KONG_MESH_ADMIN_TOKEN"
    ```
+   {: data-test-step="block" data-test-retry-count="6" }
 
 The selector matches on the workload label, the port carries the `protocol` you set on the
 inbound, and the status reports the VIP and the `kv.svc.mesh.local` hostname the demo app will

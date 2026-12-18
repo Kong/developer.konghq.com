@@ -7,10 +7,12 @@ Aliases:
   konnect, k, K
 
 Available Commands:
+  ai            Adopt existing Konnect AI resources into namespace management
   ai-gateway    Adopt an existing Konnect AI Gateway into namespace management
   analytics     Adopt Konnect Analytics resources into namespace management
   api           Adopt an existing Konnect API into namespace management
   auth-strategy Adopt an existing Konnect auth strategy into namespace management
+  cloud-gateway Adopt an existing hosted AI Gateway configuration
   control-plane Adopt an existing Konnect control plane into namespace management
   dcr-provider  Adopt an existing Konnect DCR provider into namespace management
   event-gateway Adopt an existing Konnect Event Gateway Control Plane into namespace management

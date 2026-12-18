@@ -250,10 +250,6 @@ rows:
     admin: true
     manager: false
     individual: false
-  - capability: "Request access to call an agent with **Request access**"
-    admin: false
-    manager: true
-    individual: true
   - capability: "Manage virtual keys from an agent"
     admin: true
     manager: true
@@ -325,22 +321,53 @@ rows:
     individual: "Yes, for their own usage"
   - capability: "View budgets"
     admin: "All budgets"
-    manager: "Budgets for their teams"
+    manager: "Budgets for their teams and the people in them"
     individual: "Budgets that apply to them"
   - capability: "Create, edit, and delete budgets"
     admin: "Yes, for the whole organization"
-    manager: "Yes, for their teams"
+    manager: "Yes, for their teams and the people in them"
     individual: "Yes, for their own personal budgets"
+  - capability: "Add, edit, and end budget overrides"
+    admin: "Yes, for the whole organization"
+    manager: "Yes, for their teams and the people in them"
+    individual: "Yes, for their own personal budgets"
+  - capability: "View the Action Log"
+    admin: "All budgets"
+    manager: "Budgets for their teams and the people in them"
+    individual: "Budgets that apply to them"
   - capability: "Set budget notification thresholds"
     admin: true
-    manager: "Yes, for their teams' budgets"
+    manager: "Yes, for the budgets of their teams and the people in them"
     individual: false
-  - capability: "Use the price catalog, attribution, and exports"
+  - capability: "View the price catalog and overrides"
+    admin: true
+    manager: true
+    individual: true
+  - capability: "Add and delete price overrides"
+    admin: true
+    manager: false
+    individual: false
+  - capability: "View attribution integrations and the tag catalog"
+    admin: true
+    manager: true
+    individual: true
+  - capability: "Set up attribution on gateways, including cost tags"
+    admin: true
+    manager: false
+    individual: false
+  - capability: "Turn budget blocking on and off for gateways"
+    admin: true
+    manager: false
+    individual: false
+  - capability: "Use exports"
     admin: true
     manager: false
     individual: false
 {% endtable %}
 <!-- vale on -->
+
+A user with the AI Gateways Admin role on an {{site.ai_gateway}} can also set up attribution on that gateway and turn budget blocking off there.
+Turning blocking on also needs permission to edit every budget, because it copies the organization's blocking rules to the gateway.
 
 ## Observability
 
@@ -394,7 +421,25 @@ rows:
     where: "Agents page"
     provide: "A display name, a type (A2A or HTTP), and the agent's URL. A reason is optional."
   - request: "**Request access**"
-    where: "The detail page of a model, MCP server, or agent"
+    where: "The lock icon on the **Models** or **MCP Servers** page, or the **Connect** section of the detail page of an AI Model or AI MCP Server"
     provide: "A reason, which is required. The request names the resource, its gateway, and your email address."
 {% endtable %}
 <!-- vale on -->
+
+### Request access to an AI Model or AI MCP Server
+
+When [access rules](/ai-gateway/policies/access-policy-engine/) deny you an [AI Model](/ai-gateway/entities/ai-model/) or [AI MCP Server](/ai-gateway/entities/ai-mcp-server/), the **Models** or **MCP Servers** page shows a lock icon next to it.
+Access rules apply only on an {{site.ai_gateway}} that an Org Admin [opted in to access policies](/ai-access-management/concepts/#access-rules).
+
+To request access:
+
+1. On the **Models** or **MCP Servers** page, click the lock icon next to the AI Model or AI MCP Server.
+   You can also click **Request access** in the **Connect** section of its detail page.
+1. In the **Why you need it** field, describe what you're building and how often you expect to call it.
+1. Click **Send request**.
+
+{{site.konnect_short_name}} emails the request to your Org Admins.
+To give you access, an Org Admin changes the access rules so that they allow you to call the AI Model or AI MCP Server.
+
+Some AI Models and AI MCP Servers appear unlocked even when the access rules deny you, for example an AI Model with more than one alias, or an AI MCP Server where the access rules deny you specific tools.
+If your calls are denied, ask an Org Admin for access.

@@ -168,6 +168,14 @@ By default, it will run all the instruction files, but it also supports running 
 
 Operator how-tos are testable on-prem and on Konnect: the generator extracts operator pages into `on-prem/operator.yaml` and `konnect/operator.yaml` instruction files. The `on-prem.operator` runtime installs the operator from the documented commands into a fresh k3d cluster and writes the license from `KONG_LICENSE_DATA` to `license.json` for the documented `KongLicense` apply.
 
+The on-prem operator runtime also writes `event-gateway-license.jws` from `KONG_EVENT_GATEWAY_LICENSE` for the Event Gateway pages whose `kubectl create secret generic gw-admin-license` step reads it with `--from-file`. Export the license token as it comes, with no encoding step:
+
+```bash
+export KONG_EVENT_GATEWAY_LICENSE="$(cat event-gateway-license.jws)"
+```
+
+The write is best effort: with the variable unset or empty, no file is written and setup still succeeds, so the rest of the on-prem operator suite runs without the license.
+
 Each operator instruction file executes its page's documented steps against the runtime-provided cluster. Operator is extracted in `default` mode, so each element's own `data-test-step` decides how it runs: a `block` fence is copied as a bash command, and a `{% validation %}` block is extracted as a JSON assertion (a `request-check` assertion carries its `status_code`). Document an expected non-2xx response (for example a 404 isolation check) as a `custom-command` rather than a `request-check`: the `request-check` snippet renders a copyable curl with `--fail-with-body`, which exits non-zero as soon as the response is not 2xx.
 
 #### Run konnect operator tests
@@ -195,15 +203,33 @@ Requirements and behavior:
 
 `DEPLOYMENT_MODEL='konnect' PRODUCTS='ai-gateway' npm run run-tests`
 
+#### Run Mesh tests
+
+```bash
+MESH_VERSION=3.0.0 CONTENT_TYPE=how_to make run
+cd tools/automated-tests
+MESH_VERSION=3.0.0 npm run generate-instruction-files -- --product=mesh
+MESH_VERSION=3.0.0 PRODUCTS=mesh DEPLOYMENT_MODEL=on-prem npm run run-tests
+MESH_VERSION=3.0.0 PRODUCTS=mesh DEPLOYMENT_MODEL=konnect npm run run-tests
+```
+
+`MESH_VERSION` overrides the version rendered into every Mesh page, so an unreleased Mesh version can be tested. It accepts a release (`3.0`) or a full version (`3.0.0`), matching `app/_data/products/mesh.yml`. It has to be set on the build step, because the harness scrapes the rendered site; setting it only on the test run changes nothing a page renders. Leave it unset to render the release marked `latest`. A value with no matching Mesh release fails the build rather than serving a page whose image tag and chart version cannot be pulled.
+
+```bash
+gh workflow run mesh-tests.yaml --repo Kong/developer.konghq.com -f mesh_version=3.0.0
+```
+
 #### Supported Env variables
 
 | Variable | Description | Required | Default Value |
 |----------|-------------|----------|---------------|
 | `GATEWAY_VERSION` | Specifies which gateway version to run the tests against. Required for products with a version matrix. | conditional | null |
 | `DEPLOYMENT_MODEL` | Specifies which deployment model (`on-prem`/`konnect`) to run, runs all by default. | false | null |
-| `PRODUCTS` | Specifies which products to test (e.g. `gateway`, `ai-gateway`, `operator`, `event-gateway`). | true | null |
+| `PRODUCTS` | Specifies which products to test (e.g. `gateway`, `ai-gateway`, `operator`, `event-gateway`, `mesh`). | true | null |
+| `MESH_VERSION` | Mesh only. Selects the Mesh release (`3.0`) or full version (`3.0.0`) rendered into every Mesh page. Read at build time, so it must be set when the site is built (or the dev server is started), not only on the test run. Unset renders the release marked `latest`; a value with no matching release fails the build. | false | null |
 | `CONTINUE_ON_ERROR` | Whether to continue running tests after a test fails. | false | null |
 | `KONNECT_DOMAIN` | Selects the Konnect target for the run (e.g. `konghq.tech` to run against the internal environment). Also builds the site if you pass it to `exe/build`, so the rendered commands and the test run agree. | false | `konghq.com` |
 | `KONNECT_EVENT_GATEWAY_MIN_VERSION` | Sets the minimum Konnect Event Gateway version that the `get.konghq.com/event-gateway` quickstart script deploys. Passed through to the test container only when set. At generation time, its numeric value (with `KONG_IMAGE_TAG`'s) is the Event Gateway version under test that gates event-gateway how-tos whose `min_version` is newer; unset or non-numeric values never gate. | false | null |
 | `KONG_IMAGE_TAG` | Sets the data plane image tag (e.g. `kong-event-gateway:<tag>`, or a `kong-gateway-dev` nightly for unreleased gateway runs) via the matching `runtimes.yaml` entry. At generation time, its numeric value is part of both products' versions under test: the minimum of it and `KONNECT_EVENT_GATEWAY_MIN_VERSION` gates event-gateway how-tos, and the minimum of it and `KONNECT_AI_GATEWAY_MIN_VERSION` gates ai-gateway how-tos. Unset or non-numeric values never gate. | false | null |
 | `KONNECT_AI_GATEWAY_MIN_VERSION` | Sets the minimum Konnect AI Gateway version that the `get.konghq.com/ai` quickstart script deploys. Passed through to the test container only when set. At generation time, its numeric value (with `KONG_IMAGE_TAG`'s) is the AI Gateway version under test that gates ai-gateway how-tos whose `min_version` is newer; unset or non-numeric values never gate. | false | null |
+| `KONG_EVENT_GATEWAY_LICENSE` | The Event Gateway license token as it comes, with no encoding step. Passed to the on-prem operator test container only when set, where the runtime writes it to `event-gateway-license.jws` for the documented `--from-file` steps. Never written to the persisted environment file. | false | null |

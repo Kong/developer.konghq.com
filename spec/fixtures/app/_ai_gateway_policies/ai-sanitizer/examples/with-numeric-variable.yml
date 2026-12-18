@@ -1,0 +1,15 @@
+title: Sanitize PII on a custom sanitizer port
+description: Sanitize PII using a sanitizer service on a custom port.
+weight: 100
+name: pii-sanitizer
+display_name: PII Sanitizer
+type: ai-sanitizer
+variables:
+  port:
+    description: The sanitizer service's port
+    value: $SANITIZER_SERVICE_PORT
+config:
+  port: ${port}
+tools:
+  - konnect-api
+  - terraform

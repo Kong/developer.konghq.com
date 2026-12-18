@@ -11,18 +11,19 @@ platform:
     - text: Konnect MCP
       url: /konnect-platform/konnect-mcp/
       icon: /assets/icons/mcp.svg
-    - text: decK
-      url: /deck/
-      icon: /assets/icons/codeblock.svg
     - text: kongctl
       url: /kongctl/
       icon: /assets/icons/code.svg
+    - text: kong-harnesses
+      url: /kong-harnesses/
+      icon: /assets/icons/code.svg
+      badge: New
+    - text: decK
+      url: /deck/
+      icon: /assets/icons/codeblock.svg
     - text: Inso CLI
       url: /inso-cli/
       icon: /assets/icons/code.svg
-    - text: Koh CLI
-      url: /koh/
-      icon: /assets/icons/ai.svg
     - text: Terraform
       url: /terraform/
       icon: /assets/icons/terraform.svg
@@ -66,6 +67,10 @@ platform:
         - text: Cost Management
           icon: /assets/icons/money.svg
           url: /ai-cost-management/
+          color: green
+        - text: Observability
+          icon: /assets/icons/analytics.svg
+          url: /ai-observability/
           color: green
     - title: Build and run APIs
       links:
@@ -165,6 +170,10 @@ ai_tools:
   - text: kongctl
     url: /kongctl/
     icon: /assets/icons/code.svg
+  - text: kong-harnesses
+    url: /kong-harnesses/
+    icon: /assets/icons/code.svg
+    badge: New
   - text: Inso CLI
     url: /inso-cli/
     icon: /assets/icons/code.svg

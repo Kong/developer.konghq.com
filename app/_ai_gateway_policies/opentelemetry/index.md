@@ -160,7 +160,7 @@ The top level span has the following attributes:
 - `http.flavor`: HTTP version
 - `net.peer.ip`: Client IP address
 
-For more information, see the [Tracing reference](/gateway/tracing/).
+For more information, see the [{{site.ai_gateway}} tracing](/ai-gateway/tracing/).
 
 {:.info}
 >**Note**: When the OpenTelemetry Policy is used together with the [Proxy Cache Advanced](/ai-gateway/policies/proxy-cache-advanced/reference/) Policy, cache-HIT responses are not traced.
@@ -285,13 +285,6 @@ In addition to the above, when **tracing** is enabled, request-scoped logs inclu
 - `TraceID`: Request trace ID.
 - `SpanID`: Request span ID.
 - `TraceFlags`: W3C trace flag.
-
-{% comment %}
-### Logging for custom Policies
-
-The custom [plugin PDK](/gateway/pdk/reference/kong.plugin/) `kong.telemetry.log` module lets you configure OTLP logging for a custom Policy.
-The module records a structured log entry, which is reported via the OpenTelemetry Policy.
-{% endcomment %}
 
 ## Queuing
 

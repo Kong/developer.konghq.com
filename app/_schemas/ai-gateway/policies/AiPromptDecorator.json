@@ -22,6 +22,25 @@
     "config": {
       "type": "object",
       "properties": {
+        "max_request_body_size": {
+          "type": "integer",
+          "description": "max allowed body size allowed to be introspected. 0 means unlimited, but the size of this body will still be limited by Nginx's client_max_body_size.",
+          "default": 8388608
+        },
+        "llm_format": {
+          "type": "string",
+          "enum": [
+            "anthropic",
+            "bedrock",
+            "cohere",
+            "gemini",
+            "huggingface",
+            "openai",
+            "typesafe"
+          ],
+          "description": "LLM input and output format and schema to use",
+          "default": "openai"
+        },
         "prompts": {
           "type": "object",
           "properties": {
@@ -49,7 +68,7 @@
                   "content"
                 ]
               },
-              "maxLength": 15,
+              "maxItems": 15,
               "description": "Insert chat messages at the beginning of the chat message array. This array preserves exact order when adding messages."
             },
             "append": {
@@ -76,29 +95,10 @@
                   "content"
                 ]
               },
-              "maxLength": 15,
+              "maxItems": 15,
               "description": "Insert chat messages at the end of the chat message array. This array preserves exact order when adding messages."
             }
           }
-        },
-        "max_request_body_size": {
-          "type": "integer",
-          "description": "max allowed body size allowed to be introspected. 0 means unlimited, but the size of this body will still be limited by Nginx's client_max_body_size.",
-          "default": 8388608
-        },
-        "llm_format": {
-          "type": "string",
-          "enum": [
-            "anthropic",
-            "bedrock",
-            "cohere",
-            "gemini",
-            "huggingface",
-            "openai",
-            "typesafe"
-          ],
-          "description": "LLM input and output format and schema to use",
-          "default": "openai"
         }
       }
     },

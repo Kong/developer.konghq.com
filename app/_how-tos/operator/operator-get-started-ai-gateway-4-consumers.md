@@ -62,7 +62,7 @@ tldr:
   q: How do I add AI consumers with {{site.operator_product_name}}?
   a: |
     Create an `AIGatewayAuthStrategy` and attach it to your AI Model via `spec.apiSpec.model.access.authStrategies`.
-    Then create an `AIGatewayConsumer` with an `AIGatewayConsumerCredential`. On-premises (Tech Preview), point each `spec.aiGatewayRef` at your `OnPremAIGateway`.
+    Then create an `AIGatewayConsumer` with an `AIGatewayConsumerCredential`. On-premises, point each `spec.aiGatewayRef` at your `OnPremAIGateway`.
 
 next_steps:
   - text: "{{ site.ai_gateway_name }} resource reference"
@@ -93,8 +93,6 @@ With AI Consumers in place you can:
 
 {% on_prem %}
 content: |
-  {% include operator/ai-gateway-on-prem-tech-preview.md %}
-
   An on-premises control plane doesn't send data to {{ site.konnect_short_name }}, so {{ site.konnect_short_name }} analytics aren't available for AI Consumers.
 {% endon_prem %}
 

@@ -1,0 +1,33 @@
+description: Configure the Zipkin policy to ignore incoming headers.
+
+extended_description: |
+  Configure the Zipkin policy to ignore incoming headers.
+  * Skip tracing context extraction
+  * Inject the tracing context using the formats: `b3`, `datadog`
+
+title: 'Ignore incoming headers'
+
+weight: 900
+
+requirements:
+  - A Zipkin server that accepts the Zipkin v2 API.
+
+variables:
+  http_endpoint:
+    description: The full URI of your Zipkin server's v2 spans endpoint
+    value: $ZIPKIN_ENDPOINT
+
+name: ignore-headers
+display_name: Ignore incoming headers
+type: zipkin
+
+config:
+  http_endpoint: ${http_endpoint}
+  propagation:
+    extract: [ ]
+    inject: [ b3, datadog ]
+
+tools:
+  - konnect-api
+  - terraform
+  - kongctl

@@ -48,6 +48,7 @@ The zone uses a system account access token with the `Connector` role on this co
    ```sh
    export TOKEN_EXPIRES_AT=$(jq -nr 'now + 30*24*60*60 | todate')
    ```
+   {: data-test-step="block" }
 
 1. Create the token and save the returned `token` as `{{ include.var_prefix }}CONTROL_PLANE_TOKEN`:
 

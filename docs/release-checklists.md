@@ -1,6 +1,7 @@
 # Release checklists
 * [Konnect apps and platform](#konnect-release-checklist)
 * [Kong Gateway](#gateway-release-checklist)
+* [AI Gateway](#ai-gateway-release-checklist)
 
 ## Konnect release checklist
 1. [Publish OpenAPI specs](#openapi-specs)
@@ -60,6 +61,29 @@ For patch releases (e.g. 3.10.0.2):
 2. [Bump the release version and set release date](#bump-release-version)
 
 After merging release branch, and once the netlify build is complete and docs are visible on developer.konghq.com:
+1. [Run Algolia crawler](#algolia)
+1. [Update sources in Kapa](#kapa)
+
+## AI Gateway release checklist
+
+### Before the release
+
+- [ ] **Plugin schemas:** run [gen-and-sync-aigw-docs](https://github.com/Kong/kong-admin-spec-generator/actions/workflows/gen-and-sync-aigw-docs.yaml) in [kong-admin-spec-generator](https://github.com/Kong/kong-admin-spec-generator).
+- [ ] **kong-conf:** run [Generate AI Gateway Configuration JSON](https://github.com/Kong/developer.konghq.com/actions/workflows/generate-aigw-kong-conf-json.yml) in developer.konghq.com.
+- [ ] **Changelog:** run [Generate AI Gateway Changelog](https://github.com/Kong/developer.konghq.com/actions/workflows/generate-aigw-changelog.yml) in developer.konghq.com.
+- [ ] **Breaking changes:** add any breaking changes or known issues with workarounds from the changelog to the [breaking changes page](https://developer.konghq.com/ai-gateway/breaking-changes/).
+- [ ] **OpenAPI:** merge the automated "feat(sdk): automated oas update" PR in developer.konghq.com. If the spec is new:
+  - Add it to the [platform-api workflow file](https://github.com/Kong/platform-api/blob/main/.github/raise-pr-on-change.json).
+  - Add `app/_api/konnect/<product-name>/_index.md` with the API product ID.
+  - Ask a PM to upload the spec to Konnect.
+  - Run [Sync Konnect OAS data](https://github.com/Kong/developer.konghq.com/actions/workflows/sync-konnect-oas-data.yml) on the release branch.
+- [ ] **SBOM:** get the updated link from engineering and add a new entry to the [AI Gateway SBOM page](https://developer.konghq.com/ai-gateway/sbom/). This must wait for the GA build.
+- [ ] **Migration and install guides:** check the [v2 Konnect migration guide](https://developer.konghq.com/ai-gateway/v2-migration-guide/), the [on-prem migration guide](https://developer.konghq.com/ai-gateway/on-prem-migration/), and the [on-prem install page](https://developer.konghq.com/ai-gateway/install/docker/) against the new release, and update them if anything in the release changes what they describe.
+- [ ] Bump the AI Gateway version in `app/_data/products/ai-gateway.yml` and confirm the new version renders correctly on [`version-support-policy.md`](app/ai-gateway/version-support-policy.md)
+- [ ] Share the Netlify preview link with the PM.
+
+### After merging, once the Netlify build is done and docs are live
+
 1. [Run Algolia crawler](#algolia)
 1. [Update sources in Kapa](#kapa)
 

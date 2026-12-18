@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - cost-optimization
 featured: false
@@ -210,7 +210,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: llm-cost-optimization-standard-consumer
@@ -427,7 +429,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: llm-cost-optimization-standard-consumer
@@ -620,9 +624,6 @@ rm -f kong-recipe.yaml
 
 The script runs five sections: semantic routing, semantic caching, prompt compression, the budget of each tier, and an invalid API key. It counts the tokens of the long prompt locally with `tiktoken`, so you can compare them with the tokens that the provider billed. In the output, look for the `Model`, `Cache`, and `Tokens` lines and the `x-ai-ratelimit-remaining` headers.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -677,11 +678,10 @@ RED    = lambda s: _c("31", s)
 
 
 def make_client(api_key: str) -> OpenAI:
-    """Construct an OpenAI client that sends the given API key in the apikey header."""
+    """Construct an OpenAI client that sends the given API key as a Bearer token."""
     return OpenAI(
         base_url=BASE_URL,
-        api_key="unused",  # required by the SDK; Kong reads the apikey header instead
-        default_headers={"apikey": api_key},
+        api_key=api_key,
     )
 
 
@@ -827,7 +827,7 @@ def main() -> None:
 
     section("5. AUTH BOUNDARY. Invalid API key rejected before upstream call")
     bad_key = "not-a-real-key"
-    print(f"    Sending request with apikey='{RED(bad_key)}' (not registered with any AI Consumer)...")
+    print(f"    Sending request with api_key='{RED(bad_key)}' (not registered with any AI Consumer)...")
     bad_client = make_client(bad_key)
     chat(bad_client, "Hello", "BLOCKED")
     print(f"    {DIM('Kong rejected the request before any upstream call (no provider quota consumed).')}")
@@ -940,7 +940,7 @@ Example output with the OpenAI tab:
 =================================================================
 5. AUTH BOUNDARY. Invalid API key rejected before upstream call
 =================================================================
-    Sending request with apikey='not-a-real-key' (not registered with any AI Consumer)...
+    Sending request with api_key='not-a-real-key' (not registered with any AI Consumer)...
 
   [BLOCKED] 401  (0.01s)
     Kong rejected the request before any upstream call (no provider quota consumed).
@@ -993,9 +993,9 @@ sequenceDiagram
     participant LC as LLMLingua Compressor
     participant L as LLM Provider
 
-    C->>K: POST /llm-cost-optimization (apikey header, prompt)
+    C->>K: POST /llm-cost-optimization (Bearer AI Consumer key, prompt)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the key (else 401)
     K->>K: AI Rate Limiting Advanced Policy checks the tier budget (else 429)
     K->>LC: AI Prompt Compressor Policy sends long prompts
     activate LC
@@ -1021,7 +1021,7 @@ The AI Policies run in their built-in [priority](/ai-gateway/entities/ai-policy/
 
 ### Key Auth AI Auth Strategy and AI Consumers
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. The recipe has two AI Consumers, `llm-cost-optimization-standard-consumer` and `llm-cost-optimization-premium-consumer`, so the key that the client sends selects the tier.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization: Bearer` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. The recipe has two AI Consumers, `llm-cost-optimization-standard-consumer` and `llm-cost-optimization-premium-consumer`, so the key that the client sends selects the tier.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumers:
 
@@ -1032,10 +1032,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix, which the OpenAI SDK adds to `api_key`. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the key before it forwards the request. The provider never sees the AI Consumer key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request, then the AI Model Provider sets its own credentials. The provider never sees the AI Consumer key."
   - setting: "`credentials[].api_key`"
     purpose: "Each AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `STANDARD_API_KEY` or `PREMIUM_API_KEY`, even for a demo value."
 {% endtable %}

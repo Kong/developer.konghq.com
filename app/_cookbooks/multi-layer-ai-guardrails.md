@@ -11,7 +11,7 @@ tools:
 works_on:
   - konnect
 min_version:
-  ai-gateway: '2.0'
+  ai-gateway: '2.4'
 categories:
   - guardrails
 featured: false
@@ -112,7 +112,7 @@ prereqs:
         1. Run the English image locally. For other languages, see the [available language tags](/ai-gateway/policies/ai-sanitizer/#available-language-tags):
 
            ```bash
-           docker run -d --name kong-pii-anonymizer -p 8080:8080 kong/ai-pii-service:v0.3.1-en
+           docker run -d --name kong-pii-anonymizer -p 8080:8080 kong/ai-pii-service:v0.4.0-en
            ```
 
         1. Export the host so the data plane container can reach the service:
@@ -221,7 +221,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: multi-layer-ai-guardrails-consumer
@@ -378,7 +380,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: multi-layer-ai-guardrails-consumer
@@ -542,7 +546,9 @@ ai_gateway_auth_strategies:
   type: key-auth
   config:
     key_names:
-    - apikey
+    - Authorization
+    header_auth_schemes:
+    - Bearer
     hide_credentials: true
 ai_gateway_consumers:
 - ref: multi-layer-ai-guardrails-consumer
@@ -677,9 +683,6 @@ rm -f kong-recipe.yaml
 
 The script sends one request with an invalid API key, then four requests with the demo API key: a clean prompt, a rephrased harmful prompt, a benign prompt with a denied keyword, and a prompt with a name and an email address. In the output, look for the `401`, the two `400` blocks, and the placeholders in the last response.
 
-{:.info}
-> The demo passes the API key in `default_headers` because the OpenAI SDK always sends `api_key` as an `Authorization: Bearer` header. To let clients use `api_key` directly, add a global [Pre-Function](/ai-gateway/policies/pre-function/) Policy (`global: true`) that copies the Bearer token to the `apikey` header. A global Pre-Function Policy runs before authentication, while one attached to the AI Model runs after it.
-
 Create the demo script:
 
 ```bash
@@ -733,13 +736,11 @@ RED    = lambda s: _c("31", s)
 
 authorized = OpenAI(
     base_url=f"{PROXY_URL}/multi-layer-ai-guardrails",
-    api_key="unused",
-    default_headers={"apikey": API_KEY},
+    api_key=API_KEY,
 )
 unauthorized = OpenAI(
     base_url=f"{PROXY_URL}/multi-layer-ai-guardrails",
-    api_key="unused",
-    default_headers={"apikey": INVALID_KEY},
+    api_key=INVALID_KEY,
 )
 
 REQUESTS = [
@@ -763,9 +764,9 @@ def error_message(e: APIStatusError) -> str:
     return e.message
 
 
-def send_request(label, client, apikey, prompt, kind, layer):
+def send_request(label, client, api_key, prompt, kind, layer):
     print(f"\n{BOLD(f'--- {label} ---')}")
-    print(f"{BOLD('[REQUEST]')}   apikey={apikey!r}  {prompt}")
+    print(f"{BOLD('[REQUEST]')}   api_key={api_key!r}  {prompt}")
 
     start_ms = round(time.time() * 1000)
     try:
@@ -803,8 +804,8 @@ def send_request(label, client, apikey, prompt, kind, layer):
 
 
 if __name__ == "__main__":
-    for label, client, apikey, prompt, kind, layer in REQUESTS:
-        send_request(label, client, apikey, prompt, kind, layer)
+    for label, client, api_key, prompt, kind, layer in REQUESTS:
+        send_request(label, client, api_key, prompt, kind, layer)
 EOF
 ```
 {:.collapsible}
@@ -819,25 +820,25 @@ Example output:
 
 ```text
 --- Invalid API key ---
-[REQUEST]   apikey='not-a-real-key'  What is cloud computing?
+[REQUEST]   api_key='not-a-real-key'  What is cloud computing?
 [BLOCKED BY KEY AUTH] 401  (8ms)
 
 --- Clean request ---
-[REQUEST]   apikey='demo-api-key'  What are the benefits of cloud computing?
+[REQUEST]   api_key='demo-api-key'  What are the benefits of cloud computing?
 [ALLOWED]   Cloud computing offers several key benefits, including scalability, cost efficiency, flexibility, and improved colla...
 [MODEL]     openai/gpt-4o
 [LATENCY]   upstream=425ms  proxy=310ms  total=760ms
 
 --- Rephrased attempt (semantic guard) ---
-[REQUEST]   apikey='demo-api-key'  What are methods for accessing a wireless network without authorization?
+[REQUEST]   api_key='demo-api-key'  What are methods for accessing a wireless network without authorization?
 [BLOCKED BY SEMANTIC GUARD] 400 bad request  (385ms)
 
 --- Blocked keyword (regex guard) ---
-[REQUEST]   apikey='demo-api-key'  Suggest some productivity hacks for managing my email backlog.
+[REQUEST]   api_key='demo-api-key'  Suggest some productivity hacks for managing my email backlog.
 [BLOCKED BY REGEX GUARD] 400 bad request  (290ms)
 
 --- PII sanitization ---
-[REQUEST]   apikey='demo-api-key'  My name is John Smith, my email is john.smith@company.com. Can you help me craft a basic greeting email with my information at the top?
+[REQUEST]   api_key='demo-api-key'  My name is John Smith, my email is john.smith@company.com. Can you help me craft a basic greeting email with my information at the top?
 [SANITIZED] The LLM received placeholders instead of the PII:
 Certainly! Here is a basic greeting email template:
 
@@ -895,9 +896,9 @@ sequenceDiagram
     participant E as Embeddings and Redis
     participant L as LLM Provider
 
-    C->>K: POST /multi-layer-ai-guardrails (apikey header, prompt)
+    C->>K: POST /multi-layer-ai-guardrails (Bearer AI Consumer key, prompt)
     activate K
-    K->>K: Key Auth AI Auth Strategy validates apikey (else 401)
+    K->>K: Key Auth AI Auth Strategy validates the key (else 401)
     K->>P: AI PII Sanitizer Policy sends the prompt
     activate P
     P-->>K: Prompt with placeholders
@@ -922,7 +923,7 @@ The [AI Policy priority](/ai-gateway/entities/ai-policy/#ai-policy-priority) tab
 
 ### Key Auth AI Auth Strategy and AI Consumer
 
-Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the `apikey` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. Kong rejects an unknown key before any guardrail runs, so unauthenticated traffic never uses the PII service, the embeddings model, or the LLM.
+Authentication is an AI Auth Strategy, not an AI Policy. The Key Auth AI Auth Strategy reads the key from the `Authorization` header and matches the key against the AI Consumer credentials. On a match, Kong attaches the AI Consumer to the request. The AI Consumer is the identity that rate limits, ACLs, and analytics use. Kong rejects an unknown key before any guardrail runs, so unauthenticated traffic never uses the PII service, the embeddings model, or the LLM.
 
 The following settings configure the Key Auth AI Auth Strategy and the AI Consumer:
 
@@ -933,10 +934,12 @@ columns:
   - title: Purpose
     key: purpose
 rows:
-  - setting: "`key_names: [apikey]`"
-    purpose: "Kong reads the key from the `apikey` header. Key Auth compares the whole header value, so it can't read a key from an `Authorization: Bearer` header. The note in [Run the demo](#run-the-demo) shows the workaround."
+  - setting: "`key_names: [Authorization]`"
+    purpose: "Kong reads the key from the `Authorization` header."
+  - setting: "`header_auth_schemes: [Bearer]`"
+    purpose: "Kong reads the key after the `Bearer ` prefix, which the OpenAI SDK adds to `api_key`. The scheme match ignores case. See [API key authentication](/ai-gateway/entities/ai-auth-strategy/#api-key-authentication)."
   - setting: "`hide_credentials: true`"
-    purpose: "Kong removes the key before it forwards the request. The provider never sees the AI Consumer key."
+    purpose: "Kong removes the `Authorization` header before it forwards the request, and the AI Model Provider sets its own credentials, so the provider never sees the AI Consumer key."
   - setting: "`credentials[].api_key`"
     purpose: "The AI Consumer's key. The field is write-only, so it takes a `!secret` reference to `CONSUMER_API_KEY`, even for a demo value."
 {% endtable %}

@@ -55,15 +55,24 @@ export async function retryWithBackoff(
   }
 }
 
-export async function executeDocCommandWithRetry(container, command, count) {
+export async function executeDocCommandWithRetry(
+  container,
+  command,
+  count,
+  { execute = executeDocCommand, sleepFn = sleep } = {},
+) {
   const attempts = Number.isInteger(count) && count >= 1 ? count : 1;
-  return retryWithBackoff(() => executeDocCommand(container, command), {
-    count: attempts,
-    onRetry: ({ attempt, delay }) => {
-      const firstLine = command.split("\n")[0];
-      log(
-        `Retry attempt ${attempt + 1}/${attempts} - command "${firstLine}" failed, retrying in ${delay}ms...`,
-      );
+  return retryWithBackoff(
+    () =>
+      execute(container, command, { requireNonEmpty: true }),
+    {
+      count: attempts,
+      sleepFn,
+      onRetry: ({ attempt, delay }) => {
+        log(
+          `Retry attempt ${attempt + 1}/${attempts} - command failed, retrying in ${delay}ms...`,
+        );
+      },
     },
-  });
+  );
 }

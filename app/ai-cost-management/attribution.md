@@ -58,6 +58,14 @@ faqs:
       With the attribution plugin, a value over 256 characters is cut to 256.
       Without the plugin, one invalid value can remove all of the event's tags.
       If you sent a header more than once in the same request, the gateway also drops the tag.
+  - q: Why didn't a mapped header become a tag?
+    a: |
+      A [header mapping or prefix](#map-headers-to-tags) only works on gateways that have the attribution plugin.
+      Check the following:
+      * On the **Gateways** tab of **Cost Management** > **Attribution**, the gateway that served the request shows an **Attribution plugin** version.
+      * The header isn't a credential header, such as `authorization`, `x-api-key`, or `cookie`.
+      * For a prefix, the rest of the header name is a valid tag key, for example `region` in `my-co-region`.
+      * The request sent the header only once.
   - q: Why does enabling attribution show a **Conflict** error for custom plugin streaming?
     a: |
       You may see a **Conflict** error if the {{site.ai_gateway}} you selected has data planes that are running without `KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=on`.
@@ -175,6 +183,7 @@ Tags hold context the caller controls: the project, the ticket, the environment,
 The gateway captures tags from request headers.
 You can set a tag by sending a header named `ai-cost-` followed by the tag key.
 For example, to set the `project` tag to `atlas`, send the header `ai-cost-project: atlas`.
+If your requests already include headers with this context, you can [map those headers to tags](#map-headers-to-tags) instead.
 
 ### Tag and header rules
 
@@ -343,6 +352,60 @@ A custom key follows the same [rules](#tag-and-header-rules) as any other tag ke
 
 To avoid conflicts with future standard keys, prefix custom keys with a namespace, for example `acme-cost-center-` or `internal-team-`.
 
+### Map headers to tags
+
+If your requests already include headers with attribution data, such as a team or region, you can map those headers to tags.
+This way, callers don't need to add `ai-cost-` headers to their requests.
+There are two ways to map headers:
+
+* **Header**: You map one header to a tag key, and the header's value becomes the tag's value.
+  For example, map `x-acme-tier` to `acme-pricing-tier` to record the value of `x-acme-tier` as the `acme-pricing-tier` tag.
+* **Prefix**: Every header that starts with the prefix followed by `-` becomes a tag, and the rest of the header name becomes the tag key.
+  For example, with the prefix `my-co`, the header `my-co-region` becomes the `region` tag.
+
+Use a header mapping when one existing header holds one dimension.
+Use a prefix when your clients already send a group of related headers, so new headers become tags without another change.
+
+Header mappings follow these rules:
+
+* Mappings need the [attribution plugin](#set-up-header-based-attribution) on the {{site.ai_gateway}}.
+* Header names and prefixes contain letters, digits, and hyphens, and are case-insensitive.
+* A prefix has at least two parts separated by hyphens, such as `my-co`.
+* You can't map a credential header, such as `authorization`, `x-api-key`, or `cookie`.
+* The gateway doesn't capture a credential header through a prefix.
+* A mapped tag key contains lowercase letters and digits, with single hyphens between words, up to 128 characters.
+* You can add at most 32 headers and prefixes combined.
+* When a mapping and an `ai-cost-` header set the same tag key, the mapping takes precedence.
+* The gateway always captures `ai-cost-` headers, in addition to your mappings.
+
+### See which tags are in use
+
+To see which tags appear in your usage events, go to **Cost Management** > **Attribution** > **Cost tags** in {{site.konnect_short_name}}.
+
+To list the tag keys with the API, send a request to the [`/v1/ai-cost-management/events/field-values`](/api/konnect/ai-cost-management/#/operations/list-cost-usage-field-values) endpoint with `field=tags`:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/events/field-values?field=tags
+method: GET
+status_code: 200
+{% endkonnect_api_request %}
+<!--vale on-->
+
+To list the values of one tag, add the `key` query parameter with the tag key, for example `project`:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/events/field-values?field=tags&key=project
+method: GET
+status_code: 200
+{% endkonnect_api_request %}
+<!--vale on-->
+
+The field values cover all usage events to date, and you can't filter them by time range.
+For a caller with access to the whole organization, a key or value stays in the list after the events that included it pass the retention period.
+For a caller whose access covers particular principals or groups, a value leaves the list with those events.
+
 ## Set up attribution
 
 Attribution has two independent parts: the subject on each event and the tags.
@@ -366,7 +429,7 @@ Upload your org structure before the first request, so a newly provisioned princ
 
 ### Set up header-based attribution
 
-Header-based attribution captures `ai-cost-` headers from each request and records them as tags on the usage event.
+Header-based attribution captures `ai-cost-` headers and [mapped headers](#map-headers-to-tags) from each request and records them as tags on the usage event.
 Data planes on {{site.ai_gateway}} 2.3 or later capture `ai-cost-` headers without any setup.
 
 The attribution plugin adds more sources: tools' own headers, header mappings, tags on every request, and groups from tokens.
@@ -397,18 +460,41 @@ Configure tag capture via headers in the {{site.konnect_short_name}} UI:
 1. Click the **Integrations** tab.
 1. Click your integration, or choose **Your own code** for custom configuration.
 1. Follow the on-screen instructions to add headers to your integration.
-1. *Optional*: Some providers have a per-gateway toggle under **Turn it on in your gateways**. 
-Enable the toggle next to each {{site.ai_gateway}} where you want attribution active.
+1. *Optional*: If the integration has **Turn it on in your gateways**, enable the toggle next to each {{site.ai_gateway}} where you want its headers to become tags.
+   Enabling the toggle installs the attribution plugin on that gateway.
+
+To [map headers to tags](#map-headers-to-tags):
+1. Click the **Cost tags** tab.
+1. In **From the request header**, click **Add header**.
+1. In the **Tag key** field, enter `acme-pricing-tier`, then select **Use "acme-pricing-tier"**.
+1. In the **Header name** field, enter `x-acme-tier`.
+1. *Optional*: In **Prefixes**, click **Add prefix** and enter a prefix, for example `my-co`.
+1. Click **Save cost tags**.
+
+Saving replaces the header mappings and prefixes on every {{site.ai_gateway}} that has the attribution plugin.
+If an {{site.ai_gateway}} doesn't have the attribution plugin, saving skips it.
+To install the plugin with these mappings:
+1. Click the **Gateways** tab.
+1. Click the action menu icon next to the gateway.
+1. Click **Install**.
+1. Add the same header mappings and prefixes.
+1. Click **Install plugin**.
 
 The **Attribution** page has two more tabs:
 * **Cost tags** maps your own request headers and header prefixes to tags on every {{site.ai_gateway}} that has the attribution plugin, and lists the standard tags in the **Tag catalog**.
 * **Gateways** installs, edits, updates, and removes the attribution plugin on each {{site.ai_gateway}}.
   Installing or editing the plugin on a gateway also sets that gateway's **Tags on every request** and **Groups from tokens**.
 
+Team Managers and Individual Users can open **Attribution** to read each integration's header instructions and the **Tag catalog**.
+They can't change cost tags.
+Unless they also have a role on an {{site.ai_gateway}}, they can't turn on integrations, and the **Gateways** tab isn't available to them.
+The AI Gateways Admin role on a gateway lets them set up attribution there. For more information, see [roles and permissions](/ai-management/roles-and-permissions/#cost-management).
+
 {% endnavtab %}
 {% navtab "Konnect API" %}
 
-Install the plugin using the [`/v1/ai-cost-management/ai-gateways/{gatewayId}/attribution-plugin`](/api/konnect/ai-cost-management/#/operations/upsert-cost-attribution-plugin) endpoint of the {{site.ai_cost_management}} API:
+Install the plugin using the [`/v1/ai-cost-management/ai-gateways/{gatewayId}/attribution-plugin`](/api/konnect/ai-cost-management/#/operations/upsert-cost-attribution-plugin) endpoint of the {{site.ai_cost_management}} API.
+The following request also [maps](#map-headers-to-tags) the `x-acme-tier` header to the `acme-pricing-tier` tag, and captures every header that starts with `my-co-`:
 
 <!--vale off-->
 {% konnect_api_request %}
@@ -419,9 +505,41 @@ body:
   integrations:
     - claude-code
     - codex
-  headers: []
-  prefixes: []
+  headers:
+    - name: x-acme-tier
+      tag_key: acme-pricing-tier
+  prefixes:
+    - name: my-co
   operator_tags: {}
+{% endkonnect_api_request %}
+<!--vale on-->
+
+To change only the header mappings of an installed plugin, send a `PATCH` request to the [same endpoint](/api/konnect/ai-cost-management/#/operations/update-cost-attribution-plugin).
+The `headers` list you send replaces the stored list.
+Fields you leave out, such as `prefixes`, keep their current values:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/ai-gateways/$AI_GATEWAY_ID/attribution-plugin
+method: PATCH
+status_code: 200
+body:
+  headers:
+    - name: x-acme-tier
+      tag_key: acme-pricing-tier
+    - name: x-acme-region
+      tag_key: acme-region
+{% endkonnect_api_request %}
+<!--vale on-->
+
+Each {{site.ai_gateway}} has its own header mappings, so send the `PATCH` request to each gateway.
+To list the gateways that have the attribution plugin, send a request to the [`/v1/ai-cost-management/attribution-plugins`](/api/konnect/ai-cost-management/#/operations/list-cost-attribution-plugins) endpoint:
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-cost-management/attribution-plugins
+method: GET
+status_code: 200
 {% endkonnect_api_request %}
 <!--vale on-->
 

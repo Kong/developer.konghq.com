@@ -15,7 +15,7 @@ edit_and_issue_links: false
         <p class="font-mono text-xs uppercase tracking-widest text-terciary m-0">Kong Developer · <span class="bg-brand text-button px-1">Documentation</span></p>
         <div class="flex flex-col gap-4">
             <h1 class="font-extrabold text-[72px] leading-[84px] [contain:layout:style]">
-                What do you want to <em class="text-primary dark:text-brand italic">build?</em>
+                What do you want to <span class="sr-only">build or connect?</span><em class="hero-word-swap text-primary dark:text-brand italic" aria-hidden="true"><span class="hero-word-swap-strip"><span>build?</span><span>connect?</span><span>build?</span></span></em>
             </h1>
             <span class="leading-7 text-secondary text-lg max-w-3xl mx-auto">{{ hp.description | liquify }}</span>
         </div>
@@ -222,6 +222,9 @@ edit_and_issue_links: false
                         <span class="w-2.5 h-2.5 rounded-full bg-semantic-green-primary opacity-70"></span>
                     </div>
                     <span class="ml-1 text-xs text-terciary font-mono">~/{{ cli.tool }}</span>
+                    {%- if cli.badge -%}
+                    <span class="ml-2 text-xs font-semibold bg-brand/20 text-button dark:text-brand px-1.5 py-0.5 rounded shrink-0">{{ cli.badge }}</span>
+                    {%- endif -%}
                     <div class="ml-auto flex items-center gap-1 relative">
                         <div class="absolute right-8 flex text-xs text-button bg-brand p-1 rounded invisible opacity-0">Copied!</div>
                         <clipboard-copy for="{{ cli_id }}" aria-label="Copy" data-copy-feedback="Copied!" class="copy-action group">
@@ -236,9 +239,9 @@ edit_and_issue_links: false
                 </div>
                 <pre class="bg-code-block m-0 px-4 py-4 whitespace-pre-wrap break-word border-0 rounded-none flex-1"><code class="bg-transparent border-0 p-0 text-xs"><span class="text-terciary"># {{ cli.description }}</span>
 
-<span class="text-links font-bold" aria-hidden="true">$</span> {{ cli.install }}
-<span class="text-links font-bold" aria-hidden="true">$</span> {{ cli.command }}<span id="{{ cli_id }}" class="sr-only" aria-hidden="true">{{ cli.install }}
-{{ cli.command }}</span></code></pre>
+{% for line in cli.install %}<span class="text-links font-bold" aria-hidden="true">$</span> {{ line }}
+{% endfor %}<span class="text-links font-bold" aria-hidden="true">$</span> {{ cli.command }}<span id="{{ cli_id }}" class="sr-only" aria-hidden="true">{% for line in cli.install %}{{ line }}
+{% endfor %}{{ cli.command }}</span></code></pre>
                 <div class="flex flex-col w-full text-sm border-t border-primary">
                     <a href="{{ cli.docs_url }}" class="flex justify-between px-5 py-3 text-primary hover:bg-hover-component/30 hover:no-underline no-icon">View docs<span class="card__arrow">&rarr;</span></a>
                 </div>

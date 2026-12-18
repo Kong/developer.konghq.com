@@ -203,6 +203,13 @@
       "scope": "Plugin"
     }
   ],
+  "3.10.0.23": [
+    {
+      "message": "Fixed an issue where the `ApiVersions` request was sent without the configured credentials. A broker that requires authentication on every connection closed the connection, and the plugin failed after a data plane cold start.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.8.0.0": [
     {
       "message": "Added the `confluent` plugin which allows to interface with Confluent.",

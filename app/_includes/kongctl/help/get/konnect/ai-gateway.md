@@ -4,7 +4,7 @@ Usage:
   kongctl get konnect ai-gateway [command]
 
 Aliases:
-  ai-gateway, ai-gateways, aigw, AIGW
+  ai-gateway, ai-gateways, aigw, AIGW, aigws
 
 Examples:
   # List all AI Gateways for the organization
@@ -33,6 +33,7 @@ Available Commands:
   models                  List or get models for a Konnect AI Gateway
   nodes                   List or get data plane Nodes for a Konnect AI Gateway
   policies                List or get Policies for a Konnect AI Gateway
+  settings                Get the stored or effective settings of an AI Gateway
   snis                    List or get SNIs for a Konnect AI Gateway
   vaults                  List or get Vaults for a Konnect AI Gateway
 

@@ -1,6 +1,14 @@
 # Konnect Reference Platform
 /konnect-reference-platform/how-to/ /konnect-reference-platform/patterns/
 
+# kong-harnesses
+/kong-harnesses/profile/activate/ /kong-harnesses/profile/apply/
+/ai-gateway/set-up-claude-code-with-kong-harnesses/ /kong-harnesses/sign-in/claude-code/
+/kong-harnesses/move-a-claude-code-fleet-to-a-new-model/ /kong-harnesses/change-a-claude-code-fleet/
+/kong-harnesses/pin-a-claude-code-fleet/ /kong-harnesses/change-a-claude-code-fleet/
+/kong-harnesses/claude-code-outside-traffic/ /kong-harnesses/claude-code-features-behind-the-gateway/
+/kong-harnesses/claude-code-web-and-slack/ /kong-harnesses/claude-code-features-behind-the-gateway/
+
 # kongctl
 /kongctl/create/   /kongctl/
 /kongctl/create/*  /kongctl/
@@ -253,6 +261,8 @@
 /docs/:version/policies/*   /mesh/policies/:splat
 /docs/:version/*    /mesh/:splat
 
+/docs/  /sitemap/  301
+
 # Mesh don't migrate ever
 /mesh/reference/http-api       /mesh/kubernetes-gateway-api/
 /mesh/networking/non-mesh-traffic/  /mesh/policies/meshtrafficpermission/
@@ -437,6 +447,15 @@
 
 # AIGW policies overview -> reference for now
 /ai-gateway/policies/:slug/  /ai-gateway/policies/:slug/reference 301
+
+# AI Rate Limiting Advanced request prompt examples removed, request_prompt_count_function deprecated in 2.4
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-function/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-aws-cluster/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-aws-instance/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-azure-cluster/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-azure-instance/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-gcp-cluster/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
+/ai-gateway/policies/ai-rate-limiting-advanced/examples/request-prompt-count-gcp-instance/ /ai-gateway/policies/ai-rate-limiting-advanced/reference/#schema--config-request-prompt-count-function 301
 
 # Vertex AI consolidated into the Gemini provider (Gemini Standard / Gemini Enterprise)
 /ai-gateway/ai-providers/vertex/  /ai-gateway/ai-providers/gemini/  301
@@ -722,6 +741,10 @@
 
 # AI Access Management moved out of ai-gateway
 /ai-gateway/access-management/ /ai-access-management/ 301
+
+# Access Policy Engine
+/ai-gateway/policies/access-policy-engine/ /ai-gateway/access-policy-engine/ 301
+/ai-gateway/policies/access-policy-engine/reference/ /ai-gateway/access-policy-engine/ 301
 
 # Security advisories moved under /support/security/
 /support/kong-ingress-controller-is-not-affected-by-ingressnightmare/  /support/security/security-advisory-ingressnightmare/
