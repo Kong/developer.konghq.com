@@ -86,44 +86,44 @@ columns:
 rows:
   - test: Kong proxy with no plugins
     entities: 1 Route, 0 Consumers
-    rps: 143547.7
-    p99: 4.13
-    p95: 2.70
+    rps: 142846.9
+    p99: 4.26
+    p95: 2.75
   - test: Kong proxy with no plugins
     entities: 100 Routes, 0 Consumers
-    rps: 141606.0
-    p99: 4.55
-    p95: 2.83
+    rps: 139495.3
+    p99: 4.31
+    p95: 2.84
   - test: Rate limit and no auth
     entities: 1 Route, 0 Consumers
-    rps: 124139.6
-    p99: 6.42
-    p95: 3.62
+    rps: 123587.6
+    p99: 6.33
+    p95: 3.58
   - test: Rate limit and no auth
     entities: 100 Routes, 0 Consumers
-    rps: 120504.3
-    p99: 6.99
-    p95: 3.76
+    rps: 120112.0
+    p99: 6.47
+    p95: 3.70
   - test: Rate limit and key auth
     entities: 1 Route, 1 Consumer
-    rps: 104229.3
-    p99: 8.50
-    p95: 4.60
+    rps: 104483.8
+    p99: 8.05
+    p95: 4.46
   - test: Rate limit and key auth
     entities: 100 Routes, 100 Consumers
-    rps: 99776.3
-    p99: 8.44
-    p95: 4.77
+    rps: 99791.3
+    p99: 8.49
+    p95: 4.69
   - test: Rate limit and basic auth
     entities: 1 Route, 1 Consumer
-    rps: 98681.1
-    p99: 8.42
-    p95: 4.72
+    rps: 98792.6
+    p99: 8.66
+    p95: 4.87
   - test: Rate limit and basic auth
     entities: 100 Routes, 100 Consumers
-    rps: 94089.1
-    p99: 8.91
-    p95: 5.01
+    rps: 94208.4
+    p99: 8.71
+    p95: 4.98
 {% endtable %}
 {% endnavtab %}
 
