@@ -72,7 +72,7 @@ For AI Models, see [Logging and observability](/ai-gateway/entities/ai-model/#lo
 Use [`config.log_sanitization`](/ai-gateway/policies/syslog/reference/#schema--config-log-sanitization) to redact sensitive values from log entries.
 JSONPath expressions in `body_json_paths` apply to each payload separately, so `$.messages[*].content` redacts request messages and leaves the response untouched.
 
-Body redaction has an effect only when payload logging is enabled on the AI Model or AI MCP Server.
+Body redaction has an effect only when you enable payload logging on the AI Model or AI MCP Server.
 
 For a configuration that redacts a header and matching values, see [Redact sensitive data](/ai-gateway/policies/syslog/examples/redact-sensitive-data/).
 
@@ -102,7 +102,7 @@ rows:
 {% endtable %}
 
 For the fields in each object, see [{{site.ai_gateway}} logs](/ai-gateway/ai-logs/#ai-gateway-policy-logs).
-When payload logging is enabled on the AI Model, `ai.proxy` also contains `payload.request` and `payload.response`.
+When you enable payload logging on the AI Model, `ai.proxy` also contains `payload.request` and `payload.response`.
 
 Use these keys in `custom_fields_by_lua` with dotted syntax to remove or override a field.
 
