@@ -36,10 +36,6 @@
     "config": {
       "type": "object",
       "properties": {
-        "realm": {
-          "type": "string",
-          "description": "When authentication fails the policy sends `WWW-Authenticate` header with `realm` attribute value."
-        },
         "hide_credentials": {
           "type": "boolean",
           "description": "An optional boolean value telling the policy to show or hide the credential from the upstream service.",
@@ -86,6 +82,10 @@
             "hmac-sha384",
             "hmac-sha512"
           ]
+        },
+        "realm": {
+          "type": "string",
+          "description": "When authentication fails the policy sends `WWW-Authenticate` header with `realm` attribute value."
         }
       }
     },

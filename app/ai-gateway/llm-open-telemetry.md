@@ -32,8 +32,8 @@ related_resources:
     url: /ai-gateway/policies/opentelemetry/
   - text: Zipkin Policy
     url: /ai-gateway/policies/zipkin/
-  - text: "{{site.base_gateway}} tracing guide"
-    url: /gateway/tracing/
+  - text: "{{site.ai_gateway}} tracing"
+    url: /ai-gateway/tracing/
   - text: Monitor AI Agent traffic with OpenTelemetry
     url: /ai-gateway/monitor-ai-agent-with-opentelemetry/
 
@@ -55,7 +55,7 @@ You can export these attributes via a supported backend to:
 * Measure tool-call behavior (which tools were invoked, and their metadata)
 * Monitor token usage (input vs. output) for cost or performance analysis
 
-The span data is sent to the configured OTEL endpoint through the [Kong tracing](/gateway/tracing/). Use a Policy configured with OpenTelemetry or Zipkin to export these spans to backends such as Jaeger.
+The span data is sent to the configured OTEL endpoint through the [{{site.ai_gateway}} tracing](/ai-gateway/tracing/). Use a Policy configured with OpenTelemetry or Zipkin to export these spans to backends such as Jaeger.
 
 {:.info}
 > This page covers span attributes (per-request tracing data). {{site.ai_gateway}} also supports OTLP metrics (aggregated counters and histograms for latency, token usage, cost, and error rates). See the [Gen AI OpenTelemetry metrics reference](/ai-gateway/ai-otel-metrics/) for details.

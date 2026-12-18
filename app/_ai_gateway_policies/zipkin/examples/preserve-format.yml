@@ -1,0 +1,35 @@
+description: Configure the Zipkin policy to extract tracing context and inject it in the same type, preserving the format.
+
+extended_description: |
+  Configure the Zipkin policy to extract tracing context and inject it in the same type, preserving the format.
+  * Extract the tracing context using order of precedence: `w3c` > `b3` > `jaeger` > `ot` > `aws` > `datadog`
+  * Inject the tracing context in the extracted header type
+  * Default to `w3c` for context injection if none of the `extract` header types are found in the request
+
+title: 'Preserve incoming format'
+
+weight: 900
+
+requirements:
+  - A Zipkin server that accepts the Zipkin v2 API.
+
+variables:
+  http_endpoint:
+    description: The full URI of your Zipkin server's v2 spans endpoint
+    value: $ZIPKIN_ENDPOINT
+
+name: preserve-format
+display_name: Preserve incoming format
+type: zipkin
+
+config:
+  http_endpoint: ${http_endpoint}
+  propagation:
+    extract: [ w3c, b3, jaeger, ot, aws, datadog ]
+    inject: [ preserve ]
+    default_format: "w3c"
+
+tools:
+  - konnect-api
+  - terraform
+  - kongctl

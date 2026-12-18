@@ -14,7 +14,7 @@ breadcrumbs:
 ---
 
 The `fleet keygen` command generates an Ed25519 key pair for signed gateway settings.
-Set the public key as `gateway_settings.public_key` in the source profile, and keep the private key for [`fleet sign`](/kong-harnesses/fleet/sign/).
+Add the public key to the profile with [`profile edit --gateway-settings-public-key-file`](/kong-harnesses/profile/edit/), and keep the private key for [`fleet sign`](/kong-harnesses/fleet/sign/).
 
 ## Command usage
 

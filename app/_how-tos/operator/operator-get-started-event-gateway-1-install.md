@@ -109,6 +109,7 @@ Create the namespaces used throughout this example:
 kubectl create namespace kong
 kubectl create namespace kafka
 ```
+{: data-test-step="block" }
 
 ## Install {{site.operator_product_name}}
 

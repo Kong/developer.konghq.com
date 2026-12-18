@@ -1,0 +1,34 @@
+description: Configure the Zipkin policy to inject tracing context in multiple formats.
+
+extended_description: |
+  Configure the Zipkin policy to inject tracing context in multiple formats.
+  * Extract the tracing context from: `b3`
+  * Inject the tracing context using the formats: `w3c`, `b3`, `jaeger`, `ot`, `aws`, `datadog`, `gcp`
+
+title: 'Multiple format injection'
+
+weight: 900
+
+requirements:
+  - A Zipkin server that accepts the Zipkin v2 API.
+
+variables:
+  http_endpoint:
+    description: The full URI of your Zipkin server's v2 spans endpoint
+    value: $ZIPKIN_ENDPOINT
+
+name: multiple-injection
+display_name: Multiple format injection
+type: zipkin
+
+config:
+  http_endpoint: ${http_endpoint}
+  propagation:
+    extract: [ b3 ]
+    inject: [ w3c, b3, jaeger, ot, aws, datadog, gcp ]
+    default_format: "w3c"
+
+tools:
+  - konnect-api
+  - terraform
+  - kongctl

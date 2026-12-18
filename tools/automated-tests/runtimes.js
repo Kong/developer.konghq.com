@@ -36,6 +36,24 @@ export function containerOnlyVariables(runtimeConfig) {
   return names;
 }
 
+const ENV_FILE_EXCLUDED = ["KONG_LICENSE_DATA", "KONG_EVENT_GATEWAY_LICENSE"];
+
+export function persistsToEnvFile(name, containerOnly) {
+  return !ENV_FILE_EXCLUDED.includes(name) && !containerOnly.has(name);
+}
+
+export function eventGatewayLicenseEnvironment(runtimeConfig) {
+  const { deploymentModel, product } = runtimeConfig;
+  if (product !== "operator" || !licenseRequired(deploymentModel)) {
+    return {};
+  }
+  const license = process.env.KONG_EVENT_GATEWAY_LICENSE;
+  if (!license) {
+    return {};
+  }
+  return { KONG_EVENT_GATEWAY_LICENSE: license };
+}
+
 async function konnectRegion() {
   const filePath = path.resolve(__dirname, "../../app/_data/konnect_api_request.yml");
   const fileContent = await fs.readFile(filePath, "utf8");
@@ -156,6 +174,8 @@ export async function setupRuntime(runtimeConfig, docker) {
     environment["KONG_LICENSE_DATA"] = process.env.KONG_LICENSE_DATA;
   }
 
+  Object.assign(environment, eventGatewayLicenseEnvironment(runtimeConfig));
+
   if (runtimeConfig.version) {
     log(`Setting up ${deploymentModel}/${product} version: ${runtimeConfig.version}...`);
   } else {
@@ -213,7 +233,7 @@ export async function setupRuntime(runtimeConfig, docker) {
 
   const containerOnly = containerOnlyVariables(runtimeConfig);
   for (const [name, value] of Object.entries(environment)) {
-    if (name === "KONG_LICENSE_DATA" || containerOnly.has(name)) {
+    if (!persistsToEnvFile(name, containerOnly)) {
       continue;
     }
     await setEnvVariable(container, name, value);

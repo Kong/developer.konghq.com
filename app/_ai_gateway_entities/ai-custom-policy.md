@@ -58,6 +58,10 @@ An AI Custom Policy has two parts:
 
 Plugin development works the same way for {{site.ai_gateway}} and {{site.base_gateway}}, so you can reuse custom plugins you've already written.
 
+{:.warning}
+> If your Lua schema uses the `classification` field attribute, upgrade all data planes to {{site.ai_gateway}} 2.4 or later first.
+> Earlier data planes cannot load a schema that uses `classification`.
+
 Once registered, the AI Custom Policy's [`name`](#schema-aigateway-custom-policy-name) becomes a valid AI Policy `type`. You then attach it like any other AI Policy. Built-in policies each support a fixed set of scopes, but an AI Custom Policy has no scope restriction, so you can attach it at any scope, including to AI Consumers and AI Consumer Groups.
 
 ## Manage AI Custom Policies

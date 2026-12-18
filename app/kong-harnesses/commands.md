@@ -154,9 +154,10 @@ rows:
     description: "Print a short-lived access token for a profile that you name."
 {% endtable %}
 
-## Show budget numbers in the status bar
+## Show your budgets
 
-The coding harness runs `statusline` to render one status-bar line, and `budget refresh` updates the budget numbers that the line shows.
+{{site.claude_code}} shows your budgets through the [Kong mod](/kong-harnesses/budget/#see-your-budgets-in-claude-code), and `budget refresh` updates the budget numbers that it shows.
+To show them in your own status bar, add `statusline` to the `statusLine` setting of {{site.claude_code}}.
 
 {% table %}
 columns:
@@ -171,6 +172,9 @@ rows:
   - command: |
       [kong-harnesses budget refresh](/kong-harnesses/budget/refresh/)
     description: "Refresh the budget numbers of a profile."
+  - command: |
+      [kong-harnesses budget show](/kong-harnesses/budget/show/)
+    description: "Show what you spent, what is left, and when each budget resets."
 {% endtable %}
 
 ## Build settings for managed computers

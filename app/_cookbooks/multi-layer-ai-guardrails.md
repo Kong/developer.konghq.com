@@ -112,7 +112,7 @@ prereqs:
         1. Run the English image locally. For other languages, see the [available language tags](/ai-gateway/policies/ai-sanitizer/#available-language-tags):
 
            ```bash
-           docker run -d --name kong-pii-anonymizer -p 8080:8080 kong/ai-pii-service:v0.3.1-en
+           docker run -d --name kong-pii-anonymizer -p 8080:8080 kong/ai-pii-service:v0.4.0-en
            ```
 
         1. Export the host so the data plane container can reach the service:

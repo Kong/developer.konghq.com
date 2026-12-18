@@ -23,6 +23,7 @@ sections:
         url: /dedicated-cloud-gateways/reference/#ai-gateway-2-0-on-dedicated-cloud-gateways
       - path: /ai-gateway/architecture/
       - path: /ai-access-management/
+      - path: /ai-access-management/agents/
       - title: "{{site.ai_gateway}} capabilities"
         description: Learn about the core capabilities of {{site.ai_gateway}}.
         url: /ai-gateway/#ai-gateway-capabilities
@@ -68,6 +69,7 @@ sections:
       - path: /ai-gateway/changelog/
       - path: /ai-gateway/version-support-policy/
       - path: /ai-gateway/data-plane-version-compatibility/
+      - path: /ai-gateway/breaking-changes/
 
   - title: "{{site.ai_gateway}} entities"
     items:
@@ -88,6 +90,7 @@ sections:
       - path: /ai-management/
       - path: /ai-management/roles-and-permissions/
       - path: /ai-management/observability/
+      - path: /ai-observability/
   - title: "{{site.ai_gateway}} providers"
     items:
       - path: /ai-gateway/ai-providers/**/*
@@ -134,6 +137,7 @@ sections:
         description: Reference for OpenTelemetry span attributes emitted by {{site.ai_gateway}} for generative AI requests, including model parameters, token usage, and tool-call metadata.
         url: /ai-gateway/llm-open-telemetry/
       - path: /ai-gateway/ai-otel-metrics/
+      - path: /ai-gateway/tracing/
       - path: /ai-gateway/ai-logs/
   - title: AI load balancing
     items:
@@ -144,7 +148,10 @@ sections:
     items:
       - path: /ai-gateway/ai-gateway-v2-concepts/
       - path: /ai-access-management/concepts/
+      - path: /ai-access-management/virtual-keys/
+      - path: /ai-gateway/access-policy-engine/
       - path: /ai-gateway/configuration/
+      - path: /ai-gateway/budget-status/
       - path: /ai-gateway/configure-on-prem/
       - path: /ai-gateway/v2-migration-guide/
       - path: /ai-gateway/on-prem-migration/

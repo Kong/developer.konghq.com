@@ -577,7 +577,7 @@ The left pane lists the tools that Kong returns for the `warehouse-ops` group: `
 
 Call `check-inventory` with `sku` set to `WIDGET-42`. The response is httpbin's echo of the request, with the URL `https://httpbin.konghq.com/anything/inventory/WIDGET-42`.
 
-If a client calls a tool that its AI Consumer Group can't use, for example `cancel-order`, Kong rejects the `tools/call` request with `403 Forbidden` before it reaches the API ([ACL evaluation logic](/ai-gateway/entities/ai-mcp-server/#acl-evaluation-logic)).
+If a client calls a tool that its AI Consumer Group can't use, for example `cancel-order`, Kong rejects the `tools/call` request with `403 Forbidden` before it reaches the API ([ACL evaluation logic](/ai-gateway/mcp-servers/access-control/#acl-evaluation-logic)).
 
 ### Switch to customer-support
 
@@ -654,7 +654,7 @@ sequenceDiagram
 
 ### AI MCP Servers
 
-Each team's API has a `conversion-only` AI MCP Server, which defines MCP tools from REST endpoints and their ACLs. A `conversion-only` AI MCP Server accepts no MCP traffic itself. The `listener` AI MCP Server lists them by `name` in `sources`, exposes all their tools on one route, and applies the ACL that travels with each tool. When a client calls a tool, the listener sends the HTTP request through the `conversion-only` AI MCP Server's route plus the tool's `path` ([Tool paths in conversion-only servers](/ai-gateway/entities/ai-mcp-server/#tool-paths-in-conversion-only-servers)).
+Each team's API has a `conversion-only` AI MCP Server, which defines MCP tools from REST endpoints and their ACLs. A `conversion-only` AI MCP Server accepts no MCP traffic itself. The `listener` AI MCP Server lists them by `name` in `sources`, exposes all their tools on one route, and applies the ACL that travels with each tool. When a client calls a tool, the listener sends the HTTP request through the `conversion-only` AI MCP Server's route plus the tool's `path` ([Tool paths in conversion-only servers](/ai-gateway/mcp-servers/traffic-tools-and-sessions/#tool-paths-in-conversion-only-servers)).
 
 The following settings configure the AI MCP Servers:
 
@@ -719,7 +719,7 @@ rows:
 
 ### OpenID Connect AI Auth Strategy and AI Consumer Groups
 
-Authentication is an AI Auth Strategy, not an AI Policy. The OpenID Connect AI Auth Strategy validates each token with your IdP's introspection endpoint and maps the values in the `groups` claim to the AI Consumer Groups with the same names. The AI Consumer Groups have no members in Kong, because the IdP decides group membership. Because the listener sets `access.metadata`, {{site.ai_gateway}} adds the OAuth resource server behavior that MCP clients expect ([Protected resource metadata](/ai-gateway/entities/ai-mcp-server/#protected-resource-metadata)).
+Authentication is an AI Auth Strategy, not an AI Policy. The OpenID Connect AI Auth Strategy validates each token with your IdP's introspection endpoint and maps the values in the `groups` claim to the AI Consumer Groups with the same names. The AI Consumer Groups have no members in Kong, because the IdP decides group membership. Because the listener sets `access.metadata`, {{site.ai_gateway}} adds the OAuth resource server behavior that MCP clients expect ([Protected resource metadata](/ai-gateway/mcp-servers/access-control/#protected-resource-metadata)).
 
 The following settings configure the OpenID Connect AI Auth Strategy:
 
@@ -800,9 +800,9 @@ rows:
   - variation: "Add another team's tools"
     how: "Add a `conversion-only` AI MCP Server with its tools and ACLs, and add its `name` to the listener's `sources`. The AI Auth Strategy and the AI Consumer Groups don't change."
   - variation: "Aggregate an existing MCP server"
-    how: "Add an `upstream-server` AI MCP Server for the MCP server and add it to `sources`. See [Tool aggregation with upstream-server](/ai-gateway/entities/ai-mcp-server/#tool-aggregation-with-upstream-server)."
+    how: "Add an `upstream-server` AI MCP Server for the MCP server and add it to `sources`. See [Tool aggregation with upstream-server](/ai-gateway/mcp-servers/tool-aggregation/#tool-aggregation-with-upstream-server)."
   - variation: "Set a default tool ACL"
-    how: "Set `access.default_tool_acls` on the listener for tools that have no ACL of their own. A tool's own ACL replaces the default. See [ACL tool control](/ai-gateway/entities/ai-mcp-server/#acl-tool-control)."
+    how: "Set `access.default_tool_acls` on the listener for tools that have no ACL of their own. A tool's own ACL replaces the default. See [ACL tool control](/ai-gateway/mcp-servers/access-control/#acl-tool-control)."
   - variation: "Validate JWTs locally"
     how: "For an IdP without an introspection endpoint, set `auth_methods: [bearer]` and leave out `introspection_endpoint`. Kong validates the JWT with the IdP's signing keys. See [OIDC token authentication](/ai-gateway/entities/ai-auth-strategy/#oidc-token-authentication)."
   - variation: "Check the token audience"

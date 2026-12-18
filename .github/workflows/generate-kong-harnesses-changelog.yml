@@ -8,6 +8,8 @@ on:
         required: true
         default: '0.18.0'
         type: string
+  repository_dispatch:
+    types: [KONG_HARNESSES_RELEASED]
 
 permissions:
   contents: write
@@ -49,16 +51,18 @@ jobs:
           node-version: '26'
 
       - name: Generate the changelog JSON
+        env:
+          MIN_VERSION: ${{ inputs.min_version || '0.18.0' }}
         run: |
-          node tools/kong-harnesses-changelog/generate.js --input=kong-harnesses/CHANGELOG.md --min-version='${{ inputs.min_version }}'
+          node tools/kong-harnesses-changelog/generate.js --input=kong-harnesses/CHANGELOG.md --min-version="$MIN_VERSION"
 
       - name: Check for changes
         id: changes
         run: |
           if git diff --quiet; then
-            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Create pull request
@@ -70,7 +74,7 @@ jobs:
           body: |
             **Changes:**
             - Regenerated `app/_changelogs/kong-harnesses.json` from the private `Kong/kong-harnesses` changelog
-            ${{ format('- Included versions at or above {0}', inputs.min_version) }}
+            ${{ format('- Included versions at or above {0}', inputs.min_version || '0.18.0') }}
 
           labels: skip-changelog,review:general
           token: ${{ steps.app-token.outputs.token }}
