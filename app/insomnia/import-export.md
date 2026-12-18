@@ -100,10 +100,17 @@ For more information on importing with the UI, go to [how to import an API spec 
 {% new_in 13.6 %} A Postman collection imports as an API Collection. The Postman collection's description, authentication, and scripts become collection settings, and its variables go into the base environment. In {{ site.insomnia }} 13.5 and earlier, a Postman collection imported as a top-level folder.
 
 If the project already contains API Collections, you can choose where the import goes in **Select API Collection**:
-* **-- New API Collection --**: Creates an API Collection with all of the Postman collection settings. Use this option to keep the Postman collection settings intact.
+* **New API Collection**: Creates an API Collection with all of the Postman collection settings.
 * An existing API Collection: Adds the Postman folders and requests to the existing API Collection, and adds the Postman variables to its base environment.
 
-When you import into an existing API Collection, select **Override existing settings** to apply the Postman collection settings. The imported description, authentication, and scripts replace the existing ones, and imported variables replace existing variables with the same name. If you don't select it, {{ site.insomnia }} keeps the existing settings and variable values, and discards the imported description, authentication, and scripts.
+When you import into an existing API Collection, select **Override existing settings** to replace the existing settings with the imported ones:
+
+* Description
+* Authentication
+* Scripts
+* Variables with the same name.
+
+If you don't select the override option, {{ site.insomnia }} keeps the existing settings and variable values, and discards the imported settings.
 
 ### CLI import
 Use Inso CLI to supplement UI workflows with command-line capabilities. Instead of importing files into the application directly, you can use Inso CLI to run tests, execute collections, validate specs, export OpenAPI artifacts, and run custom scripts.
