@@ -48,14 +48,15 @@ related_resources:
     url: /gateway/topology-hosting-options/
 tldr:
   q: How do I use {{ site.insomnia }} to send requests against a route hosted on {{ site.konnect_short_name }}?
-  a: In {{ site.insomnia }}, link {{ site.konnect_short_name }} using a [Personal Access Token (PAT)](/konnect-api/#personal-access-tokens) and set up proxy URLs for your Gateway Service.  
+  a: In {{ site.insomnia }}, link {{ site.konnect_short_name }} by signing in with OAuth or using a [Personal Access Token (PAT)](/konnect-api/#personal-access-tokens), and set up proxy URLs for your Gateway Service.
 ---
 
 ## Link {{ site.insomnia }} to {{ site.konnect_short_name }}
 
-1. In your workspace, click the **Konnect** tab.
-1. In the **Personal Access Token**, paste the PAT
-1. Click **Connect & Sync**
+1. In {{ site.insomnia }}, switch to the **Kong API Gateway** organization.
+1. In the sidebar, click **Configure**.
+1. {% new_in 13.6 %} Connect with OAuth: Click **Sign in & Sync** and sign in to {{ site.konnect_short_name }} in your browser.
+  
 
 In your workspace, {{ site.insomnia }} now displays the {{ site.konnect_short_name }} tab. Open the tab and click **Sync**. After syncing, {{ site.insomnia }} displays your {{site.base_gateway}} Services under the {{ site.konnect_short_name }}.
 
