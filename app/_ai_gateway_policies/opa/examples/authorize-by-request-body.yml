@@ -1,0 +1,40 @@
+description: Configure the OPA policy to send the parsed JSON request body to OPA, so that a policy can allow or deny requests by their content.
+
+extended_description: |
+  Configure the OPA policy to send the parsed JSON request body to OPA, so that a policy can allow or deny requests by their content.
+  OPA receives the body as `request.http.parsed_body`, so a rule can use fields such as `input.request.http.parsed_body.model`.
+  {{site.ai_gateway}} adds the field only when the `Content-Type` header of the request is `application/json`.
+
+title: Authorize requests by their body
+
+weight: 700
+
+requirements:
+  - An OPA server that {{site.ai_gateway}} can reach.
+  - A policy in OPA at `/my_policies/allow_body` that reads the request body.
+
+variables:
+  opa_host:
+    description: The host name or IP address of your OPA server
+    value: $OPA_HOST
+
+name: opa-authorize-by-body
+display_name: Authorize requests by their body
+type: opa
+
+scopes:
+  - global
+  - ai-model
+  - ai-agent
+  - ai-mcp-server
+
+config:
+  opa_host: ${opa_host}
+  opa_port: 8181
+  opa_path: /v1/data/my_policies/allow_body
+  include_parsed_json_body_in_opa_input: true
+
+tools:
+  - konnect-api
+  - terraform
+  - kongctl

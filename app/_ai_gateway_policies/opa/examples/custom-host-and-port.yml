@@ -1,0 +1,39 @@
+description: Configure the OPA policy to connect to an OPA server with a custom host and port and evaluate a policy.
+
+extended_description: |
+  Configure the OPA policy to connect to an OPA server with a custom host and port and evaluate the `/my_policies/header` policy.
+  The `opa_path` parameter is the path of the OPA document to evaluate.
+  {{site.ai_gateway}} returns `500` to the client when it can't reach the OPA server.
+
+title: Connect to an OPA server
+
+weight: 900
+
+requirements:
+  - An OPA server that {{site.ai_gateway}} can reach.
+  - A policy in OPA at `/my_policies/header`.
+
+variables:
+  opa_host:
+    description: The host name or IP address of your OPA server
+    value: $OPA_HOST
+
+name: opa-custom-host-and-port
+display_name: Connect to an OPA server
+type: opa
+
+scopes:
+  - global
+  - ai-model
+  - ai-agent
+  - ai-mcp-server
+
+config:
+  opa_host: ${opa_host}
+  opa_port: 8182
+  opa_path: /v1/data/my_policies/header
+
+tools:
+  - konnect-api
+  - terraform
+  - kongctl
