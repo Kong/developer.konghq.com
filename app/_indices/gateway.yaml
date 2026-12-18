@@ -63,7 +63,7 @@ sections:
     items:
     - title: Provision a serverless gateway
       description: Create a serverless control plane and hosted data plane.
-      url: /serverless-gateways/reference/#how-do-i-provision-a-serverless-gateway
+      url: /serverless-gateways/reference/#serverless-kong-gateway
     - title: Custom domains
       description: Konnect integrates domain name management and configuration with serverless gateways.
       url: /serverless-gateways/reference/#how-do-i-configure-a-custom-domain-for-a-serverless-gateway

@@ -199,7 +199,7 @@ An {{site.ai_gateway}} instance is its own top-level resource in {{site.konnect_
 
 ## Deployment topologies
 
-The following deployment types are available:
+The following deployment topologies are available:
 
 {% table %}
 columns:
@@ -226,12 +226,10 @@ rows:
     config: "{{site.konnect_short_name}} UI or API"
   - topology: "[Serverless](/serverless-gateways/reference/#serverless-ai-gateway)"
     cp: "Managed by {{site.konnect_short_name}}"
-    dataplane: "Hosted by Kong, with no network to configure"
+    dataplane: "Hosted by Kong, without a network to configure"
     config: "{{site.konnect_short_name}} UI or API"
 {% endtable %}
 
-{:.info}
-> The {{site.konnect_short_name}}-managed control plane is specific to the {{site.ai_gateway}} entity model described on this page.
 
 ### {{site.konnect_short_name}} hybrid
 

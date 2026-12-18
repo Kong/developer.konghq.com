@@ -21,7 +21,7 @@ api_specs:
 faqs:
   - q: Will a new {{site.base_gateway}} Serverless Gateway be provisioned in the same region as {{site.konnect_short_name}}?
     a: Deployment on the same region is not guaranteed.
-  - q: What {{site.base_gateway}} version do {{site.base_gateway}} Serverless Gateways run?
+  - q: What {{site.base_gateway}} version do Serverless Gateways run?
     a: The {{site.base_gateway}} version can't be configured. The default is always `latest` and will be automatically upgraded.
   - q: Can control planes contain both Serverless Gateway data planes and self-managed data planes?
     a: No. Control planes that use Serverless Gateways can't mix types of data planes.
@@ -29,13 +29,13 @@ faqs:
     a: No, configuration is handled automatically during the provisioning of the Serverless Gateway control plane.
   - q: Does Serverless Gateway support private networking?
     a: |
-        No, Serverless Gateways only support public networking. There are no capabilities for private networking between your data centers and hosted Kong data planes. For use cases where private networking is required, [Dedicated Cloud Gateways](/dedicated-cloud-gateways/) configured with AWS is a better choice.
+        No, Serverless Gateways only support public networking. There are no capabilities for private networking between your data centers and hosted Kong data planes. For use cases where private networking is required, [Dedicated Cloud Gateways](/dedicated-cloud-gateways/) configured with AWS are a better choice.
   - q: Does plugin functionality change with {{site.base_gateway}} Serverless Gateways?
     a: |
       * Any plugins that depend on a local agent will not work with Serverless Gateways.
       * Any plugins that depend on the Status API or on Admin API endpoints will not work with Serverless Gateways.
       * Any plugins or functionality that depend on AWS IAM AssumeRole will have to be configured differently. 
-  - q: My Serverless Gateway custom domain attachment failed, how do I troubleshoot it?
+  - q: My Serverless Gateway custom domain attachment failed. How do I troubleshoot it?
     a: |
       If your custom domain attachment fails, check if your domain has a Certificate Authority Authorization (CAA) record restricting certificate issuance. Serverless Gateways use Let's Encrypt CA to provision SSL/TLS certificates. If your CAA record doesn't include the required CA, certificate issuance will fail.
       You can resolve this issue by doing the following:
@@ -58,7 +58,7 @@ related_resources:
 
 ---
 
-Serverless Gateways are lightweight API and AI gateways with a fully hosted control plane in {{site.konnect_short_name}} and automatically-provisioned data plane nodes.
+Serverless Gateways are lightweight API and AI gateways with a fully hosted control plane in {{site.konnect_short_name}} and automatically provisioned data plane nodes.
 They are highly available, backed by a service-level agreement (SLA), and designed to handle lightweight production workloads. 
 
 Because you don't need to manage any infrastructure, Serverless Gateways are a strong fit for startups, new projects, and teams that want to run low-to-moderate production traffic, as well as for development, testing, and experimentation. 
@@ -69,7 +69,7 @@ When you create a Serverless Gateway, {{site.konnect_short_name}} hosts the cont
 
 ## Serverless {{site.ai_gateway}}
 
-Serverless {{site.ai_gateway}} is a fully-hosted [{{site.ai_gateway}}](/ai-gateway/) where {{site.konnect_short_name}} provisions and manages the data plane for you.
+Serverless {{site.ai_gateway}} is a fully hosted [{{site.ai_gateway}}](/ai-gateway/) where {{site.konnect_short_name}} provisions and manages the data plane for you.
 You don't create a network, and you don't run or upgrade data plane nodes.
 
 ### When to use serverless
@@ -250,7 +250,7 @@ You can now proxy requests through your Serverless Gateway, and it will use the 
 
 ## How do I configure a custom domain for a Serverless Gateway?
 
-This section applies to both Serverless {{site.base_gateway}} and Serverless {{site.ai_gateway}}. {{site.konnect_short_name}} integrates domain name management and configuration with Serverless Gateways, so the steps are the same for both.
+This section applies to both Serverless {{site.base_gateway}} and Serverless {{site.ai_gateway}}. {{site.konnect_short_name}} integrates domain name management and configuration with Serverless Gateways.
 
 ### {{site.konnect_short_name}} configuration
 
@@ -277,11 +277,11 @@ This section applies to both Serverless {{site.base_gateway}} and Serverless {{s
 1. Click your {{site.ai_gateway}} to open it.
 1. Click **Connect**.
 1. In the **Connect** menu, save the URL from the **Public Edge DNS** field.
-1. Navigate to **Custom Domains** in the sidebar.
-1. Click **New Custom Domain**.
-1. Enter your domain name.
+1. Click the **Custom domains** tab.
+1. Click **New custom domain**.
+1. In the **Domain** field, enter your domain name, then click **Next**.
 
-    Save the value that appears under **CNAME**.
+    Save the values that appear for **Gateway hostname**, **ACME challenge host**, and **ACME challenge value**.
 <!--vale off-->
 {% endnavtab %}
 {% navtab "API" %}
@@ -388,7 +388,7 @@ body:
 {% endcontrol_plane_request %}
 <!--vale on-->
 
-For Serverless {{site.ai_gateway}}, use the [Request Transformer Policy](/ai-gateway/policies/request-transformer/) instead. Attach it through an [AI Policy](/ai-gateway/entities/ai-policy/) scoped to the AI Model, AI Agent, or other entity you want to secure.
+For Serverless {{site.ai_gateway}}, use the [Request Transformer Policy](/ai-gateway/policies/request-transformer/) instead. Attach it through an [AI Policy](/ai-gateway/entities/ai-policy/) scoped to the [AI Model](/ai-gateway/entities/ai-model/), [AI Agent](/ai-gateway/entities/ai-agent/), or other entity you want to secure.
 
 ### Egress IPs
 
@@ -428,9 +428,8 @@ The Serverless V1 EU egress IPs are:
 ## Serverless Gateway limitations
 
 Serverless Gateways, including Serverless {{site.ai_gateway}}, have the following limits:
-* Request rate limit:
-  * {{site.base_gateway}}: Up to 100 requests per second (RPS) per gateway.
-  * {{site.ai_gateway}}: Up to 100 concurrent connections per gateway.
+* Request rate limit: {{site.base_gateway}} supports up to 100 requests per second (RPS) per gateway.
+* Concurrent connections: {{site.ai_gateway}} supports up to 100 concurrent connections per gateway.
 * Maximum request size: Incoming requests are limited to a maximum payload size of 10MB.
 * File system vault: The file system vault backend is not supported on Serverless Gateways.
 * Custom plugin streaming: Custom plugin streaming is not supported on Serverless Gateways.
