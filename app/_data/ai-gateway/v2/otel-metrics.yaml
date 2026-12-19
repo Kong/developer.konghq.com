@@ -310,16 +310,7 @@ attributes:
   kong.auth.consumer.name: Name of the authenticated AI Consumer.
   kong.auth.credential.id: "ID of the credential the request authenticated with. Only set when [`enable_credential_attribute`](/ai-gateway/policies/opentelemetry/reference/#schema--config-metrics-enable-credential-attribute) is turned on and the request is authenticated."
   kong.workspace.name: Name of the Workspace.
-  error.type: |
-    Type of error that occurred.
-
-    The value is a numeric code that identifies why the WebSocket handshake failed:
-
-    * `10001`: The request method isn't `GET`.
-    * `10002`: The `Connection` header is missing or doesn't include the `upgrade` token.
-    * `10003`: The `Upgrade` header is missing or doesn't include the `websocket` token.
-    * `10004`: The `Sec-WebSocket-Key` header is missing.
-    * `10005`: The `Sec-WebSocket-Version` header is missing or its value isn't `13`.
+  error.type: Type of error that occurred.
   gen_ai.provider.name: Name of the Gen AI provider.
   gen_ai.request.model: Model name targeted by the request.
   gen_ai.response.model: Model name reported by the provider in the response.
