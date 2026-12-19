@@ -1,0 +1,41 @@
+description: 'Enable the Bigeye plugin with Basic authentication.'
+
+extended_description: |
+  Enable the Bigeye plugin and authenticate to Bigeye with a username and password instead of an API key.
+
+  `username` and `password` must be set together.
+
+title: 'Authenticate to Bigeye with a username and password'
+
+weight: 901
+
+requirements:
+  - "The Bigeye plugin is [installed](/plugins/bigeye-kong-plugin/#install-the-bigeye-plugin)."
+  - "A Bigeye instance that {{site.base_gateway}} can reach, and a Bigeye username and password."
+
+variables:
+  bigeye-url:
+    value: $BIGEYE_URL
+    description: The base URL of your Bigeye instance, for example `https://bigeye.example.com`.
+  username:
+    value: $BIGEYE_USERNAME
+    description: Your Bigeye username.
+  password:
+    value: $BIGEYE_PASSWORD
+    description: Your Bigeye password.
+  workspace-id:
+    value: $BIGEYE_WORKSPACE_ID
+    description: Your Bigeye workspace ID.
+
+config:
+  bigeye_url: ${bigeye-url}
+  username: ${username}
+  password: ${password}
+  workspace_id: ${workspace-id}
+
+tools:
+  - deck
+  - admin-api
+  - konnect-api
+  - kic
+  - terraform

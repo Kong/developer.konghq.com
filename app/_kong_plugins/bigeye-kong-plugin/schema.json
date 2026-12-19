@@ -1,0 +1,130 @@
+{
+  "properties": {
+    "consumer": {
+      "additionalProperties": false,
+      "description": "If set, the plugin will activate only for requests where the specified has been authenticated. (Note that some plugins can not be restricted to consumers this way.). Leave unset for the plugin to activate regardless of the authenticated Consumer.",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "consumer_group": {
+      "additionalProperties": false,
+      "description": "If set, the plugin will activate only for requests where the specified consumer group has been authenticated. (Note that some plugins can not be restricted to consumers groups this way.). Leave unset for the plugin to activate regardless of the authenticated Consumer Groups",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "protocols": {
+      "default": [
+        "http",
+        "https"
+      ],
+      "description": "A list of the request protocols that will trigger this plugin. The default value, as well as the possible values allowed on this field, may change depending on the plugin type. For example, plugins that only work in stream mode will only support tcp and tls.",
+      "items": {
+        "enum": [
+          "http",
+          "https"
+        ],
+        "required": [],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "route": {
+      "additionalProperties": false,
+      "description": "If set, the plugin will only activate when receiving requests via the specified route. Leave unset for the plugin to activate regardless of the route being used.",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "service": {
+      "additionalProperties": false,
+      "description": "If set, the plugin will only activate when receiving requests via one of the routes belonging to the specified Service. Leave unset for the plugin to activate regardless of the Service being matched.",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "config": {
+      "additionalProperties": false,
+      "properties": {
+        "bigeye_url": {
+          "type": "string",
+          "description": "Base URL of your Bigeye instance, for example `https://bigeye.example.com`. The plugin sends access-decision requests to `<bigeye_url>/api/v1/access-decision`."
+        },
+        "api_key": {
+          "type": "string",
+          "description": "API key for Bearer token authentication with Bigeye. Set either `api_key`, or `username` and `password`. This field is encrypted and referenceable."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username for Basic authentication with Bigeye. Requires `password`."
+        },
+        "password": {
+          "type": "string",
+          "description": "Password for Basic authentication with Bigeye. Requires `username`. This field is encrypted and referenceable."
+        },
+        "workspace_id": {
+          "type": "number",
+          "description": "Your Bigeye workspace ID. This field is encrypted and referenceable."
+        },
+        "timeout": {
+          "type": "number",
+          "default": 5000,
+          "description": "Timeout for the HTTP request to Bigeye, in milliseconds."
+        },
+        "database_name": {
+          "type": "string",
+          "description": "Fallback database name sent to Bigeye when the request doesn't specify one."
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fallback list of table names sent to Bigeye when the request doesn't specify any."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fallback list of column names sent to Bigeye when the request doesn't specify any."
+        },
+        "warehouse_type": {
+          "type": "number",
+          "default": 0,
+          "description": "Bigeye `WarehouseType` enum value for the access objects, for example `0` (unspecified), `2` (BigQuery), or `10` (Snowflake)."
+        },
+        "evaluate_policy": {
+          "type": "boolean",
+          "default": false,
+          "description": "When `true`, Bigeye runs its policy engine for the conversation in the request."
+        },
+        "evaluate_policy_timeout": {
+          "type": "number",
+          "description": "Timeout for access-decision requests when `evaluate_policy` is `true`, in milliseconds. When unset, the plugin uses `timeout`."
+        }
+      },
+      "required": [
+        "bigeye_url",
+        "workspace_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "config"
+  ]
+}
