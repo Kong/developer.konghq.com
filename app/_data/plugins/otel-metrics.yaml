@@ -808,7 +808,16 @@ attributes:
   kong.auth.consumer.*: Consumer entity accessing the resource.
   kong.auth.authenticated_entity.*: Credential used for authentication.
   kong.response.status_code: HTTP status code of the response.
-  error.type: Type of error that occurred.
+  error.type: |
+    Type of error that occurred.
+
+    The value is a numeric code that identifies why the WebSocket handshake failed:
+
+    * `10001`: The request method isn't `GET`.
+    * `10002`: The `Connection` header is missing or doesn't include the `upgrade` token.
+    * `10003`: The `Upgrade` header is missing or doesn't include the `websocket` token.
+    * `10004`: The `Sec-WebSocket-Key` header is missing.
+    * `10005`: The `Sec-WebSocket-Version` header is missing or its value isn't `13`.
   gen_ai.provider.name: Name of the Gen AI provider.
   gen_ai.request.model: Model name targeted by the request.
   gen_ai.response.model: Model name reported by the provider in the response.
