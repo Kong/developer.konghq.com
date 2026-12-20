@@ -102,7 +102,7 @@ rows:
 
 In both datasets, the model is the [model that {{site.ai_gateway}} routed the request to](/ai-cost-management/analytics-and-debugging/#routed-and-served-models):
 
-* `usage_events` holds it in the `model` column. In schema version `1`, the last column, `served_model`, holds the model that the provider reports. Schema version `2` doesn't have that column.
+* `usage_events` holds it in the `model` column. The `served_model` column holds the model that the provider reports. In schema version `2` it follows `model`, and in schema version `1` it's the last column.
 * `focus` holds it in the `ServiceName` column, so the name can differ from the one in the provider's own FOCUS data.
 
 For usage stored before `model` held the routed model, `model` and `ServiceName` hold the model that the provider reported, and `served_model` is empty.
@@ -252,7 +252,7 @@ To change a schedule, send a `PUT` request to the [`/v1/ai-cost-management/expor
 An omitted field falls back to its default value: 
 * `filters` and `labels` are cleared.
 * `status` becomes `active`, which resumes a paused schedule.
-* `schema_version` becomes `1`.
+* `schema_version` becomes `2`.
 
 Repeat `cadence` and `time_zone` unchanged. An omitted `time_zone` reads as `UTC`, so the request fails for a schedule in another time zone.
 Set `status` to `paused` to pause the schedule and to `active` to resume it.
