@@ -72,6 +72,9 @@ To list the rapid releases available in the chart repository:
 helm search repo kong/kong-operator --devel --versions
 ```
 
+{:.warning}
+> Before upgrading to `2.5.0-rapid.1.0`, update manifests that set affected {{site.ai_gateway}} Redis cloud authentication secrets or the Konnect Portal OIDC client secret. These fields now take objects instead of strings. If two stream listeners on the same `Gateway` map to the same Kong port, move one listener to a different port before upgrading to avoid losing traffic. See the [breaking changes for `2.5.0-rapid.1.0`](https://github.com/Kong/kong-operator/blob/v2.5.0-rapid.1.0/CHANGELOG.md#breaking-changes) for the exact requirements.
+
 To install a rapid release, or to move an existing installation onto a newer one, set the chart version explicitly. `--reuse-values` keeps the values you installed with:
 
 ```bash
