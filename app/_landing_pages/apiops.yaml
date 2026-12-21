@@ -9,6 +9,9 @@ metadata:
   tools:
     - deck
     - inso-cli
+    - kongctl
+    - terraform
+    - operator
   works_on:
     - on-prem
     - konnect
@@ -34,13 +37,7 @@ rows:
             The OpenAPI spec is the source of truth for every stage: it powers linting, tests, the {{site.base_gateway}} configuration,
             the API docs in {{site.dev_portal}}, and request validation at runtime.
 
-            Kong provides a tool for each stage of the lifecycle:
-
-            * **[{{site.insomnia}}](/insomnia/)**: Design and lint the spec, and write tests for it.
-            * **[Inso CLI](/inso-cli/)**: Run {{site.insomnia}} linting and tests in your CI/CD pipeline.
-            * **[decK](/deck/)**: Generate, lint, validate, and deploy {{site.base_gateway}} configuration.
-            * **[{{site.dev_portal}}](/dev-portal/)**: Publish the API and its spec for developers to discover.
-            * **[OAS Validation plugin](/plugins/oas-validation/)**: Validate requests against the spec in {{site.base_gateway}}.
+            Kong provides tools for each stage of the lifecycle. To see what each one does and when to use it, see [Choose your tools](#choose-your-tools).
 
   - header:
       type: h2
@@ -79,6 +76,50 @@ rows:
                   click C "#3-deploy"
                   click D "#4-publish"
                   click E "#5-enforce"
+
+  - header:
+      type: h2
+      text: Choose your tools
+      description: |
+        Each of the Kong tools for APIOps addresses a different stage, and a typical pipeline uses several of them together.
+    columns:
+      - blocks:
+        - type: table
+          config:
+            columns:
+              - title: Tool
+                key: tool
+              - title: Stages
+                key: stages
+              - title: Use it to
+                key: use
+              - title: Choose it when
+                key: when
+            rows:
+              - tool: "API design software (like [{{site.insomnia}}](/insomnia/))"
+                stages: Design
+                use: Write the spec, lint it while you write, and write request tests. Git Sync stores all three in your repository.
+                when: You want designers to see rule violations before they open a pull request, or you want request tests next to the spec.
+              - tool: "[Inso CLI](/inso-cli/)"
+                stages: CI/CD
+                use: Run {{site.insomnia}} linting and request collections in CI, and write the test results as JSON.
+                when: Your tests are in {{site.insomnia}} collections and you want CI to run them on every change.
+              - tool: "[decK](/deck/)"
+                stages: CI/CD, deploy, enforce
+                use: Convert the spec to {{site.base_gateway}} configuration, add platform plugins and environment values, lint and validate the result, then diff and sync it.
+                when: Your pipeline deploys {{site.base_gateway}} configuration, to a {{site.konnect_short_name}} control plane or to self-managed {{site.base_gateway}} in traditional or hybrid mode.
+              - tool: "[kongctl](/kongctl/)"
+                stages: CI/CD, deploy, publish
+                use: Manage {{site.konnect_short_name}} resources declaratively, such as APIs, API versions, {{site.dev_portal}}s, and publications. It can also run decK for each control plane.
+                when: You use {{site.konnect_short_name}} and want your API catalog and {{site.dev_portal}} in Git, or one plan that deploys both platform and Gateway changes.
+              - tool: "[Terraform](/terraform/)"
+                stages: Deploy, publish
+                use: Manage {{site.konnect_short_name}} or {{site.base_gateway}} configuration with the Kong Terraform providers.
+                when: Your organization already reviews and approves infrastructure changes as Terraform plans, and your teams are used to writing Terraform configuration.
+              - tool: "[{{site.operator_product_name}}](/operator/)"
+                stages: Deploy
+                use: Configure {{site.base_gateway}} with Kubernetes resources, on its own or connected to {{site.konnect_short_name}}.
+                when: Your gateways run on Kubernetes and you already deliver Kubernetes resources from Git.
 
   - header:
       type: h2
