@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "In FIPS mode, the plugin now rejects a credential whose `secret` is shorter than 14 bytes, for the `HS256`, `HS384` and `HS512` algorithms. The plugin cannot verify such a token, so every request that carries one fails with `401 Invalid signature`. The failure is silent: the plugin writes no log entry, and the response does not say that the secret is too short. To migrate, set a secret of at least 14 bytes on every `HS*` JWT credential before you upgrade a FIPS deployment, and issue new tokens that are signed with it.",
+      "type": "Breaking Change",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed an issue where the plugin failed to decode standard Base64\nsecrets that contained `+` or `/` when `config.secret_is_base64` was enabled.",

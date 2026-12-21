@@ -1,6 +1,11 @@
 {
   "3.17.0.0": [
     {
+      "message": "In FIPS mode, the plugin now rejects an HMAC key shorter than 14 bytes. This affects two paths. A token signed with `HS256`, `HS384` or `HS512` fails verification and the plugin rejects the request. The `client_secret_jwt` authentication method also signs with the client secret, so a client secret shorter than 14 bytes stops the plugin from authenticating to the identity provider, and every token request fails. Kong sets no length limit on a client secret, so an identity provider can issue one that is too short. To migrate, check the client secret and every `HS*` key before you upgrade a FIPS deployment, and ask the identity provider for a longer client secret where needed.",
+      "type": "Breaking Change",
+      "scope": "Plugin"
+    },
+    {
       "message": "The Kong Identity principal cache now revalidates each cached credential in the background during about the last quarter of its TTL. The cached value keeps serving while Kong Identity is briefly unavailable, and requests still fail closed once the TTL expires. A transient failure writes a short negative entry that paces the retries to one call to Kong Identity per key per interval. A definitive rejection clears the cached value and rejects requests for the server's negative TTL.",
       "type": "feature",
       "scope": "Plugin"

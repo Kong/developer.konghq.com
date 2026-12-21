@@ -32373,14 +32373,64 @@
     ],
     "kong-ee": [
       {
+        "message": "**acme**: In FIPS mode, the plugin now rejects an `eab_hmac_key` that decodes to fewer than 14 bytes. The plugin cannot sign the external account binding, so account registration with that CA fails. This applies only when you configure external account binding. The limit applies to the decoded key, not to the base64url text. To migrate, get an EAB key of at least 14 bytes from your CA before you upgrade a FIPS deployment.",
+        "type": "Breaking Change",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: In FIPS mode, the plugin now rejects a session secret shorter than 14 bytes. The plugin derives the session key from that secret, so it cannot encrypt or decrypt session data, and every request that needs a session fails. The error says that session encryption or decryption failed; it does not say that the secret is too short. The schema still accepts a secret of 8 bytes, so a secret of 8 to 13 bytes passes configuration validation and then fails at run time. To migrate, set every session secret to at least 14 bytes before you upgrade a FIPS deployment.",
+        "type": "Breaking Change",
+        "scope": "Plugin"
+      },
+      {
         "message": "Custom nginx templates that define the Kong proxy server block must be updated. Templates that use `include 'nginx-kong.conf';` need no change. In `location /` and `location = /kong_buffered_http`, replace `proxy_pass` with `kong_pass $upstream_scheme kong_upstream $upstream_uri version=$proxy_http_version;` and remove `$kong_proxy_mode`. In `location /`, define the `$proxy_buffering`, `$proxy_request_buffering` and `$proxy_http_version` variables, use the first two in the `proxy_buffering` and `proxy_request_buffering` directives, and add the `grpc_*` directives next to the `proxy_*` ones. Remove the `@grpc`, `@unbuffered*`, `@websocket` and `@server_sent_events` locations. Refer to the default template for an example. With an outdated template, gRPC services and routes with buffering turned off fail. Injected `proxy_buffering` and `proxy_request_buffering` values do not apply to proxied requests. Use the `response_buffering` and `request_buffering` route fields instead.",
         "type": "Breaking Change",
         "scope": "Core"
       },
       {
+        "message": "**datakit**: In FIPS mode, a `jwt_sign` or `jwt_verify` node now rejects an HMAC key shorter than 14 bytes. A `jwt_sign` node returns a signing error, and a `jwt_verify` node cannot verify the token, so the request fails. This applies only when the `key` field holds an HMAC secret, not when it holds a PEM or JWK key. To migrate, set an HMAC key of at least 14 bytes on every `jwt_sign` and `jwt_verify` node before you upgrade a FIPS deployment, and update the consumers that verify the tokens.",
+        "type": "Breaking Change",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**hmac-auth**: In FIPS mode, the plugin now rejects a credential whose `secret` is shorter than 14 bytes. A request that uses such a credential fails with a 500 status and an error in the log. To migrate, set a secret of at least 14 bytes on every `hmac-auth` credential before you upgrade a FIPS deployment, and update the clients that sign with it.",
+        "type": "Breaking Change",
+        "scope": "Plugin"
+      },
+      {
+        "message": "In FIPS mode, an event-hook webhook now rejects a signing secret shorter than 14 bytes. The gateway does not send the webhook and writes an error to the log. To migrate, set a secret of at least 14 bytes on every signed event-hook webhook before you upgrade a FIPS deployment, and update the receivers that verify the signature.",
+        "type": "Breaking Change",
+        "scope": "Core"
+      },
+      {
+        "message": "In FIPS mode, Redis OAuth authentication now rejects a `client_secret` shorter than 14 bytes when the connection uses the `client_secret_jwt` method. Kong signs the client assertion with that secret, so it cannot authenticate to Redis, and every request that needs the connection fails. This affects any plugin that uses Redis with OAuth authentication. To migrate, set a client secret of at least 14 bytes on every such Redis configuration before you upgrade a FIPS deployment.",
+        "type": "Breaking Change",
+        "scope": "Core"
+      },
+      {
+        "message": "**jwt**: In FIPS mode, the plugin now rejects a credential whose `secret` is shorter than 14 bytes, for the `HS256`, `HS384` and `HS512` algorithms. The plugin cannot verify such a token, so every request that carries one fails with `401 Invalid signature`. The failure is silent: the plugin writes no log entry, and the response does not say that the secret is too short. To migrate, set a secret of at least 14 bytes on every `HS*` JWT credential before you upgrade a FIPS deployment, and issue new tokens that are signed with it.",
+        "type": "Breaking Change",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**jwt-signer**: In FIPS mode, the plugin now rejects an HMAC key shorter than 14 bytes. This applies when you set `enable_hs_signatures`, which lets the plugin accept `HS256`, `HS384` and `HS512` tokens. The plugin cannot verify such a token, so it rejects the request. To migrate, set an HMAC key of at least 14 bytes before you upgrade a FIPS deployment, and issue new tokens that are signed with it.",
+        "type": "Breaking Change",
+        "scope": "Plugin"
+      },
+      {
         "message": "nginx 1.31.8 parses the `CONNECT` request line in authority form only, for\nexample `CONNECT host:port HTTP/1.1`. It rejects the other forms in the\nparser. Kong now answers `400` instead of `405` when a client sends `CONNECT`\nwith a path, for example `CONNECT / HTTP/1.1`. Kong answers `405` to a\n`CONNECT` request in authority form, because Kong does not configure an HTTP\ntunnel.",
         "type": "Breaking Change",
         "scope": "Core"
+      },
+      {
+        "message": "**openid-connect**: In FIPS mode, the plugin now rejects an HMAC key shorter than 14 bytes. This affects two paths. A token signed with `HS256`, `HS384` or `HS512` fails verification and the plugin rejects the request. The `client_secret_jwt` authentication method also signs with the client secret, so a client secret shorter than 14 bytes stops the plugin from authenticating to the identity provider, and every token request fails. Kong sets no length limit on a client secret, so an identity provider can issue one that is too short. To migrate, check the client secret and every `HS*` key before you upgrade a FIPS deployment, and ask the identity provider for a longer client secret where needed.",
+        "type": "Breaking Change",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**standard-webhooks**: In FIPS mode, the plugin now rejects a `config.secret_v1` shorter than 14 bytes. A request that needs that secret fails with a 500 status and an error in the log. To migrate, set a `secret_v1` of at least 14 bytes before you upgrade a FIPS deployment, and update the senders that sign with it.",
+        "type": "Breaking Change",
+        "scope": "Plugin"
       },
       {
         "message": "Bumped brotli to 1.2.1.",
@@ -32483,6 +32533,11 @@
         "scope": "Core"
       },
       {
+        "message": "Bumped the OpenSSL FIPS provider for the FIPS-140-3 artifacts from 3.1.2 to 3.5.9. In FIPS mode, the gateway now signs and verifies EdDSA (Ed25519 and Ed448) tokens, which the 3.1.2 provider refused. The new provider also refuses an EC key on a curve shorter than 224 bits, for example P-192.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
         "message": "Stopped publishing FIPS 140-2 packages and images for Kong Gateway.\nUsers must migrate to `kong-enterprise-edition-fips-140-3` and\n`*-fips-140-3` image tags.",
         "type": "deprecation",
         "scope": "Core"
@@ -32508,7 +32563,7 @@
         "scope": "PDK"
       },
       {
-        "message": "Added post-quantum TLS when `fips` is off. `ssl_curves` and `proxy_ssl_curves`\nset the groups of each direction. `ssl_cipher_suite = cnsa2` gives the CNSA 2.0\nstrict mode and `cnsa2-transitional` the CNSA 2.0 transition mode.\n`GET /pqc-status` reports the effective state.",
+        "message": "Added post-quantum TLS support in both FIPS and non-FIPS mode. `ssl_curves`\nand `proxy_ssl_curves` set the groups of each direction.\n`ssl_cipher_suite = cnsa2` gives the CNSA 2.0 strict mode and\n`cnsa2-transitional` the CNSA 2.0 transition mode. FIPS mode keeps both, and\nits `fips` suite offers `X25519MLKEM768`, `SecP256r1MLKEM768` and\n`SecP384r1MLKEM1024` by default. `GET /pqc-status` reports the effective state.",
         "type": "feature",
         "scope": "Configuration"
       },
@@ -32623,7 +32678,7 @@
         "scope": "Plugin"
       },
       {
-        "message": "**hmac-signature-validator**: Added the `hmac-signature-validator` plugin. It verifies an HMAC signature of the request body, such as a webhook signature in a custom header, without authenticating a Consumer.",
+        "message": "**hmac-signature-validator**: Added the `hmac-signature-validator` plugin. It verifies an HMAC signature of the request body, such as a webhook signature in a custom header, without authenticating a Consumer. In FIPS mode, the secret must be at least 14 bytes.",
         "type": "feature",
         "scope": "Plugin"
       },
@@ -33671,6 +33726,11 @@
         "message": "The `/admins/:admin/roles` and `/rbac/users/:user/roles` endpoints now\nverify that the caller holds every role they assign to or remove from\nanother principal (callers with full access may delegate any role). A\ndelegated writer on `/admins*` can no longer grant roles such as\n`super-admin` to another admin, which previously allowed a low-privileged\nidentity admin to escalate to full Admin API control.",
         "type": "bugfix",
         "scope": "Admin API"
+      },
+      {
+        "message": "The keyring now wraps keys with RSA-OAEP (SHA-256) when FIPS mode is on. The FIPS 140-3 provider rejects RSA PKCS#1 v1.5 encryption, which stopped the gateway from writing the keyring blob. Decryption accepts both paddings, so a node reads a blob, an export file or a recovery record that an earlier version wrote. A node in FIPS mode does not send keys to a cluster node that runs an earlier version, because that node cannot read RSA-OAEP. It writes an error to the log. Upgrade every node of a keyring cluster before you turn FIPS mode on.",
+        "type": "bugfix",
+        "scope": "Core"
       },
       {
         "message": "**tls-handshake-modifier**: Fixed an issue where an SNI list build failure aborted the TLS handshake. The handshake now completes without a client certificate request.",

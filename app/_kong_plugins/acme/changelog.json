@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "In FIPS mode, the plugin now rejects an `eab_hmac_key` that decodes to fewer than 14 bytes. The plugin cannot sign the external account binding, so account registration with that CA fails. This applies only when you configure external account binding. The limit applies to the decoded key, not to the base64url text. To migrate, get an EAB key of at least 14 bytes from your CA before you upgrade a FIPS deployment.",
+      "type": "Breaking Change",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed an issue where an expired `fail_backoff` key would keep blocking certificate issuance. Retries are now rejected only while the backoff timestamp is still in the future.",

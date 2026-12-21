@@ -6,6 +6,11 @@
       "scope": "Plugin"
     },
     {
+      "message": "In FIPS mode, the plugin now rejects a session secret shorter than 14 bytes. The plugin derives the session key from that secret, so it cannot encrypt or decrypt session data, and every request that needs a session fails. The error says that session encryption or decryption failed; it does not say that the secret is too short. The schema still accepts a secret of 8 bytes, so a secret of 8 to 13 bytes passes configuration validation and then fails at run time. To migrate, set every session secret to at least 14 bytes before you upgrade a FIPS deployment.",
+      "type": "Breaking Change",
+      "scope": "Plugin"
+    },
+    {
       "message": "Fixed an issue where arrays of RPC messages were not blocked in passthrough-listener mode,\nwhich is out of the MCP specification and causes unexpected behavior in MCP plugins.",
       "type": "bugfix",
       "scope": "Plugin"
