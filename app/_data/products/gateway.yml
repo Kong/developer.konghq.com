@@ -2731,6 +2731,9 @@ release_dates:
 
 public_keys:
   # e.g.: https://cloudsmith.io/~kong/repos/internal-gateway-37/pub-keys/
+  "317":
+    rsa_key: 577B1FB8327EFA8E
+    gpg_key: 0DAAA7AEA101C96E
   "316":
     rsa_key: ED9BFD14895BAE33
     gpg_key: 062FEF769BE6B8D4
