@@ -104,7 +104,7 @@ rows:
     check: "Referencing non-approved algorithms such as SAML request signatures, HMAC-Auth secrets, JWT Signer/JOSE/JWA algorithm choices, and any plugin still selecting SHA-1 or MD5."
   - area: |
       HMAC secrets and keys {% new_in 3.17 %}
-    check: "In FIPS mode, HMAC secrets and keys must be at least 14 bytes long. See [breaking changes](/gateway/breaking-changes/#hmac-secrets-and-keys-in-fips-mode) for the affected plugins and features."
+    check: "In FIPS mode, HMAC secrets and keys must be at least 14 bytes long. See [breaking changes](/gateway/breaking-changes/#hmac-secrets-and-keys-in-fips-mode) for the affected plugins and features. The new [HMAC Signature Validator](/plugins/hmac-signature-validator/) plugin has the same 14-byte minimum."
   - area: "Keyring"
     check: "RSA transport keys smaller than 2048 bits must be rotated. Legacy AES-GCM exports created without an authentication tag remain importable via the explicit legacy path but must be re-exported afterward."
   - area: "`key-auth-enc` credentials"
