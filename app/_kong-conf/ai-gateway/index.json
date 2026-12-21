@@ -3267,6 +3267,14 @@
         "ai-gateway": "2.1"
       }
     },
+    "upstream_status_type": {
+      "defaultValue": "legacy",
+      "description": "Controls the type of the `upstream_status`\nfield that `kong.log.serialize()` returns\nto logging plugins.\n\nWhen a plugin needs the response body,\nKong buffers the response. Examples are\n`ai-proxy` with `stream: false`, or any\nplugin that calls\n`kong.service.request.enable_buffering()`.\nThe buffered path reports the status as a\nnumber. Without buffering it reports a\nstring, unless the `forward-proxy` plugin\nsets the status, which it reports as a\nnumber as well.\n\nAccepted values are:\n\n- `legacy`: (default) keep the current\n  behavior, so the type depends on the code\n  path.\n- `integer`: return a number. On a retry the\n  field holds only the status of the last\n  try, while `legacy` and `string` hold the\n  whole retry list, for example\n  \"500, 200 : 200, 200\". When the last try\n  holds no numeric code, such as the marker\n  \"502 : \" or a request that Kong did not\n  proxy, the log entry does not contain the\n  field.\n- `string`: always return a string.\n\nThis option changes the log payload only.\nIt does not change the\n`X-Kong-Upstream-Status` header or the\nvalue from\n`kong.service.response.get_status()`.\n",
+      "sectionTitle": "GENERAL",
+      "min_version": {
+        "ai-gateway": "2.2"
+      }
+    },
     "metrics_mem_size": {
       "defaultValue": "10m",
       "description": "Size of the shared memory for the\nMetrics PDK (`kong.metrics`) to store metrics data.\n\nThe accepted units are `k` and `m`, with a minimum\nrecommended value of a few MBs.\n",
@@ -3313,14 +3321,6 @@
       "sectionTitle": "AI",
       "min_version": {
         "ai-gateway": "2.3"
-      }
-    },
-    "upstream_status_type": {
-      "defaultValue": "legacy",
-      "description": "Controls the type of the `upstream_status`\nfield that `kong.log.serialize()` returns\nto logging plugins.\n\nWhen a plugin needs the response body,\nKong buffers the response. Examples are\n`ai-proxy` with `stream: false`, or any\nplugin that calls\n`kong.service.request.enable_buffering()`.\nThe buffered path reports the status as a\nnumber. Without buffering it reports a\nstring, unless the `forward-proxy` plugin\nsets the status, which it reports as a\nnumber as well.\n\nAccepted values are:\n\n- `legacy`: (default) keep the current\n  behavior, so the type depends on the code\n  path.\n- `integer`: return a number. On a retry the\n  field holds only the status of the last\n  try, while `legacy` and `string` hold the\n  whole retry list, for example\n  \"500, 200 : 200, 200\". When the last try\n  holds no numeric code, such as the marker\n  \"502 : \" or a request that Kong did not\n  proxy, the log entry does not contain the\n  field.\n- `string`: always return a string.\n\nThis option changes the log payload only.\nIt does not change the\n`X-Kong-Upstream-Status` header or the\nvalue from\n`kong.service.response.get_status()`.\n",
-      "sectionTitle": "GENERAL",
-      "min_version": {
-        "ai-gateway": "4.0"
       }
     },
     "authenticated_consumer_consistency": {
