@@ -37,10 +37,11 @@ toc_depth: 4
 faqs:
   - q: "Can I use post-quantum TLS with FIPS mode in {{site.base_gateway}}?"
     a: |
-      No. Post-quantum TLS and FIPS mode are mutually exclusive.
+      Yes, starting in {{site.base_gateway}} 3.17.
+      The 3.17 FIPS build ships the OpenSSL FIPS provider 3.5.9, which includes ML-KEM and ML-DSA.
+      In 3.16 and earlier, {{site.base_gateway}} refuses to start in FIPS mode if a post-quantum setting or certificate is configured.
 
-      When `fips` is on, {{site.base_gateway}} refuses to start if a post-quantum setting or certificate is configured.
-      For the full list of conflicting settings and how each configuration path handles post-quantum certificates, see [Post-quantum TLS and FIPS mode](/gateway/post-quantum-tls/#fips-mode).
+      For the groups that FIPS mode offers and how the cipher suite presets change, see [Post-quantum TLS and FIPS mode](/gateway/post-quantum-tls/#fips-mode).
 ---
 
 The Federal Information Processing Standard (FIPS) 140-3 is a federal standard defined by the National Institute of Standards and Technology. It specifies the security requirements that must be satisfied by a cryptographic module.
@@ -51,7 +52,8 @@ The FIPS {{site.base_gateway}} package is FIPS 140-3 compliant. Compliance means
 This package provides compliance for the core {{site.base_gateway}} product and all out-of-the-box plugins. 
 The FIPS 140-3 package is only available for AMD64 systems. For more information, see the [{{site.base_gateway}} install page](/gateway/install/).
 
-The package uses the OpenSSL FIPS Provider 3.1.2 to provide FIPS 140-3 validated cryptographic operations.
+The package uses the OpenSSL FIPS Provider 3.5.9 {% new_in 3.17 %} to provide FIPS 140-3 validated cryptographic operations.
+Versions 3.16 and earlier use the OpenSSL FIPS Provider 3.1.2.
 
 {:.info}
 > **Note**: If you are looking for instructions on using the FIPS 140-2 package, see [FIPS 140-2 compliance in {{site.base_gateway}}](/gateway/fips-140-2-support/).
@@ -103,6 +105,9 @@ rows:
     check: "Remove custom `ssl_ciphers` values and any `*_ssl_conf_command` overrides. The FIPS 140-3 package pins TLS 1.2 / 1.3 with approved AES-GCM profiles."
   - area: "Plugin configuration"
     check: "Referencing non-approved algorithms such as SAML request signatures, HMAC-Auth secrets, JWT Signer/JOSE/JWA algorithm choices, and any plugin still selecting SHA-1 or MD5."
+  - area: |
+      HMAC secrets and keys {% new_in 3.17 %}
+    check: "In FIPS mode, HMAC secrets and keys must be at least 14 bytes long. This applies to `hmac-auth` and `jwt` credentials, `jwt-signer`, `openid-connect`, `datakit`, `acme`, `standard-webhooks`, `ai-mcp-proxy`, Redis OAuth authentication, and event-hook webhooks. See [breaking changes](/gateway/breaking-changes/#hmac-secrets-and-keys-in-fips-mode)."
   - area: "Keyring"
     check: "RSA transport keys smaller than 2048 bits must be rotated. Legacy AES-GCM exports created without an authentication tag remain importable via the explicit legacy path but must be re-exported afterward."
   - area: "`key-auth-enc` credentials"
@@ -136,6 +141,12 @@ rows:
     details: "Use RSA-PSS or a NIST-curve ECDSA key (for example P-256, P-384) instead."
   - item: "Application-supplied IVs for AES-GCM"
     details: "The FIPS provider generates the IV inside the cryptographic boundary."
+  - item: |
+      HMAC secrets and keys shorter than 14 bytes {% new_in 3.17 %}
+    details: "Rejected. See [breaking changes](/gateway/breaking-changes/#hmac-secrets-and-keys-in-fips-mode)."
+  - item: |
+      EC keys on curves shorter than 224 bits, for example P-192 {% new_in 3.17 %}
+    details: "Rejected by the OpenSSL FIPS Provider 3.5.9."
   - item: "Keyring RSA keys below 2048 bits"
     details: "Rejected at configuration validation, before startup completes."
   - item: "`hash_secret = true` on the OAuth2 plugin"
@@ -149,7 +160,7 @@ rows:
     The FIPS 140-3 package name and download URL use a `-fips-140-3` suffix. For links to the correct package for your distribution, see the [{{site.base_gateway}} install page](/gateway/install/), or see the FIPS 140-3 packages on [Docker Hub](https://hub.docker.com/r/kong/kong-gateway/tags?name=fips-140-3).
 
     {:.info}
-    > **Note:** Currently, the FIPS 140-3 package is only available on {{site.base_gateway}} 3.14 LTS and 3.16.
+    > **Note:** Currently, the FIPS 140-3 package is only available on {{site.base_gateway}} 3.14 LTS, 3.16, and 3.17.
 
 2. Confirm `fips = on` in `kong.conf` or set `KONG_FIPS=on` as an environment variable.
 3. Restart {{site.base_gateway}}.
@@ -180,11 +191,11 @@ rows:
   - component: "core/rbac"
     normal: "bcrypt"
     fips: "PBKDF2 <sup>1</sup>"
-    notes: "Compliant via OpenSSL 3.1.2 FIPS provider"
+    notes: "Compliant via the OpenSSL FIPS provider"
   - component: "plugins/oauth2 <sup>2</sup>"
     normal: "Argon2 or bcrypt (when `hash_secret=true`)"
     fips: "Disabled (`hash_secret` can't be set to `true`)"
-    notes: "Compliant via OpenSSL 3.1.2 FIPS provider"
+    notes: "Compliant via the OpenSSL FIPS provider"
   - component: "plugins/key-auth-enc <sup>3</sup>"
     normal: "SHA1"
     fips: "SHA256"
