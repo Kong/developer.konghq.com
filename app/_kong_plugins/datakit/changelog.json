@@ -1,6 +1,11 @@
 {
   "3.17.0.0": [
     {
+      "message": "In FIPS mode, a `jwt_sign` or `jwt_verify` node now rejects an HMAC key shorter than 14 bytes. A `jwt_sign` node returns a signing error, and a `jwt_verify` node cannot verify the token, so the request fails. This applies only when the `key` field holds an HMAC secret, not when it holds a PEM or JWK key. To migrate, set an HMAC key of at least 14 bytes on every `jwt_sign` and `jwt_verify` node before you upgrade a FIPS deployment, and update the consumers that verify the tokens.",
+      "type": "Breaking Change",
+      "scope": "Plugin"
+    },
+    {
       "message": "Added error handling and retry to the `call` node. A new\n`continue_on_error` attribute lets a flow continue past a failed call\ninstead of erroring the whole plan, and a new `retry` attribute retries\na failed call. A new `error` output reports why the call failed; a flow\ndefines what counts as a failure for a response with a downstream `jq`\nnode.",
       "type": "feature",
       "scope": "Plugin"
