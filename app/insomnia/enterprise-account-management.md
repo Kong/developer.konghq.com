@@ -110,7 +110,7 @@ To configure this policy, navigate to **Policies** > [**Git Sync**](https://app.
 * **Yes, if the project creator says so**: When a member creates a Git Sync project for a repository that isn't shared in the organization yet, {{ site.insomnia }} asks whether to share it with the organization.
 * **Yes, for all new projects**: Every new Git Sync project for a repository that isn't shared in the organization yet is shared with all members of that organization. The creator isn't asked.
 
-The policy applies to every organization in the account, and only to new projects. Existing projects aren't affected.
+The policy applies to every organization in the account. Enabling it shares only projects that members create from then on, not projects that already exist.
 
 ## Manage co-owners
 
