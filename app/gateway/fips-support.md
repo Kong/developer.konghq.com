@@ -38,10 +38,7 @@ faqs:
   - q: "Can I use post-quantum TLS with FIPS mode in {{site.base_gateway}}?"
     a: |
       Yes, starting in {{site.base_gateway}} 3.17.
-      The 3.17 FIPS build ships the OpenSSL FIPS provider 3.5.9, which includes ML-KEM and ML-DSA.
-      In 3.16 and earlier, {{site.base_gateway}} refuses to start in FIPS mode if a post-quantum setting or certificate is configured.
-
-      For the groups that FIPS mode offers and how the cipher suite presets change, see [Post-quantum TLS and FIPS mode](/gateway/post-quantum-tls/#fips-mode).
+      See [Post-quantum TLS and FIPS mode](/gateway/post-quantum-tls/#fips-mode).
 ---
 
 The Federal Information Processing Standard (FIPS) 140-3 is a federal standard defined by the National Institute of Standards and Technology. It specifies the security requirements that must be satisfied by a cryptographic module.
