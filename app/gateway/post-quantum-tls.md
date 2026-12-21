@@ -845,26 +845,10 @@ Keep the following points in mind when you filter logs:
 
 ## FIPS mode
 
-The {{site.base_gateway}} 3.17 FIPS build ships the OpenSSL FIPS provider 3.5.9, which includes ML-KEM, ML-DSA, and SLH-DSA.
-FIPS mode ([`fips = on`](/gateway/configuration/#fips)) supports the same post-quantum TLS as a non-FIPS build.
+Post-quantum TLS works in both FIPS mode ([`fips = on`](/gateway/configuration/#fips)) and non-FIPS mode.
+FIPS mode keeps the `cnsa2` and `cnsa2-transitional` presets, and its `fips` suite offers `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` by default.
 
-In FIPS mode, the following rules apply:
-* `ssl_cipher_suite = cnsa2` and `ssl_cipher_suite = cnsa2-transitional` stay as set. {{site.base_gateway}} replaces every other suite with `fips`.
-* Unless `ssl_curves`, `proxy_ssl_curves`, or a raw group setting sets the groups, the `fips` suite offers `*X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024/*P-256:P-384` on the proxy listeners and to upstream services.
-  The other TLS listeners use the same list.
-* `cnsa2-transitional` offers `MLKEM1024:SecP384r1MLKEM1024/*X25519MLKEM768:SecP256r1MLKEM768/*P-256:P-384` to clients and `*MLKEM1024:SecP384r1MLKEM1024:*X25519MLKEM768:SecP256r1MLKEM768/*P-256:P-384` to upstream services.
-  It leaves out the ChaCha20 cipher suites and the DSA signature schemes, which FIPS mode can't use.
-* `X25519` and `X448` aren't available. {{site.base_gateway}} reports either one as a group that OpenSSL doesn't know.
-  For example, use `X25519MLKEM768:P-256` instead of `X25519MLKEM768:X25519:P-256`.
-* FIPS mode adds no certificate checks of its own. ML-DSA certificates work as they do in a non-FIPS build.
-
-A raw group setting, or a proxy block without TLS 1.3, replaces the default list of the `fips` suite in that subsystem.
-A FIPS configuration from {{site.base_gateway}} 3.16 with such a setting starts as before, and a `notice` line in the startup log names the setting.
-
-On a FIPS build with `fips = off`, {{site.base_gateway}} doesn't load the FIPS provider.
-The TLS connections that don't have a group list of their own offer the post-quantum groups of the FIPS build's OpenSSL configuration first, instead of only P-256 and P-384.
-This includes the other listeners, the connections that {{site.base_gateway}} opens from Lua, and upstreams without a group list.
-A group list that you set yourself, for example in an `OPENSSL_CONF` file, stays as it is.
+For the full list of FIPS changes in 3.17, see the [{{site.base_gateway}} 3.17.0.0 changelog](/gateway/changelog/#3-17-0-0).
 
 ## Roll out post-quantum TLS
 
