@@ -2,12 +2,12 @@ openapi: 3.0.3
 info:
   title: Portal API
   description: Portal API
-  version: 3.8.3
+  version: 3.8.4
   contact:
     name: Kong
     url: 'https://cloud.konghq.com'
-  x-oas-source: kong/platform-api@eb03c521f61d644c20bf55f165d133a281a569d2
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/eb03c521f61d644c20bf55f165d133a281a569d2'
+  x-oas-source: kong/platform-api@e5d3418c2bfedf2f96ca8254bfd950b4c0235a42
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/e5d3418c2bfedf2f96ca8254bfd950b4c0235a42'
 servers:
   - url: 'https://custom.example.com'
     description: Production
@@ -5378,10 +5378,10 @@ components:
         path:
           description: The absolute path of a page in a portal with a leading slash.
           type: string
-          example: /about/company
+          example: /guides/quickstart
           maxLength: 512
         title:
-          description: The link display text
+          description: The display text of this menu item
           type: string
           example: My Page
         visibility:
@@ -5415,7 +5415,37 @@ components:
       required:
         - title
         - items
-    PortalCustomizationV3:
+    PortalMenuMainItemResponse:
+      description: A top-level menu item to render in the portal's header.
+      type: object
+      properties:
+        path:
+          description: 'Either the absolute path of a page in the portal with a leading slash, or a full HTTPS URL to an external page. Optional: an item that only opens a panel of links needs no path, and an item with no path and no groups does not render.'
+          type: string
+          example: /guides/quickstart
+          maxLength: 512
+        title:
+          description: The display text of this menu item
+          type: string
+          example: My Page
+        visibility:
+          description: Whether a menu item is public or private. Private menu items are only accessible to authenticated developers.
+          type: string
+          example: public
+          enum:
+            - public
+            - private
+        external:
+          description: 'When clicked, open the link in a new window'
+          type: boolean
+      additionalProperties: false
+      required:
+        - title
+        - visibility
+        - path
+        - external
+      title: PortalMenuMainItem
+    PortalCustomizationV3ResponseBody:
       description: The custom settings of this portal
       type: object
       properties:
@@ -5436,15 +5466,16 @@ components:
                 - dark
                 - system
             colors:
+              description: The colors used for this portal's theme. Colors that are not set fall back to the theme's defaults.
               type: object
               additionalProperties: false
               properties:
                 primary:
-                  description: The primary accent color used in the portal's theme. Must be a valid hex color value.
+                  description: The primary color to apply to this portal's theme. Must be a valid hex color value.
                   type: string
-                  example: '#000000'
-                  nullable: false
+                  example: '#007ac1'
                   pattern: '^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$'
+                  title: ColorValue
                   x-validation-message: must be a valid hex color value
             border_radius:
               description: The corner roundness to apply to this portal's theme.
@@ -5462,21 +5493,26 @@ components:
           type: string
           nullable: true
         menu:
+          description: The menu settings of this portal.
           type: object
           additionalProperties: false
           properties:
             main:
+              description: 'The main menu items shown along the top of the header on every page. An item opens a page or a panel of links: one group opens a dropdown, and two or more groups open a mega menu with one column per group.'
               type: array
               items:
-                $ref: '#/components/schemas/PortalMenuItem'
+                $ref: '#/components/schemas/PortalMenuMainItemResponse'
             footer_sections:
+              description: The sections of links to render in the portal's footer.
               type: array
               items:
                 $ref: '#/components/schemas/PortalFooterMenuSection'
             footer_bottom:
+              description: The bottom-level links to render in the portal's footer.
               type: array
               items:
                 $ref: '#/components/schemas/PortalMenuItem'
+          title: PortalCustomizationMenuResponse
         spec_renderer:
           description: The spec renderer settings of this portal
           type: object
@@ -7165,7 +7201,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/PortalCustomizationV3'
+            $ref: '#/components/schemas/PortalCustomizationV3ResponseBody'
     ListPortalNavigationsResponse:
       description: Every sidebar navigation configuration for the portal. Not paginated.
       content:
