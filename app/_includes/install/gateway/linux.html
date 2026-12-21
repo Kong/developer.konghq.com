@@ -15,9 +15,9 @@ After installation, [configure the datastore](/how-to/configure-datastore/) to c
 ### Binary Download
 
 {% include {{include_os_path}} distro=distro release=page.release os=include.os %}
-{% if include.os == "ubuntu" or include.os == "rhel" %}
+{% if include.os == "ubuntu" or include.os == "rhel" %}{% if distro.package_support.fips2 or distro.package_support.fips3 %}
 > **Warning:** For FIPS-compliant environments, you must also [enable `fips = on` in your Kong configuration file](/gateway/fips-support/#configure-fips).
-{% endif %}
+{% endif %}{% endif %}
 {% else %}
 <div class="flex flex-col gap-5">
     <div class="flex flex-col gap-4">
@@ -40,13 +40,13 @@ After installation, [configure the datastore](/how-to/configure-datastore/) to c
             {% include {{include_os_path}} distro=distro release=page.release os=include.os %}
         </div>
 
-        {% if include.os == "ubuntu" or include.os == "rhel" %}
+        {% if include.os == "ubuntu" or include.os == "rhel" %}{% if distro.package_support.fips2 or distro.package_support.fips3 %}
         <blockquote class="warning">
           <span>
             For FIPS-compliant environments, you must also <a href="/gateway/fips-support/#configure-fips" class="underline hover:no-underline" target="_blank" rel="noopener noreferrer">enable <code>fips = on</code> in your Kong configuration file</a>.
           </span>
         </blockquote>
-        {% endif %}
+        {% endif %}{% endif %}
     </div>
 </div>
 {% endif %}
