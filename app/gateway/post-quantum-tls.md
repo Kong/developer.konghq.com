@@ -46,7 +46,6 @@ faqs:
   - q: "Why does the post-quantum status report `available: false` in {{site.base_gateway}}?"
     a: |
       The `reason` field in the `/pqc-status` response names the cause.
-      * A reason that names FIPS mode means `fips` is on. FIPS mode doesn't support post-quantum TLS. A FIPS build with `fips = off` does.
       * A reason that names `OpenSSL 3.5.0 or newer` means the node runs a build with an older OpenSSL. Upgrade the build.
       * A reason that names `cannot perform ML-KEM` means the loaded OpenSSL providers don't offer ML-KEM. Check whether something overrides the `OPENSSL_CONF` environment variable.
   - q: Why does {{site.base_gateway}} refuse to start when I set both `ssl_curves` and `ssl_cipher_suite`?
@@ -132,9 +131,6 @@ To use post-quantum TLS in {{site.base_gateway}}, your Gateway node must meet th
 * {{site.base_gateway}} 3.17 or later.
 * OpenSSL 3.5.0 or later.
   The {{site.base_gateway}} builds include a version that meets this requirement.
-* FIPS mode off ([`fips = off`](/gateway/configuration/#fips)).
-  Both a non-FIPS build and a FIPS build with `fips = off` support post-quantum TLS.
-  See [FIPS mode](#fips-mode).
 * TLS 1.3 on both sides of the connection.
   Post-quantum groups exist only in TLS 1.3, so a TLS 1.2 session always uses a classical key exchange.
 
@@ -517,7 +513,6 @@ When `ssl_cipher_suite` is `cnsa2`, {{site.base_gateway}} refuses to start in th
 * `nginx_http_ssl_conf_command` or `nginx_stream_ssl_conf_command` is set. To set a conf command for another listener, use a per-listener setting such as `nginx_admin_ssl_conf_command`.
 * `ssl_verify_client` of the proxy listeners is `optional` or `optional_no_ca`. See [Mutual TLS](#mutual-tls).
 * `ssl_cert` isn't set while a TLS proxy or stream listener exists, or `ssl_cert` or `client_ssl_cert` isn't an ML-DSA-87 certificate.
-* `fips` is on.
 
 `ssl_protocols` doesn't conflict with `cnsa2`, because it applies to the other listeners only.
 
@@ -850,35 +845,10 @@ Keep the following points in mind when you filter logs:
 
 ## FIPS mode
 
-The FIPS provider that {{site.base_gateway}} 3.17 ships doesn't include ML-KEM or ML-DSA, so FIPS mode doesn't support post-quantum TLS:
+Post-quantum TLS works in both FIPS mode ([`fips = on`](/gateway/configuration/#fips)) and non-FIPS mode.
+FIPS mode keeps the `cnsa2` and `cnsa2-transitional` presets, and its `fips` suite offers `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024` by default.
 
-<!--vale off-->
-{% table %}
-columns:
-  - title: Build and setting
-    key: build
-  - title: Post-quantum TLS
-    key: pqc
-rows:
-  - build: Non-FIPS build
-    pqc: Supported.
-  - build: FIPS build with `fips = off`
-    pqc: Supported. {{site.base_gateway}} doesn't load the FIPS provider, including on `kong reload`.
-  - build: FIPS build with `fips = on`
-    pqc: Not supported. `/pqc-status` reports `available` as `false`.
-{% endtable %}
-<!--vale on-->
-
-When [`fips`](/gateway/configuration/#fips) is on, {{site.base_gateway}} refuses to start if the configuration asks for post-quantum cryptography:
-* `ssl_cipher_suite` is `cnsa2-transitional` or `cnsa2`.
-* `ssl_curves`, `proxy_ssl_curves`, or a raw group setting holds a post-quantum group.
-* `ssl_cert`, `client_ssl_cert`, or another configured certificate is an ML-DSA or SLH-DSA certificate.
-
-When `fips` is on, {{site.base_gateway}} also rejects an ML-DSA certificate in a Certificate or CA Certificate entity, a declarative configuration file, or a `POST /config` request.
-
-A data plane in FIPS mode rejects a configuration from a control plane that holds a post-quantum certificate, logs an error, and keeps its current configuration.
-
-On a FIPS build with `fips = off`, the listeners that don't use the post-quantum settings use the groups `prime256v1:secp384r1`.
+For the full list of FIPS changes in 3.17, see the [{{site.base_gateway}} 3.17.0.0 changelog](/gateway/changelog/#3-17-0-0).
 
 ## Roll out post-quantum TLS
 
@@ -971,7 +941,6 @@ If you used a {{site.base_gateway}} 3.17 preview build, note the following chang
 ## Limitations
 
 Post-quantum TLS in {{site.base_gateway}} has the following limitations:
-* FIPS mode (`fips = on`) doesn't support post-quantum TLS.
 * The post-quantum settings don't apply to the Admin API, Kong Manager, Dev Portal, Status API, Debug API, and cluster listeners. Set these listeners with per-listener settings if necessary.
 * Connections from {{site.base_gateway}} to the database, Redis, vaults, and plugin endpoints, and the connection between data planes and the control plane, use the OpenSSL default groups.
 * Plaintext upstreams and stream `tls_passthrough` routes don't use TLS from {{site.base_gateway}}, so they don't use post-quantum key exchange.
