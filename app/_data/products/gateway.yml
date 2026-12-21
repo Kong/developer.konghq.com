@@ -2273,7 +2273,7 @@ releases:
           docker_support:
             arm: false
             fips2: false
-            fips3: true
+            fips3: false
             graviton: false
           default: true
       - amazonlinux2023:
@@ -2312,8 +2312,8 @@ releases:
           docker: true
           docker_support:
             arm: true
-            fips2: true
-            fips3: true
+            fips2: false
+            fips3: false
             graviton: true
           default: true
       - rhel8:
@@ -2321,16 +2321,16 @@ releases:
           package_support:
             arm: false
             graviton: false
-            fips2: true
-            fips3: true
+            fips2: false
+            fips3: false
           docker: false
       - rhel9:
           package: true
           package_support:
             graviton: false
             arm: true
-            fips2: true
-            fips3: true
+            fips2: false
+            fips3: false
           docker: true
           docker_support:
             fips: true
@@ -2341,8 +2341,8 @@ releases:
           package_support:
             graviton: false
             arm: true
-            fips2: true
-            fips3: true
+            fips2: false
+            fips3: false
           docker: false
           default: true
       - ubuntu2204:
@@ -2350,8 +2350,8 @@ releases:
           package_support:
             arm: true
             graviton: true
-            fips2: true
-            fips3: true
+            fips2: false
+            fips3: false
           docker: true
           docker_support:
             fips: true
@@ -2362,12 +2362,12 @@ releases:
           package_support:
             arm: true
             graviton: true
-            fips2: true
-            fips3: true
+            fips2: false
+            fips3: false
           docker: true
           docker_support:
-            fips2: true
-            fips3: true
+            fips2: false
+            fips3: false
             arm: true
           default: true
       - ubuntu2604:
@@ -2375,8 +2375,8 @@ releases:
           package_support:
             arm: true
             graviton: true
-            fips2: true
-            fips3: true
+            fips2: false
+            fips3: false
           docker: false
           default: true
     third_party_support:
