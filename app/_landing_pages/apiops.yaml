@@ -358,30 +358,15 @@ rows:
                 catches: A spec that breaks your API guidelines
               - check: Lint the Gateway configuration
                 command: "[`deck file lint`](/deck/file/lint/) on the generated file"
-                catches: Configuration your platform doesn't allow, such as a Service that uses `http`
+                catches: Configuration your platform doesn't allow. For example, a Service that uses `http`
               - check: Validate
                 command: "[`deck file validate`](/deck/file/validate/)"
-                catches: Schema errors and broken references in self-contained files, such as a plugin attached to a Route that doesn't exist
+                catches: Schema errors and broken references in self-contained files. For example, a plugin attached to a Route that doesn't exist
               - check: Check for drift
                 command: "`git status --porcelain --untracked-files=all` on the generated files after you regenerate them"
-                catches: Generated configuration that someone edited manually, or that wasn't regenerated after the spec changed
+                catches: Generated configuration that someone edited manually, or that wasn't regenerated after the spec changed. Needs the generated configuration committed alongside the spec.
         - type: text
           config: |
-            The drift check needs the generated configuration committed alongside the spec.
-            The [Reference Platform](/konnect-reference-platform/apiops/#validate-and-materialize-the-pr) does this, so reviewers see the spec change and the configuration it produces in the same diff.
-            In CI, run your full generator, then fail if anything in the generated paths changed.
-            The following example regenerates a single file:
-
-            ```bash
-            deck file openapi2kong --spec openapi.yaml -o gateway/kong.yaml &&
-              drift="$(git status --porcelain --untracked-files=all -- gateway/)" &&
-              test -z "$drift"
-            ```
-
-            We use `git status` instead of `git diff --exit-code` because `git diff` ignores new untracked files, and a newly generated file would pass.
-            `git status` still hides files that match `.gitignore`, so keep generated paths out of it.
-            The `&&` chain makes the step fail if `openapi2kong` or `git status` itself fails.
-
             ### Live previews
 
             [`deck gateway diff`](/deck/gateway/diff/) and [`kongctl diff`](/kongctl/diff/) compare your files with what's actually running, and they need credentials to do it.
