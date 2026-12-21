@@ -4468,5 +4468,419 @@
         "scope": "Plugin"
       }
     ]
+  },
+  "2.2.4": {
+    "kong-aigw": [
+      {
+        "message": "Added Ubuntu 26.04 (Resolute Raccoon) and RHEL 10 FIPS images.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Bumped lua-resty-aws from 1.7.2 to 1.7.3.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Kong AI Gateway Docker images are now built on Ubuntu 26.04 and RHEL 10,\nreplacing Ubuntu 24.04 and RHEL 9.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Removed the libpcre3 package dependency from Kong AI Gateway .deb packages; Kong bundles PCRE2.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "Removed the pcre package dependency from Kong AI Gateway .rpm packages; Kong bundles PCRE2 and RHEL 10 no longer ships classic PCRE.",
+        "type": "dependency",
+        "scope": "Core"
+      },
+      {
+        "message": "**ai-rate-limiting-advanced**: `config.custom_cost_count_function` and `config.request_prompt_count_function` have no effect, are deprecated, and will be removed in 3.0.",
+        "type": "deprecation",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**acl**: Fixed an issue where an anonymous consumer without groups got a 403 response instead of a 401 response when `include_consumer_groups` was enabled.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where the v0.3 extended card and the REST push-notification-config endpoints were not detected, so they now record A2A statistics.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where a gzip-compressed request body was rejected with a 400, so the plugin now inflates it before the JSON decode and answers 415 for an encoding it cannot honour.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where the v0.3 cancelled task state and the v1.0 push-notification-config create were recorded as unknown, which lost their canonical names.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where an agent's REST error response crashed the response filter, so you now receive the upstream problem details instead of a reset connection.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where empty arrays in agent cards were re-encoded as empty objects, which failed strict A2A SDK schema validation.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where a JSON-RPC endpoint whose path ended with `/extendedAgentCard` had its advertised endpoint URL truncated.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-a2a-proxy**: Fixed an issue where the agent card rewrite collapsed every interface url to one endpoint and dropped the gateway route prefix, so you now get a reachable url for each binding.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-aws-guardrails**: Fixed an issue where masking dropped the request payload\non routes with a non-OpenAI `llm_format`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-custom-guardrail**: Fixed an issue where request templates could send a previous request's headers, query arguments, URI captures or shared context to the guardrail backend.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**AI Guardrails**: Fixed an issue where a request body that no extractor recognised was answered with HTTP 500. The guardrail plugins now answer HTTP 400 with \"request body doesn't contain valid inputs\", the same answer the AI proxy plugins give, so a guardrail never forwards text it did not inspect. Set `stop_on_error` to false to pass such a request on instead.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**, **ai-a2a-proxy**: Fixed an issue where the plugins kept stale tool schemas and upstream auth settings after a full sync with incremental sync enabled.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed a bug where input_cost or output_cost set to 0, would cause all LLM costs to output as 0.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed an issue where a client could pass Kong-internal headers such as `X-Kong-MCP-Ctx` to the internal tool-call request and redirect it in `listener` mode.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed an issue where path traversal could be done with embedded dot segments in tool path parameters.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed an issue where tool call requests, structured responses, and schema values encoded empty arrays as objects.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed an issue where, on an MCP 2026-07-28 session, a tool error that Kong raised before it called the tool, such as a failed input schema check, carried `resultType: \"error\"`, which strict clients reject. The result now carries `resultType: \"complete\"` with `isError: true`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed an issue where upstream-server mode skipped MCP servers on routes with only regex paths. Internal calls are now pinned to that route, not re-matched by path.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed an issue where failed upstream `tools/list` requests caused immediate retries and listener errors under load.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-mcp-proxy**: Fixed an issue where a listener served empty arrays in declared tool schemas as empty objects, which made the schemas invalid and broke MCP clients for every consolidated tool.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-model-selector**: Fixed an issue where a model resolved by ai-model-selector plugin from a custom location specified was never written into the upstream request body when the provider is identical with the adapter, causing the provider to reject the request for a missing `model` field.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-plugins**: Fixed an issue where AWS IAM authentication signed regional STS requests with us-east-1 and sent identity checks to the global STS endpoint.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-prompt-compressor**: Fixed an issue where compression stayed off on a\nroute where the client format and the provider format match through a driver\nshortcut (an Anthropic body to Anthropic models on Bedrock). The compressor\nread the route type from its own configuration, which has no such field. It\nalso no longer replaces the body the provider driver builds, so driver\ndefaults (for example `max_tokens`) survive on the wire. A body whose\nconversation the round trip left unchanged is forwarded exactly as the client\nsent it, and a round trip that changed a tool result alone is written back.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-prompt-compressor**: Fixed an issue where a native Bedrock Converse request was\nforwarded uncompressed, so a Bedrock-format client got no saving. Both the `kong` and the\n`headroom` provider now compress the text of `messages[].content[].text` and\n`system[].text` in a Converse body, and write it back, leaving every other field\nand block as the client sent it.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-prompt-decorator**: Fixed an issue where a request whose `messages` field was not an array failed with HTTP 500. The plugin now rejects it with HTTP 400.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where a forced `tool_choice` was rejected by Claude\nSonnet 5.5. The plugin now sends `auto` to a model that refuses a forced tool call.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where an Anthropic-native request to Vertex carried\n`temperature`, `top_p`, `top_k` or `seed` for a model that rejects them. The plugin now drops\nthem on that route, as it already did for OpenAI-format requests.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where converting an Anthropic `tool_use` block to an\nOpenAI tool call encoded its `arguments` in a member order that could change from one request\nto the next, causing upstream prompt cache misses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where a file content download closed the\nconnection before its headers were sent. A response filter read a body the\ngateway never buffered.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where OpenAI Responses API (`/v1/responses`) cache-write tokens were billed at a single rate instead of the rate for their prompt-cache TTL.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where an Anthropic target rejected OpenAI-format history that replayed the `reasoning` field.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where anthropic-format tool call conversion dropped parallel tool calls, emitted non-object tool_use input, and dropped text alongside tool results.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where an empty message from Bedrock returned HTTP 500. The plugin now returns an empty completion with the stop reason and the usage.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where replaying history to a Cohere target was not restored.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Databricks reasoning was dropped when the upstream returned it as `reasoning_content` instead of content parts.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where the `gen_ai.system_instructions` OpenTelemetry span attribute contained the system prompt even when `logging.log_payloads` was disabled.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Databricks rejected chat history that replayed the `reasoning` field returned by Kong.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where DeepSeek in thinking mode rejected tool-call history without reasoning content.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where empty, null, or malformed tool call arguments produced a missing or invalid tool input in Anthropic and Bedrock requests instead of `{}`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Gemini 3 models rejected OpenAI-format requests with tool-call history because the converted function calls had no thought signature.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where a Gemini structured output reply with an empty candidate returned HTTP 500.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Gemini Vertex failover requests did not use cached GCP authentication. They now return 503 when the cached token is unavailable or expired.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where expired Gemini Vertex Workload Identity Federation tokens could not be refreshed before failover.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where a Mistral target rejected OpenAI-format history that replayed the `reasoning` field.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where a `route_type: passthrough` target sent runtime\ntemplates in `model.options.upstream_url` to the provider\nverbatim, so a templated host failed to resolve. These templates now render, including on a\nnative Interactions target in passthrough mode. A malformed or unresolvable template, or a\nsubstituted value that would walk out of the configured path, answers 400 instead of 500.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where unsigned thinking blocks from open-weight Anthropic-compatible models were stripped from replayed request history, causing models to re-reason every turn.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where using Anthropic models over Bedrock would produce\nredundant error-level spam in the Kong logs.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where Bedrock streaming through\n`invoke-with-response-stream` reported no cache read/write token counts on\n`bedrock`-format responses and no per-TTL cache-write breakdown, which billed\ncached tokens at the full input rate.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where incorrect Content-Type was sent for\nBedrock stream that may break Claude Code in Bedrock mode.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where a request body the gateway rebuilt, or that\na filter rewrote on a route without a driver transform, was re-encoded in a member order\nthat changed between workers and restarts, causing upstream prompt cache misses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where the `least-connections` balancer failed in the log phase and stopped later log plugins, such as http-log.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where request bodies were re-encoded\nwith a non-deterministic JSON key order; content-neutral transforms now\nforward the client's original request bytes.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed an issue where `temperature`, `top_p`, `top_k` and `seed` were sent to Claude models that reject them, so your requests to those models no longer fail.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed Anthropic-format requests to DeepSeek, Kimi, and Databricks targets to send the target's model name instead of the client's.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy-advanced**: Fixed `response_format` JSON schema requests failing on Claude 4.5 and\nlater models. For an OpenAI-format request the plugin strips the JSON Schema keywords the\nAnthropic API rejects, and answers 400 for a schema it cannot express.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**: Fixed an issue where OpenAI-format embeddings requests to Cohere Embed models on Amazon Bedrock\nreported zero input tokens. The gateway now reads the input token count from the\n`X-Amzn-Bedrock-Input-Token-Count` response header. The response usage and the logged usage show this count.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**: Fixed an issue where Responses API sub-endpoints may return 500 for OpenAI provider.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**: Fixed dropped final bytes on streamed responses. The stream ended while the client still read. Clients lost the `[DONE]` marker or the Anthropic `message_stop` event. Clients such as Claude Code then retried and regenerated the same turn.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**: Fixed the token usage in the AI log for a gzipped streaming response in Anthropic format, which recorded a request-size estimate instead of the counts that the upstream sent.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-proxy**, **ai-proxy-advanced**: Fixed an issue where Anthropic-format streaming requests to OpenAI-compatible providers did not report token usage. The gateway now asks the upstream for its usage chunk on the caller's behalf, except for an Azure OpenAI target whose api-version predates 2024-09-01, which rejects the field.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-rate-limiting-advanced**: Added deprecation warnings for legacy options\nthat the plugin no longer reads, including on data planes. Per-consumer quotas\nnow depend on the consumer being selected as a partition key of the policy; a\npolicy without one keeps a single shared counter.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-rate-limiting-advanced**: Added the standard `Retry-After` header to\npolicy rate-limit 429 responses when `hide_client_headers` is disabled.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**ai-rate-limiting-advanced**: Fixed a false mismatch error. The plugin logged the error when two plugins shared a `namespace` and had identical counter syncing settings. The plugin now also logs a mismatch when plugins in one `namespace` use different `decrease_by_fractions_in_redis` values. Such plugins write counters under different Redis keys, so they do not share one counter.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**degraphql**: Fixed an issue where DeGraphQL route changes applied to only one worker process, and a failed route load left the router with a partial set of routes.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "Fixed a security issue where administrators limited to one workspace could access Admin API endpoints that apply to the whole cluster. Access now requires permissions for the default workspace.",
+        "type": "bugfix",
+        "scope": "Admin API"
+      },
+      {
+        "message": "Fixed an issue where a worker process could crash when a client disconnected while a plugin waited in the access phase, for example during request throttling.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where AI proxy plugins rejected a price of 0 in `model.options.input_cost` and in the `input_per_token` and `output_per_token` fields of `config.pricing.models`. The same price was accepted in other pricing fields. A price of 0 is now valid in these fields, and a target with both costs set to 0 is billed as 0 with no missing-price warning.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where data planes retried unrecoverable TLS certificate setup failures instead of loading their backup configuration.",
+        "type": "bugfix",
+        "scope": "Clustering"
+      },
+      {
+        "message": "Fixed an issue where `kong.log.serialize()` returned the `upstream_status` field as a number when a plugin buffered the response body, and as a string when it did not, except with the `forward-proxy` plugin, which returned a number. Added the `upstream_status_type` option to control the type. The default value `legacy` keeps the current behavior. Setting it to `integer` returns a number for buffered and non-buffered requests, and on a retry reports the status of the last try. When no status code exists, `integer` omits the field. Setting it to `string` always returns a string.",
+        "type": "bugfix",
+        "scope": "PDK"
+      },
+      {
+        "message": "Fixed an issue where Konnect analytics attributed LLM usage and costs to the wrong requests after an analytics WebSocket reconnect.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed an issue where Konnect analytics did not mark a response as SSE when its\n`Content-Type` had parameters, such as `text/event-stream; charset=utf-8`.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "Fixed the request body being written before the filters that can change it, which broke Bedrock and SageMaker requests signed with AWS Signature Version 4.",
+        "type": "bugfix",
+        "scope": "Core"
+      },
+      {
+        "message": "**oauth2**: Fixed an authentication bypass for confidential clients whose\n`client_secret` is `NULL`. The token endpoint accepted a token request\nwithout a `client_secret` for such a client. The endpoint now rejects the\nrequest with `invalid_client`. The Admin API now rejects an explicit `null`\nvalue for `client_secret` on confidential clients. To repair an existing\nclient, set a new `client_secret` with `hash_secret`, or change the client\nto `public`.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache-advanced**: Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**proxy-cache**: Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      },
+      {
+        "message": "**Vaults**: Fixed an issue where a secret that Kong Gateway resolved during startup expired from the secrets cache before its TTL.\nThe secret could then drop out of rotation and keep its old value.",
+        "type": "bugfix",
+        "scope": "Core"
+      }
+    ]
   }
 }
