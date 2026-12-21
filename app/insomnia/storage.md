@@ -225,7 +225,7 @@ Key features:
 * **MCP clients feature**: Store MCP Client configuration in the Git repository as part of the project.
 
 {:.info}
-> By default, when you create a project with Git sync in an organization, it's only available to you. The project name, its metadata, and the corresponding Git URL are not shared with other users in the organization. To collaborate on a Git sync project, each user must create a project and connect to the Git repository. This allows you to control who can access the project within the organization. {% new_in 13.6 %} Enterprise administrators can make Git Sync projects discoverable by other members of the organization. For more information, see [Discoverable Git Sync projects](#discoverable-git-sync-projects). <br><br>
+> By default, when you create a project with Git sync in an organization, it's only available to you. The project name, its metadata, and the corresponding Git URL are not shared with other users in the organization. To collaborate on a Git sync project, each user must create a project and connect to the Git repository. This allows you to control who can access the project within the organization. {% new_in 13.6 %} Enterprise administrators can make Git Sync projects discoverable by other members of the organization. For more information, see [Shared Git Sync projects](#shared-git-sync-projects). <br><br>
 > You can also create the Git Sync project now and add a repository later. 
 
 To use Git Sync, either create a new project or edit the settings of an existing project:
@@ -238,7 +238,7 @@ To use Git Sync, either create a new project or edit the settings of an existing
 
 {% new_in 13.6 %} When an Enterprise administrator allows it, {{ site.insomnia }} shares the name and Git repository of new Git Sync projects with the other members of the organization. Members can then connect to the project with their own Git credentials. The Git provider still controls access to the repository, so members who can't access the repository can't clone the project.
 
-Administrators choose how Git Sync projects become discoverable in the [account policy](/insomnia/enterprise-account-management/#discoverable-git-sync-projects). The policy only applies to new projects.
+Administrators choose how Git Sync projects become discoverable in the [account policy](/insomnia/enterprise-account-management/#shared-git-sync-projects). The policy only applies to new projects.
 
 When you create a Git Sync project with a repository that isn't shared in the organization yet, {{ site.insomnia }} shows one of the following, depending on the policy the admin applied:
 * A toggle to add the project to the organization, on by default.

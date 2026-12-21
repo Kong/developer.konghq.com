@@ -103,7 +103,7 @@ When the setting is enforced, the **Hide Confidential values in Preview/Console*
 
 ## Shared Git Sync projects
 
-{% new_in 13.6 %} Enterprise administrators can let members discover the [Git Sync projects](/insomnia/storage/#discoverable-git-sync-projects) that other members create in an organization. A discoverable project shares its name and Git repository with the organization, so other members can connect to it with their own Git credentials. Git credentials are still required, and the Git provider controls access to the repository.
+{% new_in 13.6 %} Enterprise administrators can let members discover the [Git Sync projects](/insomnia/storage/#shared-git-sync-projects) that other members create in an organization. A discoverable project shares its name and Git repository with the organization, so other members can connect to it with their own Git credentials. The Git provider still controls access to the repository.
 
 To configure this policy, navigate to **Policies** > [**Git Sync**](https://app.insomnia.rest/app/enterprise/policies/git) and, under **Help members discover Git projects?**, select one of the following options:
 * **No, members set up each repository themselves** (default): Git Sync projects stay on each member's computer. Each member must create a project and connect it to the repository. If you switch back to this option, projects that were already shared are hidden from members.
