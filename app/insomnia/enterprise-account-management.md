@@ -101,7 +101,7 @@ When the setting is enforced, the **Hide Confidential values in Preview/Console*
 {:.info}
 > Users can still remove the confidential marking from an environment variable, so the enforcement can't guarantee that environment variables stay hidden. Values from [external vaults](/insomnia/external-vault/) are always treated as confidential, so they stay hidden. To keep a value hidden across your organization, store it in an external vault.
 
-## Discoverable Git Sync projects
+## Shared Git Sync projects
 
 {% new_in 13.6 %} Enterprise administrators can let members discover the [Git Sync projects](/insomnia/storage/#discoverable-git-sync-projects) that other members create in an organization. A discoverable project shares its name and Git repository with the organization, so other members can connect to it with their own Git credentials. Git credentials are still required, and the Git provider controls access to the repository.
 
