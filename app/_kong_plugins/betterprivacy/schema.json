@@ -1,0 +1,62 @@
+{
+  "properties": {
+    "route": {
+      "additionalProperties": false,
+      "description": "If set, the plugin will only activate when receiving requests via the specified route.",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "service": {
+      "additionalProperties": false,
+      "description": "If set, the plugin will only activate when receiving requests via one of the routes belonging to the specified Service.",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "protocols": {
+      "description": "A list of the request protocols that will trigger this plugin.",
+      "items": {
+        "enum": [
+          "http",
+          "https"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "config": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "type": "string",
+          "default": "https://api.betterprivacy.me",
+          "description": "Detector origin without a trailing slash. Use HTTPS across network boundaries."
+        },
+        "api_key": {
+          "type": "string",
+          "description": "Detector API key. Use a vault reference."
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000,
+          "default": 5000,
+          "description": "Detector timeout in milliseconds."
+        }
+      },
+      "required": [
+        "origin",
+        "api_key"
+      ],
+      "type": "object"
+    }
+  },
+  "required": []
+}
