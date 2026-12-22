@@ -54,13 +54,13 @@ rows:
                   B["`fa:fa-github-actions **1. CI/CD**
                   Lint, test, and validate
                   on each pull request`"]
-                  C["`fa:fa-deployment **2. Deploy**
+                  C["`fa:fa-konglogo-gradient-secondary **2. Deploy**
                   Back up, diff, and sync
                   with decK`"]
-                  D["`fa:fa-dev-portal **3. Publish**
+                  D["`fa:fa-rocket-green **3. Publish**
                   Publish the API and spec
                   to Dev Portal`"]
-                  E["`fa:fa-security **4. Enforce**
+                  E["`fa:fa-security-red **4. Enforce**
                   OAS Validation checks
                   requests against the spec`"]
                   A --> B
@@ -125,51 +125,54 @@ rows:
       type: h2
       text: "1. CI/CD"
       description: |
-        On each pull request, lint and test the spec with Inso CLI. Then generate the {{site.base_gateway}} configuration from the spec with decK, and lint and validate that configuration.
-        Inso CLI and `deck file lint` return a failure exit code when a check fails, so you can make them required status checks that block the merge.
+        On each pull request, generate the {{site.base_gateway}} configuration from the spec and check it automatically.
+        Make these checks required so that a failing change can't merge.
     column_count: 3
     columns:
       - blocks:
         - type: card
           config:
-            title: Test the spec with Inso CLI
+            title: Generate and check {{site.base_gateway}} configuration
             description: |
-              Lint the spec and run your request tests on each pull request.
-              Write after-response scripts that check status codes, headers, and response bodies, or ask an AI coding agent to write them.
-              Then run them with `inso run collection` against a staging gateway or a mock server.
-            icon: /assets/icons/github-actions.svg
-            ctas:
-              - text: Run Inso CLI in CI
-                url: /inso-cli/continuous-integration/
-              - text: Write HTTP status tests
-                url: /how-to/write-http-status-tests/
-              - text: Write scripts with an agent
-                url: /insomnia/scripts/#write-scripts-with-an-ai-coding-agent
-              - text: Mock servers
-                url: /insomnia/mock-servers/
-      - blocks:
-        - type: card
-          config:
-            title: Generate {{site.base_gateway}} configuration
-            description: Install decK in your pipeline, then convert your OpenAPI spec to {{site.base_gateway}} configuration with `deck file openapi2kong`.
-            icon: /assets/icons/terminal.svg
+              Convert the spec to {{site.base_gateway}} configuration with `deck file openapi2kong`, then lint it against a ruleset and validate it.
+              You don't need a live {{site.base_gateway}} instance for this.
+            icon: /assets/icons/gateway.svg
             ctas:
               - text: Run decK in CI
                 url: /deck/apiops/continuous-integration/
               - text: Convert your spec
                 url: /deck/file/openapi2kong/
-      - blocks:
-        - type: card
-          config:
-            title: Check {{site.base_gateway}} configuration
-            description: |
-              Lint the generated configuration against a ruleset and validate it. You don't need a live {{site.base_gateway}} instance for this.
-            icon: /assets/icons/check.svg
-            ctas:
               - text: Lint decK files
                 url: /deck/file/lint/
               - text: Validate decK files
                 url: /deck/file/validate/
+      - blocks:
+        - type: card
+          config:
+            title: Preview {{site.konnect_short_name}} changes with kongctl
+            description: |
+              If you manage {{site.konnect_short_name}} resources with kongctl, lint your kongctl configuration, then post a diff against live {{site.konnect_short_name}} state on the pull request with `kongctl diff`.
+            icon: /assets/icons/monitor.svg
+            ctas:
+              - text: Lint kongctl files
+                url: /kongctl/lint/
+              - text: Preview with kongctl
+                url: /kongctl/diff/
+      - blocks:
+        - type: card
+          config:
+            title: "{{site.insomnia}} tools"
+            description: |
+              If you design the spec in {{site.insomnia}}, lint it in CI against the same ruleset with Inso CLI, and run your {{site.insomnia}} request collections with `inso run collection`.
+              Run them against a staging gateway or a mock server, and write the results as JSON.
+            icon: /assets/icons/insomnia/insomnia.svg
+            ctas:
+              - text: Run Inso CLI in CI
+                url: /inso-cli/continuous-integration/
+              - text: Use a custom ruleset
+                url: /how-to/add-custom-linting-rules/
+              - text: Mock servers
+                url: /insomnia/mock-servers/
 
   - header:
       type: h2
@@ -183,7 +186,7 @@ rows:
           config:
             title: Back up your configuration
             description: Save the current configuration with `deck gateway dump` so that you can roll back if needed.
-            icon: /assets/icons/terminal.svg
+            icon: /assets/icons/database.svg
             cta:
               text: Back up with decK
               url: /deck/gateway/dump/
@@ -193,7 +196,7 @@ rows:
           config:
             title: Preview the changes
             description: List what a sync will create, update, and delete with `deck gateway diff`.
-            icon: /assets/icons/terminal.svg
+            icon: /assets/icons/monitor.svg
             cta:
               text: Preview with decK
               url: /deck/gateway/diff/
@@ -203,7 +206,7 @@ rows:
           config:
             title: Apply the configuration
             description: Sync the file to {{site.base_gateway}} or a {{site.konnect_short_name}} control plane with `deck gateway sync`. Use tags to avoid deleting other teams' entities.
-            icon: /assets/icons/terminal.svg
+            icon: /assets/icons/rocket.svg
             cta:
               text: Sync with decK
               url: /deck/gateway/sync/
@@ -237,7 +240,7 @@ rows:
           config:
             title: APIOps with kongctl
             description: Declare your {{site.dev_portal}} and API in Git, and publish changes from GitHub Actions on each merge.
-            icon: /assets/icons/github-actions.svg
+            icon: /assets/icons/cog.svg
             cta:
               text: Publish from CI/CD
               url: /kongctl/ci-cd/github-actions/
@@ -247,7 +250,7 @@ rows:
           config:
             title: Automate your API catalog
             description: Create an API, upload its spec, and publish it to {{site.dev_portal}} with the {{site.konnect_short_name}} API.
-            icon: /assets/icons/api.svg
+            icon: /assets/icons/document-list.svg
             cta:
               text: Use the {{site.konnect_short_name}} API
               url: /how-to/automate-api-catalog/
@@ -280,6 +283,16 @@ rows:
               text: Add plugins with decK
               url: /deck/file/manipulation/plugins/
               align: end
+      - blocks:
+        - type: card
+          config:
+            title: Plugins in the OpenAPI spec
+            description: Add enforcement plugins to the spec with `x-kong-plugin` annotations, and decK generates them with the configuration.
+            icon: /assets/icons/code.svg
+            cta:
+              text: Annotate your spec
+              url: /deck/file/openapi2kong/
+              align: end
 
   - header:
       type: h2
@@ -291,7 +304,7 @@ rows:
           config:
             title: KongAir demo app
             description: A fictional airline in a monorepo where API teams and a central platform team run APIOps pipelines in GitHub Actions.
-            icon: /assets/icons/github.svg
+            icon: /assets/icons/services.svg
             cta:
               text: View on GitHub
               url: https://github.com/Kong/KongAir
