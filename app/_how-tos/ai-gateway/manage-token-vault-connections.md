@@ -60,7 +60,7 @@ If several [MCP servers](/ai-gateway/entities/ai-mcp-server/) use the same GitHu
 ## Sign in to Credential Manager
 
 1. Open the Credential Manager URL your administrator shared.
-1. If you see the sign-in page, click **Sign in**.
+1. If you see the sign-in page, click the sign-in button.
 1. If prompted, sign in with the account you use with your agent.
 
 Under **Credential Providers**, find the provider in the **Connector** column.
@@ -81,6 +81,6 @@ Repeat these steps for each additional provider your agent needs.
 ## Validate the connection
 
 Under **Credential Providers**, check that **Status** shows **Active** for each provider you connected.
-The list updates automatically.
+The list updates automatically every 30 seconds, and as soon as you switch back to the Credential Manager tab.
 If a provider still shows **Inactive**, check that you completed authorization in the provider's tab.
 If the provider is missing or **Status** shows **Error**, contact your administrator.
