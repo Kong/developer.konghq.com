@@ -61,7 +61,7 @@ If several [MCP servers](/ai-gateway/entities/ai-mcp-server/) use the same GitHu
 
 1. Open the Credential Manager URL your administrator shared.
 1. If you see the sign-in page, click **Sign in**.
-1. If prompted, sign in with the work account you use with your agent.
+1. If prompted, sign in with the account you use with your agent.
 
 Under **Credential Providers**, find the provider in the **Connector** column.
 If **Status** shows **Active**, you can use that connection without authorizing it again.
@@ -70,13 +70,13 @@ If **Status** shows **Active**, you can use that connection without authorizing 
 
 1. In the row for an **Inactive** provider, such as GitHub, click **Connect**.
    A new tab opens.
-1. If your organization prompts you to sign in again, use the same work account.
+1. If your organization prompts you to sign in again, use the account you use with this organization.
 1. If the provider prompts you to sign in, use the account you want your agent to access.
 1. Review the permissions the provider requests.
 1. Approve access if you agree to those permissions.
 1. When you see **Authorization complete**, return to the Credential Manager tab.
 
-Repeat these steps for each additional provider your agent needs, such as Atlassian.
+Repeat these steps for each additional provider your agent needs.
 
 ## Validate the connection
 
