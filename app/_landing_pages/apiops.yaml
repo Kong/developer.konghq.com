@@ -241,9 +241,9 @@ rows:
         - type: terminal_card
           config:
             title: Apply the configuration
-            description: Sync the file to {{site.base_gateway}} or a {{site.konnect_short_name}} control plane.
+            description: Sync the file to {{site.base_gateway}} or a {{site.konnect_short_name}} control plane. Use tags to sync and avoid deleting other teams' entities.
             commands:
-              - deck gateway sync kong.yaml
+              - deck gateway sync kong.yaml --select-tag <my-team>
             ctas:
               - text: View docs
                 url: /deck/gateway/sync/
