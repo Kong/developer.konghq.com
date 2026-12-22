@@ -76,6 +76,9 @@ sequenceDiagram
 
 > _Figure 1: Diagram showing the request and response flow with the AI PII Sanitizer Policy._
 
+{:.info}
+> The Policy disables streaming when [`config.sanitization_mode`](/ai-gateway/policies/ai-sanitizer/reference/#schema--config-sanitization-mode) is `OUTPUT` or `BOTH`, or when [`config.recover_redacted`](/ai-gateway/policies/ai-sanitizer/reference/#schema--config-recover-redacted) is enabled, which is the default. It needs the full response before it can sanitize or restore it. To keep streaming, use `INPUT` mode and set `recover_redacted` to `false`.
+
 ### Restore original values in responses
 
 When [`recover_redacted`](./reference/#schema--config-recover-redacted) is `true`, which is the default, the Policy restores the original values in the response by replacing every placeholder.
