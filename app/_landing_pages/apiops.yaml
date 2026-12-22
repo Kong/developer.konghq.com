@@ -32,7 +32,7 @@ rows:
       - blocks:
         - type: text
           config: |
-            APIOps is the practice of applying GitOps practices to APIs. You store your OpenAPI spec and your {{site.base_gateway}} configuration in Git,
+            APIOps applies GitOps practices to APIs. You store your OpenAPI spec and your {{site.base_gateway}} configuration in Git,
             review every change in a pull request, and let a CI/CD pipeline test and deploy it.
             The OpenAPI spec is the source of truth for every stage: it powers linting, tests, the {{site.base_gateway}} configuration,
             the API docs in {{site.dev_portal}}, and request validation at runtime.
@@ -42,7 +42,7 @@ rows:
   - header:
       type: h2
       text: The APIOps lifecycle
-      description: Click a step in the diagram to open the related documentation.
+      description: Click a step in the diagram to go to its section.
     columns:
       - blocks:
         - type: mermaid
@@ -81,7 +81,7 @@ rows:
       type: h2
       text: Choose your tools
       description: |
-        Each of the Kong tools for APIOps addresses a different stage, and a typical pipeline uses several of them together.
+        Each Kong tool for APIOps covers one or more stages, and a typical pipeline uses several of them together.
     columns:
       - blocks:
         - type: table
@@ -96,9 +96,9 @@ rows:
               - title: Choose it when
                 key: when
             rows:
-              - tool: "API design software (like [{{site.insomnia}}](/insomnia/))"
+              - tool: "[{{site.insomnia}}](/insomnia/)"
                 stages: Design
-                use: Write the spec, lint it while you write, and write request tests. Git Sync stores all three in your repository.
+                use: Write the spec, lint it as you go, and add request tests. Git Sync stores all three in your repository.
                 when: You want designers to see rule violations before they open a pull request, or you want request tests next to the spec.
               - tool: "[Inso CLI](/inso-cli/)"
                 stages: CI/CD
@@ -258,14 +258,14 @@ rows:
       text: "4. Publish"
       description: |
         Publish the API and its spec to {{site.dev_portal}} so that developers can find it, read the docs, and request access.
-        {{site.dev_portal}} is available in {{site.konnect_short_name}}.
+        {{site.dev_portal}} is only available in {{site.konnect_short_name}}.
     column_count: 3
     columns:
       - blocks:
         - type: card
           config:
             title: API catalog
-            description: How to publish an API in {{site.dev_portal}}.
+            description: Publishing an API makes it available to one or more {{site.dev_portal}}s.
             icon: /assets/icons/dev-portal.svg
             cta:
               text: Publish your API
