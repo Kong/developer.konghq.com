@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import { existsSync, writeFileSync } from "fs";
 import { glob } from "tinyglobby";
-import matter from "gray-matter";
+import matter from "@11ty/gray-matter";
 import path from "path";
 import { load } from "js-yaml";
 import semver from "semver";

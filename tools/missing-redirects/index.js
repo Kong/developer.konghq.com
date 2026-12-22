@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import matter from "gray-matter";
+import matter from "@11ty/gray-matter";
 import { load } from "js-yaml";
 import minimist from "minimist";
 
