@@ -30,6 +30,8 @@ related_resources:
     url: /event-gateway/entities/policy/
   - text: Consume Kafka records as JSON with {{site.event_gateway}}
     url: /event-gateway/consume-kafka-records-as-json-with-event-gateway/
+  - text: Deliver Kafka records in any format from Avro
+    url: /event-gateway/deliver-kafka-records-in-any-format-from-avro-with-event-gateway/
 
 phases:
   - consume
@@ -75,6 +77,9 @@ rows:
   - use_case: "[Tutorial: Consume Kafka records as JSON](/event-gateway/consume-kafka-records-as-json-with-event-gateway/)"
     description: |
       Store records as Avro in the backend cluster, and convert them to JSON for a consumer that doesn't run a Schema Registry client.
+  - use_case: "[Tutorial: Deliver Kafka records in any format from Avro](/event-gateway/deliver-kafka-records-in-any-format-from-avro-with-event-gateway/)"
+    description: |
+      Store records as Avro in the backend cluster, and serve them as JSON, Avro, or Protobuf to consumers through topic aliases.
 {% endtable %}
 <!--vale on-->
 

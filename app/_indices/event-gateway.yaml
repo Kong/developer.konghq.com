@@ -59,6 +59,7 @@ sections:
       - path: /event-gateway/mask-kafka-message-fields/
       - path: /event-gateway/mask-kafka-message-fields-from-schema/
       - path: /event-gateway/produce-kafka-records-in-any-format-and-store-as-a-single-format-with-event-gateway/
+      - path: /event-gateway/deliver-kafka-records-in-any-format-from-avro-with-event-gateway/
   - title: "References"
     items:
       - title: Event Gateway OpenAPI specification
