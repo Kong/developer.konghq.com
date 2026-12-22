@@ -49,37 +49,37 @@ rows:
           config:
             diagram: |
               flowchart LR
-                  A["`fa:fa-design **1. Design**
-                  Write the spec in Insomnia
-                  and lint it`"]
-                  B["`fa:fa-github-actions **2. CI/CD**
+                  A["`**0. Design**
+                  Create the API spec`"]
+                  B["`fa:fa-github-actions **1. CI/CD**
                   Lint, test, and validate
                   on each pull request`"]
-                  C["`fa:fa-deployment **3. Deploy**
+                  C["`fa:fa-deployment **2. Deploy**
                   Back up, diff, and sync
                   with decK`"]
-                  D["`fa:fa-dev-portal **4. Publish**
+                  D["`fa:fa-dev-portal **3. Publish**
                   Publish the API and spec
                   to Dev Portal`"]
-                  E["`fa:fa-security **5. Enforce**
+                  E["`fa:fa-security **4. Enforce**
                   OAS Validation checks
                   requests against the spec`"]
-                  A -- pull request --> B
+                  A --> B
                   B -- merge --> C
                   C --> D
                   C -. at runtime .-> E
-                  B -. checks fail .-> A
                   classDef step font-size:14px
-                  class A,B,C,D,E step
-                  click A "#1-design"
-                  click B "#2-ci-cd"
-                  click C "#3-deploy"
-                  click D "#4-publish"
-                  click E "#5-enforce"
+                  classDef inactive font-size:14px,fill:#f3f4f6,stroke:#d1d5db,color:#9ca3af
+                  class B,C,D,E step
+                  class A inactive
+                  linkStyle 0 stroke:#d1d5db,color:#9ca3af
+                  click B "#1-ci-cd"
+                  click C "#2-deploy"
+                  click D "#3-publish"
+                  click E "#4-enforce"
 
   - header:
       type: h2
-      text: Choose your tools
+      text: Available tools
       description: |
         Each Kong tool for APIOps covers one or more stages, and a typical pipeline uses several of them together.
     columns:
@@ -96,14 +96,6 @@ rows:
               - title: Choose it when
                 key: when
             rows:
-              - tool: "[{{site.insomnia}}](/insomnia/)"
-                stages: Design
-                use: Write the spec, lint it as you go, and add request tests. Git Sync stores all three in your repository.
-                when: You want designers to see rule violations before they open a pull request, or you want request tests next to the spec.
-              - tool: "[Inso CLI](/inso-cli/)"
-                stages: CI/CD
-                use: Run {{site.insomnia}} linting and request collections in CI, and write the test results as JSON.
-                when: Your tests are in {{site.insomnia}} collections and you want CI to run them on every change.
               - tool: "[decK](/deck/)"
                 stages: CI/CD, deploy, enforce
                 use: Convert the spec to {{site.base_gateway}} configuration, add platform plugins and environment values, lint and validate the result, then diff and sync it.
@@ -120,49 +112,18 @@ rows:
                 stages: Deploy
                 use: Configure {{site.base_gateway}} with Kubernetes resources, on its own or connected to {{site.konnect_short_name}}.
                 when: Your gateways run on Kubernetes and you already deliver Kubernetes resources from Git.
+              - tool: "[{{site.insomnia}}](/insomnia/)"
+                stages: Design
+                use: "[Create the spec](/insomnia/api-specs/), lint it as you go against [custom linting rules](/how-to/add-custom-linting-rules/), and add request tests. [Git Sync](/how-to/synchronize-with-git/) stores all three in your repository."
+                when: You want designers to see rule violations before they open a pull request, or you want request tests next to the spec.
+              - tool: "[Inso CLI](/inso-cli/)"
+                stages: CI/CD
+                use: "Run {{site.insomnia}} linting, including [custom linting rules](/how-to/add-custom-linting-rules/), and request collections in CI, and write the test results as JSON."
+                when: Your tests are in {{site.insomnia}} collections and you want CI to run them on every change.
 
   - header:
       type: h2
-      text: "1. Design"
-      description: |
-        Write the OpenAPI spec in {{site.insomnia}} and lint it against a ruleset that all your API teams share.
-        Store the spec in Git so that every change goes through a pull request.
-    column_count: 3
-    columns:
-      - blocks:
-        - type: card
-          config:
-            title: API specs in {{site.insomnia}}
-            description: Use {{site.insomnia}} to parse, lint, and preview your OpenAPI specs.
-            icon: /assets/icons/design.svg
-            cta:
-              text: Design your spec
-              url: /insomnia/api-specs/
-              align: end
-      - blocks:
-        - type: card
-          config:
-            title: Custom linting rules
-            description: Write a Spectral ruleset to encode your API design guidelines, and lint specs against it.
-            icon: /assets/icons/check.svg
-            cta:
-              text: Add custom linting rules
-              url: /how-to/add-custom-linting-rules/
-              align: end
-      - blocks:
-        - type: card
-          config:
-            title: Git Sync
-            description: Store your project in a Git repository to set up a CI/CD pipeline for the spec.
-            icon: /assets/icons/git.svg
-            cta:
-              text: Synchronize with Git
-              url: /how-to/synchronize-with-git/
-              align: end
-
-  - header:
-      type: h2
-      text: "2. CI/CD"
+      text: "1. CI/CD"
       description: |
         On each pull request, lint and test the spec with Inso CLI. Then generate the {{site.base_gateway}} configuration from the spec with decK, and lint and validate that configuration.
         Inso CLI and `deck file lint` return a failure exit code when a check fails, so you can make them required status checks that block the merge.
@@ -212,7 +173,7 @@ rows:
 
   - header:
       type: h2
-      text: "3. Deploy"
+      text: "2. Deploy"
       description: |
         After the pull request merges, back up the current state of {{site.base_gateway}}, preview the changes, then apply the configuration with decK.
     column_count: 3
@@ -255,7 +216,7 @@ rows:
 
   - header:
       type: h2
-      text: "4. Publish"
+      text: "3. Publish"
       description: |
         Publish the API and its spec to {{site.dev_portal}} so that developers can find it, read the docs, and request access.
         {{site.dev_portal}} is only available in {{site.konnect_short_name}}.
@@ -299,7 +260,7 @@ rows:
 
   - header:
       type: h2
-      text: "5. Enforce"
+      text: "4. Enforce"
       description: |
         Validate requests against the same spec at runtime, so that {{site.base_gateway}} rejects requests that don't match the contract before they reach your upstream service.
         You add the OAS Validation plugin to your decK configuration during CI/CD, and it starts validating requests when you deploy.
