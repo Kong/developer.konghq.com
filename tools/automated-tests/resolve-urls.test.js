@@ -4,7 +4,7 @@ import fs from "fs/promises";
 import os from "os";
 import path from "path";
 import { load } from "js-yaml";
-import matter from "gray-matter";
+import matter from "@11ty/gray-matter";
 import { resolveUrlsToTest } from "./resolve-urls.js";
 
 const config = {
