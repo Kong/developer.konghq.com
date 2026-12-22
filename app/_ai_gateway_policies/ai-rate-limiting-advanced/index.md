@@ -143,6 +143,7 @@ This policy grants the `premium` AI Consumer Group 2,000,000 tokens per calendar
 ### Known issues
 
 * When defining a policy matching a model and/or a provider, you must set the [`config.policies.match.partition_by`](./reference/#schema--config-policies-match-partition-by) field to `true`, otherwise the policy is not enforced.
+* In 2.4.0 and 2.4.1, editing a policy's [`config.policies.match.values`](./reference/#schema--config-policies-match-values) list resets the usage counter of every consumer already in the list, or returns it to an old, out-of-date count. For more information, see [Known issues in 2.4.0](/ai-gateway/breaking-changes/#known-issues-in-2-4-0).
 
 
 ## Headers sent to the client
