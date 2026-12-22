@@ -18,6 +18,14 @@ description: "How {{site.identity}} Token Vault stores, encrypts, enrolls, and m
 api_specs:
     - konnect/kong-identity-principals
 
+faqs:
+  - q: How do I turn on enrollment protection?
+    a: |
+      Link your Token Vault data store to an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with `token_vault`, and reference the data store in the strategy's `datastores`.
+      [Enabling Credential Manager](/identity/token-vault/#enable-credential-manager) also turns it on.
+      The strategy that protects enrollment doesn't need to be the one that protects your MCP servers.
+      See [Enrollment protection](#enrollment-protection).
+
 related_resources:
   - text: "{{site.identity}} Token Vault"
     url: /identity/token-vault/
@@ -133,22 +141,41 @@ A credential moves through the following stages, depending on the action a user 
 
 ## Credential enrollment
 
-During enrollment, a user authorizes access to their account with a third-party service.
-For per-user OAuth credentials, your organization shares the provider configuration, but each user enrolls separately for each provider.
+Credential enrollment is a one-time process where a user authorizes {{site.identity}} to act on their behalf with a third-party service.
+During enrollment, Token Vault stores the credential for the first time.
+
+Configuring a provider (for example, GitHub) only tells Token Vault how to reach that service.
+No user has authorized anything yet, so Token Vault has no credential to return until a user enrolls.
+
+Enrollment happens once per user and per provider, not per organization.
+Your organization shares the provider configuration (client ID, scopes, and endpoints), but each user enrolls separately for each provider and gets their own credential.
 
 If you [set up Credential Manager](/identity/token-vault/#set-up-credential-manager), users can [connect their accounts](/how-to/manage-token-vault-connections/) before an agent calls a tool.
-If a user hasn't connected an account yet, the first request that needs its credential prompts the user to enroll.
+If a user hasn't connected an account yet, the first request that needs its credential prompts the user to enroll. [Enabling Credential Manager](/identity/token-vault/#enable-credential-manager) turns on enrollment protection.
 
-1. The user clicks **Connect** in Credential Manager or opens the enrollment URL that {{site.ai_gateway}} returns to the agent.
-   The enrollment URL is valid for 10 minutes.
-1. If you enabled enrollment protection, only the user who requested the enrollment link can complete enrollment.
-1. The user reviews the requested permissions, such as `repo` on GitHub, and authorizes access.
+The enrollment process follows these steps:
+
+1. The user opens the enrollment URL that {{site.ai_gateway}} returns to the agent, valid for 10 minutes. When using Credential Manager, the user opens the URL that the administrator shares, signs in with their work account, and clicks **Connect**. If [enrollment protection](#enrollment-protection) is on, only the user who requested the enrollment link can complete enrollment.
+1. The provider's consent screen lists the scopes the provider requests, such as `repo` on GitHub, and the user authorizes access.
 1. The provider redirects the user to the gateway's `/_vault/callback` endpoint with an authorization code.
    The `token-vault-callback-handler` policy serves this endpoint.
-1. {{site.ai_gateway}} exchanges the code directly with the provider for an access token and, if available, a refresh token.
-1. {{site.ai_gateway}} encrypts the credential, and Token Vault stores it for that user and provider.
+1. {{site.ai_gateway}} exchanges the code directly with the provider for an access token and, if the provider issues one, a refresh token.
+   The agent never sees the authorization code or the tokens.
+1. {{site.ai_gateway}} encrypts the credential with your [directory's public vault key](/identity/token-vault/#directory), and Token Vault stores it for that user and provider.
 
 For providers that support dynamic client registration (DCR), such as `atlassian-rovo`, you don't need to create an app in the provider's console: {{site.ai_gateway}} registers the OAuth client with the provider at first use.
+
+### Enrollment protection
+
+Enrollment protection ensures only the user who requested the enrollment link completes the enrollment.
+Without enrollment protection, anyone who opens the link can complete enrollment.
+With enrollment protection on, the user signs in through your IdP before the provider's consent screen opens. {{site.ai_gateway}} checks that the signed-in user is the one who requested the link, and rejects the enrollment otherwise.
+
+A [shared credential](#shared-credential-enrollment) belongs to the directory, not to a user, so there's no requester to match.
+Instead, {{site.ai_gateway}} checks that the signed-in user already exists as a [principal](/identity/principals/) in the directory that holds the credential.
+Any principal in that directory who opens the `enrollment_url` can complete the enrollment and choose the account that every caller uses.
+
+To turn on enrollment protection, link your Token Vault data store to an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with `token_vault`, or [enable Credential Manager](/identity/token-vault/#enable-credential-manager).
 
 ### Shared credential enrollment
 
