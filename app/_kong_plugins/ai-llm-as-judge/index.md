@@ -84,6 +84,9 @@ rows:
 2. The LLM evaluates the response and returns a numeric score between `1` (wrong or irrelevant) and `100` (ideal).
 3. This score can be used in downstream workflows, such as automated grading, feedback systems, or learning pipelines.
 
+{:.info}
+> The plugin disables streaming for every request it judges. It changes `"stream": true` to `false` in the request, and the client receives the full response in one piece. Requests that [`config.sampling_rate`](./reference/#schema--config-sampling-rate) skips still stream.
+
 The following sequence diagram illustrates this simplified flow:
 
 {% mermaid %}

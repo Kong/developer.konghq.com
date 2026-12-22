@@ -115,6 +115,9 @@ sequenceDiagram
 
 > _Figure 1: Diagram showing the request and response flow with the AI PII Sanitizer plugin._
 
+{:.info}
+> The plugin disables streaming when [`config.sanitization_mode`](./reference/#schema--config-sanitization-mode) is `OUTPUT` or `BOTH`, or when [`config.recover_redacted`](./reference/#schema--config-recover-redacted) is enabled, which is the default. It needs the full response before it can sanitize or restore it. To keep streaming, use `INPUT` mode and set `recover_redacted` to `false`.
+
 ## AI PII Anonymizer service
 
 Kong distributes these images publicly on Docker Hub, under the `kong/ai-pii-service` repository. No authentication is required to pull them. Each image includes a built-in NLP model and is tagged using the `version-lang_code` format. For example:
