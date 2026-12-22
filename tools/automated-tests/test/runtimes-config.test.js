@@ -149,3 +149,27 @@ test("the konnect mesh reset and cleanup delete only the how-to Mesh resources b
     );
   }
 });
+
+test("the konnect mesh cleanup deletes control planes after zone teardown", async () => {
+  const config = await runtimesConfig();
+  const { mesh } = config.konnect;
+
+  for (const [name, commands] of [
+    ["reset", mesh.reset.commands],
+    ["cleanup", mesh.cleanup.commands],
+  ]) {
+    const teardown = commands.findIndex((command) =>
+      command.includes("k3d cluster delete mesh-konnect-test"),
+    );
+    const cleanup = commands.findIndex((command) =>
+      command.includes("/v1/mesh/control-planes"),
+    );
+
+    assert.ok(teardown > -1, `${name} must delete the k3d cluster`);
+    assert.ok(cleanup > -1, `${name} must delete the control planes`);
+    assert.ok(
+      cleanup > teardown,
+      `${name} must delete control planes after the zones are offline`,
+    );
+  }
+});
