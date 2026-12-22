@@ -1,4 +1,66 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added a `metrics.enable_credential_attribute` config option.\nWhen enabled, the `kong.auth.credential.id` attribute is added to the `http.server.request.count`,\n`http.server.request.size`, `http.server.response.size`, `gen_ai.client.token.usage` and `kong.gen_ai.llm.cost` metrics\nwhen an authenticated credential is available. The new `opentelemetry_metrics_credential_attr_limit` configuration property\nsets the maximum number of distinct attribute values for each worker.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added the `client_certificate` config option, so users can present a certificate entity as the mTLS client certificate when an OTLP endpoint uses HTTPS.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a plugin instance with `metrics.endpoint` exported the metrics of all workspaces. When the new `kong.conf` option `opentelemetry_metrics_workspace_isolation` is `on` (default `off`), the instance now exports only the metrics of its own workspace.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a WebSocket handshake that never opened a connection drove `kong.websocket.server.active_connections` negative, reported a false duration and was not counted.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where multi-valued HTTP headers in access logs were exported as numbered attributes instead of an array, which caused Elasticsearch mapping conflicts and dropped records.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `queue.max_bytes` logged an error on every request. Kong now logs this once and warns at configuration time that the option has no effect.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the metrics export could become too large to be accepted by the OTLP receiver (`http: request body too large`) when there were many metric series.\nAdded the `metrics.max_export_batch_size` configuration field, which splits the metrics into multiple export requests of up to that many data points each. If it is not set, the `OTEL_METRIC_EXPORT_MAX_BATCH_SIZE` environment variable is used, and if that is not set either, all metrics are exported in one request, as before.\nA failed metrics export request is now retried only until the next push, which exports newer metrics; a request that could not be exported by then is discarded.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the `kong.shared_dict.size` metric reused the same datapoint timestamp across exports, causing monitoring systems to treat the series as stale.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the trace header pointed to a span that was never exported when a plugin such as `aws-lambda` ended the request before the balancer ran.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the description of `kong.websocket.handshake.error.count` was ambiguous. It now states that the metric counts only protocol validation failures.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin removed existing metric\nseries when the `otel_metrics` shared dictionary was full. The plugin now\ndrops the new series and keeps the existing ones.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where unchanged metrics kept stale timestamps, which caused Prometheus remote write requests to reject metrics batches.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed `gen_ai.client.token.usage` never reporting token counts for non-text-generation\nAI categories (image, video, realtime, and audio transcription generation), because it only read the\nlegacy `prompt_tokens`/`prompt_tokens_details` analytics log fields instead of falling back to the\n`input_tokens`/`input_tokens_details` fields those categories are logged under.",

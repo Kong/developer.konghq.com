@@ -62,7 +62,6 @@ rows:
 {% endtable %}
 <!--vale on-->
 
-
 ## CA certificates
 
 The following table shows how to configure CA certificates in {{site.base_gateway}}:
@@ -124,6 +123,16 @@ rows:
 {% endtable %}
 <!--vale on-->
 
+## Post-quantum certificates {% new_in 3.17 %}
+
+{{site.base_gateway}} can serve an ML-DSA certificate and a classical certificate on the same port. 
+For each client, it presents the certificate that the client supports.
+
+To serve both, list both certificates in `ssl_cert` and `ssl_cert_key`, or add the ML-DSA key pair to a [Certificate entity](/gateway/entities/certificate/).
+See [post-quantum TLS](/gateway/post-quantum-tls/#post-quantum-certificates) for details.
+
+When `ssl_cipher_suite` is `cnsa2`, {{site.base_gateway}} serves and presents ML-DSA-87 certificates only.
+See [CNSA 2.0 strict mode](/gateway/post-quantum-tls/#cnsa-2-0-strict-mode).
 
 ## Configuring SSL connections through kong.conf
 
@@ -206,7 +215,7 @@ When certificate verification is enforced, a configuration with verification tur
 
 In hybrid mode, `tls_certificate_verify` doesn't affect the connection between the data plane and the control plane. The data plane always verifies the control plane's certificate. If a data plane needs to accept a configuration while you fix the affected Services and plugins, you can set `tls_certificate_verify = off` on that data plane. We recommend turning verification back on in each Service and plugin instead, so the data plane can keep enforcing it.
 
-Keep in mind that enabling certificate verification does not change how {{site.base_gateway}} validates certificates themselves. If you configure Services or system components (for example, Postgres or Redis) with certificates that are invalid or self-signed without an appropriate trusted CA, {{site.base_gateway}} will be unable to establish those connections. This behavior is not new. However, enabling global enforcement may surface misconfigurations that were previously unnoticed.
+Keep in mind that enabling certificate verification does not change how {{site.base_gateway}} validates certificates themselves. If you configure Services or system components (for example, PostgreSQL or Redis) with certificates that are invalid or self-signed without an appropriate trusted CA, {{site.base_gateway}} will be unable to establish those connections. This behavior is not new. However, enabling global enforcement may surface misconfigurations that were previously unnoticed.
 
 ## When certificates are loaded and reloaded
 

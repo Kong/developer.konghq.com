@@ -1,4 +1,111 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "In FIPS mode, the plugin now rejects an HMAC key shorter than 14 bytes. This affects two paths. A token signed with `HS256`, `HS384` or `HS512` fails verification and the plugin rejects the request. The `client_secret_jwt` authentication method also signs with the client secret, so a client secret shorter than 14 bytes stops the plugin from authenticating to the identity provider, and every token request fails. Kong sets no length limit on a client secret, so an identity provider can issue one that is too short. To migrate, check the client secret and every `HS*` key before you upgrade a FIPS deployment, and ask the identity provider for a longer client secret where needed.",
+      "type": "Breaking Change",
+      "scope": "Plugin"
+    },
+    {
+      "message": "The Kong Identity principal cache now revalidates each cached credential in the background during about the last quarter of its TTL. The cached value keeps serving while Kong Identity is briefly unavailable, and requests still fail closed once the TTL expires. A transient failure writes a short negative entry that paces the retries to one call to Kong Identity per key per interval. A definitive rejection clears the cached value and rejects requests for the server's negative TTL.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added `config.principals_cache` to share the Kong Identity principal cache between gateway nodes through Redis. `key-auth` and `basic-auth` plugins take a Redis connection in `principals_cache.redis`. `openid-connect` uses its existing `config.redis` when `principals_cache.strategy` is `redis`. `principals_cache.pepper` is the secret key for the HMAC-SHA256 that names the shared entries; it is required when the shared tier uses Redis.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added `credential_claims` to support mapping virtual credentials from multiple claim paths, while retaining and supporting the existing `credential_claim` as a shorthand configuration.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added `principals.actors` to resolve the entities that act on behalf of the user, such as an AI agent, as Kong Identity principals. Read them with the new `kong.client.get_actors()` PDK method or the `actors` field in log plugins. The feature is off by default.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added `principals.jit.all_claims` and `principals.jit.claims` to share token claims with the Kong Identity principal lookup. `all_claims` sends every verified token claim. `claims` sends only the named claims. Kong Identity maps the claims through the trusted IdP's JIT mapping. This mapping provisions or updates the principal just in time. Kong Identity owns that setting. By default the lookup carries only the principal claim (e.g. `sub`).",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added the `token_exchange.subject_token_issuers[].deny_on_mismatch` config option. When set to `true`, Kong denies a bearer token whose issuer matches but whose `conditions` do not match, instead of passing it through unexchanged. Kong also logs this when it happens.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added the validated access, ID, refresh, subject and actor tokens, with their claims, to the request context. Other plugins read them with `kong.client.get_verified_tokens()`. Claims of an introspected access token are available with `kong.client.get_jwt_token_payload()`.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed a bug where enabling `resolve_distributed_claims` caused requests to fail with a 500 error instead of resolving the claim.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a request that fell back to the anonymous consumer kept the consumer groups of the identity it replaced. Those groups are now dropped; the groups of the same anonymous consumer stay.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where DPoP proof validation accepted a private key in the `jwk` header and failed on an unsupported key type.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a callback with an invalid JARM response returned a 500 error; the plugin now rejects such callbacks with a 401 authentication failure.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where an invalid JSON response from the JWKS discovery endpoint caused an unhandled error instead of a proper error message.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where plugin with no_proxy configured still sent a malformed absolute-form request to the IdP.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where user info requests always failed when the issuer was `https://www.paypal.com`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a key from the previous JWKS could replace the current key with the same `x5t` during key rotation.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the schema of `konnect-application-auth` depended on the plugin load order.\nThe `principals` field of `openid-connect` and of the `konnect-application-auth` OpenID Connect strategy now defaults to `null` instead of a record with default values.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where claim headers added to upstream requests remained unavailable to later plugins after an earlier read returned no value.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `principals.actors` with the `act_chain` source ignored the `act.iss` claim of each delegation level and always queried Kong Identity with the token issuer. Kong now uses a verified `act.iss` as the issuer of that actor lookup. A level with no `act.iss` keeps the token issuer. Actor claims from userinfo responses, and from an ID token that the plugin did not verify, keep the token issuer.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed `proof_of_possession_mtls: optional` to verify only tokens with the certificate hash claim. Cert-bound tokens now require a valid cert, others are not mTLS-verified.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "The plugin now sets or clears the `X-Credential-Identifier` and `X-Consumer-Groups` request headers the same way as the other consumer identity headers. It also clears `X-Anonymous-Consumer` and `X-Authenticated-Groups` if applicable.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added actor token support to token exchange. Configure `token_exchange.request.actor_token` to include an actor token, read from a request header or a static token value, in the token exchange request.",

@@ -1,0 +1,28 @@
+description: 'Add the department of the caller from Principal metadata, for chargeback by department.'
+
+extended_description: |
+  Add the department of the caller from Principal metadata, for chargeback by department.
+  Each analytics event gets the `analytics.department` field.
+
+  If the request doesn't have a Principal, or the Principal doesn't have a `department` metadata key, the event doesn't get an `analytics.department` field.
+
+title: 'Add a department from Principal metadata'
+
+weight: 900
+
+targets:
+  - global
+
+config:
+  dimensions:
+    - name: department
+      value: principal.metadata.department
+
+min_version:
+  gateway: '3.17'
+
+tools:
+  - deck
+  - konnect-api
+  - kic
+  - terraform

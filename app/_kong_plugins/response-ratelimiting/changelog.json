@@ -1,4 +1,16 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added a `custom_key` config field that\noverrides the computed rate-limiting key with a literal value or CEL\nexpression.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the local policy stored counters in the `kong_rate_limiting_counters` shared dict without a TTL. The per-second key never expired, so the dict filled up and evicted still-valid long-period counters, which caused the limit to under-enforce. Each counter key now expires after its period.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.10.0.0": [
     {
       "message": "Fixed an issue where usage headers that were supposed to be sent to the upstream were lost instead.",

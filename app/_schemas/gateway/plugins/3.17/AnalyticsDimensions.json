@@ -1,0 +1,59 @@
+{
+  "properties": {
+    "config": {
+      "properties": {
+        "dimensions": {
+          "description": "The custom dimensions to add to each Konnect analytics event. Each value is added to the event as `analytics.<name>`.",
+          "items": {
+            "properties": {
+              "name": {
+                "description": "The dimension name. Use one or more dot-separated segments of lowercase letters, digits, `_` and `-`.",
+                "maxLength": 64,
+                "type": "string"
+              },
+              "value": {
+                "description": "A CEL expression that returns the dimension value. It uses the same variables as plugin conditions. An absent, null or empty result adds no field. The schema rejects the default credential headers and query arguments of the auth plugins. Do not use a header, query argument or `kong.ctx.shared` key that carries a credential under a custom name, for example a custom `key_names` value of key-auth, a `uri_param_names` value of jwt, or the `auth.header_name` or `auth.param_name` of an AI plugin.",
+                "maxLength": 1024,
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "dimensions"
+      ],
+      "type": "object"
+    },
+    "protocols": {
+      "default": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https"
+      ],
+      "description": "A set of strings representing HTTP protocols.",
+      "items": {
+        "enum": [
+          "grpc",
+          "grpcs",
+          "http",
+          "https"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "config"
+  ]
+}

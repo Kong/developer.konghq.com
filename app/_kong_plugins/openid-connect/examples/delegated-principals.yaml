@@ -1,0 +1,89 @@
+title: Resolve delegated actors as Kong Identity principals
+description: |
+  Map the token subject to a {{ site.identity }} principal, and also resolve the agents or workloads acting on the subject's behalf as principals.
+extended_description: |
+  Map the token subject to a {{ site.identity }} principal, and also resolve the agents or workloads acting on the subject's behalf as principals.
+
+  An agentic request involves more than one identity.
+  The subject (`sub`) is the user the work is being done for.
+  The actors are the agents or workloads doing the work.
+  For example, a token issued through [token exchange](/plugins/openid-connect/#token-exchange) records the delegation chain in its `act` claim, as defined by [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693):
+
+  ```json
+  {
+    "sub": "dana",
+    "azp": "support-portal",
+    "act": {
+      "sub": "retrieval-agent",
+      "act": {
+        "sub": "support-assistant"
+      }
+    }
+  }
+  ```
+
+  In this example, the plugin resolves `dana` as the subject principal.
+  It then resolves the actors in the order of the configured sources:
+  1. The `act` chain, read from the outermost `act` inward, up to two levels deep: `retrieval-agent`, then `support-assistant`.
+  1. The value of the `azp` claim: `support-portal`.
+
+  Each actor must exist as a principal in the {{ site.identity }} directory.
+  A source that finds nothing in the token adds no actor, and doesn't fail the request.
+
+  For more information, see [Actors](/plugins/openid-connect/#actors).
+
+weight: 999
+
+min_version:
+  gateway: '3.17'
+
+requirements:
+  - "{% include_cached plugins/oidc/idp-requirement.md %}"
+  - "A {{ site.identity }} principal for each actor. Actors from the `act` chain need an OIDC identity with the claim name `act.sub`. Actors from `azp` need an OIDC identity with the claim name `azp`."
+
+config:
+  issuer: ${issuer}
+  client_id:
+    - ${client-id}
+  client_secret:
+    - ${client-secret}
+  auth_methods:
+    - bearer
+  principals:
+    enabled: true
+    directory: ${directory-name}
+    actors:
+      enabled: true
+      sources:
+        - type: act_chain
+          max_depth: 2
+        - type: claim
+          claim:
+            - azp
+  cache_tokens_salt: ${salt-token}
+
+variables:
+  issuer:
+    value: $ISSUER
+    description: The issuer authentication URL for your IdP.
+  client-id:
+    value: $CLIENT_ID
+    description: The client ID that the plugin uses when it calls authenticated endpoints of the IdP.
+  client-secret:
+    value: $CLIENT_SECRET
+    description: The client secret needed to connect to your IdP.
+  directory-name:
+    value: $DIRECTORY_NAME
+    description: The name of the {{ site.identity }} directory used for subject and actor principal lookups.
+  salt-token:
+    value: $TOKEN_SALT
+    description: |
+      A random string that decK requires (v1.59 and later) so session credentials aren't regenerated on every sync. This parameter is optional for other formats.
+      For example, generate one with `openssl rand -base64 16`.
+
+tools:
+  - deck
+  - konnect-api
+  - kic
+
+group: identity

@@ -1,4 +1,16 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where the Kafka broker connection ignored its configured socket timeout and used a large hardcoded value instead, so a stalled connection could tie up a worker for a long time.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where each configuration change kept the memory of the old schema registry configuration.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added\n`schema_registry.confluent.authentication.logical_cluster_id` and `.identity_pool_id`\nconfiguration options, sent as the `target-sr-cluster` and `Confluent-Identity-Pool-Id`\nrequest headers when authenticating to Confluent Cloud Schema Registry with `oauth2` mode.",

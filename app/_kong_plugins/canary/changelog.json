@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where each configuration change kept the memory of the old plugin configuration with a hash-based canary.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.5.0.0": [
     {
       "message": "allow the 'start' field be a past time",

@@ -1,4 +1,31 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "The Kong Identity principal cache now revalidates each cached credential in the background during about the last quarter of its TTL. The cached value keeps serving while Kong Identity is briefly unavailable, and requests still fail closed once the TTL expires. A transient failure writes a short negative entry that paces the retries to one call to Kong Identity per key per interval. A definitive rejection clears the cached value and rejects requests for the server's negative TTL.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added `config.principals_cache` to share the Kong Identity principal cache between gateway nodes through Redis. `key-auth` and `basic-auth` plugins take a Redis connection in `principals_cache.redis`. `openid-connect` uses its existing `config.redis` when `principals_cache.strategy` is `redis`. `principals_cache.pepper` is the secret key for the HMAC-SHA256 that names the shared entries; it is required when the shared tier uses Redis.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "`brute_force_protection` is now enforced for principal-based\n(Kong Identity) authentication, matching the existing behavior for local\ncredentials.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "`brute_force_protection` now rate-limits each `Proxy-Authorization` and `Authorization` credential independently.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "The plugin now clears client-supplied consumer identity headers, including `X-Authenticated-Groups`, on every authenticated request. It also clears them when `principals.error_on_miss: false` tolerates a missing credential.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.1": [
     {
       "message": "`brute_force_protection` is now enforced for principal-based\n(Kong Identity) authentication, matching the existing behavior for local\ncredentials.",

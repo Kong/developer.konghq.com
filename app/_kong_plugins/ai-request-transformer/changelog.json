@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where unsafe model name could cause upstream AI provider path traversal.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.5": [
     {
       "message": "Improved validation of model names and batch IDs used in upstream request paths.",

@@ -86,7 +86,7 @@ jobs:
           KONNECT_DOMAIN: ${{ env.KONNECT_DOMAIN }}
           TESTS_KONNECT_TOKEN: ${{ inputs.konnect_domain != '' && secrets.KONNECT_TOKEN_TECH || secrets.KONNECT_TOKEN }}
         run: |
-          DEBUG=tests:*,debug npm run run-tests
+          DEBUG=tests:* npm run run-tests
 
       - name: Publish Test Report
         uses: './.github/reusable-steps/publish-test-report'

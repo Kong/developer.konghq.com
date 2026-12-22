@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where `allow.json` body filtering was skipped for response status codes not listed in `remove.if_status`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed an issue where gzipped response handling attempted to change the status during body filtering.",

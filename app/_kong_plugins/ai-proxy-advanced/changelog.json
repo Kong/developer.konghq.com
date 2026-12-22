@@ -1,4 +1,196 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added prompt cache control mappings across OpenAI, Anthropic, and Amazon Bedrock chat formats.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where targets kept using expired credentials after a vault rotated the secrets referenced in their `auth` until the configuration was reloaded.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where xAI reasoning tokens were not folded when visible completion tokens exceeded reasoning tokens.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a native route that rewrote the request\nbody re-encoded it in a member order that changed between workers and restarts,\ncausing upstream prompt cache misses.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where OpenAI Responses API (`/v1/responses`) cache-write tokens were billed at a single rate instead of the rate for their prompt-cache TTL.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Databricks reasoning was dropped when the upstream returned it as `reasoning_content` instead of content parts.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Gemini 3 models rejected OpenAI-format requests with tool-call history because the converted function calls had no thought signature.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Gemini image generation misattributed modality tokens and omitted cache usage in responses and AI logs.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where gen_ai.request.max_tokens attribute was missing from OpenTelemetry spans.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a Cohere stream on an `llm/v1/completions` route emitted `chat.completion.chunk` frames into a `text_completion` stream, so strict OpenAI SDK clients rejected the stream.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `model_alias` routing ignored the `model` query parameter on `realtime/generation` WebSocket requests and fell back to the `<default>` target pool.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the `gen_ai.system_instructions` OpenTelemetry span attribute contained the system prompt even when `logging.log_payloads` was disabled.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the final usage frame of an OpenAI-format stream lacked `id`, `object`, `created`, `model`, and `choices`, so strict OpenAI SDK clients rejected it.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where anthropic-format tool call conversion dropped parallel tool calls, emitted non-object tool_use input, and dropped text alongside tool results.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Bedrock streams leaked raw event-stream bytes into Anthropic responses across HTTP chunks.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where empty, null, or malformed tool call arguments produced a missing or invalid tool input in Anthropic and Bedrock requests instead of `{}`.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Gemini Vertex failover requests did not use cached GCP authentication. They now return 503 when the cached token is unavailable or expired.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Anthropic-compatible streaming providers like Baseten reporting prompt usage only in `message_delta` lost prompt and cached tokens.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where an Anthropic `thinking` block (`adaptive`, `enabled`, or\n`disabled`) was always converted into a `reasoning_effort` request parameter and forwarded to the\ntarget model, even when that model did not support reasoning. OpenAI, Mistral, and Cohere targets\nwithout reasoning support now have the gateway-derived value omitted, while an explicit\n`reasoning_effort` sent by the client is still forwarded as before.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where unsigned thinking blocks from open-weight Anthropic-compatible models were stripped from replayed request history, causing models to re-reason every turn.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Bedrock streaming through\n`invoke-with-response-stream` reported no cache read/write token counts on\n`bedrock`-format responses and no per-TTL cache-write breakdown, which billed\ncached tokens at the full input rate.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the consistent-hashing balancer routed requests with the same hash_on_header value to different targets when multiple workers were running.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a request body the gateway rebuilt was\nre-encoded in a member order that changed between workers and restarts, causing upstream\nprompt cache misses.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where request bodies were re-encoded\nwith a non-deterministic JSON key order; content-neutral transforms now\nforward the client's original request bytes.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `temperature`, `top_p`, `top_k` and `seed` were sent to Claude models that reject them, so your requests to those models no longer fail.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Anthropic-format streaming requests to OpenAI-compatible providers did not report token usage. The gateway now asks the upstream for its usage chunk on the caller's behalf, except for an Azure OpenAI target whose api-version predates 2024-09-01, which rejects the field.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where downloading a non-JSONL file through the `llm/v1/files` content endpoint with `logging.log_statistics` enabled truncated the response body, because the batch usage parser aborted the body filter partway through the download.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the LLM cost was always 0 when `input_cost` or `output_cost` was set to 0.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Improved memory use for large JSON request bodies by keeping the client bytes instead of encoding the parsed body again. **ai-proxy** has the same change.",
+      "type": "performance",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Anthropic streaming finish reasons are not mapped in OpenAI to Anthropic conversion.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where unsafe model names could construct upstream AI provider paths.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where unsafe batch id could cause upstream AI provider path traversal.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where unsafe model name in native format adaptors could cause upstream AI provider path traversal.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where Gemini chat requests rejected OpenAI `input_audio` and `video_url` content parts.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed Gemini service-account auth probing `metadata.google.internal` when a service account JSON was configured.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed reuse of an expired Azure managed-identity token causing intermittent upstream 401s.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed quadratic\nmemory allocation when decoding an AWS Bedrock response stream\n(`application/vnd.amazon.eventstream`). `Stream:next_utf_8` built its result\none byte at a time, so an N-byte message body allocated about N^2/2 bytes:\na 48 KiB body allocated 1.1 GiB. A large streamed event could make a single\nworker allocate gigabytes in under a second, block the other requests on\nthat worker, and keep the memory resident, which could push a data plane\nnode into an out-of-memory kill. The decoder now runs in one linear pass and\nreturns the same bytes.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Reduced memory allocation when decoding AWS Bedrock response streams by parsing binary EventStream data directly instead of using an intermediate hex representation.",
+      "type": "performance",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added `cache_read_cost` and `cache_write_cost` to `model.options` so cached and cache-write prompt tokens can be priced per 1M tokens, alongside `input_cost` / `output_cost`.",

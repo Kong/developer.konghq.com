@@ -1,4 +1,16 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added a `strict_key_check` config option (default `false`). When `true`, the plugin rejects requests if the JWE header algorithm doesn't match the JWK algorithm, or when an RSA key used with `RSA-OAEP` or `RSA-OAEP-256` is smaller than 2048 bits.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where an invalid `alg` or `enc` value in the JWE header caused a 500 error. It now returns a 403 error, and a missing `alg` value now returns a 400 error instead.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.12.0.0": [
     {
       "message": "Fixed an issue where the `key_sets` cache could not be invalidated correctly.",

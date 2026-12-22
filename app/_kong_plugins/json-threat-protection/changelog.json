@@ -1,4 +1,21 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added the `scan_multipart_parts` option. When it is `true`,\nthe plugin validates each JSON part of a `multipart/*` request body, including the parts\nthat have no name and the parts of nested multipart bodies. The plugin returns `400` for a\nmultipart body that it cannot parse safely, in every enforcement mode. The default is `false`.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin returned the\ngeneric \"Bad request\" message instead of \"Invalid JSON.\" for a request body\nthat is not valid JSON.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a data plane older than 3.14 rejected the whole configuration pushed by a 3.14 or newer control plane when the plugin used the default `allow_non_json_requests` value.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.5": [
     {
       "message": "Fixed an issue where the plugin returned the generic `\"Bad request\"` message instead of `\"Invalid JSON\"` for a request body that is not valid JSON. If you rely on the previous `Bad request` message in tests or client code, update them accordingly before upgrading to this version.",

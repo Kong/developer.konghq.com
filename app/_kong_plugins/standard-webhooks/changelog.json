@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "In FIPS mode, the plugin now rejects a `config.secret_v1` shorter than 14 bytes. A request that needs that secret fails with a 500 status and an error in the log. To migrate, set a `secret_v1` of at least 14 bytes before you upgrade a FIPS deployment, and update the senders that sign with it.",
+      "type": "Breaking Change",
+      "scope": "Plugin"
+    }
+  ],
   "3.8.0.0": [
     {
       "message": "Added standard webhooks plugin.\n",

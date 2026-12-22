@@ -1,4 +1,26 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where the plugin failed to detect the parameter type when the parameter schema used anyOf, oneOf, allOf, or an array of types, so valid query and header parameter values were rejected with HTTP 400.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where requests failed with a 500 error when the API specification contained a recursive schema in components, even if the request did not reference that schema.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where each change of the API specification kept the old parsed specification and its validators in memory.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where OpenAPI 3.1.x parameter patterns using ECMA-262 `\\uXXXX` Unicode escapes failed to match correctly, because PCRE does not support that escape syntax.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added a new configuration field `rfc9457_error_response` which, when set to `true`, returns validation errors in the RFC 9457 `application/problem+json` format for HTTP requests.",
