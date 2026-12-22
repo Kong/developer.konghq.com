@@ -32,6 +32,8 @@ related_resources:
     url: /event-gateway/consume-kafka-records-as-json-with-event-gateway/
   - text: Deliver Kafka records in any format from Avro
     url: /event-gateway/deliver-kafka-records-in-any-format-from-avro-with-event-gateway/
+  - text: Transcode Kafka records between Avro and Protobuf on consume
+    url: /event-gateway/transcode-kafka-records-between-avro-and-protobuf-on-consume-with-event-gateway/
 
 phases:
   - consume
@@ -80,6 +82,9 @@ rows:
   - use_case: "[Tutorial: Deliver Kafka records in any format from Avro](/event-gateway/deliver-kafka-records-in-any-format-from-avro-with-event-gateway/)"
     description: |
       Store records as Avro in the backend cluster, and serve them as JSON, Avro, or Protobuf to consumers through topic aliases.
+  - use_case: "[Tutorial: Transcode Kafka records between Avro and Protobuf on consume](/event-gateway/transcode-kafka-records-between-avro-and-protobuf-on-consume-with-event-gateway/)"
+    description: |
+      Read Avro records and deliver them as Protobuf, and read Protobuf records and deliver them as Avro.
 {% endtable %}
 <!--vale on-->
 
