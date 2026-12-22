@@ -226,6 +226,8 @@ To map the token to an existing AI Consumer, set `config.consumer_claims` to an 
 
 `config.cache_tokens_salt` is required for `openid-connect` AI Auth Strategies. It's a string used to generate the cache key for token endpoint request caching; set it to any unique value for this provider instance.
 
+To require users to sign in before they connect a third-party account to Token Vault, set `token_vault` on an `openid-connect` AI Auth Strategy and reference your Token Vault data store in `datastores`. This turns on [enrollment protection](/identity/token-vault/credentials/#enrollment-protection).
+
 {:.warning}
 > AI Models that use OIDC and have the same route match conditions must reference the same `openid-connect` AI Auth Strategy.
 > To use different `openid-connect` AI Auth Strategies on one base path, add a route rule, such as [`config.route.headers`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-route-headers).
