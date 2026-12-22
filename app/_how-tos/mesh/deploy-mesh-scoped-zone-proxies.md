@@ -133,15 +133,17 @@ cleanup:
         Delete the shared Docker network:
 
         ```sh
-        docker network rm guide-mz-net
+        docker network rm guide-mz-net 2>/dev/null || true
         ```
         {: data-test-cleanup="block" }
 
         Leave the zone working directory and delete it:
 
         ```sh
-        cd "$(dirname "$MESH_INSTALL_DIR")"
-        rm -rf "$MESH_INSTALL_DIR"
+        if [ -n "$MESH_INSTALL_DIR" ]; then
+          cd "$(dirname "$MESH_INSTALL_DIR")"
+          rm -rf "$MESH_INSTALL_DIR"
+        fi
         ```
         {: data-test-cleanup="block" }
     - title: Delete the control plane

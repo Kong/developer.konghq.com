@@ -314,6 +314,19 @@ konnect:
         - &konnect-mesh-delete-minikube-zone-proxy1 minikube delete -p guide-mz-zone-1 >/dev/null 2>&1 || true
         - &konnect-mesh-delete-minikube-zone-proxy2 minikube delete -p guide-mz-zone-2 >/dev/null 2>&1 || true
         - &konnect-mesh-delete-minikube-network docker network rm guide-mz-net >/dev/null 2>&1 || true
+        - &konnect-mesh-cleanup |
+          for NAME in example-cp kong-air-cp; do
+            IDS=$(curl -s -g --max-time 60 -X GET "https://${KONNECT_REGION:-us}.api.${KONNECT_DOMAIN:-konghq.com}/v1/mesh/control-planes?filter[name][eq]=$NAME&page[size]=100" -H "Authorization: Bearer $KONNECT_TOKEN" | jq -r '.data[]?.id' 2>/dev/null)
+            for ID in $IDS; do
+              curl -s -g --max-time 60 -X DELETE "https://${KONNECT_REGION:-us}.api.${KONNECT_DOMAIN:-konghq.com}/v1/mesh/control-planes/$ID" -H "Authorization: Bearer $KONNECT_TOKEN"
+            done
+          done
+          for NAME in mesh-zone-1 mesh-zone-2 mesh-zone1 mesh-zone2; do
+            IDS=$(curl -s -g --max-time 60 -X GET "https://global.api.${KONNECT_DOMAIN:-konghq.com}/v3/system-accounts?filter[name][eq]=$NAME&page[size]=100" -H "Authorization: Bearer $KONNECT_TOKEN" | jq -r '.data[]?.id' 2>/dev/null)
+            for ID in $IDS; do
+              curl -s -g --max-time 60 -X DELETE "https://global.api.${KONNECT_DOMAIN:-konghq.com}/v3/system-accounts/$ID" -H "Authorization: Bearer $KONNECT_TOKEN"
+            done
+          done
     reset:
       commands:
         - *konnect-mesh-kill-pid
@@ -324,5 +337,6 @@ konnect:
         - *konnect-mesh-delete-minikube-zone-proxy1
         - *konnect-mesh-delete-minikube-zone-proxy2
         - *konnect-mesh-delete-minikube-network
+        - *konnect-mesh-cleanup
         - k3d cluster create --k3s-arg "--disable=traefik@server:*" mesh-konnect-test --wait
         - kubectl config use-context k3d-mesh-konnect-test

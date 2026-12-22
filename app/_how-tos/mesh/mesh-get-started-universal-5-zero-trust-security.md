@@ -37,21 +37,23 @@ cleanup:
         Remove the demo containers:
 
         ```sh
-        docker rm --force kong-mesh-demo-app kong-mesh-demo-kv kong-mesh-demo-control-plane
+        docker rm --force kong-mesh-demo-app kong-mesh-demo-kv kong-mesh-demo-control-plane 2>/dev/null || true
         ```
         {: data-test-cleanup="block" }
 
         Remove the Docker network:
 
         ```sh
-        docker network rm kong-mesh-demo
+        docker network rm kong-mesh-demo 2>/dev/null || true
         ```
         {: data-test-cleanup="block" }
 
         Remove the working directory:
 
         ```sh
-        rm -rf "$KONG_MESH_DEMO_DIR"
+        if [ -n "$KONG_MESH_DEMO_DIR" ]; then
+          rm -rf "$KONG_MESH_DEMO_DIR"
+        fi
         ```
         {: data-test-cleanup="block" }
 min_version:
