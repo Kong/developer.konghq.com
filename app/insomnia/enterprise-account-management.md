@@ -101,6 +101,17 @@ When the setting is enforced, the **Hide Confidential values in Preview/Console*
 {:.info}
 > Users can still remove the confidential marking from an environment variable, so the enforcement can't guarantee that environment variables stay hidden. Values from [external vaults](/insomnia/external-vault/) are always treated as confidential, so they stay hidden. To keep a value hidden across your organization, store it in an external vault.
 
+## Shared Git Sync projects
+
+{% new_in 13.6 %} Enterprise administrators can let members discover the [Git Sync projects](/insomnia/storage/#shared-git-sync-projects) that other members create in an organization. A discoverable project shares its name and Git repository with the organization, so other members can connect to it with their own Git credentials. The Git provider still controls access to the repository.
+
+To configure this policy, navigate to **Policies** > [**Git Sync**](https://app.insomnia.rest/app/enterprise/policies/git) and, under **Help members discover Git projects?**, select one of the following options:
+* **No, members set up each repository themselves** (default): Git Sync projects stay on each member's computer. Each member must create a project and connect it to the repository. If you switch back to this option, projects that were already shared are hidden from members.
+* **Yes, if the project creator says so**: When a member creates a Git Sync project for a repository that isn't shared in the organization yet, {{ site.insomnia }} asks whether to share it with the organization.
+* **Yes, for all new projects**: Every new Git Sync project for a repository that isn't shared in the organization yet is shared with all members of that organization. The creator isn't asked.
+
+The policy applies to every organization in the account. Enabling it shares only projects that members create from then on, not projects that already exist.
+
 ## Manage co-owners
 
 The owner of an {{ site.insomnia }} Enterprise account can invite other users to be co-owners of the account.
