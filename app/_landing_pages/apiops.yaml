@@ -49,8 +49,6 @@ rows:
           config:
             diagram: |
               flowchart LR
-                  A["`**0. Design**
-                  Create the API spec`"]
                   B["`fa:fa-github-actions **1. CI/CD**
                   Lint, test, and validate
                   on each pull request`"]
@@ -63,15 +61,11 @@ rows:
                   E["`fa:fa-security-red **4. Enforce**
                   OAS Validation checks
                   requests against the spec`"]
-                  A --> B
                   B -- merge --> C
                   C --> D
                   C -. at runtime .-> E
                   classDef step font-size:14px
-                  classDef inactive font-size:14px,fill:#f3f4f6,stroke:#d1d5db,color:#9ca3af
                   class B,C,D,E step
-                  class A inactive
-                  linkStyle 0 stroke:#d1d5db,color:#9ca3af
                   click B "#1-ci-cd"
                   click C "#2-deploy"
                   click D "#3-publish"
