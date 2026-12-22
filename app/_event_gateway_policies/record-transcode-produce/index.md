@@ -32,6 +32,8 @@ related_resources:
     url: /event-gateway/produce-kafka-records-as-avro-with-event-gateway/
   - text: Produce Kafka records in any format and store them in a single format
     url: /event-gateway/produce-kafka-records-in-any-format-and-store-as-a-single-format-with-event-gateway/
+  - text: Transcode Kafka records between Avro and Protobuf on produce
+    url: /event-gateway/transcode-kafka-records-between-avro-and-protobuf-on-produce-with-event-gateway/
 
 phases:
   - produce
@@ -83,6 +85,9 @@ rows:
   - use_case: "[Tutorial: Produce Kafka records in any format and store them in a single format](/event-gateway/produce-kafka-records-in-any-format-and-store-as-a-single-format-with-event-gateway/)"
     description: |
       Let producers send plain JSON, schemed JSON, Avro, or Protobuf, and store every record as Avro in the backend cluster.
+  - use_case: "[Tutorial: Transcode Kafka records between Avro and Protobuf on produce](/event-gateway/transcode-kafka-records-between-avro-and-protobuf-on-produce-with-event-gateway/)"
+    description: |
+      Convert Avro records to Protobuf and Protobuf records to Avro before they reach the backend cluster.
 {% endtable %}
 <!--vale on-->
 
