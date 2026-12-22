@@ -22,13 +22,15 @@ faqs:
   - q: How do I turn on enrollment protection?
     a: |
       Link your Token Vault data store to an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with `token_vault`, and reference the data store in the strategy's `datastores`.
-      [Enabling Credential Manager](/identity/token-vault/#enable-credential-manager) also turns it on.
+      [Enabling Credential Manager](/identity/token-vault/credential-manager/) also turns it on.
       The strategy that protects enrollment doesn't need to be the one that protects your MCP servers.
       See [Enrollment protection](#enrollment-protection).
 
 related_resources:
   - text: "{{site.identity}} Token Vault"
     url: /identity/token-vault/
+  - text: Token Vault Credential Manager
+    url: /identity/token-vault/credential-manager/
   - text: Get started with the {{site.identity}} Token Vault
     url: /how-to/get-started-with-token-vault/
   - text: Principals
@@ -150,8 +152,8 @@ No user has authorized anything yet, so Token Vault has no credential to return 
 Enrollment happens once per user and per provider, not per organization.
 Your organization shares the provider configuration (client ID, scopes, and endpoints), but each user enrolls separately for each provider and gets their own credential.
 
-If you [set up Credential Manager](/identity/token-vault/#set-up-credential-manager), users can [connect their accounts](/how-to/manage-token-vault-connections/) before an agent calls a tool.
-If a user hasn't connected an account yet, the first request that needs its credential prompts the user to enroll. [Enabling Credential Manager](/identity/token-vault/#enable-credential-manager) turns on enrollment protection.
+If you [set up Credential Manager](/identity/token-vault/credential-manager/), users can [connect their accounts](/how-to/manage-token-vault-connections/) before an agent calls a tool.
+If a user hasn't connected an account yet, the first request that needs its credential prompts the user to enroll.
 
 The enrollment process follows these steps:
 
@@ -175,7 +177,7 @@ A [shared credential](#shared-credential-enrollment) belongs to the directory, n
 Instead, {{site.ai_gateway}} checks that the signed-in user already exists as a [principal](/identity/principals/) in the directory that holds the credential.
 Any principal in that directory who opens the `enrollment_url` can complete the enrollment and choose the account that every caller uses.
 
-To turn on enrollment protection, link your Token Vault data store to an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with `token_vault`, or [enable Credential Manager](/identity/token-vault/#enable-credential-manager).
+To turn on enrollment protection, link your Token Vault data store to an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with `token_vault`, or [enable Credential Manager](/identity/token-vault/credential-manager/).
 
 ### Shared credential enrollment
 
