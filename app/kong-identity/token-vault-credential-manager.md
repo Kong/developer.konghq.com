@@ -28,7 +28,7 @@ faqs:
     a: |
       If {{site.konnect_short_name}} reports `AG103` or `AG105` in the [data plane's compatibility status](/api/konnect/ai-gateway/v1/#/operations/list-ai-gateway-nodes), check which routes the warnings refer to.
       {{site.ai_gateway_name}} overrides or omits some OIDC settings on Token Vault routes for browser sign-in.
-      For example, the Credential Manager page uses `session` so users can see **Sign in** before the `/login` route starts the authorization code flow.
+      For example, the Credential Manager page uses `session` so users can see the sign-in button before the `/login` route starts the authorization code flow.
 
 related_resources:
   - text: "{{site.identity}} Token Vault"
@@ -146,14 +146,17 @@ If the strategy is unmanaged, [adopt the strategy](/kongctl/declarative/adoption
 Edit the existing strategy in your [declarative configuration](/kongctl/declarative/).
 Add your Token Vault data store to `datastores` and set `token_vault.enable_credential_manager` to `true`.
 Keep the strategy's existing namespace, `ref`, `name`, OIDC settings, and other data store references.
+If you adopted the strategy, its `ref` is the strategy's ID and `kongctl.namespace` is the namespace you adopted it into.
 
-This example links `credential-manager-oidc` to `token-vault-datastore`.
+This example links `credential-manager-oidc` in the `ai-platform` namespace to `token-vault-datastore`.
 Set `AI_GATEWAY_ID` to your gateway ID and the `OIDC_*` environment variables to the values from your existing strategy.
 Use [`!secret`](/kongctl/declarative/secrets/) for the client secret.
 
 ```yaml
 ai_gateway_auth_strategies:
   - ref: credential-manager-oidc
+    kongctl:
+      namespace: ai-platform
     ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
     name: credential-manager-oidc
     display_name: Credential Manager OIDC
@@ -195,14 +198,13 @@ Run the same `kongctl diff` command again to verify that there are no pending ch
 {% endnavtab %}
 {% navtab "Konnect UI" %}
 
-1. In the {{site.konnect_short_name}} sidebar, click [**{{site.ai_gateway}}**](https://cloud.konghq.com/ai-manager/v2/gateways).
+1. In the {{site.konnect_short_name}} sidebar, click **AI**.
+1. In the AI sidebar, click [**Gateways**](https://cloud.konghq.com/ai-manager/v2/gateways).
 1. Select your {{site.ai_gateway}}.
-1. In the {{site.ai_gateway}} sidebar, click **Token vault**.
+1. Click the **Token vault** tab.
 1. In **Credentials manager**, click **Set up**.
    If **Set up** is unavailable, use **Set key reference** to configure the gateway's private key reference first.
-1. From the **Auth strategy** dropdown menu, select your OIDC strategy, such as `credential-manager-oidc`.
-1. Check that the **Redirect URL** matches the URL you registered with your IdP.
-   Substitute your proxy URL for `<PROXY_URL>` when you compare the URLs.
+1. From the **Auth strategy** dropdown menu, select your OIDC strategy.
 1. Click **Set up**.
 1. In **Credentials manager**, verify that **Status** is **Enabled**.
 1. Copy the **URL**.
@@ -217,6 +219,6 @@ The Credential Manager URL is the redirect URL without the `/login` suffix.
 For example, users sign in at `https://gateway.example.com/vuc/credential-manager-oidc`.
 
 1. Open the Credential Manager URL in a private browser window.
-1. Click **Sign in**.
+1. Click the sign-in button.
 1. Verify that **Credential Providers** lists your enabled providers.
 1. Share the URL and the [guide to managing provider connections](/how-to/manage-token-vault-connections/) with your users.
