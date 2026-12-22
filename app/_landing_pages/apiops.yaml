@@ -218,35 +218,35 @@ rows:
     column_count: 3
     columns:
       - blocks:
-        - type: terminal_card
+        - type: card
           config:
             title: Back up your configuration
-            description: Save the current configuration so that you can roll back if needed.
-            commands:
-              - deck gateway dump -o kong-backup.yaml
-            ctas:
-              - text: View docs
-                url: /deck/gateway/dump/
+            description: Save the current configuration with `deck gateway dump` so that you can roll back if needed.
+            icon: /assets/icons/terminal.svg
+            cta:
+              text: Back up with decK
+              url: /deck/gateway/dump/
+              align: end
       - blocks:
-        - type: terminal_card
+        - type: card
           config:
             title: Preview the changes
-            description: List what a sync will create, update, and delete.
-            commands:
-              - deck gateway diff kong.yaml
-            ctas:
-              - text: View docs
-                url: /deck/gateway/diff/
+            description: List what a sync will create, update, and delete with `deck gateway diff`.
+            icon: /assets/icons/terminal.svg
+            cta:
+              text: Preview with decK
+              url: /deck/gateway/diff/
+              align: end
       - blocks:
-        - type: terminal_card
+        - type: card
           config:
             title: Apply the configuration
-            description: Sync the file to {{site.base_gateway}} or a {{site.konnect_short_name}} control plane. Use tags to sync and avoid deleting other teams' entities.
-            commands:
-              - deck gateway sync kong.yaml --select-tag <my-team>
-            ctas:
-              - text: View docs
-                url: /deck/gateway/sync/
+            description: Sync the file to {{site.base_gateway}} or a {{site.konnect_short_name}} control plane with `deck gateway sync`. Use tags to avoid deleting other teams' entities.
+            icon: /assets/icons/terminal.svg
+            cta:
+              text: Sync with decK
+              url: /deck/gateway/sync/
+              align: end
   - columns:
       - blocks:
         - type: text
