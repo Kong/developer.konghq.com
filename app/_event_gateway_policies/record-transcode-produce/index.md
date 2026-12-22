@@ -30,6 +30,8 @@ related_resources:
     url: /event-gateway/entities/policy/
   - text: Produce Kafka records as Avro with {{site.event_gateway}}
     url: /event-gateway/produce-kafka-records-as-avro-with-event-gateway/
+  - text: Produce Kafka records in any format and store them in a single format
+    url: /event-gateway/produce-kafka-records-in-any-format-and-store-as-a-single-format-with-event-gateway/
 
 phases:
   - produce
@@ -48,7 +50,7 @@ min_version:
 The Record Transcode Produce policy converts an already schema-validated record value into a different serialization format before {{site.event_gateway_short}} produces it to the backend cluster.
 It runs on a record that was already parsed by a [Schema Validation Produce policy](/event-gateway/policies/schema-validation-produce/), so you must nest it under that policy.
 
-This policy supports converting between JSON and Avro.
+This policy supports converting between JSON, Avro, and Protobuf.
 
 Use this policy to change the format of a record before {{site.event_gateway_short}} writes it to the backend cluster.
 This change is irreversible, because the cluster never receives the record in its original format.
@@ -78,6 +80,9 @@ rows:
   - use_case: "[Tutorial: Produce Kafka records as Avro](/event-gateway/produce-kafka-records-as-avro-with-event-gateway/)"
     description: |
       Let producers send plain JSON or Avro, and store records as Avro in the backend cluster using a Confluent Schema Registry.
+  - use_case: "[Tutorial: Produce Kafka records in any format and store them in a single format](/event-gateway/produce-kafka-records-in-any-format-and-store-as-a-single-format-with-event-gateway/)"
+    description: |
+      Let producers send plain JSON, schemed JSON, Avro, or Protobuf, and store every record as Avro in the backend cluster.
 {% endtable %}
 <!--vale on-->
 
@@ -119,14 +124,15 @@ This is useful while producers migrate from JSON to Avro, or when different prod
 With `any`, {{site.event_gateway_short}} resolves the format of each record individually:
 
 * Values that carry a schema reference, in the [Confluent wire format](https://docs.confluent.io/platform/current/schema-registry/fundamentals/serdes-develop/index.html#wire-format) or in a record header, are decoded using the registry.
-* Any other value is parsed as JSON without a schema, so {{site.event_gateway_short}} doesn't validate it.
+* Any other value is parsed as JSON without a schema, so {{site.event_gateway_short}} doesn't validate it against a schema during schema validation.
 
 For example, with `output_format: avro`, clients can produce both JSON and Avro records to the same topic.
 The policy transcodes the JSON records to Avro, so the backend cluster only ever stores Avro.
+Plain JSON is validated against the target Avro schema when the transcode policy converts it.
 
 ## Configuring the target schema
 
-Set `output_format` to `json` or `avro`. Converting to Avro requires `schema_source`, because Avro needs a schema to serialize the record value. 
+Set `output_format` to `json`, `avro`, or `protobuf`. Converting to Avro or Protobuf requires `schema_source`, because both formats need a schema to serialize the record value.
 Converting to JSON can optionally use `schema_source` to validate the converted value.
 
 `schema_source` accepts one of the following types:
@@ -173,6 +179,8 @@ rows:
 {% endtable %}
 <!--vale on-->
 
+{% include knep/transcode-avro-protobuf.md %}
+
 ## Failure modes
 
 The Record Transcode Produce policy supports the following failure modes:
@@ -195,6 +203,7 @@ rows:
 {% endtable %}
 
 Conversion fails when the record value can't be converted to `output_format`, or when the converted value doesn't satisfy the schema referenced by `schema_source`.
+The conversion also fails when the source and target schemas aren't compatible. See [Schema compatibility](#schema-compatibility).
 
 ## Policy order
 

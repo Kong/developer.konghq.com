@@ -41,9 +41,15 @@ to validate messages against the [Confluent schema registry](https://docs.conflu
 {{site.event_gateway_short}} supports the following registry types:
 * Avro
 * JSON Schema
+* Protobuf {% new_in 1.4 %}
 
 You can also set `schema_type` to `any` {% new_in 1.3 %} to accept records in any supported format, rather than a single fixed format.
 With `any`, {{site.event_gateway_short}} resolves the format of each record individually. Values that carry a schema reference, in the [Confluent wire format](https://docs.confluent.io/platform/current/schema-registry/fundamentals/serdes-develop/index.html#wire-format) or in a record header, are decoded using the registry. Any other value is parsed as JSON without a schema.
+
+Each record's schema is stored in the registry under a subject.
+The registry enforces compatibility per subject, and by default it rejects a change of schema type under one subject.
+A topic that carries more than one format at once therefore needs one subject per format.
+You can give each format its own subject with [topic aliases](/event-gateway/entities/virtual-cluster/#topic-aliases), or relax the subject's compatibility level to `NONE`.
 
 ## Set up a schema registry
 
