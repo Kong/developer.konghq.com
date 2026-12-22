@@ -1,3 +1,4 @@
+import { latestMajorDropdownOptions } from "../../support/mesh-releases.js";
 import { readReleases, releasePaths } from "../../support/releases.js";
 import { describeReferencePages } from "./cases.js";
 
@@ -11,10 +12,10 @@ describeReferencePages("Mesh reference pages", [
     dropdown: "none",
   },
   {
-    title: "policy reference page lists only itself",
+    title: "policy reference page lists the releases of the latest major",
     path: "/mesh/policies/meshaccesslog/reference/",
     robots: "follow,index",
-    dropdown: ["/mesh/policies/meshaccesslog/reference/"],
+    dropdown: latestMajorDropdownOptions("/mesh/policies/meshaccesslog/reference/").map((option) => option.value),
   },
   {
     title: "policy reference page for a previous major lists the releases of that major",
