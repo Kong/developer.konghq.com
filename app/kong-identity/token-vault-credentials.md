@@ -206,6 +206,8 @@ Because each item in `principal.groups` is an object, match a group with `exists
 principal.groups.exists(g, g.id == "7b0c9e1a-3f4d-4e2b-9a56-8d1c2f6e4b73")
 ```
 
+Match on the group ID, not the group name. A selector that compares `g.name` is accepted when you create the credential, but it never matches, so a principal in that group gets no credential. Because the selector needs the ID, create the group before you write the selector.
+
 To share credentials with principals whose `department` metadata is `finance`, use the following expression:
 
 ```
