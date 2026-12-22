@@ -103,6 +103,14 @@ Don't use Markdown pipe tables. Use the `{% table %}` block with `columns` and `
 
 If an AI agent writes or revises docs for you, run the product skill for the pages you change. For kong-harnesses docs, use the `kong-harnesses-docs` skill: page inventory before drafting, trim and source check before every push, and small fixes when you answer review comments. See `.claude/skills/human-readme.md` for the other skills.
 
+If you're the agent writing the docs:
+
+- Keep the PR to one unit of work: one policy, one plugin, or one feature (its how-to and the reference pages that go with it). If the work covers more than that, split it into separate PRs.
+- Put changes to generated files (the paths in [Content to never edit](#content-to-never-edit)) in their own PR, apart from pages that need a docs review.
+- Start from existing pages of the same type, and use product variables (`{{site.*}}`) instead of product names.
+- Write for someone who doesn't work on the feature. Tell the reader what to use and what it does.
+- Before the PR opens, hand the diff back to the person you're working with. Tell them what you tested and what you didn't. They read every changed page, test the steps, and write the PR description. Don't write the description yourself.
+
 ## Shared skills
 
 The shared skills live in `.claude/skills/`. Codex discovers them through the links in `.agents/skills/`. When a skill names a Claude tool, use the equivalent tool in your session, and keep the skill's workflow requirements.

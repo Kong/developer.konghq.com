@@ -160,3 +160,11 @@ paths = [
   "!app/_includes/kong-harnesses/help/**",
 ]
 source_files = ["review-rules/cli-help-claims.md"]
+
+[[review.packs]]
+name = "PR scope"
+paths = [
+  "app/**",
+  "api-specs/**",
+]
+source_files = ["review-rules/pr-scope.md"]
