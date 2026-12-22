@@ -33,6 +33,65 @@ affect your current installation.
 You may need to adopt different [upgrade paths](/gateway/upgrade/) depending on your
 deployment methods, set of features in use, or custom plugins, for example.
 
+## 3.17.x breaking changes
+
+Review the [changelog](/gateway/changelog/#3-17-0-0) for all the changes in this release.
+
+### 3.17.0.0
+
+Breaking changes in the 3.17.0.0 release.
+
+#### OpenResty upgrade and custom Nginx templates
+
+{{site.base_gateway}} 3.17 upgrades OpenResty to 1.31.9.1 to support HTTP/2 connections to upstream services.
+This change only affects [custom Nginx templates](/gateway/nginx-directives/#custom-nginx-templates).
+
+Custom Nginx templates that define the Kong proxy server block must be updated.
+Templates that use `include 'nginx-kong.conf'` need no change.
+
+To update a custom template:
+
+1. In `location /` and `location = /kong_buffered_http`:
+   * Replace `proxy_pass` with `kong_pass $upstream_scheme kong_upstream $upstream_uri version=$proxy_http_version`.
+   * Remove `$kong_proxy_mode`.
+1. In `location /`:
+   * Define the `$proxy_buffering`, `$proxy_request_buffering`, and `$proxy_http_version` variables.
+   * Use `$proxy_buffering` and `$proxy_request_buffering` in the `proxy_buffering` and `proxy_request_buffering` directives.
+   * Add the `grpc_*` directives next to the `proxy_*` ones.
+1. Remove the `@grpc`, `@unbuffered*`, `@websocket`, and `@server_sent_events` locations.
+
+Refer to the default template for an example.
+
+If the template is outdated, gRPC services and routes with buffering turned off fail.
+Injected `proxy_buffering` and `proxy_request_buffering` values do not apply to proxied requests.
+Use the [`response_buffering`](/gateway/entities/route/#schema-route-response-buffering) and [`request_buffering`](/gateway/entities/route/#schema-route-request-buffering) route fields instead.
+
+#### HMAC secrets and keys in FIPS mode
+
+{{site.base_gateway}} 3.17 FIPS builds use the OpenSSL FIPS provider 3.5.9.
+In FIPS mode, HMAC secrets and keys must be at least 14 bytes long.
+The following changes apply only to FIPS mode:
+
+* **[acme](/plugins/acme/)**: In FIPS mode, the plugin now rejects an `eab_hmac_key` that decodes to fewer than 14 bytes. The plugin cannot sign the external account binding, so account registration with that CA fails. This applies only when you configure external account binding. The limit applies to the decoded key, not to the base64url text. To migrate, get an EAB key of at least 14 bytes from your CA before you upgrade a FIPS deployment.
+* **[ai-mcp-proxy](/plugins/ai-mcp-proxy/)**: In FIPS mode, the plugin now rejects a session secret shorter than 14 bytes. The plugin derives the session key from that secret, so it cannot encrypt or decrypt session data, and every request that needs a session fails. The error says that session encryption or decryption failed; it does not say that the secret is too short. The schema still accepts a secret of 8 bytes, so a secret of 8 to 13 bytes passes configuration validation and then fails at run time. To migrate, set every session secret to at least 14 bytes before you upgrade a FIPS deployment.
+* **[datakit](/plugins/datakit/)**: In FIPS mode, a `jwt_sign` or `jwt_verify` node now rejects an HMAC key shorter than 14 bytes. A `jwt_sign` node returns a signing error, and a `jwt_verify` node cannot verify the token, so the request fails. This applies only when the `key` field holds an HMAC secret, not when it holds a PEM or JWK key. To migrate, set an HMAC key of at least 14 bytes on every `jwt_sign` and `jwt_verify` node before you upgrade a FIPS deployment, and update the consumers that verify the tokens.
+* **[hmac-auth](/plugins/hmac-auth/)**: In FIPS mode, the plugin now rejects a credential whose `secret` is shorter than 14 bytes. A request that uses such a credential fails with a 500 status and an error in the log. To migrate, set a secret of at least 14 bytes on every `hmac-auth` credential before you upgrade a FIPS deployment, and update the clients that sign with it.
+* In FIPS mode, an [event-hook](/gateway/entities/event-hook/) webhook now rejects a signing secret shorter than 14 bytes. The gateway does not send the webhook and writes an error to the log. To migrate, set a secret of at least 14 bytes on every signed event-hook webhook before you upgrade a FIPS deployment, and update the receivers that verify the signature.
+* In FIPS mode, Redis OAuth authentication now rejects a `client_secret` shorter than 14 bytes when the connection uses the `client_secret_jwt` method. Kong signs the client assertion with that secret, so it cannot authenticate to Redis, and every request that needs the connection fails. This affects any plugin that uses Redis with OAuth authentication. To migrate, set a client secret of at least 14 bytes on every such Redis configuration before you upgrade a FIPS deployment.
+* **[jwt](/plugins/jwt/)**: In FIPS mode, the plugin now rejects a credential whose `secret` is shorter than 14 bytes, for the `HS256`, `HS384` and `HS512` algorithms. The plugin cannot verify such a token, so every request that carries one fails with `401 Invalid signature`. The failure is silent: the plugin writes no log entry, and the response does not say that the secret is too short. To migrate, set a secret of at least 14 bytes on every `HS*` JWT credential before you upgrade a FIPS deployment, and issue new tokens that are signed with it.
+* **[jwt-signer](/plugins/jwt-signer/)**: In FIPS mode, the plugin now rejects an HMAC key shorter than 14 bytes. This applies when you set `enable_hs_signatures`, which lets the plugin accept `HS256`, `HS384` and `HS512` tokens. The plugin cannot verify such a token, so it rejects the request. To migrate, set an HMAC key of at least 14 bytes before you upgrade a FIPS deployment, and issue new tokens that are signed with it.
+* **[openid-connect](/plugins/openid-connect/)**: In FIPS mode, the plugin now rejects an HMAC key shorter than 14 bytes. This affects two paths. A token signed with `HS256`, `HS384` or `HS512` fails verification and the plugin rejects the request. The `client_secret_jwt` authentication method also signs with the client secret, so a client secret shorter than 14 bytes stops the plugin from authenticating to the identity provider, and every token request fails. Kong sets no length limit on a client secret, so an identity provider can issue one that is too short. To migrate, check the client secret and every `HS*` key before you upgrade a FIPS deployment, and ask the identity provider for a longer client secret where needed.
+* **[standard-webhooks](/plugins/standard-webhooks/)**: In FIPS mode, the plugin now rejects a `config.secret_v1` shorter than 14 bytes. A request that needs that secret fails with a 500 status and an error in the log. To migrate, set a `secret_v1` of at least 14 bytes before you upgrade a FIPS deployment, and update the senders that sign with it.
+
+#### Status codes for CONNECT requests
+
+The Nginx core in OpenResty 1.31.9.1 parses the `CONNECT` request line in authority form only, for example `CONNECT host:port HTTP/1.1`.
+It rejects the other forms in the parser.
+
+{{site.base_gateway}} now answers `400` instead of `405` when a client sends `CONNECT` with a path, for example `CONNECT / HTTP/1.1`.
+{{site.base_gateway}} answers `405` to a `CONNECT` request in authority form, because {{site.base_gateway}} does not configure an HTTP tunnel.
+Earlier versions answered `400` to a `CONNECT` request in authority form.
+
 ## 3.16.x breaking changes
 
 Review the [changelog](/gateway/changelog/#3-16-0-0) for all the changes in this release.
@@ -44,7 +103,7 @@ Breaking changes in the 3.16.0.0 release.
 #### CEL engine change: cel-rust to cel-cpp
 
 {{site.base_gateway}} 3.15 introduced `cel-rust` as the CEL engine for [conditional plugin execution](/gateway/plugins/expressions/).
-Due to stability gaps, missing capabilities (such as optional values and native type inference), and bugs in that implementation, {{site.base_gateway}} 3.16 migrates the CEL engine to `cel-cpp` (Google's official CEL reference implementation).
+Due to stability gaps, missing capabilities (for example, optional values and native type inference), and bugs in that implementation, {{site.base_gateway}} 3.16 migrates the CEL engine to `cel-cpp` (Google's official CEL reference implementation).
 
 Because `cel-rust` didn't fully comply with the CEL spec while `cel-cpp` does, a small number of expressions behave differently after the migration.
 This only affects conditional plugin execution, and only the two behaviors described in the following table:
@@ -78,7 +137,7 @@ rows:
     after: |
       Raises a `no such key` error.
     impact: |
-      Affects the currently supported maps: `kong.ctx.shared[key]` and `principal.metadata[key]`.
+      Affects the supported maps: `kong.ctx.shared[key]` and `principal.metadata[key]`.
       <br><br>
       For example, if the expression includes map-type variables (`kong.ctx.shared` and `principal.metadata`), such as `kong.ctx.shared["my_flag"] == "enabled"` configured as a condition of a plugin:
       <br><br>
@@ -696,7 +755,7 @@ Review the [changelog](/gateway/changelog/#3-9-0-0) for all the changes in this 
 
 Breaking changes in the 3.9.0.0 release.
 
-#### Node ID deprecation in `kong.conf`
+#### Node ID deprecation in kong.conf
 
 Manually specifying a `node_id` via Kong configuration (`kong.conf`) is deprecated.
 The `node_id` parameter is planned to be removed in 4.x.
@@ -754,12 +813,12 @@ Review the [changelog](/gateway/changelog/#3-8-0-0) for all the changes in this 
 
 Breaking changes in the 3.8.0.0 release.
 
-#### `kong.logrotate` configuration file no longer overwritten during upgrade
+#### kong.logrotate configuration file no longer overwritten during upgrade
 
 The `kong.logrotate` configuration file will no longer be overwritten during upgrade.
 When upgrading, set the environment variable `DEBIAN_FRONTEND=noninteractive` on Debian/Ubuntu to avoid any interactive prompts and enable fully automatic upgrades.
 
-#### `log_statistics` defaults to `false` for AI Proxy
+#### AI Proxy log statistics default to false
 
 A configuration validation was added to the [AI Proxy plugin](/plugins/ai-proxy/) to prevent users from enabling `log_statistics` for
 providers that don't support statistics. In addition, the default of `log_statistics` was changed from
@@ -787,7 +846,7 @@ If your plugin is using rate limiting library (as in you import `local ratelimit
 * *Shared Redis config:* Change `local redis = require "kong.enterprise_edition.redis"` to `local redis = require "kong.enterprise_edition.tools.redis.v2"`
 * *Rate limiting library:* Change `local ratelimiting = require("kong.tools.public.rate-limiting").new_instance("your-plugin-name")` to `local ratelimiting = require("kong.tools.public.rate-limiting").new_instance("your-plugin-name", { redis_config_version = "v2" })`
 
-#### Deprecated `sentinel_addresses` and `cluster_addresses` for Redis
+#### Deprecated Redis sentinel and cluster address fields
 
 The following plugins switched `cluster_addresses` to `cluster_nodes` and `sentinel_addresses` to `sentinel_nodes` for Redis configuration:
 
@@ -1007,7 +1066,7 @@ rows:
       Clients must specify a `Content-Length` header that represents the length of the request body.
       Not including this header, or relying on `Transfer-Encoding: chunked` will result in an HTTP response with the error code 500.
       <br><br>
-      Currently known affected plugins:
+      Known affected plugins:
       <br><br>
       * [jq](/plugins/jq/)
       * [Request Size Limiting](/plugins/request-size-limiting/)
@@ -1500,7 +1559,7 @@ setting the upstream headers for a credential.
 
 #### Blue-green deployments
 
-*Traditional mode*: Blue-green upgrades from versions of 2.8.1 and below to 3.0.0 are not currently supported.
+*Traditional mode*: Blue-green upgrades from versions of 2.8.1 and below to 3.0.0 are not supported.
 This is a known issue planned to be fixed in the next 2.8 release. When that version is released, 2.x users should upgrade to that version before beginning a blue-green upgrade to 3.0.
 
 *Hybrid mode*: See the [upgrade instructions](#migrate-db) below.
@@ -1815,7 +1874,7 @@ cd kong
 git diff -w 2.0.0 3.0.0 kong/templates/nginx_kong*.lua
 ```
 
-Adjust the starting version number (2.0.0 in the example) to the version number you are currently using.
+Adjust the starting version number (2.0.0 in the example) to the version number you use.
 
 To produce a patch file, use the following command:
 
@@ -1823,7 +1882,7 @@ To produce a patch file, use the following command:
 git diff 2.0.0 3.0.0 kong/templates/nginx_kong*.lua > kong_config_changes.diff
 ```
 
-Adjust the starting version number to the version number (2.0.0 in the example) you are currently using.
+Adjust the starting version number to the version number (2.0.0 in the example) you use.
 
 {% endnavtab %}
 {% navtab "Enterprise" %}

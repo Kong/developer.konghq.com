@@ -81,7 +81,9 @@ cleanup:
         Stop the Grafana port-forward that runs in the background since [Observe mesh traffic in practice](/mesh/observe-mesh-traffic-in-practice/):
 
         ```sh
-        kill $GRAFANA_PORT_FORWARD_PID
+        if [ -n "$GRAFANA_PORT_FORWARD_PID" ]; then
+          kill "$GRAFANA_PORT_FORWARD_PID" 2>/dev/null || true
+        fi
         ```
         {: data-test-cleanup="block" }
       icon_url: /assets/icons/code.svg
@@ -93,7 +95,9 @@ cleanup:
         Delete the working directory and the files that the series created in it:
 
         ```sh
-        rm -rf "$KONG_AIR_DIR"
+        if [ -n "$KONG_AIR_DIR" ]; then
+          rm -rf "$KONG_AIR_DIR"
+        fi
         ```
         {: data-test-cleanup="block" }
       icon_url: /assets/icons/code.svg

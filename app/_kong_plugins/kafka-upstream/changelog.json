@@ -1,4 +1,36 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added `producer_idempotent`. When it is on, a retry of a produce request does not store a message twice. Added `producer_transactional`, `producer_transactional_id_prefix` and `producer_transaction_timeout`. When a request has `topics_query_arg`, the plugin writes to all its topics in one Kafka transaction. Transactions work only in sync mode (`producer_async` set to `false`). Requests of one plugin instance in one worker run one after the other. To read only committed messages, set `isolation.level=read_committed` in the configuration of the Kafka consumer.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the Kafka broker connection ignored its configured socket timeout and used a large hardcoded value instead, so a stalled connection could tie up a worker for a long time.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin created a\nnew Kafka producer for each message when `security.certificate_id`\nreferenced a certificate with vault references.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where when the broker was down and topic metadata was not cached, asynchronous mode returned 200 and dropped messages instead of returning 503.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the error for a failed topic metadata fetch had no reason, for example a rejected SASL login. The error now includes the error of each broker. Before, only a separate log line showed the reason.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where each configuration change kept the memory of the old schema registry configuration.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added optional async connection-health\ngating (`producer_async_health_gating`, default `false`): when the producer is\nsustainedly failing SASL authentication with, or connectivity to, the broker,\nasynchronous requests fail fast with HTTP 503 instead of returning 200 and\nsilently dropping the message, and recover automatically once the producer can\nauthenticate and reach the broker again. Transient produce errors keep async\nbest-effort buffering.",

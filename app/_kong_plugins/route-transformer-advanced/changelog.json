@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where each configuration change kept the memory of the old plugin configuration when `path` was set.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.6.0.0": [
     {
       "message": "Provide better error messages in the route-transformer-advanced plugin",

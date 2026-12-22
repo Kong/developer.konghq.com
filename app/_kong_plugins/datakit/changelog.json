@@ -1,4 +1,36 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "In FIPS mode, a `jwt_sign` or `jwt_verify` node now rejects an HMAC key shorter than 14 bytes. A `jwt_sign` node returns a signing error, and a `jwt_verify` node cannot verify the token, so the request fails. This applies only when the `key` field holds an HMAC secret, not when it holds a PEM or JWK key. To migrate, set an HMAC key of at least 14 bytes on every `jwt_sign` and `jwt_verify` node before you upgrade a FIPS deployment, and update the consumers that verify the tokens.",
+      "type": "Breaking Change",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added error handling and retry to the `call` node. A new\n`continue_on_error` attribute lets a flow continue past a failed call\ninstead of erroring the whole plan, and a new `retry` attribute retries\na failed call. A new `error` output reports why the call failed; a flow\ndefines what counts as a failure for a response with a downstream `jq`\nnode.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added the `kong.ctx.access_token` and `kong.ctx.tokens` properties. A `property` node reads the whole object or a single value of the validated tokens of the request, for example `kong.ctx.access_token.claims.sub`.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a JSON object body from the `service_request` or `call` node reached the upstream with a member order that changed per worker process and after each restart. Datakit now writes the members in a sorted order, so the same body always sends the same bytes. This keeps the request prefix stable for LLM prompt caching.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where `xml_to_json` elements flipped between array and object shape by occurrence count. Added `force_array_paths` (default `[]`) to keep a chosen path always an array.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed high memory use and long `configure()` times in the `datakit` plugin. Each plugins iterator rebuild compiled the jq filter again for every `jq` node of every plugin instance. Now the nodes of one worker share one compiled jq state for each filter text.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added a `ca_certificates` config option. When set, `call` nodes\nverify the server's TLS certificate against a trust store built solely from the\nreferenced CA certificates instead of the global `lua_ssl_trusted_certificate`\nset. Ignored when a node's `ssl_verify` is disabled.",

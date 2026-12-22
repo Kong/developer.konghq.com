@@ -92,6 +92,10 @@ After upgrading from 2.3.2 to 2.4.0, some [AI Rate Limiting Advanced](/ai-gatewa
 If you use a calendar-based window with Redis, record each consumer's budget consumption before you upgrade to 2.4.0, so you can restore it if the counter resets.
 The workaround is to upgrade to 2.4.1, which adds the usage of the legacy counters to the new counters when you upgrade.
 
+**AI Rate Limiting Advanced: editing a policy's `match.values` resets usage counters.**
+In 2.4.0 and 2.4.1, when you edit the `config.policies.match.values` list of an [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) policy (for example, to add a consumer), the usage counter of every consumer already in the list resets to zero or returns to an old, out-of-date count.
+A consumer that the policy was blocking with `429` responses can send requests until it reaches the limit again.
+
 ### Deprecations in 2.4.0
 
 The following features still work in 2.4.0 and will be removed in a later release.

@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where missing or wildcard `Accept` headers only matched JSON responses. They now match any response media type declared in the API specification.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed a memory leak where the plugin config cache did not use weak keys due to a misspelled `__mode` metatable field.",

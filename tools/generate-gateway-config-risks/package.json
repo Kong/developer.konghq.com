@@ -1,0 +1,9 @@
+{
+  "name": "generate-gateway-config-risks",
+  "version": "1.0.0",
+  "description": "Copies the Kong Gateway configuration risk rules export from kong-ee into app/_config-risks/gateway/",
+  "private": true,
+  "type": "module",
+  "main": "run.js",
+  "license": "ISC"
+}

@@ -10,7 +10,7 @@
     "keywords": [],
     "license": "MIT",
     "dependencies": {
-        "gray-matter": "^4.0.3",
+        "@11ty/gray-matter": "^3.1.1",
         "js-yaml": "^5.0.0",
         "minimist": "^1.2.8"
     }

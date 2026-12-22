@@ -15,7 +15,7 @@
         "ajv": "^8.17.1",
         "ajv-formats": "^3.0.1",
         "tinyglobby": "^0.2.12",
-        "gray-matter": "^4.0.3",
+        "@11ty/gray-matter": "^3.1.1",
         "yaml": "^2.6.0"
     }
 }

@@ -1,4 +1,46 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added `response_code`, `content_type`, and `cache_control` configuration options to control which upstream responses the plugin caches.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin's cache key could collide, causing cache entries to be shared across different requests.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin's cache key did not include the request's Host header, causing responses to be shared across different hosts on the same route.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin's cache key did not include the authenticated consumer, so cache entries could be shared across different consumers.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin cached GraphQL mutations. An identical mutation request reached the upstream only once per `cache_ttl`. Later callers received the first caller's response instead of running their own mutation. The plugin also stops caching a request with a GraphQL document that it cannot parse. It also stops caching a JSON body that has no `query` string. It also stops caching a request body larger than 64 KB.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin cached responses that should not have been cached.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the plugin never cached responses to requests with `Authorization` or `Proxy-Authorization`. With `cache_control` enabled, it now caches `public` responses.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where responses to authenticated requests could be incorrectly cached and served to other callers.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.2": [
     {
       "message": "Security: Fixed CVE-2026-92558 by fixing cache key generation, preventing cache entries from being shared across different requests.",

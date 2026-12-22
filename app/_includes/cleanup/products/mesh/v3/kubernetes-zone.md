@@ -8,13 +8,13 @@ kubectl delete namespace kong-mesh-demo --ignore-not-found
 Uninstall the zone release:
 
 ```sh
-helm uninstall kong-mesh --namespace kong-mesh-system
+helm uninstall kong-mesh --namespace kong-mesh-system --ignore-not-found
 ```
 {: data-test-cleanup="block" }
 
 Delete the zone namespace and the `cp-token` Secret in it:
 
 ```sh
-kubectl delete namespace kong-mesh-system
+kubectl delete namespace kong-mesh-system --ignore-not-found
 ```
 {: data-test-cleanup="block" }

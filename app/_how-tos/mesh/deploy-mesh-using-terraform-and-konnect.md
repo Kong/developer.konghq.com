@@ -43,7 +43,7 @@ cleanup:
         Delete the test namespace:
 
         ```sh
-        kubectl delete namespace kong-mesh-demo
+        kubectl delete namespace kong-mesh-demo --ignore-not-found
         ```
         {: data-test-cleanup="block" }
     - title: Destroy the Terraform resources
@@ -67,7 +67,9 @@ cleanup:
         Leave the Terraform working directory and delete it:
 
         ```sh
-        rm -rf "$MESH_TERRAFORM_DIR"
+        if [ -n "$MESH_TERRAFORM_DIR" ]; then
+          rm -rf "$MESH_TERRAFORM_DIR"
+        fi
         ```
         {: data-test-cleanup="block" }
 min_version:

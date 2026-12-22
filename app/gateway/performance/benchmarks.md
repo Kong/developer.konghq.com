@@ -65,9 +65,67 @@ The following table lists all Gateway versions that have been tested using Kong'
 
 {:.info}
 > **Note:** This table is not a guarantee of current support.
-> To see which {{site.base_gateway}} versions are currently supported by Kong, see the [{{site.base_gateway}} version support policy](/gateway/version-support-policy/).
+> To see which {{site.base_gateway}} versions Kong supports, see the [{{site.base_gateway}} version support policy](/gateway/version-support-policy/).
 
 {% navtabs "gateway-version" %}
+
+{% navtab "3.17" %}
+
+{% table %}
+columns:
+  - title: Test case
+    key: test
+  - title: Number of Routes and Consumers
+    key: entities
+  - title: Requests per second (RPS)
+    key: rps
+  - title: P99 (ms)
+    key: p99
+  - title: P95 (ms)
+    key: p95
+rows:
+  - test: Kong proxy with no plugins
+    entities: 1 Route, 0 Consumers
+    rps: 142846.9
+    p99: 4.26
+    p95: 2.75
+  - test: Kong proxy with no plugins
+    entities: 100 Routes, 0 Consumers
+    rps: 139495.3
+    p99: 4.31
+    p95: 2.84
+  - test: Rate limit and no auth
+    entities: 1 Route, 0 Consumers
+    rps: 123587.6
+    p99: 6.33
+    p95: 3.58
+  - test: Rate limit and no auth
+    entities: 100 Routes, 0 Consumers
+    rps: 120112.0
+    p99: 6.47
+    p95: 3.70
+  - test: Rate limit and key auth
+    entities: 1 Route, 1 Consumer
+    rps: 104483.8
+    p99: 8.05
+    p95: 4.46
+  - test: Rate limit and key auth
+    entities: 100 Routes, 100 Consumers
+    rps: 99791.3
+    p99: 8.49
+    p95: 4.69
+  - test: Rate limit and basic auth
+    entities: 1 Route, 1 Consumer
+    rps: 98792.6
+    p99: 8.66
+    p95: 4.87
+  - test: Rate limit and basic auth
+    entities: 100 Routes, 100 Consumers
+    rps: 94208.4
+    p99: 8.71
+    p95: 4.98
+{% endtable %}
+{% endnavtab %}
 
 {% navtab "3.16" %}
 

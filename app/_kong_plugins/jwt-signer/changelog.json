@@ -1,4 +1,11 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "In FIPS mode, the plugin now rejects an HMAC key shorter than 14 bytes. This applies when you set `enable_hs_signatures`, which lets the plugin accept `HS256`, `HS384` and `HS512` tokens. The plugin cannot verify such a token, so it rejects the request. To migrate, set an HMAC key of at least 14 bytes before you upgrade a FIPS deployment, and issue new tokens that are signed with it.",
+      "type": "Breaking Change",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Fixed an issue where the plugin failed to set the signed access token header on the upstream request, when `access_token_upstream_header` (or `original_access_token_upstream_header`) had the same name as `channel_token_request_header`.",

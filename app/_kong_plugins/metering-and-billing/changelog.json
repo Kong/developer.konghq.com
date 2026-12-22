@@ -1,4 +1,16 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Added a `subject_advanced` config field that\noverrides the billing subject with a literal value or CEL expression.",
+      "type": "feature",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Added the `use_cluster_proxy` field. When it is enabled on a data plane\nwith `cluster_use_proxy` on, the plugin sends events through the `http://` `proxy_server`, so\nevents can reach Konnect from networks that only allow egress through a forward proxy. An\n`https://` `proxy_server` is not supported yet. The plugin then fails closed: it sends no events\nwhile `use_cluster_proxy` is on.",
+      "type": "feature",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.0": [
     {
       "message": "Added the `allow_status_codes` config option to limit usage-event logging to responses whose status code falls within the given ranges, for example `200-299`.",

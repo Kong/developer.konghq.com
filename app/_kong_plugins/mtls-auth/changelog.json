@@ -1,4 +1,26 @@
 {
+  "3.17.0.0": [
+    {
+      "message": "Fixed an issue where a missing CA certificate aborted the TLS handshake. The handshake now completes without a client certificate request until the CA exists.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where a missing CA certificate stopped the build\nof the CA DN list. The gateway requested no client certificate, also for SNIs\nthat did not use that CA certificate. The plugin now skips the missing CA\ncertificate and uses the remaining ones.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "Fixed an issue where the CA DN list sent with `send_ca_dn` did\nnot follow changes to CA certificates. A CA certificate created after the\nplugin never reached the list, so the client did not send its certificate.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    },
+    {
+      "message": "The plugin now sets `X-Authenticated-Groups` from the certificate when `authenticated_group_by` is set. It also clears client-supplied consumer identity headers on requests with `skip_consumer_lookup` enabled.",
+      "type": "bugfix",
+      "scope": "Plugin"
+    }
+  ],
   "3.16.0.5": [
     {
       "message": "Fixed an issue where a missing CA certificate aborted the TLS handshake. The handshake now completes without a client certificate request until the CA exists.",

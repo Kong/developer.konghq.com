@@ -1,3 +1,7 @@
+almalinux10:
+  os: AlmaLinux
+  version: 10
+  docker_tag: almalinux
 alpine:
   os: Alpine
   version: 3
