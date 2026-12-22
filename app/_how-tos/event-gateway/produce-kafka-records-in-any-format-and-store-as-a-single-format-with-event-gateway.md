@@ -79,7 +79,7 @@ Four producers connect through the virtual cluster and send one record each in p
 
 Here's how the data flows through the system:
 
-{% mermaid %}
+```mermaid
 flowchart LR
     P1[Producer<br/>plain JSON] --> SV
     P2[Producer<br/>schemed JSON] --> SV
@@ -91,7 +91,7 @@ flowchart LR
     end
 
     RT --> K[Kafka <br>Broker<br/>Avro records]
-{% endmermaid %}
+```
 
 ## Create a backend cluster
 

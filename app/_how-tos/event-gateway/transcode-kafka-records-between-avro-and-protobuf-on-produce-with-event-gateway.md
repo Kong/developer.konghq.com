@@ -85,7 +85,7 @@ Each record has three fields: `order_id`, `item`, and `amount`.
 
 Here's how the data flows through the system:
 
-{% mermaid %}
+```mermaid
 flowchart LR
     P1[Producer<br/>Avro] --> SV1
 
@@ -102,7 +102,7 @@ flowchart LR
     end
 
     RT2 --> K2[Kafka <br>Broker<br/>Avro records]
-{% endmermaid %}
+```
 
 ## Create a backend cluster
 

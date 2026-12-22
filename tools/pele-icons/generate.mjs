@@ -17,7 +17,7 @@ const BLOCK_SOURCE_RE = /\.(md|html|liquid)$/;
 // which is a single segment: it stops at a slash.
 const TOKEN_RE = /\b(fa[bklrs]?):fa-([A-Za-z0-9][A-Za-z0-9._-]*)/g;
 const NESTED_TOKEN_RE = /\b(fa[bklrs]?):fa-([A-Za-z0-9._-]+\/[A-Za-z0-9._/-]+)/g;
-const MERMAID_BLOCK_RE = /\{%\s*mermaid\s*%\}([\s\S]*?)\{%\s*endmermaid\s*%\}/g;
+const MERMAID_BLOCK_RE = /\{%\s*mermaid\s*%\}([\s\S]*?)\{%\s*endmermaid\s*%\}|```mermaid\r?\n([\s\S]*?)\r?\n```/g;
 
 function walkSources(dir, sources = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -33,7 +33,7 @@ function walkSources(dir, sources = []) {
 function mermaidSources(file) {
   const content = readFileSync(file, "utf8");
   const blocks = [];
-  for (const match of content.matchAll(MERMAID_BLOCK_RE)) blocks.push(match[1]);
+  for (const match of content.matchAll(MERMAID_BLOCK_RE)) blocks.push(match[1] ?? match[2]);
   if (!BLOCK_SOURCE_RE.test(file)) blocks.push(...diagramScalars(content));
   return blocks;
 }

@@ -83,7 +83,7 @@ Three consumers connect through the same virtual cluster, each using a different
 
 Here's how the data flows through the system:
 
-{% mermaid %}
+```mermaid
 flowchart LR
     P[Producer<br/>Avro] --> K[Kafka <br>Broker<br/>Avro records]
 
@@ -99,7 +99,7 @@ flowchart LR
     J --> C1[Consumer<br/>JSON]
     PR --> C2[Consumer<br/>Protobuf]
     AV --> C3[Consumer<br/>Avro]
-{% endmermaid %}
+```
 
 ## Create a backend cluster
 

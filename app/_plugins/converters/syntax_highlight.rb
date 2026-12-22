@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'cgi'
+
 require_relative '../component_templates'
 
 module Kramdown
@@ -8,11 +10,17 @@ module Kramdown
       alias original_convert_codeblock convert_codeblock
 
       def convert_codeblock(el, indent)
-        render_shiki(el, indent)
+        language = extract_code_language!(el.attr) || 'text'
+        return render_mermaid(el.value) if language == 'mermaid'
+
+        render_shiki(el, indent, language)
       end
 
-      def render_shiki(el, _indent) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Naming/MethodParameterName
-        language = extract_code_language!(el.attr) || 'text'
+      def render_mermaid(source)
+        %(<pre class="mermaid">#{CGI.escapeHTML(CGI.unescapeHTML(source.to_s)).strip}</pre>)
+      end
+
+      def render_shiki(el, _indent, language) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Naming/MethodParameterName
         data = data_attributes(el.attr)
         copy = copy?(el.attr)
         code = el.value
