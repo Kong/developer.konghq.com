@@ -60,7 +60,7 @@ To set up Credential Manager, you need the following:
 * An {{site.ai_gateway}} with a [minimum supported data plane version](/ai-gateway/data-plane-version-compatibility/#set-the-minimum-supported-data-plane-version) of 2.3 or later.
 * A [Token Vault data store](/ai-gateway/use-token-vault-with-github-mcp-server/#create-a-token-vault-data-store) on that gateway.
   The data store connects the gateway to your {{site.identity}} directory.
-  It holds a reference to the private half of your [vault key](/identity/token-vault/credentials/#credential-storage-and-encryption), the key pair whose public key you registered on the directory.
+  It stores a reference to the private half of your [vault key](/identity/token-vault/credentials/#credential-storage-and-encryption), the key pair whose public key you registered on the directory.
 * An enabled [provider](/identity/token-vault/#providers) that uses per-user OAuth credentials in the same directory.
 * An [OpenID Connect (OIDC) AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) on the same gateway.
   The strategy needs a client ID and client secret for the [authorization code flow](/ai-gateway/openid-connect/#authorization-code-flow) through a [trusted IdP](/identity/token-vault/#trusted-idp).
@@ -90,8 +90,7 @@ Set the following environment variables for the request:
 * `AI_GATEWAY_ID` is your gateway ID.
 * `AUTH_STRATEGY_NAME` is the name of your OIDC strategy, such as `credential-manager-oidc`.
 
-Create an `auth-strategy.json` file with your strategy's current settings and the two new fields.
-For example:
+Create an `auth-strategy.json` file with your strategy's current settings and the two new fields:
 
 ```json
 {

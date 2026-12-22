@@ -171,13 +171,13 @@ For providers that support dynamic client registration (DCR), such as `atlassian
 
 Enrollment protection ensures only the user who requested the enrollment link completes the enrollment.
 Without enrollment protection, anyone who opens the link can complete enrollment.
-With enrollment protection on, the user signs in through your IdP before the provider's consent screen opens. {{site.ai_gateway}} checks that the signed-in user is the one who requested the link, and rejects the enrollment otherwise.
+When enrollment protection is on, the user signs in through your IdP before the provider's consent screen opens. {{site.ai_gateway}} checks that the signed-in user is the one who requested the link, and rejects the enrollment otherwise.
 
 A [shared credential](#shared-credential-enrollment) belongs to the directory, not to a user, so there's no requester to match.
 Instead, {{site.ai_gateway}} checks that the signed-in user already exists as a [principal](/identity/principals/) in the directory that holds the credential.
 Any principal in that directory who opens the `enrollment_url` can complete the enrollment and choose the account that every caller uses.
 
-To turn on enrollment protection, link your Token Vault data store to an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with `token_vault`, or [enable Credential Manager](/identity/token-vault/credential-manager/).
+To turn on enrollment protection, set `token_vault` on an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that references your Token Vault data store in `datastores`, or [enable Credential Manager](/identity/token-vault/credential-manager/).
 
 ### Shared credential enrollment
 
