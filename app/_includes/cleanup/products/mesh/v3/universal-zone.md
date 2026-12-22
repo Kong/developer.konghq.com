@@ -1,14 +1,18 @@
 Stop the control plane this guide started:
 
 ```sh
-kill "$(cat "$MESH_INSTALL_DIR/kuma-cp.pid")"
+if [ -f "$MESH_INSTALL_DIR/kuma-cp.pid" ]; then
+  kill "$(cat "$MESH_INSTALL_DIR/kuma-cp.pid")"
+fi
 ```
 {: data-test-cleanup="block" }
 
 Leave the zone working directory and delete it:
 
 ```sh
-cd "$(dirname "$MESH_INSTALL_DIR")"
-rm -rf "$MESH_INSTALL_DIR"
+if [ -n "$MESH_INSTALL_DIR" ]; then
+  cd "$(dirname "$MESH_INSTALL_DIR")"
+  rm -rf "$MESH_INSTALL_DIR"
+fi
 ```
 {: data-test-cleanup="block" }

@@ -118,16 +118,34 @@ test("the konnect event-gateway provision appends the export after setup", async
   );
 });
 
-test("the konnect mesh reset and cleanup call no Konnect API", async () => {
+test("the konnect mesh reset and cleanup delete only the how-to Mesh resources by name", async () => {
   const config = await runtimesConfig();
   const { mesh } = config.konnect;
-  const commands = [
-    ...(mesh.setup?.commands ?? []),
-    ...mesh.reset.commands,
-    ...mesh.cleanup.commands,
-  ].join("\n");
 
-  assert.equal(commands.includes("api.konghq.com"), false);
-  assert.equal(commands.includes("KONNECT_TOKEN"), false);
-  assert.equal(commands.includes("curl"), false);
+  for (const [name, commands] of [
+    ["reset", mesh.reset.commands],
+    ["cleanup", mesh.cleanup.commands],
+  ]) {
+    const joined = commands.join("\n");
+    for (const resource of [
+      "example-cp",
+      "kong-air-cp",
+      "mesh-zone-1",
+      "mesh-zone-2",
+      "mesh-zone1",
+      "mesh-zone2",
+    ]) {
+      assert.ok(joined.includes(resource), `${name} must include ${resource}`);
+    }
+    assert.match(
+      joined,
+      /\/v1\/mesh\/control-planes\?filter\[name\]\[eq\]=\$NAME/,
+      `${name} must filter control planes by exact name`,
+    );
+    assert.match(
+      joined,
+      /\/v3\/system-accounts\?filter\[name\]\[eq\]=\$NAME/,
+      `${name} must filter system accounts by exact name`,
+    );
+  }
 });
