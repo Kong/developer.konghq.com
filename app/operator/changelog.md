@@ -14,6 +14,20 @@ breadcrumbs:
 
 Changelog for supported {{ site.operator_product_name }} versions.
 
+## 2.4.2
+
+**Release date**: 2026-12-23
+
+### Added
+
+- On GKE, the Operator adds the Google Cloud Marketplace consumption tracking
+  label `goog-partner-solution` to the Pod templates of the workloads it creates.
+  The label uses the Konnect hybrid or Kong Software listing value, depending
+  on whether the workload consumes Konnect. Adding the label to an existing
+  Deployment's Pod template can replace its Pods during rollout.
+  [#7189](https://github.com/Kong/kong-operator/pull/7189)
+  [#7200](https://github.com/Kong/kong-operator/pull/7200)
+
 ## 2.4.1
 
 **Release date**: 2026-12-22
