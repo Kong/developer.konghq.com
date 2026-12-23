@@ -32838,6 +32838,11 @@
         "scope": "Plugin"
       },
       {
+        "message": "Added AlmaLinux 10 packages, including a FIPS 140-3 variant. The packages are named with an `-alma` suffix.",
+        "type": "feature",
+        "scope": "Default"
+      },
+      {
         "message": "**acl**: Fixed an issue where an anonymous consumer without groups got a 403 response instead of a 401 response when `include_consumer_groups` was enabled.",
         "type": "bugfix",
         "scope": "Plugin"
