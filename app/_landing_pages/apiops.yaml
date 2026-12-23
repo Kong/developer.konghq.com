@@ -73,7 +73,7 @@ rows:
 
   - header:
       type: h2
-      text: Available tools
+      text: Choose your tools
       description: |
         Each Kong tool for APIOps covers one or more stages, and a typical pipeline uses several of them together.
     columns:
