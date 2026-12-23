@@ -334,23 +334,23 @@ rows:
       See [Null handling](#null-handling).
     example: |
       `has(principal.metadata.department) && principal.metadata.department == "finance"`
-  - field: "`principal.groups`"
+  - field: |
+      `principal.groups` {% new_in 3.17 %}
     type: "`list<map>`"
     description: |
       The groups and teams of the authenticated Principal.
       Each entry has only an `id` and a `type` (`group` or `team`), so match on the group ID.
       A rule that reads any other key, such as `g.name`, causes a runtime error.
-      `null` if no Principal is authenticated or the Principal has no groups.
+      `null` if no Principal is authenticated or the Principal doesn't have groups.
       Check for `null` before you call `exists()` or `size()`. See [Null handling](#null-handling).
-      Requires {{site.ai_gateway_name}} 2.3.0 or later.
     example: |
       `principal.groups != null && principal.groups.exists(g, g.id == "a1b2c3d4-...")`
-  - field: "`principal.type`"
+  - field: |
+      `principal.type` {% new_in 3.17 %}
     type: "`string`"
     description: |
       The type of the authenticated Principal, for example `user`.
       `null` if no Principal is authenticated, or if the Principal comes from an older control plane.
-      Requires {{site.ai_gateway_name}} 2.3.0 or later.
     example: |
       `principal.type == "user"`
 {% endtable %}
@@ -429,7 +429,7 @@ has(kong.ctx.shared.my_flag) && kong.ctx.shared.my_flag == "enabled"
 has(access_token.claims.tier) && access_token.claims.tier == "gold"
 ```
 
-The `principal.groups` field is `null`, not an empty list, when the Principal has no groups. Calling `exists()` or `size()` on `null` causes a runtime error, so test for `null` first:
+The `principal.groups` field is `null`, not an empty list, when the Principal doesn't have groups. Calling `exists()` or `size()` on `null` causes a runtime error, so test for `null` first:
 
 ```sh
 principal.groups != null && principal.groups.exists(g, g.id == "a1b2c3d4-...")
