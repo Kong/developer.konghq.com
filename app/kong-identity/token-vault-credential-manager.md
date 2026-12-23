@@ -278,5 +278,5 @@ kongctl apply -f gateway.yaml
 {% endnavtabs %}
 
 Users can no longer use the credentials manager page.
-[Enrollment protection](/identity/token-vault/credentials/#enrollment-protection) stays on, because the strategy still has `token_vault`.
-To also turn off enrollment protection, remove `token_vault` from the strategy.
+[Enrollment protection](/identity/token-vault/credentials/#enrollment-protection) stays on, if an MCP server or other entity still uses this strategy.
+To also turn off enrollment protection, remove the Token Vault datastore from the strategy's `datastores`.
