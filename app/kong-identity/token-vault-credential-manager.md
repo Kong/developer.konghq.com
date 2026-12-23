@@ -26,7 +26,7 @@ api_specs:
 faqs:
   - q: Why does {{site.konnect_short_name}} report `AG103` or `AG105` for my data plane?
     a: |
-      If {{site.konnect_short_name}} reports `AG103` or `AG105` in the [data plane's compatibility status](/api/konnect/ai-gateway/v1/#/operations/list-ai-gateway-nodes), check which routes the warnings refer to.
+      These warnings are safe to ignore.
       {{site.ai_gateway_name}} overrides or omits some OIDC settings on Token Vault routes for browser sign-in.
       For example, the credentials manager page uses `session` so users can see the sign-in button before the `/login` route starts the authorization code flow.
 
