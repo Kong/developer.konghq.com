@@ -63,7 +63,7 @@ To set up credentials manager, you need the following:
   It stores a reference to the private half of your [vault key](/identity/token-vault/credentials/#credential-storage-and-encryption), the key pair whose public key you registered on the directory.
 * An enabled [provider](/identity/token-vault/#providers) that uses per-user OAuth credentials in the same directory.
 * An [OpenID Connect (OIDC) AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) on the same gateway.
-  The strategy needs a client ID and client secret for the [authorization code flow](/ai-gateway/openid-connect/#authorization-code-flow) through a [trusted IdP](/identity/token-vault/#trusted-idp).
+  The strategy needs a client ID for the [authorization code flow](/ai-gateway/openid-connect/#authorization-code-flow) through a [trusted IdP](/identity/token-vault/#trusted-idp). With no secret, the IdP must allow public clients and support Proof Key for Code Exchange (PKCE).
   A strategy that only validates bearer tokens can't sign users in to credentials manager.
 
 ### Register the redirect URL
