@@ -122,14 +122,14 @@ rows:
       - blocks:
         - type: card
           config:
-            title: Credential Manager
+            title: Credentials manager
             description: |
               A self-service page where users connect their third-party accounts to Token Vault before an agent calls a tool.
             icon: /assets/icons/security.svg
             ctas:
-              - text: Set up Credential Manager
-                url: /identity/token-vault/credential-manager/#set-up-credential-manager
-              - text: Manage connections in Credential Manager
+              - text: Set up credentials manager
+                url: /identity/token-vault/credentials-manager/#set-up-credentials-manager
+              - text: Manage connections in credentials manager
                 url: /how-to/manage-token-vault-connections/
 
   - header:

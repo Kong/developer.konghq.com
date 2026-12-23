@@ -2,7 +2,7 @@
 title: "Token Vault credentials manager"
 content_type: reference
 layout: reference
-permalink: /identity/token-vault/credential-manager/
+permalink: /identity/token-vault/credentials-manager/
 products:
   - identity
   - konnect
@@ -28,34 +28,34 @@ faqs:
     a: |
       If {{site.konnect_short_name}} reports `AG103` or `AG105` in the [data plane's compatibility status](/api/konnect/ai-gateway/v1/#/operations/list-ai-gateway-nodes), check which routes the warnings refer to.
       {{site.ai_gateway_name}} overrides or omits some OIDC settings on Token Vault routes for browser sign-in.
-      For example, the Credential Manager page uses `session` so users can see the sign-in button before the `/login` route starts the authorization code flow.
+      For example, the credentials manager page uses `session` so users can see the sign-in button before the `/login` route starts the authorization code flow.
 
 related_resources:
   - text: "{{site.identity}} Token Vault"
     url: /identity/token-vault/
   - text: "{{site.identity}} Token Vault credentials"
     url: /identity/token-vault/credentials/
-  - text: Manage connections in Token Vault Credential Manager
+  - text: Manage connections in Token Vault credentials manager
     url: /how-to/manage-token-vault-connections/
 ---
 
-Credential Manager is a self-service page that {{site.ai_gateway}} hosts at `<PROXY_URL>/vuc/<AUTH_STRATEGY_NAME>`.
+Credentials manager is a self-service page that {{site.ai_gateway}} hosts at `<PROXY_URL>/vuc/<AUTH_STRATEGY_NAME>`.
 Users can [connect their third-party accounts](/how-to/manage-token-vault-connections/) to Token Vault before an agent calls a tool, instead of [enrolling](/identity/token-vault/credentials/#credential-enrollment) the first time an agent needs a credential.
 For example, if your [MCP servers](/ai-gateway/entities/ai-mcp-server/) use GitHub and Atlassian, users can authorize both providers on the same page and revoke either connection later.
 
-## How Credential Manager works
+## How credentials manager works
 
 Users sign in with their work account through an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/), not with a {{site.konnect_short_name}} account.
-In Credential Manager, each user sees the directory's enabled providers, connects the ones they need, and can delete a connection to revoke their stored credential.
+In credentials manager, each user sees the directory's enabled providers, connects the ones they need, and can delete a connection to revoke their stored credential.
 
-Enabling Credential Manager also enables [enrollment protection](/identity/token-vault/credentials/#enrollment-protection) for the linked Token Vault.
+Enabling credentials manager also enables [enrollment protection](/identity/token-vault/credentials/#enrollment-protection) for the linked Token Vault.
 To complete enrollment, users must sign in with the account that requested the enrollment link.
-Credential Manager signs users in through a browser, so it needs an OIDC strategy that supports the authorization code flow.
+Credentials manager signs users in through a browser, so it needs an OIDC strategy that supports the authorization code flow.
 Your MCP servers can keep a separate strategy.
 
-## Set up Credential Manager
+## Set up credentials manager
 
-To set up Credential Manager, you need the following:
+To set up credentials manager, you need the following:
 
 * An {{site.ai_gateway}} with a [minimum supported data plane version](/ai-gateway/data-plane-version-compatibility/#set-the-minimum-supported-data-plane-version) of 2.3 or later.
 * A [Token Vault data store](/ai-gateway/use-token-vault-with-github-mcp-server/#create-a-token-vault-data-store) on that gateway.
@@ -64,7 +64,7 @@ To set up Credential Manager, you need the following:
 * An enabled [provider](/identity/token-vault/#providers) that uses per-user OAuth credentials in the same directory.
 * An [OpenID Connect (OIDC) AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) on the same gateway.
   The strategy needs a client ID and client secret for the [authorization code flow](/ai-gateway/openid-connect/#authorization-code-flow) through a [trusted IdP](/identity/token-vault/#trusted-idp).
-  A strategy that only validates bearer tokens can't sign users in to Credential Manager.
+  A strategy that only validates bearer tokens can't sign users in to credentials manager.
 
 ### Register the redirect URL
 
@@ -77,7 +77,7 @@ The [third-party provider's OAuth callback](/identity/token-vault/#providers) us
 If your data plane listens on a different port from the public proxy, verify that the redirect URL uses the public port.
 For example, if you forward HTTPS traffic from port `443` to `8443`, set [`KONG_PORT_MAPS`](/gateway/configuration/#port-maps) to `443:8443` on the data plane.
 
-### Enable Credential Manager
+### Enable credentials manager
 
 {% navtabs "enable-credential-manager" %}
 {% navtab "Konnect API" %}
@@ -95,7 +95,7 @@ Create an `auth-strategy.json` file with your strategy's current settings and th
 ```json
 {
   "name": "credential-manager-oidc",
-  "display_name": "Credential Manager OIDC",
+  "display_name": "Credentials manager OIDC",
   "type": "openid-connect",
   "datastores": [
     { "name": "token-vault-datastore" }
@@ -158,7 +158,7 @@ ai_gateway_auth_strategies:
       namespace: ai-platform
     ai_gateway: !lookup {id: !env AI_GATEWAY_ID}
     name: credential-manager-oidc
-    display_name: Credential Manager OIDC
+    display_name: Credentials manager OIDC
     type: openid-connect
     datastores:
       - name: token-vault-datastore
@@ -213,12 +213,12 @@ Run the same `kongctl diff` command again to verify that there are no pending ch
 {% endnavtab %}
 {% endnavtabs %}
 
-### Share the Credential Manager URL
+### Share the credentials manager URL
 
-The Credential Manager URL is the redirect URL without the `/login` suffix.
+The credentials manager URL is the redirect URL without the `/login` suffix.
 For example, users sign in at `https://gateway.example.com/vuc/credential-manager-oidc`.
 
-1. Open the Credential Manager URL in a private browser window.
+1. Open the credentials manager URL in a private browser window.
 1. Click the sign-in button.
 1. Verify that **Credential Providers** lists your enabled providers.
 1. Share the URL and the [guide to managing provider connections](/how-to/manage-token-vault-connections/) with your users.

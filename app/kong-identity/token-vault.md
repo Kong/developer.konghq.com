@@ -22,8 +22,8 @@ related_resources:
     url: /how-to/get-started-with-token-vault/
   - text: "{{site.identity}} Token Vault credentials"
     url: /identity/token-vault/credentials/
-  - text: Token Vault Credential Manager
-    url: /identity/token-vault/credential-manager/
+  - text: Token Vault credentials manager
+    url: /identity/token-vault/credentials-manager/
   - text: Authenticate to a GitHub MCP server with Token Vault and Okta
     url: /ai-gateway/use-token-vault-with-github-mcp-server/
   - text: Principals
@@ -283,7 +283,7 @@ To set up Token Vault:
 1. Add a trusted IdP.
 1. Add your first provider (see [Get started with the {{site.identity}} Token Vault](/how-to/get-started-with-token-vault/)).
 1. [Register a vault key](/how-to/get-started-with-token-vault/#register-a-vault-key) to start using the provider.
-1. Optional: [Set up Credential Manager](/identity/token-vault/credential-manager/#set-up-credential-manager) so users can connect their accounts before an agent calls a tool.
+1. Optional: [Set up credentials manager](/identity/token-vault/credentials-manager/#set-up-credentials-manager) so users can connect their accounts before an agent calls a tool.
 
 To disable a provider without deleting it, for example as a kill switch, send a `PATCH` request to the [`updateVaultProvider` endpoint](/api/konnect/kong-identity-principals/v2/#/operations/updateVaultProvider) with `enabled: false`.
 
