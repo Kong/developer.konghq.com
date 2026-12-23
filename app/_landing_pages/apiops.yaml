@@ -1,7 +1,7 @@
 metadata:
   title: APIOps
   content_type: landing_page
-  description: Learn how to automate the API lifecycle with {{site.insomnia}}, Inso CLI, decK, {{site.dev_portal}}, and the OAS Validation plugin, from designing the spec to running it in production.
+  description: Automate your API lifecycle, from designing the spec to running it in production.
   products:
     - gateway
     - insomnia
@@ -96,7 +96,7 @@ rows:
                 when: Your pipeline deploys {{site.base_gateway}} configuration, to a {{site.konnect_short_name}} control plane or to self-managed {{site.base_gateway}} in traditional or hybrid mode.
               - tool: "[kongctl](/kongctl/)"
                 stages: CI/CD, deploy, publish
-                use: Manage {{site.konnect_short_name}} resources declaratively, such as APIs, API versions, {{site.dev_portal}}s, and publications. It can also run decK for each control plane.
+                use: Manage {{site.konnect_short_name}} resources declaratively, such as APIs, API versions, {{site.dev_portal}}s, and publications. It can also [run decK](/kongctl/kongctl-and-deck/) for each control plane.
                 when: You use {{site.konnect_short_name}} and want your API catalog and {{site.dev_portal}} in Git, or one plan that deploys both platform and Gateway changes.
               - tool: "[Terraform](/terraform/)"
                 stages: Deploy, publish
