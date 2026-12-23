@@ -204,6 +204,7 @@ Run the same `kongctl diff` command again to verify that there are no pending ch
 1. In **Credentials manager**, click **Set up**.
    If **Set up** is unavailable, use **Set key reference** to configure the gateway's private key reference first.
 1. From the **Auth strategy** dropdown menu, select your OIDC strategy.
+   To create a strategy here instead, select **Create a new auth strategy** and enter your IdP's **Issuer URL**, **Client ID**, and **Client secret**.
 1. Click **Set up**.
 1. In **Credentials manager**, verify that **Status** is **Enabled**.
 1. Copy the **URL**.

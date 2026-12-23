@@ -70,7 +70,7 @@ If **Status** shows **Active**, you can use that connection without authorizing 
 
 1. In the row for an **Inactive** provider, such as GitHub, click **Connect**.
    A new tab opens.
-1. If your organization prompts you to sign in again, use the account you use with this organization.
+1. If your organization prompts you to sign in again, use the account you used to sign in to Credential Manager.
 1. If the provider prompts you to sign in, use the account you want your agent to access.
 1. Review the permissions the provider requests.
 1. Approve access if you agree to those permissions.
@@ -81,6 +81,6 @@ Repeat these steps for each additional provider your agent needs.
 ## Validate the connection
 
 Under **Credential Providers**, check that **Status** shows **Active** for each provider you connected.
-The list updates automatically every 30 seconds, and as soon as you switch back to the Credential Manager tab.
+The list refreshes every 30 seconds and when you switch back to the Credential Manager tab.
 If a provider still shows **Inactive**, check that you completed authorization in the provider's tab.
 If the provider is missing or **Status** shows **Error**, contact your administrator.
