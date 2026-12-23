@@ -21,11 +21,11 @@ api_specs:
 faqs:
   - q: How do I turn on enrollment protection?
     a: |
-      In an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/), add your Token Vault data store to `datastores` and set `token_vault: {}`.
+      In an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that an AI MCP Server or other entity uses, add your Token Vault data store to `datastores`.
       [Setting up credentials manager](/identity/token-vault/credentials-manager/) also turns it on.
-      The strategy that protects enrollment doesn't need to be the one that protects your MCP servers.
+      The strategy that protects enrollment doesn't need to be the one that protects your MCP servers, but an entity must use it unless credentials manager is on.
       See [Enrollment protection](#enrollment-protection).
-
+      
 related_resources:
   - text: "{{site.identity}} Token Vault"
     url: /identity/token-vault/
