@@ -21,8 +21,8 @@ api_specs:
 faqs:
   - q: How do I turn on enrollment protection?
     a: |
-      Link your Token Vault data store to an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) with `token_vault`, and reference the data store in the strategy's `datastores`.
-      [Enabling credentials manager](/identity/token-vault/credentials-manager/) also turns it on.
+      In an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/), add your Token Vault data store to `datastores` and set `token_vault: {}`.
+      [Setting up credentials manager](/identity/token-vault/credentials-manager/) also turns it on.
       The strategy that protects enrollment doesn't need to be the one that protects your MCP servers.
       See [Enrollment protection](#enrollment-protection).
 
@@ -177,7 +177,15 @@ A [shared credential](#shared-credential-enrollment) belongs to the directory, n
 Instead, {{site.ai_gateway}} checks that the signed-in user already exists as a [principal](/identity/principals/) in the directory that holds the credential.
 Any principal in that directory who opens the `enrollment_url` can complete the enrollment and choose the account that every caller uses.
 
-To turn on enrollment protection, set `token_vault` on an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that references your Token Vault data store in `datastores`, or [enable credentials manager](/identity/token-vault/credentials-manager/).
+To turn on enrollment protection, add these two fields to an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/):
+
+```yaml
+datastores:
+  - name: <TOKEN_VAULT_DATA_STORE_NAME>
+token_vault: {}
+```
+
+[Setting up credentials manager](/identity/token-vault/credentials-manager/) also turns it on.
 
 ### Shared credential enrollment
 
