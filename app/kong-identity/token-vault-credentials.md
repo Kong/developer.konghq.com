@@ -177,15 +177,15 @@ A [shared credential](#shared-credential-enrollment) belongs to the directory, n
 Instead, {{site.ai_gateway}} checks that the signed-in user already exists as a [principal](/identity/principals/) in the directory that holds the credential.
 Any principal in that directory who opens the `enrollment_url` can complete the enrollment and choose the account that every caller uses.
 
-To turn on enrollment protection, add these two fields to an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/):
+To turn on enrollment protection, reference your Token Vault data store in `datastores` of an [OIDC AI Auth Strategy](/ai-gateway/entities/ai-auth-strategy/) that an AI MCP Server or other entity uses:
 
 ```yaml
 datastores:
   - name: <TOKEN_VAULT_DATA_STORE_NAME>
-token_vault: {}
 ```
 
 [Setting up credentials manager](/identity/token-vault/credentials-manager/) also turns it on.
+To turn off enrollment protection, remove the Token Vault data store from `datastores`.
 
 ### Shared credential enrollment
 
