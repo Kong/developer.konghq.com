@@ -1,5 +1,5 @@
 ---
-title: "Token Vault Credential Manager"
+title: "Token Vault Credentials Manager"
 content_type: reference
 layout: reference
 permalink: /identity/token-vault/credential-manager/
