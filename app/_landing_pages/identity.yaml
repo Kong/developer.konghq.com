@@ -107,6 +107,30 @@ rows:
                 url: /ai-gateway/use-token-vault-with-github-mcp-server/
               - text: Learn about the Token Vault
                 url: /identity/token-vault/
+      - blocks:
+        - type: card
+          config:
+            title: Token Vault credentials
+            description: |
+              Personal and shared credentials for third-party services, and how Token Vault encrypts, enrolls, and releases them.
+            icon: /assets/icons/security.svg
+            ctas:
+              - text: Learn about credential enrollment
+                url: /identity/token-vault/credentials/#credential-enrollment
+              - text: Learn about Token Vault credentials
+                url: /identity/token-vault/credentials/
+      - blocks:
+        - type: card
+          config:
+            title: Credentials manager
+            description: |
+              A self-service page where users connect their third-party accounts to Token Vault before an agent calls a tool.
+            icon: /assets/icons/security.svg
+            ctas:
+              - text: Set up credentials manager
+                url: /identity/token-vault/credentials-manager/#set-up-credentials-manager
+              - text: Manage connections in credentials manager
+                url: /how-to/manage-token-vault-connections/
 
   - header:
       type: h2
