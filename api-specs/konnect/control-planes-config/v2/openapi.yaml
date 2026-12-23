@@ -14,8 +14,8 @@ info:
     url: 'https://www.apache.org/licenses/LICENSE-2.0.html'
   title: Konnect Control Planes Configuration
   version: 3.17.0
-  x-oas-source: kong/platform-api@af7d2a6d59c8dd9bd2fc81185bed44d95c9499eb
-  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/af7d2a6d59c8dd9bd2fc81185bed44d95c9499eb'
+  x-oas-source: kong/platform-api@972637f9cb621bda5afd0bf1d11142f319b399ba
+  x-oas-source-link: 'https://github.com/Kong/platform-api/commit/972637f9cb621bda5afd0bf1d11142f319b399ba'
 servers:
   - url: 'https://us.api.konghq.com/v2'
     description: United-States Production region
@@ -12608,6 +12608,13 @@ components:
         host:
           description: The host of the upstream server. Note that the host value is case sensitive.
           type: string
+        http_version:
+          description: 'The HTTP version used to talk to the upstream server. `2` needs an upstream that accepts HTTP/2, in cleartext with prior knowledge when the protocol is `http`. If unset, Kong uses HTTP/1.1.'
+          type: string
+          enum:
+            - '1.1'
+            - '2'
+          nullable: true
         id:
           description: A string representing a UUID (universally unique identifier).
           type: string
@@ -12771,6 +12778,13 @@ components:
             host:
               description: The host of the upstream server. Note that the host value is case sensitive.
               type: string
+            http_version:
+              description: 'The HTTP version used to talk to the upstream server. `2` needs an upstream that accepts HTTP/2, in cleartext with prior knowledge when the protocol is `http`. If unset, Kong uses HTTP/1.1.'
+              type: string
+              enum:
+                - '1.1'
+                - '2'
+              nullable: true
             id:
               description: A string representing a UUID (universally unique identifier).
               type: string
