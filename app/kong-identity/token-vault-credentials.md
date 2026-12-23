@@ -153,11 +153,13 @@ Enrollment happens once per user and per provider, not per organization.
 Your organization shares the provider configuration (client ID, scopes, and endpoints), but each user enrolls separately for each provider and gets their own credential.
 
 If you [set up Credential Manager](/identity/token-vault/credential-manager/), users can [connect their accounts](/how-to/manage-token-vault-connections/) before an agent calls a tool.
-If a user hasn't connected an account yet, the first request that needs its credential prompts the user to enroll.
+If a user hasn't connected an account yet, the first request that needs the credential prompts the user to enroll.
 
 The enrollment process follows these steps:
 
-1. The user opens the enrollment URL that {{site.ai_gateway}} returns to the agent, valid for 10 minutes. When using Credential Manager, the user opens the URL that the administrator shares, signs in with their work account, and clicks **Connect**. If [enrollment protection](#enrollment-protection) is on, only the user who requested the enrollment link can complete enrollment.
+1. The user opens the enrollment URL that {{site.ai_gateway}} returns to the agent. The URL is valid for 10 minutes.
+   With Credential Manager, the user signs in at the Credential Manager URL and clicks **Connect** instead.
+   If [enrollment protection](#enrollment-protection) is on, only the user who requested the enrollment link can complete enrollment.
 1. The provider's consent screen lists the scopes the provider requests, such as `repo` on GitHub, and the user authorizes access.
 1. The provider redirects the user to the gateway's `/_vault/callback` endpoint with an authorization code.
    The `token-vault-callback-handler` policy serves this endpoint.
@@ -169,7 +171,7 @@ For providers that support dynamic client registration (DCR), such as `atlassian
 
 ### Enrollment protection
 
-Enrollment protection ensures only the user who requested the enrollment link completes the enrollment.
+Enrollment protection makes sure that only the user who requested the enrollment link can complete enrollment.
 Without enrollment protection, anyone who opens the link can complete enrollment.
 When enrollment protection is on, the user signs in through your IdP before the provider's consent screen opens. {{site.ai_gateway}} checks that the signed-in user is the one who requested the link, and rejects the enrollment otherwise.
 

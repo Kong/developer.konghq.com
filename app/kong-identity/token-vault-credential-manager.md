@@ -68,7 +68,7 @@ To set up Credential Manager, you need the following:
 
 ### Register the redirect URL
 
-In your IdP's application settings, register `<PROXY_URL>/vuc/<AUTH_STRATEGY_NAME>/login` as a redirect URL.
+In your IdP's application settings, register `<PROXY_URL>/vuc/<AUTH_STRATEGY_NAME>/login` as a redirect URL. The UI displays a pre-filled URL in your gateway > **Token Vault** tab > **Credentials manager** > **URL**.
 Replace `<PROXY_URL>` with the proxy URL your users can reach and `<AUTH_STRATEGY_NAME>` with the OIDC strategy's `name`.
 
 For example, if your strategy is named `credential-manager-oidc`, register `https://gateway.example.com/vuc/credential-manager-oidc/login`.
@@ -206,7 +206,7 @@ Run the same `kongctl diff` command again to verify that there are no pending ch
 1. From the **Auth strategy** dropdown menu, select your OIDC strategy.
    To create a strategy here instead, select **Create a new auth strategy** and enter your IdP's **Issuer URL**, **Client ID**, and **Client secret**.
 1. Click **Set up**.
-1. In **Credentials manager**, verify that **Status** is **Enabled**.
+1. In **Credentials manager**, verify that **Status** is **Enabled**. Refresh the page if you don't see it.
 1. Copy the **URL**.
 1. Replace `<PROXY_URL>` with your proxy URL.
 
