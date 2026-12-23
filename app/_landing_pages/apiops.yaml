@@ -1,0 +1,327 @@
+metadata:
+  title: APIOps
+  content_type: landing_page
+  description: Automate your API lifecycle, from designing the spec to running it in production.
+  products:
+    - gateway
+    - insomnia
+    - dev-portal
+  tools:
+    - deck
+    - inso-cli
+    - kongctl
+    - terraform
+    - operator
+  works_on:
+    - on-prem
+    - konnect
+  tags:
+    - apiops
+    - ci/cd
+
+rows:
+  - header:
+      type: h1
+      text: "APIOps"
+      sub_text: Automate your API lifecycle, from designing the spec to running it in production
+
+  - header:
+      type: h2
+      text: What is APIOps?
+    columns:
+      - blocks:
+        - type: text
+          config: |
+            APIOps applies GitOps practices to APIs. You store your OpenAPI spec and your {{site.base_gateway}} configuration in Git,
+            review every change in a pull request, and let a CI/CD pipeline test and deploy it.
+            The OpenAPI spec is the source of truth for every stage: it powers linting, tests, the {{site.base_gateway}} configuration,
+            the API docs in {{site.dev_portal}}, and request validation at runtime.
+
+            Kong provides tools for each stage of the lifecycle. To see what each one does and when to use it, see [Choose your tools](#choose-your-tools).
+
+  - header:
+      type: h2
+      text: The APIOps lifecycle
+      description: Click a step in the diagram to go to its section.
+    columns:
+      - blocks:
+        - type: mermaid
+          config:
+            diagram: |
+              flowchart LR
+                  B["`fa:fa-github-actions **1. CI/CD**
+                  Lint, test, and validate
+                  on each pull request`"]
+                  C["`fa:fa-konglogo-gradient-secondary **2. Deploy**
+                  Back up, diff, and sync
+                  with decK`"]
+                  D["`fa:fa-rocket-green **3. Publish**
+                  Publish the API and spec
+                  to Dev Portal`"]
+                  E["`fa:fa-security-red **4. Enforce**
+                  OAS Validation checks
+                  requests against the spec`"]
+                  B -- merge --> C
+                  C --> D
+                  C -. at runtime .-> E
+                  classDef step font-size:14px
+                  class B,C,D,E step
+                  click B "#1-ci-cd"
+                  click C "#2-deploy"
+                  click D "#3-publish"
+                  click E "#4-enforce"
+
+  - header:
+      type: h2
+      text: Choose your tools
+      description: |
+        Each Kong tool for APIOps covers one or more stages, and a typical pipeline uses several of them together.
+    columns:
+      - blocks:
+        - type: table
+          config:
+            columns:
+              - title: Tool
+                key: tool
+              - title: Stages
+                key: stages
+              - title: Use it to
+                key: use
+              - title: Choose it when
+                key: when
+            rows:
+              - tool: "[decK](/deck/)"
+                stages: CI/CD, deploy, enforce
+                use: Convert the spec to {{site.base_gateway}} configuration, add platform plugins and environment values, lint and validate the result, then diff and sync it.
+                when: Your pipeline deploys {{site.base_gateway}} configuration, to a {{site.konnect_short_name}} control plane or to self-managed {{site.base_gateway}} in traditional or hybrid mode.
+              - tool: "[kongctl](/kongctl/)"
+                stages: CI/CD, deploy, publish
+                use: Manage {{site.konnect_short_name}} resources declaratively, such as APIs, API versions, {{site.dev_portal}}s, and publications. It can also [run decK](/kongctl/kongctl-and-deck/) for each control plane.
+                when: You use {{site.konnect_short_name}} and want your API catalog and {{site.dev_portal}} in Git, or one plan that deploys both platform and Gateway changes.
+              - tool: "[Terraform](/terraform/)"
+                stages: Deploy, publish
+                use: Manage {{site.konnect_short_name}} or {{site.base_gateway}} configuration with the Kong Terraform providers.
+                when: Your organization already reviews and approves infrastructure changes as Terraform plans, and your teams are used to writing Terraform configuration.
+              - tool: "[{{site.operator_product_name}}](/operator/)"
+                stages: Deploy
+                use: Configure {{site.base_gateway}} with Kubernetes resources, on its own or connected to {{site.konnect_short_name}}.
+                when: Your gateways run on Kubernetes and you already deliver Kubernetes resources from Git.
+              - tool: "[{{site.insomnia}}](/insomnia/)"
+                stages: Design
+                use: "[Create the spec](/insomnia/api-specs/), lint it as you go against [custom linting rules](/how-to/add-custom-linting-rules/), and add request tests. [Git Sync](/how-to/synchronize-with-git/) stores all three in your repository."
+                when: You want designers to see rule violations before they open a pull request, or you want request tests next to the spec.
+              - tool: "[Inso CLI](/inso-cli/)"
+                stages: CI/CD
+                use: "Run {{site.insomnia}} linting, including [custom linting rules](/how-to/add-custom-linting-rules/), and request collections in CI, and write the test results as JSON."
+                when: Your tests are in {{site.insomnia}} collections and you want CI to run them on every change.
+
+  - header:
+      type: h2
+      text: "1. CI/CD"
+      description: |
+        On each pull request, generate the {{site.base_gateway}} configuration from the spec and check it automatically.
+        Make these checks required so that a failing change can't merge.
+    column_count: 3
+    columns:
+      - blocks:
+        - type: card
+          config:
+            title: Generate and check {{site.base_gateway}} configuration
+            description: |
+              Convert the spec to {{site.base_gateway}} configuration with `deck file openapi2kong`, then lint it against a ruleset and validate it.
+              You don't need a live {{site.base_gateway}} instance for this.
+            icon: /assets/icons/gateway.svg
+            ctas:
+              - text: Run decK in CI
+                url: /deck/apiops/continuous-integration/
+              - text: Convert your spec
+                url: /deck/file/openapi2kong/
+              - text: Lint decK files
+                url: /deck/file/lint/
+              - text: Validate decK files
+                url: /deck/file/validate/
+      - blocks:
+        - type: card
+          config:
+            title: Preview {{site.konnect_short_name}} changes with kongctl
+            description: |
+              If you manage {{site.konnect_short_name}} resources with kongctl, lint your kongctl configuration, then post a diff against live {{site.konnect_short_name}} state on the pull request with `kongctl diff`.
+            icon: /assets/icons/monitor.svg
+            ctas:
+              - text: Lint kongctl files
+                url: /kongctl/lint/
+              - text: Preview with kongctl
+                url: /kongctl/diff/
+      - blocks:
+        - type: card
+          config:
+            title: "{{site.insomnia}} tools"
+            description: |
+              If you design the spec in {{site.insomnia}}, lint it in CI against the same ruleset with Inso CLI, and run your {{site.insomnia}} request collections with `inso run collection`.
+              Run them against a staging gateway or a mock server, and write the results as JSON.
+            icon: /assets/icons/insomnia/insomnia.svg
+            ctas:
+              - text: Run Inso CLI in CI
+                url: /inso-cli/continuous-integration/
+              - text: Use a custom ruleset
+                url: /how-to/add-custom-linting-rules/
+              - text: Mock servers
+                url: /insomnia/mock-servers/
+
+  - header:
+      type: h2
+      text: "2. Deploy"
+      description: |
+        After the pull request merges, back up the current state of {{site.base_gateway}}, preview the changes, then apply the configuration with decK.
+    column_count: 3
+    columns:
+      - blocks:
+        - type: card
+          config:
+            title: Back up your configuration
+            description: Save the current configuration with `deck gateway dump` so that you can roll back if needed.
+            icon: /assets/icons/database.svg
+            cta:
+              text: Back up with decK
+              url: /deck/gateway/dump/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Preview the changes
+            description: List what a sync will create, update, and delete with `deck gateway diff`.
+            icon: /assets/icons/monitor.svg
+            cta:
+              text: Preview with decK
+              url: /deck/gateway/diff/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Apply the configuration
+            description: Sync the file to {{site.base_gateway}} or a {{site.konnect_short_name}} control plane with `deck gateway sync`. Use [select tags](/deck/gateway/tags/) to avoid deleting other teams' entities.
+            icon: /assets/icons/rocket.svg
+            cta:
+              text: Sync with decK
+              url: /deck/gateway/sync/
+              align: end
+  - columns:
+      - blocks:
+        - type: text
+          config: |
+            For a complete decK pipeline, including how a platform team merges shared plugins into each API team's configuration, see [APIOps with decK](/deck/apiops/).
+
+            If you manage {{site.base_gateway}} with Terraform or {{site.operator_product_name}}, see [Terraform](/terraform/) or [{{site.operator_product_name}}](/operator/).
+
+  - header:
+      type: h2
+      text: "3. Publish"
+      description: |
+        Publish the API and its spec to {{site.dev_portal}} so that developers can find it, read the docs, and request access.
+        {{site.dev_portal}} is only available in {{site.konnect_short_name}}.
+    column_count: 3
+    columns:
+      - blocks:
+        - type: card
+          config:
+            title: API catalog
+            description: Publishing an API makes it available to one or more {{site.dev_portal}}s.
+            icon: /assets/icons/dev-portal.svg
+            cta:
+              text: Publish your API
+              url: /catalog/apis/#publish-your-api-to-dev-portal
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: APIOps with kongctl
+            description: Declare your {{site.dev_portal}} and API in Git, and publish changes from GitHub Actions on each merge.
+            icon: /assets/icons/cog.svg
+            cta:
+              text: Publish from CI/CD
+              url: /kongctl/ci-cd/github-actions/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Automate your API catalog
+            description: Create an API, upload its spec, and publish it to {{site.dev_portal}} with the {{site.konnect_short_name}} API.
+            icon: /assets/icons/document-list.svg
+            cta:
+              text: Use the {{site.konnect_short_name}} API
+              url: /how-to/automate-api-catalog/
+              align: end
+  - columns:
+      - blocks:
+        - type: text
+          config: |
+            If you manage {{site.konnect_short_name}} with Terraform, see [Automate your API catalog with Terraform](/how-to/automate-api-catalog-with-terraform/).
+
+  - header:
+      type: h2
+      text: "4. Enforce"
+      description: |
+        Validate requests against the same spec at runtime, so that {{site.base_gateway}} rejects requests that don't match the contract before they reach your upstream service.
+        You add the OAS Validation plugin to your decK configuration during CI/CD, and it starts validating requests when you deploy.
+    column_count: 3
+    columns:
+      - blocks:
+        - type: plugin
+          config:
+            slug: oas-validation
+      - blocks:
+        - type: card
+          config:
+            title: Manage plugins with decK
+            description: Add the OAS Validation plugin to your generated configuration with `deck file add-plugins`.
+            icon: /assets/icons/plug.svg
+            cta:
+              text: Add plugins with decK
+              url: /deck/file/manipulation/plugins/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Plugins in the OpenAPI spec
+            description: Add enforcement plugins to the spec with `x-kong-plugin` annotations, and decK generates them with the configuration.
+            icon: /assets/icons/code.svg
+            cta:
+              text: Annotate your spec
+              url: /deck/file/openapi2kong/
+              align: end
+
+  - header:
+      type: h2
+      text: "Examples"
+    column_count: 3
+    columns:
+      - blocks:
+        - type: card
+          config:
+            title: KongAir demo app
+            description: A fictional airline in a monorepo where API teams and a central platform team run APIOps pipelines in GitHub Actions.
+            icon: /assets/icons/world.svg
+            cta:
+              text: View on GitHub
+              url: https://github.com/Kong/KongAir
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: APIOps with decK
+            description: Follow a complete decK pipeline, from converting the OpenAPI spec to syncing the configuration to {{site.base_gateway}}.
+            icon: /assets/icons/deployment.svg
+            cta:
+              text: See the pipeline
+              url: /deck/apiops/
+              align: end
+      - blocks:
+        - type: card
+          config:
+            title: Federated configuration with decK
+            description: Let each API team manage its own Gateway Services and Routes while a platform team manages shared plugins.
+            icon: /assets/icons/team.svg
+            cta:
+              text: Federate your configuration
+              url: /deck/apiops/federated-configuration/
+              align: end

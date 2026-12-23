@@ -595,6 +595,31 @@ const resp = await new Promise((resolve, reject) => {
 });
 ```
 
+## Write scripts with an AI coding agent
+
+{% new_in 13.5 %} If your project uses [Git Sync](/insomnia/storage/#git-sync), you can ask an AI coding agent to write pre-request and after-response scripts for you. The `insomnia-scripts` plugin adds a skill to Claude Code or Codex that finds the request or folder in your project's YAML files and edits its scripts. For example, you can ask the agent to add an after-response test to a request, or to set an auth token variable in a pre-request script.
+
+The skill edits the files in your working tree. It doesn't commit or push the changes, so you can review them before you commit.
+
+To install the plugin, run the commands for your agent:
+
+{% navtabs "agent" %}
+{% navtab "Claude Code" %}
+```sh
+claude plugin marketplace add Kong/insomnia
+claude plugin install insomnia-scripts@insomnia-ai-plugins
+```
+{% endnavtab %}
+{% navtab "Codex" %}
+```sh
+codex plugin marketplace add Kong/insomnia
+codex plugin add insomnia-scripts@insomnia-ai-plugins
+```
+{% endnavtab %}
+{% endnavtabs %}
+
+To run the scripts that the agent writes in a CI/CD pipeline, use [Inso CLI](/inso-cli/continuous-integration/).
+
 ## Migrating scripts from Postman
 
 Scripts exported from both Postman v2.0 and Postman v2.1 should also work when imported into Insomnia.
