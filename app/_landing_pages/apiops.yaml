@@ -199,7 +199,7 @@ rows:
         - type: card
           config:
             title: Apply the configuration
-            description: Sync the file to {{site.base_gateway}} or a {{site.konnect_short_name}} control plane with `deck gateway sync`. Use tags to avoid deleting other teams' entities.
+            description: Sync the file to {{site.base_gateway}} or a {{site.konnect_short_name}} control plane with `deck gateway sync`. Use [select tags](/deck/gateway/tags/) to avoid deleting other teams' entities.
             icon: /assets/icons/rocket.svg
             cta:
               text: Sync with decK
@@ -210,6 +210,8 @@ rows:
         - type: text
           config: |
             For a complete decK pipeline, including how a platform team merges shared plugins into each API team's configuration, see [APIOps with decK](/deck/apiops/).
+
+            If you manage {{site.base_gateway}} with Terraform or {{site.operator_product_name}}, see [Terraform](/terraform/) or [{{site.operator_product_name}}](/operator/).
 
   - header:
       type: h2
