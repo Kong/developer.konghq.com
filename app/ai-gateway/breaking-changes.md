@@ -42,6 +42,24 @@ affect your current installation.
 
 Review the [changelog](/ai-gateway/changelog/#2-4-0) for all the changes in this release.
 
+### 2.4.2
+
+Breaking changes in the 2.4.2 release.
+
+#### AI Rate Limiting Advanced keeps usage by policy position
+
+Each [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) policy
+ keeps its usage by its place in the `config.policies` list. Known issues are the following:
+
+* If you add a policy in the middle of the list, remove one, or change their order, the policies that move can pick up another policy's usage or start again at 0.
+To avoid this, add new policies at the end of the list.
+* Limits in the same policy that use the same window share one count.
+For example, if a policy has a `total_tokens` limit and a `cost` limit with the same window, every token also counts toward the cost limit, so users can get `429` responses too early.
+Give each limit its own window, or put it in a separate policy.
+
+Before you change your policies, wait until all data plane nodes run 2.4.2 and have handled at least one request that matches a policy.
+If you change them earlier, consumers can lose the usage they had in 2.4.0 or 2.4.1.
+
 ### 2.4.0
 
 Breaking changes in the 2.4.0 release.
@@ -90,11 +108,13 @@ For more information, see [Model cost management](/ai-gateway/model-cost-managem
 **AI Rate Limiting Advanced: Redis-backed calendar windows reset after upgrading to 2.4.0.**
 After upgrading from 2.3.2 to 2.4.0, some [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) policies that track a calendar-based window (for example, a monthly budget that resets on a fixed day) in Redis report 0% consumption, even though the window isn't due to reset.
 If you use a calendar-based window with Redis, record each consumer's budget consumption before you upgrade to 2.4.0, so you can restore it if the counter resets.
-The workaround is to upgrade to 2.4.1, which adds the usage of the legacy counters to the new counters when you upgrade.
+To fix this, upgrade to 2.4.2, which keeps the usage from earlier versions when you upgrade.
 
-**AI Rate Limiting Advanced: editing a policy's `match.values` resets usage counters.**
-In 2.4.0 and 2.4.1, when you edit the `config.policies.match.values` list of an [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) policy (for example, to add a consumer), the usage counter of every consumer already in the list resets to zero or returns to an old, out-of-date count.
-A consumer that the policy was blocking with `429` responses can send requests until it reaches the limit again.
+**AI Rate Limiting Advanced: changing a policy's `match` conditions resets usage.**
+In 2.4.0 and 2.4.1, when you change the `config.policies.match` conditions of an [AI Rate Limiting Advanced](/ai-gateway/policies/ai-rate-limiting-advanced/) policy (for example, to add a consumer to `values`), the usage of every consumer the policy already tracks goes back to 0 or to an old count.
+A consumer that the policy was blocking with `429` responses can send requests again until it reaches the limit.
+To fix this, upgrade to 2.4.2.
+2.4.2 also brings back two older issues, described in [AI Rate Limiting Advanced keeps usage by policy position again](#ai-rate-limiting-advanced-keeps-usage-by-policy-position-again).
 
 ### Deprecations in 2.4.0
 

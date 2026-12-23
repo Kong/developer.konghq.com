@@ -143,7 +143,16 @@ This policy grants the `premium` AI Consumer Group 2,000,000 tokens per calendar
 ### Known issues
 
 * When defining a policy matching a model and/or a provider, you must set the [`config.policies.match.partition_by`](./reference/#schema--config-policies-match-partition-by) field to `true`, otherwise the policy is not enforced.
-* In 2.4.0 and 2.4.1, editing a policy's [`config.policies.match.values`](./reference/#schema--config-policies-match-values) list resets the usage counter of every consumer already in the list, or returns it to an old, out-of-date count. For more information, see [Known issues in 2.4.0](/ai-gateway/breaking-changes/#known-issues-in-2-4-0).
+* In 2.4.0 and 2.4.1, changing a policy's [`config.policies.match`](./reference/#schema--config-policies-match) conditions, for example adding a consumer to `values`, resets the usage of every consumer the policy already tracks.
+  Upgrade to 2.4.2 to fix this.
+* In 2.4.2 and in versions before 2.4.0, if you add a policy in the middle of the config.policies list, remove one, or change their order, the policies that change position can enforce their limits against another policy's usage.
+▎   Some users can get 429 responses before they reach their limit, and others can go over it.
+▎   To avoid this, add new policies at the end of the list.
+* In 2.4.2 and in versions before 2.4.0, limits in the same policy that use the same window share one count.
+  For example, if a policy has a `total_tokens` limit and a `cost` limit with the same window, every token also counts toward the cost limit, so users can get `429` responses too early.
+  Give each limit its own window, or put it in a separate policy.
+
+For more information, see [2.4.x breaking changes](/ai-gateway/breaking-changes/#2-4-x-breaking-changes).
 
 
 ## Headers sent to the client
