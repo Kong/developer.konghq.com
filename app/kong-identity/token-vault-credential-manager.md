@@ -222,3 +222,61 @@ For example, users sign in at `https://gateway.example.com/vuc/credential-manage
 1. Click the sign-in button.
 1. Verify that **Credential Providers** lists your enabled providers.
 1. Share the URL and the [guide to managing provider connections](/how-to/manage-token-vault-connections/) with your users.
+
+## Turn off credentials manager
+
+Turn off credentials manager to take the self-service page offline.
+Users can still enroll when an agent asks them to, and credentials they already connected keep working.
+
+{% navtabs "disable-credential-manager" %}
+{% navtab "Konnect API" %}
+
+Update the strategy the same way you did in [Enable credentials manager](#enable-credentials-manager), but set `token_vault.enable_credential_manager` to `false` in `auth-strategy.json`:
+
+```json
+"token_vault": {
+  "enable_credential_manager": false
+}
+```
+
+<!--vale off-->
+{% konnect_api_request %}
+url: /v1/ai-gateways/$AI_GATEWAY_ID/auth-strategies/$AUTH_STRATEGY_NAME
+method: PUT
+status_code: 200
+body_cmd: '@auth-strategy.json'
+{% endkonnect_api_request %}
+<!--vale on-->
+
+{% endnavtab %}
+{% navtab "kongctl" %}
+
+In your declarative configuration, set `token_vault.enable_credential_manager` to `false` on the strategy:
+
+```yaml
+    token_vault:
+      enable_credential_manager: false
+```
+
+Preview and apply the change:
+
+```bash
+kongctl diff --mode apply -f gateway.yaml
+kongctl apply -f gateway.yaml
+```
+
+{% endnavtab %}
+{% navtab "Konnect UI" %}
+
+1. In the {{site.konnect_short_name}} sidebar, click **AI**.
+1. In the AI sidebar, click [**Gateways**](https://cloud.konghq.com/ai-manager/v2/gateways).
+1. Select your {{site.ai_gateway}}.
+1. Click the **Token vault** tab.
+1. In **Credentials manager**, open the **Actions** menu and click **Disable**.
+
+{% endnavtab %}
+{% endnavtabs %}
+
+Users can no longer use the credentials manager page.
+[Enrollment protection](/identity/token-vault/credentials/#enrollment-protection) stays on, because the strategy still has `token_vault`.
+To also turn off enrollment protection, remove `token_vault` from the strategy.
