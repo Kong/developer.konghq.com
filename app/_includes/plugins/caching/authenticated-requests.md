@@ -39,7 +39,7 @@ rows:
     disabled: |
       The plugin caches the response for this client only.
     enabled: |
-      The plugin caches the response for this client only. If the plugin identified the client by a credential or a token, and the response is shareable between all clients, the plugin also caches it for all clients.
+      The plugin caches the response for this client only. If the response is shareable between all clients, the plugin also caches it for all clients.
   - request: |
       An authentication plugin removed the header, and the plugin can't identify the client.
     disabled: |
