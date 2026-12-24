@@ -17,7 +17,7 @@ At Kong’s discretion a specific minor version can be marked as a LTS version. 
 LTS versions of {{site.operator_product_name}} are supported for 3 years after release. Standard versions are supported for 1 year after release.
 
 {:.info}
-> {{site.operator_product_name}} is a recently released product and does not currently provide an LTS version.
+> {{site.operator_product_name}} does not provide LTS releases.
 
 {% support_policy operator %}
 
@@ -71,6 +71,13 @@ To list the rapid releases available in the chart repository:
 ```bash
 helm search repo kong/kong-operator --devel --versions
 ```
+
+{:.warning}
+> Before upgrading to `2.5.0-rapid.1.0` (chart `1.6.0-rapid.1.0`), update your manifests.
+> The {{site.ai_gateway}} Redis cloud authentication secrets and the Konnect Portal OIDC `clientSecret` now take objects instead of strings.
+> `AIGatewayModel` targets are limited to 64, and `AIGatewayAuthStrategy` no longer accepts `anonymous`.
+> If two stream listeners on the same `Gateway` map to the same Kong port, move one listener to a different port, or it stops receiving traffic.
+> See the [breaking changes for `2.5.0-rapid.1.0`](https://github.com/Kong/kong-operator/blob/v2.5.0-rapid.1.0/CHANGELOG.md#breaking-changes) for the exact requirements.
 
 To install a rapid release, or to move an existing installation onto a newer one, set the chart version explicitly. `--reuse-values` keeps the values you installed with:
 

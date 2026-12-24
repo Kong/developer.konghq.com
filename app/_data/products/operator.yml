@@ -4,10 +4,11 @@ icon: /_assets/icons/products/operator.svg
 # Rapid release channel. AI Gateway features ship here first. Kept out of
 # `releases` on purpose: rapid versions are pre-releases and must not become
 # `latest`, show in the version switcher, or feed `operator_latest`.
-# Bump both values with every rapid release.
+# Bump both values with every rapid release, and update or remove the
+# version-specific upgrade warning in app/operator/support-policy.md.
 rapid:
-  chart: "1.5.0-rapid.3.1"
-  app: "2.4.0-rapid.3.1"
+  chart: "1.6.0-rapid.1.0"
+  app: "2.5.0-rapid.1.0"
 
 releases:
   - release: "2.4"
