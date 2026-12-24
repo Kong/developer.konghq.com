@@ -73,7 +73,15 @@ key = md5(UUID | headers | body)
 ```
 {:.no-copy-code}
 
+`UUID` is the identity of the client combined with the UUID of the API. If the request has no identity, it is the UUID of the API.
+See [Authenticated requests](#authenticated-requests) for how the plugin identifies a client.
+
 `headers` contains the headers defined in [`config.vary_headers`](/plugins/graphql-proxy-cache-advanced/reference/#schema--config-vary-headers), which defaults to `none`.
+If the request has more headers than {{site.base_gateway}} parses (100 by default) and `config.vary_headers` is set, the plugin doesn't use the cache for the request, because a header of `config.vary_headers` can be missing from the key. `X-Cache-Status` is `Bypass`.
+
+### Authenticated requests
+
+{% include_cached /plugins/caching/authenticated-requests.md name=page.name slug=page.slug %}
 
 ### Cache status
 
