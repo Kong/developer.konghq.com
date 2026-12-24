@@ -3,3 +3,6 @@
 * **Workspace analytics**: {{site.konnect_short_name}} doesn't report analytics per Workspace. Analytics for a control plane include traffic from every Workspace in it.
 * **Route collisions**: Collision detection always uses an exact match on path, method, host, and SNI. The configurable "smart" collision strategies available for {{site.base_gateway}} aren't available for Workspaces.
 * **Shared entities**: A plugin or Consumer configured in one Workspace applies only to that Workspace. {{site.konnect_short_name}} doesn't support sharing a plugin or Consumer configuration across Workspaces.
+* **{{site.dev_portal}} application registration**: [Linking an API to a Gateway](/catalog/apis/#allow-developers-to-consume-your-api) is only supported in the `default` Workspace:
+  * When you link an API to a Gateway Service, the {{site.konnect_short_name}} Application Auth (KAA) plugin is applied to that Service. The Gateway Service and its Routes must be in the `default` Workspace.
+  * When you link an API to a control plane, the [Access Control Enforcement (ACE) plugin](/plugins/ace/) must be configured globally in the `default` Workspace. ACE only enforces access control on Routes in the `default` Workspace.

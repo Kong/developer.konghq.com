@@ -42,4 +42,9 @@ rows:
 <!--vale on-->
 
 {:.danger}
-> **Do not** configure the KAA and ACE plugins on the same control plane because their overlapping interactions can be unpredictable. 
+> **Do not** configure the KAA and ACE plugins on the same control plane because their overlapping interactions can be unpredictable.
+
+{:.warning}
+> Application registration is only supported in the `default` [Workspace](/gateway/entities/workspace/):
+> * **KAA**: When you link an API to a Gateway Service, the Service and its Routes must be in the `default` Workspace.
+> * **ACE**: When you link an API to a control plane, the ACE plugin must be configured globally in the `default` Workspace, and only Routes in the `default` Workspace are covered. 
