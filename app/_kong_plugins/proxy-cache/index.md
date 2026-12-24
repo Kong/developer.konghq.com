@@ -73,7 +73,7 @@ In [Traditional mode](/gateway/traditional-mode/), cache entities can also be [f
 
 {% include_cached /plugins/caching/cache-by-principal.md name=page.name %}
 
-### Authenticated requests
+### Authenticated requests {% new_in 3.17 %}
 
 {% include_cached /plugins/caching/authenticated-requests.md name=page.name slug=page.slug %}
 
