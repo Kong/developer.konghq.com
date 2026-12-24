@@ -6,7 +6,7 @@ previous_major_url_segment: v<major>
 releases:
   - release: "2.4"
     latest: true
-    version: "2.4.1"
+    version: "2.4.2"
     name: "v1"
     eol: 2027-01-17
     sunset_eol: 2027-02-17
@@ -74,6 +74,7 @@ releases:
   - release: "1.0"
 
 release_dates:
+  '2.4.2': 2026/12/24
   '2.2.4': 2026/12/21
   '2.4.1': 2026/12/18
   '2.4.0': 2026/12/17

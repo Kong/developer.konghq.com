@@ -4882,5 +4882,14 @@
         "scope": "Core"
       }
     ]
+  },
+  "2.4.2": {
+    "kong-aigw": [
+      {
+        "message": "**ai-rate-limiting-advanced**: Fixed an issue where a change to the `match` conditions of a policy, such as a new consumer in `values`, reset its usage. The counter keys are compatible with the versions before 2.4.0 again. Limits of one policy with the same window share one counter again, so do not mix a `cost` limit and a token limit in one window of a policy. With the `redis` and `cluster` strategies and a `sync_rate` of 0 or more, the usage from older versions stays after an upgrade.",
+        "type": "bugfix",
+        "scope": "Plugin"
+      }
+    ]
   }
 }
