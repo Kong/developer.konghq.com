@@ -6,7 +6,7 @@ The {{include.name}} plugin uses the identity of the client as a part of the [ca
 The plugin identifies the client of an authenticated request in the following order of precedence:
 
 1. The authenticated [Consumer](/gateway/entities/consumer/). The anonymous Consumer doesn't identify a client, because all the clients that don't authenticate share it. The plugin recognizes the anonymous Consumer from the `X-Anonymous-Consumer` header that the authentication plugins set.
-1. The credential that the authentication plugin recorded: its `id`, or its `username` if it has no `id`.
+1. The credential that the authentication plugin recorded: its `id`, or its `username` if it doesn't have an `id`.
 1. The token that the authentication plugin verified. The token can come from any part of the request, for example a header, the query string, or a cookie.
 
 {% if include.slug != "graphql-proxy-cache-advanced" %}
