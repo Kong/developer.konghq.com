@@ -84,6 +84,7 @@ backports
 backreference
 backreferences
 baseten
+Bigeye
 Bingbot
 CNSA
 HelloRetryRequest
@@ -505,6 +506,7 @@ KWallet
 Lakera
 langchain
 lapis
+Lasso
 lastTimestamp
 lessThan
 lessThanOrEquals
