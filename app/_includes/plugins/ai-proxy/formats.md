@@ -154,6 +154,37 @@ rows:
 {:.info}
 > Provider-specific parameters can be passed using the `extra_body` field in your request. See the [sample OpenAPI specification](https://github.com/kong/kong/blob/master/spec/fixtures/ai-proxy/oas.yaml) for detailed format examples.
 
+### Amazon Bedrock Runtime parameters
+
+For an Amazon Bedrock Runtime target with `config.llm_format` set to `openai` and `config.model.provider` set to `bedrock`, a request can include a top-level `bedrock` object.
+{{site.ai_gateway}} sends the `bedrock.additionalModelRequestFields` object to Bedrock Converse unchanged.
+The value must be a JSON object. Each field in the object must be valid for the target model in Converse `additionalModelRequestFields`.
+
+For example:
+
+```json
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "What is 1 + 1?"
+    }
+  ],
+  "bedrock": {
+    "additionalModelRequestFields": {
+      "reasoning": {
+        "effort": "none",
+        "summary": "detailed"
+      }
+    }
+  }
+}
+```
+
+If the request also sets the top-level `reasoning_effort` field, {{site.ai_gateway}} maps it to the target model family.
+{{site.ai_gateway}} does not overwrite a `reasoning` or `reasoning_effort` field that the client sends in `additionalModelRequestFields`.
+This passthrough applies only to the Bedrock Runtime endpoint. It does not apply to `endpoint_type = "mantle"` or to `llm_format = "bedrock"` requests.
+
 ## Supported native LLM formats {% new_in 3.10 %}
 
 If you use a [provider’s](/ai-gateway/ai-providers/) native SDK, {{site.ai_gateway}} {% new_in 3.10 %} can proxy the request and return the upstream response without payload format conversion. Set `config.llm_format` to a value other than `openai` to preserve the provider’s native request and response formats.
