@@ -8,6 +8,7 @@ metadata:
     - data-plane-nodes
   products:
     - gateway
+    - ai-gateway
   works_on:
     - konnect
   breadcrumbs:
@@ -26,12 +27,12 @@ rows:
               blocks:
                 - type: text
                   text: |
-                    Serverless Gateways are lightweight API gateways. Their control plane is hosted by {{site.konnect_short_name}} and data plane nodes are automatically provisioned. Serverless Gateways are ideal for lightweight production workloads, as well as development and testing.
+                    Serverless Gateways are lightweight API and AI gateways. Their control plane is hosted by {{site.konnect_short_name}} and data plane nodes are automatically provisioned. Serverless Gateways are ideal for lightweight production workloads, as well as development and testing.
 
                     Serverless Gateways offer the following benefits:
                     * {{site.konnect_short_name}} manages provisioning and placement.
                     * Can be deployed in under 30 seconds.
-                    * Access to {{site.base_gateway}} plugins.
+                    * Access to {{site.base_gateway}} plugins and {{site.ai_gateway}} policies.
       - blocks:
           - type: mermaid
             config:
