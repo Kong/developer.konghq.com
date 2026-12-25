@@ -3770,7 +3770,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CA-Certificate'
+                properties:
+                  data:
+                    items:
+                      $ref: '#/components/schemas/CA-Certificate'
+                    type: array
+                  offset:
+                    $ref: '#/components/schemas/pagination-offset-response'
               examples: {}
             text/plain:
               schema:
@@ -5235,7 +5241,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Service'
+                properties:
+                  data:
+                    items:
+                      $ref: '#/components/schemas/Service'
+                    type: array
+                  offset:
+                    $ref: '#/components/schemas/pagination-offset-response'
             application/xml:
               schema:
                 type: object
@@ -7531,7 +7543,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Filter-chains'
+                properties:
+                  data:
+                    items:
+                      $ref: '#/components/schemas/Filter-chains'
+                    type: array
+                  offset:
+                    $ref: '#/components/schemas/pagination-offset-response'
         '401':
           $ref: '#/components/responses/HTTP401Error'
       tags:
