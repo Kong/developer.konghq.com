@@ -271,4 +271,31 @@ RSpec.describe 'syntax_highlighting.html' do
       expect(highlighter).to have_received(:highlight).with(anything, 'yaml', anything)
     end
   end
+
+  context 'with a mermaid fence' do
+    let(:html) do
+      render(<<~MD)
+        ```mermaid
+        flowchart LR
+          A[Client] --> B[Gateway]
+        ```
+      MD
+    end
+
+    it 'hands the diagram source to the browser to mount' do
+      expect(html).to have_css('pre.mermaid')
+      expect(html.find('pre.mermaid').text).to include('flowchart LR')
+      expect(html.find('pre.mermaid').text).to include('A[Client] --> B[Gateway]')
+    end
+
+    it 'escapes angle brackets in the source' do
+      expect(html).to have_css('pre.mermaid')
+      expect(html.find('pre.mermaid').text).to include('A[Client] --> B[Gateway]')
+    end
+
+    it 'does not highlight the source' do
+      html
+      expect(highlighter).not_to have_received(:highlight)
+    end
+  end
 end

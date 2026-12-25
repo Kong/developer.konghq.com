@@ -48,7 +48,7 @@ min_version:
 The Record Transcode Consume policy converts an already schema-validated record value into a different serialization format before {{site.event_gateway_short}} returns it to the consumer.
 It runs on a record that was parsed by a [Schema Validation Consume policy](/event-gateway/policies/schema-validation-consume/), so you must nest it under that policy.
 
-This policy supports converting between JSON and Avro.
+This policy supports converting between JSON, Avro, and Protobuf.
 
 Use this policy to change the format of a record only for the client that reads it.
 The record in the backend cluster doesn't change, so systems that are permitted to see the original format keep their access to it.
@@ -110,8 +110,7 @@ sequenceDiagram
 
 ## Configuring the target schema
 
-Set `output_format` to `json` or `avro`. 
-Converting to Avro requires `schema_source`, because Avro needs a schema to serialize the record value. 
+Set `output_format` to `json`, `avro`, or `protobuf`. Converting to Avro or Protobuf requires `schema_source`, because both formats need a schema to serialize the record value.
 Converting to JSON can optionally use `schema_source` to validate the converted value.
 
 `schema_source` accepts one of the following types:
@@ -158,6 +157,8 @@ rows:
 {% endtable %}
 <!--vale on-->
 
+{% include knep/transcode-avro-protobuf.md %}
+
 ## Failure modes
 
 The Record Transcode Consume policy supports the following failure modes:
@@ -182,6 +183,7 @@ rows:
 {% endtable %}
 
 Conversion fails when the record value can't be converted to `output_format`, or when the converted value doesn't satisfy the schema referenced by `schema_source`.
+The conversion also fails when the source and target schemas aren't compatible. See [Schema compatibility](/event-gateway/policies/record-transcode-produce/#schema-compatibility).
 
 Use `error` sparingly, because an error on a batch makes clients stop at the problematic offset, and an operator must intervene to skip it.
 
