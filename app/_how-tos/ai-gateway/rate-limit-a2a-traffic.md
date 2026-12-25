@@ -20,7 +20,7 @@ tags:
 
 tldr:
   q: "How do I rate limit A2A traffic in {{site.ai_gateway}}?"
-  a: "Create a Rate Limiting Advanced Policy and attach it to an AI Agent. Requests that exceed the limit are rejected with 429. By default rate limits apply per IP address. However, you can combine this with an authentication policy so that rate limits apply per consumer."
+  a: "Route the agent's LLM calls through an AI Model so the gateway holds the OpenAI key instead of the agent, then create a Rate Limiting Advanced Policy and attach it to an AI Agent. Requests that exceed the limit are rejected with 429. By default rate limits apply per IP address. However, you can combine this with an authentication policy so that rate limits apply per consumer."
 tools:
   - kongctl
 
@@ -34,15 +34,8 @@ related_resources:
 prereqs:
   inline:
     - title: OpenAI API key
-      content: |
-        1. [Create an OpenAI account](https://auth.openai.com/create-account).
-        2. [Get an API key](https://platform.openai.com/api-keys).
-        3. Export your key:
-           ```bash
-           export OPENAI_API_KEY='YOUR_OPENAI_API_KEY'
-           ```
-    - title: A2A agent
-      include_content: md/ai-gateway/v2/prereqs/a2a-agent
+      include_content: md/ai-gateway/v2/prereqs/openai-kongctl
+      icon_url: /assets/icons/openai.svg
 
 cleanup:
   inline:
@@ -69,6 +62,8 @@ faqs:
       AI Rate Limiting Advanced limits based on LLM token consumption (prompt and completion tokens). The AI Agent doesn't extract token counts from A2A responses, so an AI Rate Limiting Advanced Policy has no token data to act on. Use the standard Rate Limiting Advanced Policy for A2A traffic.
 
 ---
+
+{% include md/ai-gateway/v2/a2a-agent-gateway-llm.md %}
 
 ## Create an AI Agent and attach a rate limiting AI Policy
 

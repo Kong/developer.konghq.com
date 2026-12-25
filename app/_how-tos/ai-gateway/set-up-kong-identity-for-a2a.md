@@ -11,9 +11,16 @@ products:
 works_on:
   - konnect
 
+min_version:
+  ai-gateway: '2.0'
+
 series:
   id: a2a-identity-2-0
   position: 1
+
+entities:
+  - ai-model
+  - ai-model-provider
 
 tags:
   - ai
@@ -25,9 +32,17 @@ tldr:
   q: How do I set up {{site.identity}} to authenticate AI Agent A2A traffic?
   a: |
     Create a {{site.identity}} auth server, scope, claim, and client. The client issues bearer tokens that an `openid-connect` AI Auth Strategy can validate to authenticate requests to an AI Agent.
+    You also route the agent's LLM calls through an [AI Model](/ai-gateway/entities/ai-model/), so the gateway holds the OpenAI key instead of the agent.
 
 tools:
   - konnect-api
+  - kongctl
+
+prereqs:
+  inline:
+    - title: OpenAI API key
+      include_content: md/ai-gateway/v2/prereqs/openai-kongctl
+      icon_url: /assets/icons/openai.svg
 
 related_resources:
   - text: "{{site.identity}}"
@@ -45,6 +60,8 @@ faqs:
     a: |
       Yes. Create additional scopes and clients under the same auth server, or reference the same `issuer` from multiple `openid-connect` AI Auth Strategies. AI Models that use OIDC and have the same route match conditions must reference the same AI Auth Strategy. To use different `openid-connect` AI Auth Strategies on one base path, add a route rule, such as [`config.route.headers`](/ai-gateway/entities/ai-model/#schema-aigateway-model-config-route-headers). Plan scopes accordingly if you're authenticating multiple entity types with the same auth server.
 ---
+
+{% include md/ai-gateway/v2/a2a-agent-gateway-llm.md %}
 
 ## Create an auth server in {{site.identity}}
 
