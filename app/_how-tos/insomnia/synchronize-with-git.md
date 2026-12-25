@@ -118,8 +118,6 @@ related_resources:
 
 If your Git repository already contains Insomnia content, you will be prompted to import the content to your project. You can also create the Git Sync project now and add a repository later. 
 
-{:.info}
-> If the repository contains legacy Insomnia content prior to 11.0, Insomnia will convert this content to the new format introduced in newer versions.
 
 ## Commit and push the content to your repository
 
