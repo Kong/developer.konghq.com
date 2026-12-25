@@ -103,6 +103,8 @@ Once you've configured the key auth strategy, you must apply it to your [Dev Por
 
 {% include /konnect/key-expiration-note.md %}
 
+If you're migrating API keys from another system, you can allow admins to import existing keys into applications that use a key auth strategy. Key import is turned off by default. For more information, see [Import existing API keys into an application](/dev-portal/self-service/#import-existing-api-keys-into-an-application).
+
 ## Dev Portal OIDC authentication
 
 OpenID Connect (OIDC) is an open authentication protocol that lets users sign in to multiple sites using one set of credentials. Using the OIDC authentication strategy allows developers visiting your Dev Portal to authenticate using OIDC.
