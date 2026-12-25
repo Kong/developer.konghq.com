@@ -330,7 +330,7 @@ rows:
                 Understand how Kong addresses and patches vulnerabilities in {{site.mesh_product_name}} binaries, third-party dependencies, and Docker images.
               cta:
                 text: View the vulnerability support policy 
-                url: /mesh/vulnerability-patching-process
+                url: /support/security/vulnerability-patching/
                 align: end
       - blocks:
           - type: card
