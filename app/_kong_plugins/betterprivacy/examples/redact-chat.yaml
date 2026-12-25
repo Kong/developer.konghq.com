@@ -1,0 +1,23 @@
+title: Redact Chat Messages
+description: Redact plain-text chat messages before forwarding them to a model.
+extended_description: |
+  This example sends the original message text to the hosted BetterPrivacy API.
+  Scope the plugin to the chat completions Route so other endpoints can accept their own request formats.
+weight: 900
+requirements:
+  - "The [BetterPrivacy plugin is installed](/plugins/betterprivacy/#install-the-betterprivacy-plugin)."
+  - "You have a dedicated chat completions Route."
+  - "You have configured the environment vault with a [BetterPrivacy project key](https://betterprivacy.me/developers/keys) in BETTERPRIVACY_API_KEY."
+variables:
+  api-origin:
+    value: https://api.betterprivacy.me
+    description: The detector origin without a trailing slash.
+config:
+  origin: ${api-origin}
+  api_key: "{vault://env/betterprivacy-api-key}"
+  timeout_ms: 5000
+tools:
+  - deck
+  - admin-api
+  - kic
+  - terraform
