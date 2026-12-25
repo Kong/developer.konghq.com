@@ -105,7 +105,7 @@ Configure [SAML authentication](https://learn.microsoft.com/entra/identity/enter
 1. In the **Attributes & Claims** section, click **Edit**.
 1. Configure the following claims. For each claim, clear the namespace URI before saving:
    1. Set **Unique user identifier** to `user.userprincipalname`.
-   1. Click **Add a group claim**, select **Groups assigned to the application**, and set the **Source attribute** to **Cloud-only group display names** so the SAML assertion sends the group's name rather than its object ID. Then click **Advanced options**, select **Customize the name of the group claim**, and enter `user.groups` in the **Name** field.
+   1. Click **Add a group claim**, select **Groups assigned to the application**, and set the **Source attribute** to **Cloud-only group display names** so the SAML assertion sends the group's name rather than its object ID. Then click **Advanced options**, select **Customize the name of the group claim**, and enter `groups` in the **Name** field.
    1. Click **Add new claim** and add a claim named `firstname` with source attribute `user.givenname`. Click **Save**.
    1. Click **Add new claim** and add a claim named `lastname` with source attribute `user.surname`. Click **Save**.
    1. Click **Add new claim** and add a claim named `email` with source attribute `user.mail`. Click **Save**.
@@ -214,4 +214,17 @@ body:
 ## Validate
 
 1. Navigate to your custom login URL: `https://cloud.konghq.com/login/$LOGIN_PATH`. You will be redirected to the Microsoft Entra ID sign-in page.
-1. Log in with your Entra ID credentials. If the configuration is correct, you are authenticated into {{site.konnect_short_name}}.
+1. Log in with the Entra ID credentials of a user in the `$ENTRA_GROUP_NAME` group. If the configuration is correct, you are authenticated into {{site.konnect_short_name}}.
+1. Check that {{site.konnect_short_name}} added the user to the mapped team by sending a `GET` request to the [`/teams/{teamId}/users` endpoint](/api/konnect/identity/#/operations/list-team-users):
+{% capture list-team-users %}
+<!--vale off-->
+{% konnect_api_request %}
+url: /v3/teams/$TEAM_ID/users
+method: GET
+status_code: 200
+region: global
+{% endkonnect_api_request %}
+<!--vale on-->
+{% endcapture %}
+{{ list-team-users | indent: 3}}
+   The response includes the email of the user you logged in with. If the login works but the user is not in the team, the group claim did not match. Check that the group claim's **Name** in Entra ID is `groups` and that the group name matches `$ENTRA_GROUP_NAME` exactly.
