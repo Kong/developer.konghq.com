@@ -114,6 +114,10 @@ The following standard metrics are available:
 
 The values can be set to Lua expressions. You can also use the [`config.custom_metrics`](./reference/#schema--config-custom-metrics) field to define additional metrics.
 
+## Batch files and batch jobs
+
+{% include_cached md/ai-gateway/v2/guardrail-batch-files.md name=page.name guarding_mode=true external=true rejection_url="./reference/#schema--config-rejection-mode" detect_url="./reference/#schema--config-continue-on-detection" %}
+
 ## Forward proxy support
 
 {% include md/ai-gateway/v2/forward-proxy.md %}
