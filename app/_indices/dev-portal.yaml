@@ -33,6 +33,7 @@ sections:
   - title: AI agent access
     items:
       - path: /dev-portal/mcp-servers/
+      - path: /dev-portal/portal-agent/
   - title: Customize
     items:
       - path: /dev-portal/customizations/dev-portal-customizations/
