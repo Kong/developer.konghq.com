@@ -8,11 +8,21 @@ module Jekyll
     ELIGIBLE_PRODUCTS = %w[gateway ai-gateway event-gateway identity].freeze
     DATA_PLANE_PRODUCTS = %w[gateway ai-gateway event-gateway].freeze
 
+    # True when a page gets the Konnect MCP agent instructions. The /how-to/
+    # listing uses the same rule to show its "Try with your agent" badge.
+    def self.eligible?(data)
+      return false unless data['content_type'] == 'how_to'
+
+      works_on = Array(data['works_on'])
+
+      works_on.include?('konnect') && ELIGIBLE_PRODUCTS.include?(Array(data['products']).first)
+    end
+
     def render(context)
       @context = context
       @page = context.environments.first['page']
 
-      return '' unless eligible?
+      return '' unless self.class.eligible?(@page)
 
       context.stack do
         context['agent_instructions_product'] = data_plane_product
@@ -21,15 +31,6 @@ module Jekyll
     end
 
     private
-
-    def eligible?
-      return false unless @page['content_type'] == 'how_to'
-
-      products = Array(@page['products'])
-      works_on = Array(@page['works_on'])
-
-      works_on.include?('konnect') && ELIGIBLE_PRODUCTS.include?(products.first)
-    end
 
     def data_plane_product
       Array(@page['products']).find { |product| DATA_PLANE_PRODUCTS.include?(product) }

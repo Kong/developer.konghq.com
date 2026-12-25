@@ -16,8 +16,14 @@ Jekyll::Hooks.register :site, :pre_render do |site|
     site.data['act_as_plugins'][slug] = page
   end
 
+  site.data['agent_ready_how_tos'] = []
+
   site.documents.each do |doc|
-    site.data['pages_urls'] << doc.url if doc.data['published'].nil? || doc.data['published'] == true
+    published = doc.data['published'].nil? || doc.data['published'] == true
+    site.data['pages_urls'] << doc.url if published
+    if published && Jekyll::RenderKonnectMcpAgentInstructions.eligible?(doc.data)
+      site.data['agent_ready_how_tos'] << doc.url
+    end
 
     next unless doc.data['act_as_plugin']
 
