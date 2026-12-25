@@ -5515,6 +5515,606 @@ messages:
       version.
     DocumentationURL: |
       [Compatibility](/konnect-platform/compatibility/)
+  - ID: D658
+    Severity: error
+    Description: |
+      For the `request-validator` plugin, the config field `version` is set to an
+      unsupported value. Values `draft6`, `draft7`, `draft209109` and `draft202012`
+      are only supported in Kong Gateway 3.10.0.8 and newer. The version has been
+      removed and will use the default value of `kong`.
+    Resolution: |
+      Please use values `kong` or `draft4`, or updrage Kong Gateway to version <
+      3.10.0.8 or above.
+    DocumentationURL: |
+      [Request Validator plugin](/plugins/request-validator/)
+  - ID: D659
+    Severity: warning
+    Description: |
+      For the `Plugin` entity, the `ordering` field names a streamed custom plugin.
+      Kong Gateway versions below 3.15.0.2 do not support that. The name has been
+      removed from the configuration; the plugin executes based on its priority.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.15.0.2` or above.
+    DocumentationURL: |
+      [Plugin entity](/gateway/entities/plugin/)
+  - ID: D660
+    Severity: error
+    Description: |
+      For the `Plugin` entity, the `condition` field holds a CEL expression, but Kong
+      Gateway versions < 3.15.0.0 run router expressions instead. The `condition`
+      field has been removed from the configuration; the plugin will execute
+      unconditionally.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.15.0.0` or above.
+    DocumentationURL: |
+      [Plugin entity](/gateway/entities/plugin/)
+  - ID: D662
+    Severity: warning
+    Description: |
+      For the `rate-limiting-advanced` plugin, one or more of the following `config`
+      fields are set: `missing_identifier_behavior` but Kong Gateway versions <
+      3.17.0.0 do not support these fields. Plugin features that rely on these fields
+      are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Rate Limiting Advanced plugin](/plugins/rate-limiting-advanced/)
+  - ID: D663
+    Severity: error
+    Description: |
+      The `rate-limiting-advanced` plugin became cloneable in Kong Gateway 3.17.0.0.
+      `cloned_plugins` entities referencing it have been removed because this data
+      plane version does not support cloning this plugin. Any related plugin instances
+      and ordering have been left unchanged.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Rate Limiting Advanced plugin](/plugins/rate-limiting-advanced/)
+  - ID: D664
+    Severity: warning
+    Description: |
+      For the `openid-connect` plugin, one or more of the following `config` fields
+      are set: `token_exchange.subject_token_issuers[].deny_on_mismatch` but Kong
+      Gateway versions < 3.17.0.0 do not support these fields. Plugin features that
+      rely on these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [OpenID Connect plugin](/plugins/openid-connect/)
+  - ID: D665
+    Severity: warning
+    Description: |
+      For the `datakit` plugin, a flow reads the `error` output of a `call` node but
+      Kong Gateway versions < 3.17.0.0 do not support this output. The impacted plugin
+      has been removed from the configuration.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Datakit plugin](/plugins/datakit/)
+  - ID: D666
+    Severity: warning
+    Description: |
+      For the `datakit` plugin, one or more of the following `config` fields are set:
+      `nodes[].continue_on_error`, `nodes[].retry` but Kong Gateway versions <
+      3.17.0.0 do not support these fields. Plugin features that rely on these fields
+      are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Datakit plugin](/plugins/datakit/)
+  - ID: D667
+    Severity: warning
+    Description: |
+      The custom tags entity is being used, but Kong Gateway data planes do not
+      support this entity.
+    Resolution: |
+      Remove the custom tags entities from the configuration.
+    DocumentationURL: |
+      N/A
+  - ID: D668
+    Severity: warning
+    Description: |
+      For the `datakit` plugin, one or more `xml_to_json` nodes have been configured
+      with the `force_array_paths` field. This field is not supported in Kong Gateway
+      versions < 3.15.0.9, or >= 3.16.0.0 and < 3.16.0.5. The field has been removed
+      in the data plane node.
+    Resolution: |
+      Please upgrade the dataplane to 3.15.0.9 or above, or 3.16.0.5 or above.
+    DocumentationURL: |
+      [Datakit plugin](/plugins/datakit/)
+  - ID: D669
+    Severity: warning
+    Description: |
+      For the `ai-aws-guardrails` plugin, one or more of the following `config` fields
+      are set: `continue_on_detection`, `rejection_mode` but Kong Gateway versions <
+      3.16.0.5 do not support these fields. Plugin features that rely on these fields
+      are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.16.0.5` or above.
+    DocumentationURL: |
+      [AI AWS Guardrails plugin](/plugins/ai-aws-guardrails/)
+  - ID: D670
+    Severity: warning
+    Description: |
+      For the `ai-azure-content-safety` plugin, one or more of the following `config`
+      fields are set: `continue_on_detection`, `rejection_mode` but Kong Gateway
+      versions < 3.16.0.5 do not support these fields. Plugin features that rely on
+      these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.16.0.5` or above.
+    DocumentationURL: |
+      [AI Azure Content Safety plugin](/plugins/ai-azure-content-safety/)
+  - ID: D671
+    Severity: warning
+    Description: |
+      For the `ai-custom-guardrail` plugin, one or more of the following `config`
+      fields are set: `continue_on_detection`, `log_blocked_content`, `rejection_mode`
+      but Kong Gateway versions < 3.16.0.5 do not support these fields. Plugin
+      features that rely on these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.16.0.5` or above.
+    DocumentationURL: |
+      [AI Custom Guardrail plugin](/plugins/ai-custom-guardrail/)
+  - ID: D672
+    Severity: warning
+    Description: |
+      For the `ai-gcp-model-armor` plugin, one or more of the following `config`
+      fields are set: `continue_on_detection`, `rejection_mode` but Kong Gateway
+      versions < 3.16.0.5 do not support these fields. Plugin features that rely on
+      these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.16.0.5` or above.
+    DocumentationURL: |
+      [AI GCP Model Armor plugin](/plugins/ai-gcp-model-armor/)
+  - ID: D673
+    Severity: warning
+    Description: |
+      For the `ai-lakera-guard` plugin, one or more of the following `config` fields
+      are set: `continue_on_detection`, `rejection_mode` but Kong Gateway versions <
+      3.16.0.5 do not support these fields. Plugin features that rely on these fields
+      are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.16.0.5` or above.
+    DocumentationURL: |
+      [AI Lakera Guard plugin](/plugins/ai-lakera-guard/)
+  - ID: D674
+    Severity: warning
+    Description: |
+      For the `ai-sanitizer` plugin, one or more of the following `config` fields are
+      set: `continue_on_detection`, `rejection_mode` but Kong Gateway versions <
+      3.16.0.5 do not support these fields. Plugin features that rely on these fields
+      are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.16.0.5` or above.
+    DocumentationURL: |
+      [AI Sanitizer plugin](/plugins/ai-sanitizer/)
+  - ID: D675
+    Severity: warning
+    Description: |
+      For the `ai-semantic-prompt-guard` plugin, one or more of the following `config`
+      fields are set: `continue_on_detection`, `rejection_mode` but Kong Gateway
+      versions < 3.16.0.5 do not support these fields. Plugin features that rely on
+      these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.16.0.5` or above.
+    DocumentationURL: |
+      [AI Semantic Prompt Guard plugin](/plugins/ai-semantic-prompt-guard/)
+  - ID: D676
+    Severity: warning
+    Description: |
+      For the `ai-semantic-response-guard` plugin, one or more of the following
+      `config` fields are set: `continue_on_detection`, `rejection_mode` but Kong
+      Gateway versions < 3.16.0.5 do not support these fields. Plugin features that
+      rely on these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.16.0.5` or above.
+    DocumentationURL: |
+      [AI Semantic Response Guard plugin](/plugins/ai-semantic-response-guard/)
+  - ID: D763
+    Severity: warning
+    Description: |
+      For the `openid-connect` plugin, one or more of the following `config` fields
+      are set: `credential_claims` but Kong Gateway versions < 3.17.0.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [OpenID Connect plugin](/plugins/openid-connect/)
+  - ID: D800
+    Severity: warning
+    Description: |
+      For the `openid-connect` plugin, one or more of the following `config` fields
+      are set: `principals.jit` but Kong Gateway versions < 3.17.0.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [OpenID Connect plugin](/plugins/openid-connect/)
+  - ID: D801
+    Severity: warning
+    Description: |
+      For the `ai-mcp-proxy` plugin, `config.max_request_body_size` is set to 0
+      (unlimited), but Kong Gateway versions < 3.13.0.0 do not support this value. The
+      value has been overwritten with 1048576.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.13.0.0` or above.
+    DocumentationURL: |
+      [AI MCP Proxy plugin](/plugins/ai-mcp-proxy/)
+  - ID: D802
+    Severity: warning
+    Description: |
+      For the `json-threat-protection` plugin, one or more of the following `config`
+      fields are set: `scan_multipart_parts` but Kong Gateway versions < 3.17.0.0 do
+      not support these fields. Plugin features that rely on these fields are not
+      working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [JSON Threat Protection plugin](/plugins/json-threat-protection/)
+  - ID: D803
+    Severity: warning
+    Description: |
+      For the `xml-threat-protection` plugin, one or more of the following `config`
+      fields are set: `scan_multipart_parts` but Kong Gateway versions < 3.17.0.0 do
+      not support these fields. Plugin features that rely on these fields are not
+      working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [XML Threat Protection plugin](/plugins/xml-threat-protection/)
+  - ID: D804
+    Severity: warning
+    Description: |
+      Plugin `hmac-signature-validator` is not available in Kong Gateway versions <
+      3.17.0.0.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [HMAC Signature Validator plugin](/plugins/hmac-signature-validator/)
+  - ID: D805
+    Severity: warning
+    Description: |
+      Plugin `kong-circuit-breaker` is not available in Kong Gateway versions <
+      3.17.0.0.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Circuit Breaker plugin](/plugins/kong-circuit-breaker/)
+  - ID: D806
+    Severity: warning
+    Description: |
+      An ACE auth strategy of type `openid-connect` was configured with fields that
+      this Kong Gateway version does not support for the `openid-connect` plugin. For
+      more details, please see the tracked changes for `openid-connect`.
+    Resolution: |
+      Please update Kong Gateway to the corresponding version where the fields were
+      added.
+    DocumentationURL: |
+      [ACE Auth plugin](/plugins/ace/)
+      [OpenID Connect plugin](/plugins/openid-connect/)
+  - ID: D807
+    Severity: warning
+    Description: |
+      An ACE auth strategy of type `key-auth` was configured with fields that this
+      Kong Gateway version does not support for the `key-auth` plugin. For more
+      details, please see the tracked changes for `key-auth`.
+    Resolution: |
+      Please update Kong Gateway to the corresponding version where the fields were
+      added.
+    DocumentationURL: |
+      [ACE Auth plugin](/plugins/ace/)
+      [Key Auth plugin](/plugins/key-auth/)
+  - ID: D808
+    Severity: warning
+    Description: |
+      An ACE auth strategy of type `openid-connect` was configured with
+      `credential_claims` that ACE cannot apply. ACE supports only `credential_claim`,
+      a list of top-level claims that it tries in order. `credential_claims` has been
+      removed from the configuration. If `credential_claim` was not set, it has been
+      set to the claims of the `credential_claims` paths that have one segment. Nested
+      claim paths are not supported. If no path has one segment, `credential_claim` is
+      empty and ACE does not identify an application. If `credential_claim` was set,
+      it is used and differs from `credential_claims`.
+    Resolution: |
+      Please list the top-level claims in `credential_claim` and remove
+      `credential_claims` from the application auth strategy.
+    DocumentationURL: |
+      [ACE Auth plugin](/plugins/ace/)
+      [OpenID Connect plugin](/plugins/openid-connect/)
+  - ID: D809
+    Severity: warning
+    Description: |
+      The AI Gateway settings are being used, but Kong Gateway data planes do not
+      support them.
+    Resolution: |
+      Turn off the AI Gateway observability settings.
+    DocumentationURL: |
+      N/A
+  - ID: D810
+    Severity: warning
+    Description: |
+      The observability traces settings are being used, but Kong Gateway data planes
+      do not support them.
+    Resolution: |
+      Turn off the AI Gateway observability traces.
+    DocumentationURL: |
+      N/A
+  - ID: D811
+    Severity: warning
+    Description: |
+      The budget status endpoint is being used, but Kong Gateway data planes do not
+      support it.
+    Resolution: |
+      Turn off the budget status endpoint.
+    DocumentationURL: |
+      N/A
+  - ID: D813
+    Severity: warning
+    Description: |
+      For the `openid-connect` plugin, one or more of the following `config` fields
+      are set: `principals.actors` but Kong Gateway versions < 3.17.0.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [OpenID Connect plugin](/plugins/openid-connect/)
+  - ID: D815
+    Severity: warning
+    Description: |
+      For the `ai-proxy-advanced` plugin, `config.balancer.algorithm` is set to
+      `intelligent`, but AI Gateway versions < 2.4.0 do not support this value. The
+      data plane node uses `round-robin` (default value). The fields
+      `config.balancer.classifier` and `config.balancer.cost_quality_tradeoff` are
+      removed.
+    Resolution: |
+      Please upgrade this AI Gateway to version `2.4.0` or above.
+    DocumentationURL: |
+      [AI Proxy Advanced plugin](/plugins/ai-proxy-advanced/)
+  - ID: D816
+    Severity: warning
+    Description: |
+      For the `ai-custom-guardrail` plugin, one or more of the following `config`
+      fields are set: `response.mask` but AI Gateway versions < 2.4.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade this AI Gateway to version `2.4.0` or above.
+    DocumentationURL: |
+      [AI Custom Guardrail plugin](/plugins/ai-custom-guardrail/)
+  - ID: D817
+    Severity: warning
+    Description: |
+      One or more Redis `cloud_authentication` blocks set `auth_provider` to `aws` but
+      do not set `cache_name`. The data plane rejects such a block. Konnect sends
+      `cache_name` set to `cache-name` instead. AWS IAM authentication to Redis does
+      not work with this value.
+    Resolution: |
+      Set `cache_name` in each affected AWS Redis authentication settings. If you use
+      a Redis datastore, set `aws_cache_name` on the datastore.
+    DocumentationURL: |
+      N/A
+  - ID: D818
+    Severity: warning
+    Description: |
+      For the `ai-proxy-advanced` plugin, one or more targets set
+      `config.targets[].model.options.upstream_base_url`, but AI Gateway versions <
+      2.4.0 do not support this field. The value is copied to
+      `config.targets[].model.options.upstream_url` and the field is removed.
+    Resolution: |
+      Please upgrade this AI Gateway to version `2.4.0` or above.
+    DocumentationURL: |
+      [AI Proxy Advanced plugin](/plugins/ai-proxy-advanced/)
+  - ID: D819
+    Severity: warning
+    Description: |
+      Plugin `access-policy-engine` is not available in AI Gateway versions < 2.4.0.
+    Resolution: |
+      Please upgrade this AI Gateway to version `2.4.0` or above.
+    DocumentationURL: |
+      N/A
+  - ID: D820
+    Severity: warning
+    Description: |
+      AI Gateway versions before 2.4.0 cannot use `llm/v1/decisions` targets. The
+      control plane removes these targets from `ai-proxy-advanced`. It removes the
+      plugin if no targets remain.
+    Resolution: |
+      Please upgrade this AI Gateway to version `2.4.0` or above.
+    DocumentationURL: |
+      [AI Proxy Advanced plugin](/plugins/ai-proxy-advanced/)
+  - ID: D821
+    Severity: warning
+    Description: |
+      For the `service` entity, one or more of the following schema fields are set:
+      `service.http_version` but Kong Gateway versions < 3.17.0.0 do not support these
+      fields.The unsupported fields have been removed from the entity configuration.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Services entity](/gateway/entities/service/)
+  - ID: D822
+    Severity: warning
+    Description: |
+      For the `saml` plugin, one or more of the following `config` fields are set:
+      `require_audience_restriction` but Kong Gateway versions < 3.17.0.0 do not
+      support these fields. Plugin features that rely on these fields are not working
+      as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [SAML plugin](/plugins/saml/)
+  - ID: D823
+    Severity: warning
+    Description: |
+      For the `forward-proxy` plugin, the `config.allow_response_buffering` field is
+      not supported by this version of Kong Gateway. The field has been removed.
+      Upgrade to Kong Gateway 3.10.0.23+ (3.10), 3.14.0.19+ (3.14), 3.15.0.9+ (3.15),
+      3.16.0.5+ (3.16), or 3.17.0.0+ to configure response buffering for this plugin.
+    Resolution: |
+      Upgrade Kong Gateway to 3.10.0.23+ (3.10), 3.14.0.19+ (3.14), 3.15.0.9+ (3.15),
+      3.16.0.5+ (3.16), or 3.17.0.0+.
+    DocumentationURL: |
+      [Forward Proxy plugin](/plugins/forward-proxy/)
+  - ID: D824
+    Severity: warning
+    Description: |
+      Plugin `analytics-dimensions` is not available in Kong Gateway versions <
+      3.17.0.0.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Analytics Dimensions plugin](/plugins/analytics-dimensions/)
+  - ID: D825
+    Severity: warning
+    Description: |
+      For the `graphql-rate-limiting-advanced` plugin, `expressions` field is set but
+      Kong Gateway versions < 3.17.0.0 do not support it.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Graphql Rate Limiting Advanced plugin](/plugins/graphql-rate-limiting-advanced/)
+  - ID: D826
+    Severity: warning
+    Description: |
+      For the `graphql-rate-limiting-advanced` plugin, one or more of the following
+      `config` fields are set: `custom_key` but Kong Gateway versions < 3.17.0.0 do
+      not support these fields. Plugin features that rely on these fields are not
+      working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Graphql Rate Limiting Advanced plugin](/plugins/graphql-rate-limiting-advanced/)
+  - ID: D827
+    Severity: warning
+    Description: |
+      For the `metering-and-billing` plugin, `expressions` field is set but Kong
+      Gateway versions < 3.17.0.0 do not support it.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Metering and Billing plugin](/plugins/metering-and-billing/)
+  - ID: D828
+    Severity: warning
+    Description: |
+      For the `metering-and-billing` plugin, one or more of the following `config`
+      fields are set: `subject_advanced` but Kong Gateway versions < 3.17.0.0 do not
+      support these fields. Plugin features that rely on these fields are not working
+      as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Metering and Billing plugin](/plugins/metering-and-billing/)
+  - ID: D829
+    Severity: warning
+    Description: |
+      For the `metering-and-billing` plugin, one or more of the following `config`
+      fields are set: `use_cluster_proxy` but Kong Gateway versions < 3.17.0.0 do not
+      support these fields. Plugin features that rely on these fields are not working
+      as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Metering and Billing plugin](/plugins/metering-and-billing/)
+  - ID: D830
+    Severity: warning
+    Description: |
+      For the `forward-proxy` plugin, one or more of the following `config` fields are
+      set: `keepalive_idle_timeout`, `keepalive_pool_size` but Kong Gateway versions <
+      3.17.0.0 do not support these fields. Plugin features that rely on these fields
+      are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Forward Proxy plugin](/plugins/forward-proxy/)
+  - ID: D831
+    Severity: warning
+    Description: |
+      For the `graphql-proxy-cache-advanced` plugin, one or more of the following
+      `config` fields are set: `response_code`, `content_type`, `cache_control` but
+      Kong Gateway versions < 3.17.0.0 do not support these fields. Plugin features
+      that rely on these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Graphql Proxy Cache Advanced plugin](/plugins/graphql-proxy-cache-advanced/)
+  - ID: D832
+    Severity: warning
+    Description: |
+      For the `jwe-decrypt` plugin, one or more of the following `config` fields are
+      set: `strict_key_check` but Kong Gateway versions < 3.17.0.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Kong JWE Decrypt plugin](/plugins/jwe-decrypt/)
+  - ID: D833
+    Severity: warning
+    Description: |
+      For the `kafka-upstream` plugin, one or more of the following `config` fields
+      are set: `producer_idempotent`, `producer_transactional`,
+      `producer_transactional_id_prefix`, `producer_transaction_timeout` but Kong
+      Gateway versions < 3.17.0.0 do not support these fields. Plugin features that
+      rely on these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Kafka Upstream plugin](/plugins/kafka-upstream/)
+  - ID: D834
+    Severity: warning
+    Description: |
+      For the `confluent` plugin, one or more of the following `config` fields are
+      set: `producer_idempotent`, `producer_transactional`,
+      `producer_transactional_id_prefix`, `producer_transaction_timeout` but Kong
+      Gateway versions < 3.17.0.0 do not support these fields. Plugin features that
+      rely on these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Confluent plugin](/plugins/confluent/)
+  - ID: D838
+    Severity: warning
+    Description: |
+      Plugin `ai-models-list` is not available in AI Gateway versions < 2.4.0.
+    Resolution: |
+      Please upgrade this AI Gateway to version `2.4.0` or above.
+    DocumentationURL: |
+      N/A
+  - ID: D839
+    Severity: warning
+    Description: |
+      For the `key-auth` plugin, one or more of the following `config` fields are set:
+      `principals_cache` but Kong Gateway versions < 3.17.0.0 do not support these
+      fields. Plugin features that rely on these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Key Auth plugin](/plugins/key-auth/)
+  - ID: D840
+    Severity: warning
+    Description: |
+      For the `basic-auth` plugin, one or more of the following `config` fields are
+      set: `principals_cache` but Kong Gateway versions < 3.17.0.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Basic Auth plugin](/plugins/basic-auth/)
+  - ID: D841
+    Severity: warning
+    Description: |
+      For the `openid-connect` plugin, one or more of the following `config` fields
+      are set: `principals_cache` but Kong Gateway versions < 3.17.0.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [OpenID Connect plugin](/plugins/openid-connect/)
   - ID: P001
     Severity: error
     Description: |
@@ -8849,6 +9449,103 @@ messages:
       Please upgrade Kong Gateway to version `3.16.0.0` or above.
     DocumentationURL: |
       [Custom plugins](/custom-plugins/)
+  - ID: P434
+    Severity: warning
+    Description: |
+      For the `opentelemetry` plugin, one or more of the following `config` fields are
+      set: `client_certificate` but Kong Gateway versions < 3.17.0.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [OpenTelemetry plugin](/plugins/opentelemetry/)
+  - ID: P435
+    Severity: warning
+    Description: |
+      For the `tcp-log` plugin, one or more of the following `config` fields are set:
+      `queue` but Kong Gateway versions < 3.17.0.0 do not support these fields. Plugin
+      features that rely on these fields are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [TCP Log plugin](/plugins/tcp-log/)
+  - ID: P436
+    Severity: warning
+    Description: |
+      For the `opentelemetry` plugin, one or more of the following `config` fields are
+      set: `metrics.enable_credential_attribute` but Kong Gateway versions < 3.17.0.0
+      do not support these fields. Plugin features that rely on these fields are not
+      working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [OpenTelemetry plugin](/plugins/opentelemetry/)
+  - ID: P437
+    Severity: warning
+    Description: |
+      For the `ai-prompt-guard` plugin, one or more of the following `config` fields
+      are set: `continue_on_detection`, `rejection_mode` but Kong Gateway versions <
+      3.16.0.5 do not support these fields. Plugin features that rely on these fields
+      are not working as intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.16.0.5` or above.
+    DocumentationURL: |
+      [AI Prompt Guard plugin](/plugins/ai-prompt-guard/)
+  - ID: P438
+    Severity: warning
+    Description: |
+      For the `opentelemetry` plugin, one or more of the following `config` fields are
+      set: `metrics.max_export_batch_size` but Kong Gateway versions < 3.17.0.0 do not
+      support these fields. Plugin features that rely on these fields are not working
+      as intended. The backports are 3.14.0.19, 3.15.0.9 and 3.16.0.5.
+    Resolution: |
+      Please upgrade the Kong Gateway data plane to 3.14.0.19, 3.15.0.9, 3.16.0.5 or
+      3.17.0.0, or above.
+    DocumentationURL: |
+      [OpenTelemetry plugin](/plugins/opentelemetry/)
+  - ID: P439
+    Severity: warning
+    Description: |
+      For the `response-ratelimiting` plugin, `expressions` field is set but Kong
+      Gateway versions < 3.17.0.0 do not support it.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Response Rate Limiting plugin](/plugins/response-ratelimiting/)
+  - ID: P440
+    Severity: warning
+    Description: |
+      For the `response-ratelimiting` plugin, one or more of the following `config`
+      fields are set: `custom_key` but Kong Gateway versions < 3.17.0.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Response Rate Limiting plugin](/plugins/response-ratelimiting/)
+  - ID: P441
+    Severity: warning
+    Description: |
+      For the `prometheus` plugin, one or more of the following `config` fields are
+      set: `config_risk_metrics` but Kong Gateway versions < 3.17.0.0 do not support
+      these fields. Plugin features that rely on these fields are not working as
+      intended.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Prometheus plugin](/plugins/prometheus/)
+  - ID: P442
+    Severity: error
+    Description: |
+      A `certificate` or a `ca_certificate` entity uses an ML-DSA key. Kong Gateway
+      versions < 3.17.0.0 cannot read an ML-DSA certificate. As a result, Konnect will
+      not sync the configuration in the data plane node.
+    Resolution: |
+      Please upgrade Kong Gateway to version `3.17.0.0` or above.
+    DocumentationURL: |
+      [Certificate entity](/gateway/entities/certificate/)
+      [CA Certificate entity](/gateway/entities/ca-certificate/)
   - ID: P999
     Severity: warning
     Description: |
