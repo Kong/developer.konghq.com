@@ -232,9 +232,8 @@ between Control Plane and Data Plane nodes is secure.
 Before using hybrid mode, you need a certificate/key pair.
 {{site.base_gateway}} provides two modes for handling certificate/key pairs:
 
-* **Shared mode:** (Default) Use the {{site.base_gateway}} CLI to generate a certificate/key
-pair, then distribute copies across nodes. The certificate/key pair is shared
-by both Control Plane and Data Plane nodes.
+* **Shared mode:** (Default) All Control Plane and Data Plane nodes use the same certificate/key pair.
+You can generate the pair with the {{site.base_gateway}} CLI, or use a pair issued by your own CA.
 * **PKI mode:** Provide certificates signed by a central certificate authority
 (CA). {{site.base_gateway}} validates both sides by checking if they are from the same CA. This
 eliminates the risks associated with transporting private keys.
@@ -264,6 +263,11 @@ traffic.
 on all {{site.base_gateway}} Control Plane and Data Plane nodes; e.g., `/cluster/cluster`.
   Set appropriate permissions on the key file so it can only be read by {{site.base_gateway}}.
 
+You don't have to use `kong hybrid gen_cert`. A certificate/key pair issued by your own CA also works if:
+* Every Control Plane and Data Plane node uses the same certificate and key.
+* The certificate has `kong_clustering` as its CN or as a Subject Alternative Name (SAN).
+* Data Plane nodes trust the issuing CA. Add the CA certificate to [`lua_ssl_trusted_certificate`](/gateway/configuration/#lua-ssl-trusted-certificate) on each Data Plane node, for example `lua_ssl_trusted_certificate = system,/path/to/ca.crt`.
+
 ### PKI mode
 
 With PKI mode, the Hybrid cluster can use certificates signed by a central
@@ -273,7 +277,9 @@ In this mode, the Control Plane and Data Plane don't need to use the same
 [`cluster_cert`](/gateway/configuration/#cluster-cert) and [`cluster_cert_key`](/gateway/configuration/#cluster-cert-key). Instead, {{site.base_gateway}} validates both sides by
 checking if they are from the same CA. Certificates on the Control Plane and Data Plane must contain the `TLS Web Server Authentication` and `TLS Web Client Authentication` as X509v3 Extended Key Usage extension, respectively.
 
-{{site.base_gateway}} doesn't validate the CommonName (CN) in the Data Plane certificate, it can take an arbitrary value.
+Data Plane nodes can each use their own certificate and key, or share one. We recommend a separate certificate and key for each node, so you can rotate one node's credentials without replacing the others.
+
+In `pki` mode, {{site.base_gateway}} doesn't validate the CommonName (CN) in the Data Plane certificate, it can take an arbitrary value.
 
 
 ## Use a forward proxy to secure communication across a firewall
