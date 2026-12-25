@@ -214,8 +214,9 @@ sudo runuser -u kuma-dp -- kuma-dp run \
 `--transparent-proxy-config` takes a file, a comma-separated list of files, or `-` for stdin,
 and can be repeated (later values override earlier ones).
 
-With transparent proxying on, the embedded DNS proxy (`--dns-enabled`, on by default) lets the
-workload resolve mesh hostnames. The workload reaches destinations by name rather than by a local port.
+`kuma-dp` runs an embedded DNS proxy by default (`--dns-enabled`, port 15053).
+`kumactl install transparent-proxy` doesn't redirect DNS to it unless you pass `--redirect-dns` or set `redirect.dns.enabled: true` in the config file.
+When DNS is redirected, the workload resolves mesh hostnames and reaches destinations by name rather than by a local port.
 
 `reachableBackends` lists what the proxy can reach. Without it (and without outbounds), the
 proxy reaches nothing, unless the control plane sets `KUMA_DEFAULTS_RESTRICT_OUTBOUND=false`.
