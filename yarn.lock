@@ -146,13 +146,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@algolia/events@npm:^4.0.1":
-  version: 4.0.1
-  resolution: "@algolia/events@npm:4.0.1"
-  checksum: 10c0/f398d815c6ed21ac08f6caadf1e9155add74ac05d99430191c3b1f1335fd91deaf468c6b304e6225c9885d3d44c06037c53def101e33d9c22daff175b2a65ca9
-  languageName: node
-  linkType: hard
-
 "@algolia/ingestion@npm:1.67.0":
   version: 1.67.0
   resolution: "@algolia/ingestion@npm:1.67.0"
@@ -4736,13 +4729,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/google.maps@npm:^3.55.12":
-  version: 3.64.0
-  resolution: "@types/google.maps@npm:3.64.0"
-  checksum: 10c0/59895cade8d70d9d0b2a40b0edeea683555d117cfb4467079357eb8cc81a5e29358a6b22d4c1e3ce2618e3125ecf8853b9a108ada11a33c47f01b8db51a65d5f
-  languageName: node
-  linkType: hard
-
 "@types/hast@npm:^3.0.0":
   version: 3.0.4
   resolution: "@types/hast@npm:3.0.4"
@@ -4758,13 +4744,6 @@ __metadata:
   dependencies:
     "@types/unist": "npm:*"
   checksum: 10c0/f3af8594a6903a507ed191eda944af18099198d6708c29102ae17118c3e20779f6929e91ed37e033541fd28d58055d8a5910a4366dbdf976cf81b13a464741fb
-  languageName: node
-  linkType: hard
-
-"@types/hogan.js@npm:^3.0.0":
-  version: 3.0.5
-  resolution: "@types/hogan.js@npm:3.0.5"
-  checksum: 10c0/04c569884e3bb9a9225a0e94b3be9644d693518bf6a1931fe097407674fe653d8a1755a33f46a981d2bdcac2a83ef042c074f29e107f931b4cf3de3c58467173
   languageName: node
   linkType: hard
 
@@ -4820,13 +4799,6 @@ __metadata:
   version: 2.4.4
   resolution: "@types/normalize-package-data@npm:2.4.4"
   checksum: 10c0/aef7bb9b015883d6f4119c423dd28c4bdc17b0e8a0ccf112c78b4fe0e91fbc4af7c6204b04bba0e199a57d2f3fbbd5b4a14bf8739bf9d2a39b2a0aad545e0f86
-  languageName: node
-  linkType: hard
-
-"@types/qs@npm:^6.5.3":
-  version: 6.15.0
-  resolution: "@types/qs@npm:6.15.0"
-  checksum: 10c0/1b104cac50e655fc41d7fc1de2c2aba2908c4cf833a555b6808fb4c96752662b439238f2392a15d2590a7a6ca75dbd40e42d9378ac2be0d548ee484954363688
   languageName: node
   linkType: hard
 
@@ -5237,13 +5209,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"abbrev@npm:1":
-  version: 1.1.1
-  resolution: "abbrev@npm:1.1.1"
-  checksum: 10c0/3f762677702acb24f65e813070e306c61fafe25d4b2583f9dfc935131f774863f3addd5741572ed576bd69cabe473c5af18e1e108b829cb7b6b4747884f726e6
-  languageName: node
-  linkType: hard
-
 "abbrev@npm:^3.0.0":
   version: 3.0.1
   resolution: "abbrev@npm:3.0.1"
@@ -5395,14 +5360,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"algoliasearch-helper@npm:3.30.4":
-  version: 3.30.4
-  resolution: "algoliasearch-helper@npm:3.30.4"
-  dependencies:
-    "@algolia/events": "npm:^4.0.1"
+"algoliasearch-helper@npm:4.0.0":
+  version: 4.0.0
+  resolution: "algoliasearch-helper@npm:4.0.0"
   peerDependencies:
-    algoliasearch: ">= 3.1 < 6"
-  checksum: 10c0/0002707a31975d7295584dd584d444007c84c0cddb1d392620ed8ae1ef20b330e146bf37686c09feb03cd97370166ac96d120b24e6734ca8c8968e207f03da89
+    algoliasearch: ">= 4 < 6"
+  checksum: 10c0/d75400939b2344d5790008308c823ae24fb83ea45bc8d3e08b52acba4e8481b6c41a4cf3b7a8b699ab8ebff11aabc9b6114b8d6e93e268102a4650829ad4cefc
   languageName: node
   linkType: hard
 
@@ -8757,18 +8720,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"hogan.js@npm:^3.0.2":
-  version: 3.0.2
-  resolution: "hogan.js@npm:3.0.2"
-  dependencies:
-    mkdirp: "npm:0.3.0"
-    nopt: "npm:1.0.10"
-  bin:
-    hulk: ./bin/hulk
-  checksum: 10c0/fa5c9d2eaf3fa712e72e67cce5e3435a1c5823282b81051514aefdca7d4b706cc4dbef7a34be19ee320c6ebaf3687d5781f12bc0aac04d3d902aa26861493679
-  languageName: node
-  linkType: hard
-
 "homedir-polyfill@npm:^1.0.1":
   version: 1.0.3
   resolution: "homedir-polyfill@npm:1.0.3"
@@ -8814,13 +8765,6 @@ __metadata:
     unix-dgram:
       optional: true
   checksum: 10c0/42894cf3f9ed2bf95614c505106c4c69974a1f2429c786f91dce44f87cde6b4a3c4d1975d5e205ed4f21317f4d79d51b4e668a5f5f3a4f12612a83660b5fb5b4
-  languageName: node
-  linkType: hard
-
-"htm@npm:^3.0.0":
-  version: 3.1.1
-  resolution: "htm@npm:3.1.1"
-  checksum: 10c0/0de4c8fff2b8e76c162235ae80dbf93ca5eef1575bd50596a06ce9bebf1a6da5efc467417c53034a9ffa2ab9ecff819cbec041dc9087894b2b900ad4de26c7e7
   languageName: node
   linkType: hard
 
@@ -9071,45 +9015,34 @@ __metadata:
   languageName: node
   linkType: hard
 
-"instantsearch-ui-components@npm:0.47.0":
-  version: 0.47.0
-  resolution: "instantsearch-ui-components@npm:0.47.0"
+"instantsearch-core@npm:1.0.0":
+  version: 1.0.0
+  resolution: "instantsearch-core@npm:1.0.0"
   dependencies:
-    "@swc/helpers": "npm:0.5.18"
-  checksum: 10c0/2efa1568608cba7975d9c4ebbe1c3d474d5a38e85dff98f9737e53c733f21fa964c3337553af89ec445dba0592a807a134ab1af00b5ca53ad8602f6feae21c93
-  languageName: node
-  linkType: hard
-
-"instantsearch.css@npm:^8.5.1":
-  version: 8.26.0
-  resolution: "instantsearch.css@npm:8.26.0"
-  dependencies:
-    tweakpane: "npm:4.0.5"
-  checksum: 10c0/0e3d0877636ee919ac46c2bc1544bb678c109c1a5fe4543497f3ba1a79cdeef355eeffa5002cc0a9cd9a76d2892b124757d6f07a2875b66506af42aae62ca5e9
-  languageName: node
-  linkType: hard
-
-"instantsearch.js@npm:4.124.0":
-  version: 4.124.0
-  resolution: "instantsearch.js@npm:4.124.0"
-  dependencies:
-    "@algolia/events": "npm:^4.0.1"
     "@swc/helpers": "npm:0.5.18"
     "@types/dom-speech-recognition": "npm:^0.0.1"
-    "@types/google.maps": "npm:^3.55.12"
-    "@types/hogan.js": "npm:^3.0.0"
-    "@types/qs": "npm:^6.5.3"
-    algoliasearch-helper: "npm:3.30.4"
-    hogan.js: "npm:^3.0.2"
-    htm: "npm:^3.0.0"
-    instantsearch-ui-components: "npm:0.47.0"
-    preact: "npm:^10.10.0"
-    qs: "npm:^6.5.1"
-    react: "npm:>= 0.14.0"
+    algoliasearch-helper: "npm:4.0.0"
     search-insights: "npm:^2.17.2"
-  peerDependencies:
-    algoliasearch: ">= 3.1 < 6"
-  checksum: 10c0/349fbea354a422d9117bab5abaf5f775fc671a6d1ec924bc97561c9bba145c53684aae810c0e22e261649dd639e9bbad48b7b120fd2a8f6f499f18611d48922b
+  checksum: 10c0/0e8c1b4af9be207615664cd97dca825df21257e360c9c64482d709978ecfe610361df83164559b78dc31367f303ea1895dc8b8ee4a534b5c6d64dd213f7f2475
+  languageName: node
+  linkType: hard
+
+"instantsearch-ui-components@npm:1.0.0":
+  version: 1.0.0
+  resolution: "instantsearch-ui-components@npm:1.0.0"
+  dependencies:
+    "@swc/helpers": "npm:0.5.18"
+    instantsearch-core: "npm:1.0.0"
+  checksum: 10c0/cbd08861840a1b76423ea33ed6d4c1116a1575967ef60adf619d14fce8d848caac65369df1fccd3ff21e250f75e64a495893554113884a6ca152b97c66f8012c
+  languageName: node
+  linkType: hard
+
+"instantsearch.css@npm:^9.0.0":
+  version: 9.0.0
+  resolution: "instantsearch.css@npm:9.0.0"
+  dependencies:
+    tweakpane: "npm:4.0.5"
+  checksum: 10c0/7c6989475d3c8f2816f5f1baebaac15df17ec44118003df766e7a2c55320dc53d81187098313828cb6e3cdfeef4c99c210c7831f15f5a0fa2a5c75f8d7f79549
   languageName: node
   linkType: hard
 
@@ -10722,13 +10655,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mkdirp@npm:0.3.0":
-  version: 0.3.0
-  resolution: "mkdirp@npm:0.3.0"
-  checksum: 10c0/cd9e54878490571df79770de1cdceba48ab6682c004616666d23a38315feaf5822d443aeb500ac298a12d7f6f5e11dc05cea3207d500e547d938218bf22d8629
-  languageName: node
-  linkType: hard
-
 "mkdirp@npm:0.5.x":
   version: 0.5.6
   resolution: "mkdirp@npm:0.5.6"
@@ -11102,17 +11028,6 @@ __metadata:
   version: 1.15.0
   resolution: "node-stream-zip@npm:1.15.0"
   checksum: 10c0/429fce95d7e90e846adbe096c61d2ea8d18defc155c0345d25d0f98dd6fc72aeb95039318484a4e0a01dc3814b6d0d1ae0fe91847a29669dff8676ec064078c9
-  languageName: node
-  linkType: hard
-
-"nopt@npm:1.0.10":
-  version: 1.0.10
-  resolution: "nopt@npm:1.0.10"
-  dependencies:
-    abbrev: "npm:1"
-  bin:
-    nopt: ./bin/nopt.js
-  checksum: 10c0/ddfbd892116a125fd68849ef564dd5b1f0a5ba0dbbf18782e9499e2efad8f4d3790635b47c6b5d3f7e014069e7b3ce5b8112687e9ae093fcd2678188c866fe28
   languageName: node
   linkType: hard
 
@@ -12079,13 +11994,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"preact@npm:^10.10.0":
-  version: 10.29.1
-  resolution: "preact@npm:10.29.1"
-  checksum: 10c0/55da3994d0d9ebcc26476552c6571f8be1150cccdafe842aad40eff9abc84c867555f6d01db386fc63ac4cbe9f9da245002468bb24df0642365162d8f1b545e2
-  languageName: node
-  linkType: hard
-
 "precinct@npm:^12.0.0":
   version: 12.3.0
   resolution: "precinct@npm:12.3.0"
@@ -12255,7 +12163,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"qs@npm:^6.14.0, qs@npm:^6.14.1, qs@npm:^6.5.1":
+"qs@npm:^6.14.0, qs@npm:^6.14.1":
   version: 6.17.1
   resolution: "qs@npm:6.17.1"
   dependencies:
@@ -12333,13 +12241,6 @@ __metadata:
   bin:
     rc: ./cli.js
   checksum: 10c0/24a07653150f0d9ac7168e52943cc3cb4b7a22c0e43c7dff3219977c2fdca5a2760a304a029c20811a0e79d351f57d46c9bde216193a0f73978496afc2b85b15
-  languageName: node
-  linkType: hard
-
-"react@npm:>= 0.14.0":
-  version: 19.2.5
-  resolution: "react@npm:19.2.5"
-  checksum: 10c0/4b5f231dbef92886f602533c9ce3bde04d99f0e71dfb5d794c43e02726efaad0421c08688f75fc98a6d6e1dc017372e1af7abbfecdc86a79968f461675931a7a
   languageName: node
   linkType: hard
 
@@ -12780,7 +12681,7 @@ __metadata:
     algoliasearch: "npm:^5.20.0"
     autoprefixer: "npm:^10.4.19"
     axios: "npm:^1.16.1"
-    instantsearch.css: "npm:^8.5.1"
+    instantsearch.css: "npm:^9.0.0"
     netlify-cli: "npm:27.29.0"
     node-fetch: "npm:^3.3.2"
     pele: "npm:1.13.0"
@@ -12793,7 +12694,7 @@ __metadata:
     vite-plugin-ruby: "npm:^5.0.0"
     vite-svg-loader: "npm:^5.1.0"
     vue: "npm:^3.4.38"
-    vue-instantsearch: "npm:^4.20.4"
+    vue-instantsearch: "npm:^5.0.0"
     wait-on: "npm:^9.0.0"
   languageName: unknown
   linkType: soft
@@ -14782,17 +14683,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vue-instantsearch@npm:^4.20.4":
-  version: 4.34.0
-  resolution: "vue-instantsearch@npm:4.34.0"
+"vue-instantsearch@npm:^5.0.0":
+  version: 5.0.0
+  resolution: "vue-instantsearch@npm:5.0.0"
   dependencies:
     "@swc/helpers": "npm:0.5.18"
-    instantsearch-ui-components: "npm:0.47.0"
-    instantsearch.js: "npm:4.124.0"
+    instantsearch-core: "npm:1.0.0"
+    instantsearch-ui-components: "npm:1.0.0"
     mitt: "npm:^2.1.0"
   peerDependencies:
     "@vue/server-renderer": ^3.1.2
-    algoliasearch: ">= 3.32.0 < 6"
+    algoliasearch: ">= 4 < 6"
     vue: ^2.6.0 || >=3.0.0-rc.0
     vue-server-renderer: ^2.6.11
   peerDependenciesMeta:
@@ -14800,7 +14701,7 @@ __metadata:
       optional: true
     vue-server-renderer:
       optional: true
-  checksum: 10c0/ed4ef72eee2cc923525aad11f45ad37f879acb99f34f15e887c945dedc6d276717749ce85ea784917181dd0516cdcd6cf0cb96735509faf8429c6529b4868c21
+  checksum: 10c0/04cd6094932eca10aa39b7bc11b62456ba0a1d4581ad71f9bb02597306784f1835969ab503b254ec8cda0c7458c42b493c571171ffe7b9ad0cc50d32e48d1ce1
   languageName: node
   linkType: hard
 
