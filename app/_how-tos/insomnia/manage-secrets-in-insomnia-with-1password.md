@@ -20,7 +20,7 @@ tags:
 
 tldr:
     q: How can I integrate 1Password with Insomnia for secrets management?
-    a: Install the 1Password CLI. In Insomnia, navigate to **Preferences** > **Plugins**, allow elevated access to plugins, and install the [Insomnia 1Password plugin](https://insomnia.rest/plugins/insomnia-plugin-op). Configure the plugin with the `__op_plugin` environment variable, and use the 1Password [template tag](/insomnia/template-tags/) to fetch a secret.
+    a: Install the 1Password CLI. In Insomnia, navigate to **Preferences** > **Plugins**, select the 1Password plugin and check Full host access in its permissions dialog, and install the [Insomnia 1Password plugin](https://insomnia.rest/plugins/insomnia-plugin-op). Configure the plugin with the `__op_plugin` environment variable, and use the 1Password [template tag](/insomnia/template-tags/) to fetch a secret.
 
 prereqs:
   inline:
@@ -43,9 +43,9 @@ faqs:
 
 ---
 
-## Enable elevated access for plugins
+## Grant the 1Password plugin full host access
 
-The 1Password plugin needs to make system-level calls to the local 1Password CLI. To enable this, in Insomnia, navigate to **Preferences** > **Plugins** and select the **Allow elevated access for plugins** checkbox.
+The 1Password plugin needs to make system-level calls to the local 1Password CLI. To enable this, in Insomnia, navigate to **Preferences** > **Plugins** select the 1Password plugin and check Full host access in its permissions dialog.
 
 ## Install the 1Password plugin
 
