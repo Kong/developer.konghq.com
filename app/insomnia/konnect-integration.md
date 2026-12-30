@@ -83,7 +83,7 @@ rows:
       1. Copy the PAT.
       1. In {{ site.insomnia }}, open **Preferences** > **Konnect**.
       1. Paste the PAT.
-      1. Click **Validate & Save**.
+      1. Click **Connect & Sync**. Insomnia connects to {{ site.konnect_short_name }} and automatically syncs your Gateway Services.
   - feature: |
       **Konnect** tab
     usage: |
