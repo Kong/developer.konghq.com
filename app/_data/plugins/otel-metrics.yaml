@@ -139,9 +139,13 @@ metrics:
     unit: "1"
     type: Gauge
   - name: kong.cp.connection.status
-    description: Shows whether the data plane has an active connection to the control plane. A value of 1 means connected. A value of 0 means not connected.
+    description: Shows whether the data plane has an active connection to the control plane. A value of 1 means connected. A value of 0 means not connected. In version 3.18 and later, the attributes show the configuration sync status of the data plane.
     unit: "1"
     type: Gauge
+    attributes:
+      - kong.dp.sync_mode
+      - kong.dp.last_sync_time
+      - kong.dp.config_hash
   - name: kong.upstream.target.status
     description: "Upstream target's health. The actual status is in the state attribute, with the metric value set to 1 when a state is populated."
     unit: "1"
@@ -758,6 +762,12 @@ attributes:
   kong.dp.node.id: ID of the data plane node.
   kong.dp.host.ip: IP address of the data plane host.
   kong.dp.node.version: Version of the data plane node.
+  kong.dp.sync_mode: |
+    Configuration sync mode that the data plane uses. Possible values:
+      - `full`
+      - `incremental`
+  kong.dp.last_sync_time: Unix time in seconds of the last successful configuration sync. The value is `0` before the first successful sync.
+  kong.dp.config_hash: "Hash of the data plane's current configuration. In `incremental` sync mode, this is the configuration version."
   kong.ee.license.feature: |
     Enterprise feature. Possible values:
       - `entity_read`
