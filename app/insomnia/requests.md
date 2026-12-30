@@ -75,7 +75,7 @@ faqs:
 
 ## How do I create requests in {{ site.insomnia }}?
 
-In {{ site.insomnia }}, requests are contained in collections. Before you can create a request, you need to create a collection. To do that, click **Create** > **Request collection** in your {{ site.insomnia }} project.
+In {{ site.insomnia }}, requests are contained in collections. Before you can create a request, you need to create a collection. To do that, click **Create** > **API Collection** in your {{ site.insomnia }} project.
 
 Once your collection is created, there are several ways to create requests. Click the `+` button and select an option:
 
