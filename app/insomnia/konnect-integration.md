@@ -81,9 +81,9 @@ rows:
     how: |
       1. From {{ site.konnect_short_name }}, generate a [Personal Access Token (PAT)](/konnect-api/#personal-access-tokens).
       1. Copy the PAT.
-      1. In {{ site.insomnia }}, open **Preferences** > **Konnect**.
+      1. In {{ site.insomnia }}, open the **Kong {{ site.konnect_short_name }} settings** dialog.
       1. Paste the PAT.
-      1. Click **Validate & Save**.
+      1. Click **Connect & Sync**. Insomnia connects to {{ site.konnect_short_name }} and automatically syncs your Gateway Services.
   - feature: |
       **Konnect** tab
     usage: |
