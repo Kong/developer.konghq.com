@@ -86,7 +86,7 @@ This means that MCP Client configuration is saved as part of the project and can
 
 ### Create an MCP client
 To create a new MCP Client:
-1. From the left pane of the Insomnia application, click **MCP Clients**.
+1. Open an existing project or create a new one. Within the project, click **Create** > **MCP Client**. Alternatively, click the three-dot menu next to the project and select **MCP Client**.
 1. In the **Name** box, type a name for the MCP Client.
 1. Click **Create**.
 1. In the **MCP Server URL** box, enter the full endpoint of your target server. For example:  
