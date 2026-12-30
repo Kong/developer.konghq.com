@@ -67,10 +67,6 @@ The following table lists all Gateway versions that have been tested using Kong'
 > **Note:** This table is not a guarantee of current support.
 > To see which {{site.base_gateway}} versions Kong supports, see the [{{site.base_gateway}} version support policy](/gateway/version-support-policy/).
 
-{:.info}
-> **Note:** In December 2026, Kong re-ran the benchmark for every version in this table on the environment described in [Test environment](#test-environment), with {{site.base_gateway}} alone on its c5.4xlarge node.
-> Results published before then were measured on a different node layout and are higher than the figures shown here, so they aren't comparable to them.
-
 {% navtabs "gateway-version" %}
 
 {% navtab "3.17" %}
